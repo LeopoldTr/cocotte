@@ -66,7 +66,9 @@ jobs:
         env:
           BUILD_APK: ${{ needs.diff.outputs.android }}
         run: |
-          if [ "$RELEASE" = true ]; then build="flutter build apk --release --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} && flutter build appbundle --release --build-number=${{ github.run_number }} --dart-define=PLAY=true"
+          # les builds 1 à 239 sont sortis de l'ancien dépôt : le numéro doit continuer à monter
+          n=$((GITHUB_RUN_NUMBER + 300)); echo "BUILD=$n" >> "$GITHUB_ENV"
+          if [ "$RELEASE" = true ]; then build="flutter build apk --release --build-number=$n --dart-define=BUILD=$n && flutter build appbundle --release --build-number=$n --dart-define=PLAY=true"
           elif [ "$BUILD_APK" = true ]; then build="flutter build appbundle --debug --target-platform android-arm64 --dart-define=PLAY=true"
           else build=":"; fi
           # le conteneur écrit en root : on rend le dossier au runner, sinon le checkout suivant ne peut pas le nettoyer
@@ -81,4 +83,4 @@ jobs:
           cp app/build/app/outputs/flutter-apk/app-release.apk /opt/batch-cooking/releases/batch-cooking.apk
           # le bundle du Play Store (--dart-define=PLAY) : pas servi par l'API, à envoyer dans la Play Console
           cp app/build/app/outputs/bundle/release/app-release.aab /opt/batch-cooking/releases/batch-cooking.aab
-          echo '{"build": ${{ github.run_number }}}' > /opt/batch-cooking/releases/version.json
+          echo "{\"build\": $BUILD}" > /opt/batch-cooking/releases/version.json
