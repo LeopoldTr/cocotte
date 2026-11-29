@@ -8,7 +8,7 @@ concurrency:
   group: deploy
 
 env:
-  IMAGE: ghcr.io/leopoldtr/batch-cooking
+  IMAGE: ghcr.io/leopoldtr/cocotte
 
 jobs:
   build:
