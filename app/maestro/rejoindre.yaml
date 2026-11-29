@@ -1,0 +1,25 @@
+# Rejoint le foyer semé par scripts/verif/semaine-prete.ts (semaine déjà validée) et finit sur l'onglet Courses, comme contraintes.yaml.
+# scripts/verif/drive.sh --semaine-prete
+appId: dev.tripot.batch_cooking
+---
+- launchApp:
+    clearState: true
+- tapOn: { id: "accueil-rejoindre" }
+- tapOn: { id: "champ-code" }
+- inputText: ${CODE}
+- hideKeyboard
+- tapOn: { id: "continuer" }
+- assertVisible: "Qui es-tu ?"
+# Camille a déjà un téléphone (le script) : la reprendre demande confirmation
+- tapOn: { id: "membre-camille" }
+- tapOn: { id: "confirmer" }
+# qui rejoint dit ce qu'il mange, puis arrive sur la semaine
+- assertVisible: "Bienvenue Camille !"
+- tapOn: { id: "c-est-parti" }
+# puis ses goûts sur le catalogue, avant la semaine
+- assertVisible: "Tes goûts"
+- tapOn: { id: "decouvrir-aime" }
+- tapOn: { id: "decouvrir-plus-tard" }
+- assertVisible: "Semaine du .*"
+- tapOn: { id: "onglet-courses" }
+- assertVisible: "Allergies du foyer : arachides.*"

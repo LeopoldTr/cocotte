@@ -1,0 +1,125 @@
+# Un nouveau foyer : accueil, prénom, questionnaire en 8 étapes, le deck de goûts, puis l'écran principal.
+# maestro --device <série> test app/maestro/creer-foyer.yaml
+appId: dev.tripot.batch_cooking
+env:
+  PRENOM: Camille
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Batch cooking en famille"
+- assertVisible: "Comment ça marche"
+- assertNotVisible: "J'ai un jeton"
+- tapOn: { id: "accueil-creer" }
+
+# le prénom est obligatoire, et l'erreur s'efface dès qu'on tape
+- tapOn: { id: "creer-foyer" }
+- assertVisible: "Indique ton prénom"
+- tapOn: { id: "champ-prenom" }
+- inputText: ${PRENOM}
+- assertNotVisible: "Indique ton prénom"
+- hideKeyboard
+- tapOn: { id: "creer-foyer" }
+
+# 1. qui mange : un adulte et une enfant, sans téléphone
+- assertVisible: "Étape 1/8"
+- assertVisible: "Qui mange à la maison ?"
+- tapOn: { id: "ajouter-personne" }
+- tapOn: { id: "champ-prenom" }
+- inputText: "Sam"
+- hideKeyboard
+- tapOn: { id: "personne-ajouter" }
+- tapOn: { id: "ajouter-personne" }
+- tapOn: { id: "champ-prenom" }
+- inputText: "Lina"
+- hideKeyboard
+- tapOn: { id: "part-enfant" }
+- tapOn: { id: "personne-ajouter" }
+- assertVisible: "Sam.*"
+- assertVisible: "Lina.*"
+- tapOn: { id: "questionnaire-suivant" }
+
+# 2. régimes et allergies : l'allergie de Lina
+- assertVisible: "Étape 2/8"
+- scrollUntilVisible:
+    element: { id: "allergie-lina-arachides" }
+- tapOn: { id: "allergie-lina-arachides" }
+- tapOn: { id: "questionnaire-suivant" }
+
+# 3. le jour de la session (samedi), et le dimanche sans le plan, avant la grille des repas
+- assertVisible: "Étape 3/8"
+- assertVisible: "Quel jour cuisines-tu ?"
+- tapOn: { id: "choix-jour-session-samedi" }
+- assertVisible: "(?s).*Les repas préparés vont du dimanche au samedi suivant.*"
+- tapOn: { id: "jour-off-dimanche" }
+- tapOn: { id: "questionnaire-suivant" }
+
+# 4. repas : le total suit la grille, le dimanche y est grisé
+- assertVisible: "Étape 4/8"
+- assertVisible: ".*portions par semaine.*"
+- scrollUntilVisible:
+    element: "(?s).*jour off.*"
+- tapOn: { id: "questionnaire-suivant" }
+
+# 5. courses : le samedi, au marché, en Belgique
+- assertVisible: "Étape 5/8"
+- assertVisible: "Tes courses"
+- tapOn: { id: "choix-jour-courses-samedi" }
+- scrollUntilVisible:
+    element: { id: "lieu-courses-marche" }
+- tapOn: { id: "lieu-courses-marche" }
+- scrollUntilVisible:
+    element: { id: "choix-pays" }
+- tapOn: { id: "choix-pays" }
+- tapOn: { id: "pays-BE" }
+- assertVisible: "(?s).*Belgique.*"
+- tapOn: { id: "questionnaire-suivant" }
+
+# 6. équipement : four et airfryer
+- assertVisible: "Étape 6/8"
+- assertVisible: "Ton équipement"
+- tapOn: { id: "equipement-four" }
+- tapOn: { id: "equipement-airfryer" }
+- tapOn: { id: "questionnaire-suivant" }
+
+# 7. organisation : budget, durée, cuisiniers
+- assertVisible: "Étape 7/8"
+- assertVisible: "Ton organisation"
+- tapOn: { id: "questionnaire-suivant" }
+
+# 8. rappels et invitation, puis l'écran principal
+- assertVisible: "Étape 8/8"
+- assertVisible: "Inviter quelqu'un"
+- tapOn: { id: "questionnaire-terminer" }
+
+# 9. les goûts : 15 cartes du catalogue, une réponse par bouton, puis « Plus tard » mène à la semaine proposée
+- assertVisible: "Tes goûts"
+- assertVisible: "1 sur .*"
+- tapOn: { id: "decouvrir-aime" }
+- assertVisible: "2 sur .*"
+- tapOn: { id: "decouvrir-passer" }
+- assertVisible: "3 sur .*"
+- assertNotVisible: { id: "decouvrir-semaine" }
+- tapOn: { id: "decouvrir-plus-tard" }
+- assertVisible: "Semaine du .*"
+- assertVisible: "Nouvelles idées"
+
+# Foyer → Rappels : sans menu choisi, le rappel 2 jours avant la session demande de choisir les idées
+# les rappels sont derrière leur ligne
+- tapOn: { id: "onglet-foyer" }
+# l'objectif du mois en tête : un nouveau foyer n'a encore aucune semaine dans le budget
+# la carte forme un seul nœud accessible : titre et compteur se lisent dedans
+- assertVisible: "(?s).*Objectif du mois.*"
+- assertVisible: "(?s).*0/[45] semaine dans le budget.*"
+# la carte pousse le bas de la page sous la barre : on y descend
+# la ligne existe déjà sous la barre flottante : scrollUntilVisible ne bougerait pas, on fait défiler pour de bon
+- scroll
+# la ligne Organisation résume les réponses de l'accueil
+- scrollUntilVisible:
+    element: "(?s).*sans plan dim\\..*courses sam\\. au marché.*"
+- tapOn: { id: "foyer-rappels" }
+- assertVisible: "Rappels sur ce téléphone"
+- scrollUntilVisible:
+    element: "(?s).*Choisis le menu de la semaine prochaine.*"
+- back
+- back
+- assertVisible: "Nouvelles idées"

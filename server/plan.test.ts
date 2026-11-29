@@ -1,0 +1,181 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { AVANT, call, rawDb, newFoyer, repas, recette } from "./fixtures.ts"
+import { structurerExistantes } from "./etapes.ts"
+import { hash } from "./http.ts"
+
+test("validating without a chosen recipe or on an unknown week is refused", async () => {
+  const f = await newFoyer()
+  assert.equal((await call("POST", "/semaines/2026-W43/plan", {}, f.jeton)).status, 404)
+  const r = (await call("POST", "/recettes", recette("Pas choisie", "levantine"), f.jeton)).body
+  await call("PUT", `/semaines/2026-W43/recettes/${r.id}`, { portions: 0 }, f.jeton)
+  assert.equal((await call("POST", "/semaines/2026-W43/plan", {}, f.jeton)).status, 409)
+  assert.equal((await call("GET", "/semaines/2026-43", undefined, f.jeton)).status, 400)
+  assert.equal((await call("PUT", `/semaines/2026-W43/recettes/${r.id}`, { portions: 41 }, f.jeton)).status, 400)
+  assert.equal((await call("PUT", "/semaines/2026-W43/recettes/pas-un-id", { portions: 2 }, f.jeton)).status, 404)
+})
+
+test("planning stores the estimated cost next to the menu", async () => {
+  const f = await newFoyer()
+  const r = (await call("POST", "/recettes", recette("Estime", "levantine", { portions: 2 }), f.jeton)).body
+  await call("PUT", `/semaines/2026-W47/recettes/${r.id}`, { portions: 2 }, f.jeton)
+  const plan = (await call("POST", "/semaines/2026-W47/plan", {}, f.jeton)).body
+  assert.equal((await call("GET", "/semaines/2026-W47", undefined, f.jeton)).body.menu.estime, plan.rapport.paid)
+})
+
+test("the preview only reports what must be fixed; validating serves the recipe's own steps, and revalidating unchanged keeps what is ticked", async () => {
+  const f = await newFoyer()
+  await call("PUT", "/foyer/reglages", { budget_max: 5 }, f.jeton)
+  await call("PUT", "/moi/preferences", { exclus: ["riz basmati"], a_eviter: [], aime: [], notes: "" }, f.jeton)
+  const r = (await call("POST", "/recettes", recette("Exclue", "levantine"), f.jeton)).body
+  const week = (await call("PUT", `/semaines/2026-W50/recettes/${r.id}`, { portions: 4 }, f.jeton)).body
+  assert.ok(week.apercu.cout > 5)
+  assert.ok(week.apercu.erreurs.length > 0 && week.apercu.erreurs.every((e: { bloquante: boolean; texte: string }) => e.bloquante && !e.texte.startsWith("[")))
+  assert.ok(week.apercu.erreurs.some((e: { texte: string }) => /riz basmati/.test(e.texte)))
+  await call("PUT", "/moi/preferences", { exclus: [], a_eviter: [], aime: [], notes: "" }, f.jeton)
+  const plan = (await call("POST", "/semaines/2026-W50/plan", {}, f.jeton)).body
+  assert.equal(plan.session_statut, "prete")
+  assert.deepEqual(
+    plan.menu.session.map((st: any) => [st.texte, st.min, st.pour]),
+    r.etapes.map((e: any) => [e.texte, e.min, [r.id]]),
+  )
+  const coche = (await call("PATCH", "/semaines/2026-W50/session/1", { fait: true }, f.jeton)).body.session[0]
+  assert.deepEqual([coche.fait, typeof coche.par, typeof coche.le], [true, "string", "string"])
+  const apres = (await call("POST", "/semaines/2026-W50/plan", {}, f.jeton)).body
+  assert.deepEqual([apres.inchange, apres.menu.session[0].fait], [true, true])
+})
+
+test("the number of cooks is a household setting, not the number of members", async () => {
+  const f = await newFoyer()
+  for (const nom of ["Seule A", "Seule B"]) {
+    const r = (await call("POST", "/recettes", recette(nom, "levantine"), f.jeton)).body
+    await call("PUT", `/semaines/2026-W46/recettes/${r.id}`, { portions: 2 }, f.jeton)
+  }
+  // deux recettes d'une étape de 30 min : l'une après l'autre seul, en même temps à deux
+  assert.equal((await call("GET", "/semaines/2026-W46", undefined, f.jeton)).body.apercu.session_min, 60)
+  await call("PUT", "/foyer/reglages", { cuisiniers: 2 }, f.jeton)
+  assert.equal((await call("GET", "/semaines/2026-W46", undefined, f.jeton)).body.apercu.session_min, 30)
+})
+
+test("a household change is flagged on the validated week and replanned; revalidating with no change says so", async () => {
+  const f = await newFoyer()
+  const r = (await call("POST", "/recettes", recette("Stable", "levantine"), f.jeton)).body
+  await call("PUT", `/semaines/2026-W39/recettes/${r.id}`, { portions: 10 }, f.jeton)
+  const plan = (await call("POST", "/semaines/2026-W39/plan", {}, f.jeton)).body
+  assert.deepEqual([plan.inchange, plan.foyer_change], [false, false])
+  assert.match(plan.menu.signature, /^[0-9a-f]{16}$/)
+  assert.equal((await call("POST", "/semaines/2026-W39/plan", {}, f.jeton)).body.inchange, true)
+  // une personne sans repas préparé ne change rien ; une qui mange, si
+  await call("POST", "/membres", { nom: "Mamie", profil: { repas: repas(0) } }, f.jeton)
+  assert.equal((await call("GET", "/semaines/2026-W39", undefined, f.jeton)).body.foyer_change, false)
+  const sam = (await call("POST", "/membres", { nom: "Sam", profil: { part: 0.5 } }, f.jeton)).body
+  assert.equal((await call("GET", "/semaines/2026-W39", undefined, f.jeton)).body.foyer_change, true)
+  const replan = (await call("POST", "/semaines/2026-W39/plan", {}, f.jeton)).body
+  assert.deepEqual([replan.inchange, replan.foyer_change], [false, false])
+  assert.deepEqual(replan.menu.plats[0].mangeurs[0], [f.membre.id, sam.id])
+  await call("PUT", "/foyer/reglages", { jour_session: 5 }, f.jeton)
+  assert.equal((await call("GET", "/semaines/2026-W39", undefined, f.jeton)).body.foyer_change, true)
+})
+
+// une semaine validée à deux, sans orchestration : une étape par recette
+const aDeux = async (semaine: string) => {
+  const f = await newFoyer()
+  const j = (await call("POST", "/foyers/rejoindre", { code: f.foyer.code, nom: "Sam" })).body
+  for (const [nom, cuisine] of [["Dinde A", "levantine"], ["Dinde B", "turque"]]) {
+    const r = (await call("POST", "/recettes", recette(nom, cuisine), f.jeton)).body
+    await call("PUT", `/semaines/${semaine}/recettes/${r.id}`, { portions: 10 }, f.jeton)
+  }
+  assert.equal((await call("POST", `/semaines/${semaine}/plan`, {}, f.jeton)).status, 200)
+  return { f, j }
+}
+
+test("shared timers: added by one cook, seen by the other, deleted, and dropped 10 min after they ring", async () => {
+  const { f, j } = await aDeux("2026-W44")
+  const ajout = await call("POST", "/semaines/2026-W44/minuteurs", { nom: "Riz", minutes: 12 }, f.jeton)
+  assert.equal(ajout.status, 201)
+  const [m] = ajout.body.minuteurs
+  assert.deepEqual([m.nom, m.par, m.fin], ["Riz", "Alex", new Date(AVANT().getTime() + 12 * 60_000).toISOString()])
+  assert.deepEqual((await call("GET", "/semaines/2026-W44", undefined, j.jeton)).body.minuteurs, [m])
+  assert.equal((await call("POST", "/semaines/2026-W44/minuteurs", { nom: "", minutes: 0 }, j.jeton)).status, 400)
+  const lie = (await call("POST", "/semaines/2026-W44/minuteurs", { nom: "Four", minutes: 5, plat: "p1", etape: 2 }, j.jeton)).body.minuteurs.at(-1)
+  assert.deepEqual([lie.plat, lie.etape], ["p1", 2])
+  await call("DELETE", `/semaines/2026-W44/minuteurs/${lie.id}`, undefined, j.jeton)
+  // fini depuis plus de 10 min : plus servi
+  await call("POST", "/semaines/2026-W44/minuteurs", { nom: "Œufs", minutes: 1 }, j.jeton)
+  await rawDb.query(`update semaines set minuteurs = jsonb_set(minuteurs, '{1,fin}', '"2026-09-01T07:49:00.000Z"') where minuteurs @> '[{"nom":"Œufs"}]'`)
+  assert.deepEqual((await call("GET", "/semaines/2026-W44", undefined, j.jeton)).body.minuteurs.map((x: any) => x.nom), ["Riz"])
+  const suppr = await call("DELETE", `/semaines/2026-W44/minuteurs/${m.id}`, undefined, j.jeton)
+  assert.deepEqual([suppr.status, suppr.body.minuteurs], [200, []])
+  assert.equal((await call("DELETE", `/semaines/2026-W44/minuteurs/${m.id}`, undefined, j.jeton)).status, 404)
+})
+
+test("each dish comes with its box label: use-by date from the fridge, freezing date from the freezer", async () => {
+  const { f } = await aDeux("2026-W46")
+  const week = (await call("GET", "/semaines/2026-W46", undefined, f.jeton)).body
+  // session le dimanche 8 novembre ; la dinde tient 3 j au frigo, le reste part au congélateur
+  assert.deepEqual(week.etiquettes, [
+    { plat: week.menu.plats[0].id, nom: "Dinde A", frigo: "à consommer avant le mercredi 11 novembre au soir", congelateur: "congelé le dimanche 8 novembre, à sortir la veille du jour prévu" },
+    { plat: week.menu.plats[1].id, nom: "Dinde B", frigo: "à consommer avant le mercredi 11 novembre au soir", congelateur: "congelé le dimanche 8 novembre, à sortir la veille du jour prévu" },
+  ])
+  assert.deepEqual((await call("GET", "/semaines/2026-W47", undefined, f.jeton)).body.etiquettes, [])
+})
+
+test("two meals of the validated plan swap places, same dishes and shopping list; a swap that changes freezing is refused in French", async () => {
+  const seul = await newFoyer()
+  assert.equal((await call("PATCH", "/semaines/2026-W41/plan", { a: { jour: 1, moment: "midi" }, b: { jour: 1, moment: "soir" } }, seul.jeton)).status, 404)
+  const { f } = await aDeux("2026-W45")
+  const avant = (await call("GET", "/semaines/2026-W45", undefined, f.jeton)).body
+  const echange = (a: object, b: object) => call("PATCH", "/semaines/2026-W45/plan", { a, b }, f.jeton)
+  // Dinde A tous les midis, Dinde B tous les soirs, du lundi au vendredi ; frais jusqu'au mercredi
+  const apres = await echange({ jour: 1, moment: "midi" }, { jour: 2, moment: "soir" })
+  assert.equal(apres.status, 200)
+  const [a, b] = apres.body.menu.plats
+  assert.deepEqual([a.jours.slice(0, 2), a.repas.slice(0, 2), b.jours.slice(0, 2), b.repas.slice(0, 2)], [[2, 2], ["soir", "midi"], [1, 1], ["soir", "midi"]])
+  assert.deepEqual(apres.body.rapport.courses, avant.rapport.courses)
+  assert.deepEqual(apres.body.menu.session, avant.menu.session)
+  const refus = await echange({ jour: 3, moment: "midi" }, { jour: 5, moment: "soir" })
+  assert.deepEqual([refus.status, refus.body.erreurs.length], [400, 2])
+  assert.match(refus.body.erreurs[0], /^Dinde A : l'échange change ce qui part au congélateur/)
+  assert.equal((await echange({ jour: 1, moment: "midi" }, { jour: 8, moment: "midi" })).status, 400)
+  await call("GET", "/semaines/2026-W46", undefined, seul.jeton)
+  assert.equal((await call("PATCH", "/semaines/2026-W46/plan", { a: { jour: 1, moment: "midi" }, b: { jour: 2, moment: "midi" } }, seul.jeton)).status, 409)
+})
+
+test("a plan validated before structured steps keeps its fingerprint: revalidating, before and after the startup structuring, keeps what is ticked", async () => {
+  const f = await newFoyer()
+  const r = (await call("POST", "/recettes", recette("Avant la structure", "levantine", { etapes: [{ texte: "Mijoter 20 min. la dinde, le riz basmati, les tomates et l'huile.", min: 25 }] }), f.jeton)).body
+  assert.deepEqual(r.etapes[0].minuteurs, [{ min: 20 }])
+  // la recette telle qu'écrite avant la structure, choisie puis validée
+  await rawDb.query("update recettes set contenu = jsonb_set(contenu, '{etapes}', $1::text::jsonb) where id = $2", [JSON.stringify([{ texte: "Mijoter 20 min.", min: 25 }]), r.id])
+  await call("PUT", `/semaines/2026-W51/recettes/${r.id}`, { portions: 4 }, f.jeton)
+  const plan = (await call("POST", "/semaines/2026-W51/plan", {}, f.jeton)).body
+  assert.deepEqual(plan.menu.session[0].gestes, [[{ texte: "Mijoter " }, { valeur: 20, unite: "min" }, { texte: "." }]])
+  await call("PATCH", "/semaines/2026-W51/session/1", { fait: true }, f.jeton)
+  // l'empreinte de l'ancien code : la sélection relue de Postgres (étapes en { min, texte }), hachée telle quelle
+  const props = await rawDb.query<{ recette_id: string; contenu: Record<string, unknown>; portions: number }>(
+    "select p.recette_id, r.contenu, p.portions from propositions p join recettes r on r.id = p.recette_id join semaines s on s.id = p.semaine_id where s.id = (select semaine_id from propositions where recette_id = $1) and p.portions > 0 order by p.cree_le, p.id",
+    [r.id],
+  )
+  const ancienne = hash(JSON.stringify(props.map((p) => ({ id: p.recette_id, ...p.contenu, froid: p.contenu.froid ?? false, choisies: p.portions }))))
+  await rawDb.query("update semaines set menu = jsonb_set(menu, '{empreinte}', to_jsonb($1::text)) where id = (select semaine_id from propositions where recette_id = $2)", [ancienne, r.id])
+  for (const remplir of [false, true]) {
+    if (remplir) await structurerExistantes(rawDb)
+    const apres = (await call("POST", "/semaines/2026-W51/plan", {}, f.jeton)).body
+    assert.deepEqual([remplir, apres.inchange, apres.menu.session[0].fait], [remplir, true, true])
+  }
+})
+
+test("a stored session, gestures written before the marking, reads with its ingredients marked, without being rewritten", async () => {
+  const f = await newFoyer()
+  const r = (await call("POST", "/recettes", recette("Marquage", "levantine", { ingredients: [{ nom: "riz basmati", qte: 320, unite: "g" }], etapes: [{ texte: "Cuire le riz basmati, puis le riz encore", min: 15 }] }), f.jeton)).body
+  await call("PUT", `/semaines/2026-W45/recettes/${r.id}`, { portions: 4 }, f.jeton)
+  await call("POST", "/semaines/2026-W45/plan", {}, f.jeton)
+  const [stockee] = await rawDb.query<{ gestes: unknown }>(
+    "select menu->'session'->0->'gestes' as gestes from semaines where semaine = '2026-W45' and foyer_id = (select foyer_id from membres where id = $1)",
+    [f.membre.id],
+  )
+  assert.deepEqual(stockee.gestes, [[{ texte: "Cuire le riz basmati, puis le riz encore" }]])
+  const marques = [[{ texte: "Cuire le " }, { texte: "riz basmati", ingredient: "riz basmati" }, { texte: ", puis le riz encore" }]]
+  assert.deepEqual((await call("GET", "/semaines/2026-W45", undefined, f.jeton)).body.menu.session[0].gestes, marques)
+  assert.deepEqual((await call("PATCH", "/semaines/2026-W45/session/1", { fait: true }, f.jeton)).body.session[0].gestes, marques)
+})

@@ -1,0 +1,442 @@
+{
+  "kind": "health",
+  "finding_counts": {
+    "bc.ts": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "bc/catalogue.test.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "bc/catalogue.ts": {
+      "crap_critical": {
+        "count": 2
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "bc/check.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 2
+      },
+      "crap_moderate": {
+        "count": 3
+      }
+    },
+    "bc/controles.ts": {
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "bc/courses.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 3
+      }
+    },
+    "bc/nutrition.ts": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "bc/planning.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 2
+      }
+    },
+    "bc/regimes.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "bc/schema.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 4
+      }
+    },
+    "bc/session.ts": {
+      "complexity_critical": {
+        "count": 2
+      },
+      "crap_critical": {
+        "count": 3
+      },
+      "crap_high": {
+        "count": 2
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "scripts/ciqual.ts": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "server/app.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "server/catalogue.ts": {
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "server/contexte.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "server/foyers.ts": {
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "server/plan.ts": {
+      "crap_critical": {
+        "count": 3
+      }
+    },
+    "server/recettes.ts": {
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "server/semaines.test.ts": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "server/semaines.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "server/statiques.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    }
+  },
+  "identity_finding_counts": {
+    "bc.ts\u0000main": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "bc/catalogue.test.ts\u0000<arrow>": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "bc/catalogue.ts\u0000<arrow>": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "bc/catalogue.ts\u0000grams": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "bc/catalogue.ts\u0000itemErrors": {
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "bc/catalogue.ts\u0000toUnit": {
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "bc/check.ts\u0000<arrow>": {
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 3
+      }
+    },
+    "bc/check.ts\u0000check": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "bc/check.ts\u0000verifier": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "bc/controles.ts\u0000controles": {
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "bc/controles.ts\u0000ustensiles": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "bc/courses.ts\u0000<arrow>": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "bc/courses.ts\u0000achatDe": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "bc/courses.ts\u0000amount": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "bc/courses.ts\u0000conseil": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "bc/courses.ts\u0000shopping": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "bc/nutrition.ts\u0000dishNutrition": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "bc/planning.ts\u0000<arrow>": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "bc/planning.ts\u0000planifier": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "bc/regimes.ts\u0000ecarts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "bc/schema.ts\u0000<arrow>": {
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 3
+      }
+    },
+    "bc/schema.ts\u0000menuErrors": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "bc/schema.ts\u0000parService": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "bc/session.ts\u0000<arrow>": {
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "bc/session.ts\u0000hygieneErrors": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "bc/session.ts\u0000ordonnancer": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "bc/session.ts\u0000parCleDe": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "bc/session.ts\u0000sessionErrors": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "scripts/ciqual.ts\u0000parseCiqual": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "server/app.ts\u0000loadAdded": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "server/catalogue.ts\u0000<arrow>": {
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "server/contexte.ts\u0000debutDe": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "server/foyers.ts\u0000<arrow>": {
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "server/redaction.ts\u0000examiner": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "server/redaction.ts\u0000preremplir": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "server/plan.ts\u0000<arrow>": {
+      "crap_critical": {
+        "count": 2
+      }
+    },
+    "server/plan.ts\u0000orchestrer": {
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "server/recettes.ts\u0000canonical": {
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "server/semaines.test.ts\u0000<arrow>": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "server/semaines.ts\u0000weekResponse": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "server/statiques.ts\u0000<arrow>": {
+      "crap_moderate": {
+        "count": 1
+      }
+    }
+  },
+  "runtime_coverage_findings": [],
+  "target_keys": [
+    "bc/check.ts:high impact",
+    "bc/catalogue.ts:high impact",
+    "bc/courses.ts:high impact",
+    "bc/conservation.ts:high impact",
+    "server/catalogue.ts:untested risk",
+    "bc/regimes.ts:high impact",
+    "server/db.ts:high impact",
+    "bc/session.ts:high impact",
+    "server/plan.ts:untested risk",
+    "server/http.ts:high impact",
+    "bc/planning.ts:untested risk",
+    "bc/commun.ts:high impact",
+    "bc/schema.ts:untested risk",
+    "bc/controles.ts:untested risk"
+  ]
+}

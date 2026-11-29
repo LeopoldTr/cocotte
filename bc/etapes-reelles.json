@@ -1,0 +1,1376 @@
+[
+  {
+    "cas": "temperature-four-et-decoupe-multi-legumes",
+    "source": "w41-prod/foyer-1.json#1",
+    "texte": "Lancer cette recette en premier et préchauffer le four à 180 °C. Sur une planche, tailler 1 200 g de bœuf à bourguignon en cubes de 1,5 cm ; couper 250 g d'oignon jaune et 450 g de carotte en dés de 1 cm, 400 g de champignon de Paris en quartiers et hacher 15 g d'ail. Les morceaux doivent être de taille régulière.",
+    "plats": [
+      {
+        "id": "8b84809a-a2f5-4634-b3e4-5070a20e9424",
+        "nom": "Bourguignon au vin rouge",
+        "ingredients": [
+          {
+            "nom": "bœuf à bourguignon",
+            "qte": 900,
+            "unite": "g"
+          },
+          {
+            "nom": "vin rouge",
+            "qte": 562.5,
+            "unite": "ml"
+          },
+          {
+            "nom": "eau",
+            "qte": 1612.5,
+            "unite": "ml"
+          },
+          {
+            "nom": "pomme de terre",
+            "qte": 1200,
+            "unite": "g"
+          },
+          {
+            "nom": "carotte",
+            "qte": 337.5,
+            "unite": "g"
+          },
+          {
+            "nom": "champignon de Paris",
+            "qte": 300,
+            "unite": "g"
+          },
+          {
+            "nom": "oignon jaune",
+            "qte": 187.5,
+            "unite": "g"
+          },
+          {
+            "nom": "ail",
+            "qte": 11.25,
+            "unite": "g"
+          },
+          {
+            "nom": "concentré de tomate",
+            "qte": 18.75,
+            "unite": "g"
+          },
+          {
+            "nom": "farine de blé",
+            "qte": 15,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 26.25,
+            "unite": "ml"
+          },
+          {
+            "nom": "laurier",
+            "qte": 1.5,
+            "unite": "piece"
+          },
+          {
+            "nom": "thym séché",
+            "qte": 0.75,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 12,
+            "unite": "g"
+          },
+          {
+            "nom": "poivre",
+            "qte": 0.75,
+            "unite": "cc"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "8b84809a-a2f5-4634-b3e4-5070a20e9424"
+    ]
+  },
+  {
+    "cas": "riz-generique-dans-une-passoire",
+    "source": "w41-prod/foyer-1.json#9",
+    "texte": "Dans une passoire fine, rincer 300 g de riz basmati jusqu'à ce que l'eau soit presque claire. Le mettre dans une casserole de 2 l avec 540 ml d'eau et 2 g de sel. Porter à ébullition sur feu vif, puis couvrir et cuire 12 minutes sur feu très doux, sans remuer : l'eau doit être absorbée.",
+    "plats": [
+      {
+        "id": "ff3fa265-5575-4e43-b985-f089645147e5",
+        "nom": "Poulet grec aux olives",
+        "ingredients": [
+          {
+            "nom": "blanc de poulet",
+            "qte": 900,
+            "unite": "g"
+          },
+          {
+            "nom": "riz basmati",
+            "qte": 450,
+            "unite": "g"
+          },
+          {
+            "nom": "eau",
+            "qte": 810,
+            "unite": "ml"
+          },
+          {
+            "nom": "poivron rouge",
+            "qte": 450,
+            "unite": "g"
+          },
+          {
+            "nom": "oignon rouge",
+            "qte": 225,
+            "unite": "g"
+          },
+          {
+            "nom": "olive noire",
+            "qte": 120,
+            "unite": "g"
+          },
+          {
+            "nom": "citron",
+            "qte": 1.5,
+            "unite": "piece"
+          },
+          {
+            "nom": "ail",
+            "qte": 15,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 37.5,
+            "unite": "ml"
+          },
+          {
+            "nom": "origan",
+            "qte": 3,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 9,
+            "unite": "g"
+          },
+          {
+            "nom": "poivre",
+            "qte": 0.75,
+            "unite": "cc"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "ff3fa265-5575-4e43-b985-f089645147e5"
+    ]
+  },
+  {
+    "cas": "jus-dun-citron-sans-nommer-jus-de-citron",
+    "source": "w41-prod/foyer-1.json#13",
+    "texte": "Dans la poêle de 28 cm sur feu moyen, ajouter 80 g d'olive noire et le jus d'un citron au poulet et aux légumes. Remuer 2 minutes : le jus doit enrober les morceaux. Étaler dans un plat peu profond pour faire tiédir avant rangement.",
+    "plats": [
+      {
+        "id": "ff3fa265-5575-4e43-b985-f089645147e5",
+        "nom": "Poulet grec aux olives",
+        "ingredients": [
+          {
+            "nom": "blanc de poulet",
+            "qte": 900,
+            "unite": "g"
+          },
+          {
+            "nom": "riz basmati",
+            "qte": 450,
+            "unite": "g"
+          },
+          {
+            "nom": "eau",
+            "qte": 810,
+            "unite": "ml"
+          },
+          {
+            "nom": "poivron rouge",
+            "qte": 450,
+            "unite": "g"
+          },
+          {
+            "nom": "oignon rouge",
+            "qte": 225,
+            "unite": "g"
+          },
+          {
+            "nom": "olive noire",
+            "qte": 120,
+            "unite": "g"
+          },
+          {
+            "nom": "citron",
+            "qte": 1.5,
+            "unite": "piece"
+          },
+          {
+            "nom": "ail",
+            "qte": 15,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 37.5,
+            "unite": "ml"
+          },
+          {
+            "nom": "origan",
+            "qte": 3,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 9,
+            "unite": "g"
+          },
+          {
+            "nom": "poivre",
+            "qte": 0.75,
+            "unite": "cc"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "ff3fa265-5575-4e43-b985-f089645147e5"
+    ]
+  },
+  {
+    "cas": "tahini-et-jus-de-citron-sauce",
+    "source": "w41-prod/foyer-1.json#19",
+    "texte": "Dans un bol, fouetter 80 g de tahini avec le jus d'un citron, 120 ml d'eau et 1 cc de sumac. La sauce doit être lisse et assez fluide pour couler d'une cuillère ; la garder séparée de la semoule et du chou-fleur.",
+    "plats": [
+      {
+        "id": "ba7307a7-6c57-47e7-b487-bf3d7f901bad",
+        "nom": "Tofu doré, chou-fleur et tahini",
+        "ingredients": [
+          {
+            "nom": "tofu ferme",
+            "qte": 600,
+            "unite": "g"
+          },
+          {
+            "nom": "chou-fleur",
+            "qte": 800,
+            "unite": "g"
+          },
+          {
+            "nom": "semoule de couscous",
+            "qte": 280,
+            "unite": "g"
+          },
+          {
+            "nom": "eau",
+            "qte": 460,
+            "unite": "ml"
+          },
+          {
+            "nom": "tahini",
+            "qte": 80,
+            "unite": "g"
+          },
+          {
+            "nom": "citron",
+            "qte": 1,
+            "unite": "piece"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 30,
+            "unite": "ml"
+          },
+          {
+            "nom": "cumin",
+            "qte": 2,
+            "unite": "cc"
+          },
+          {
+            "nom": "paprika fumé",
+            "qte": 2,
+            "unite": "cc"
+          },
+          {
+            "nom": "sumac",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 7,
+            "unite": "g"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "ba7307a7-6c57-47e7-b487-bf3d7f901bad"
+    ]
+  },
+  {
+    "cas": "nom-recette-contient-ses-propres-ingredients",
+    "source": "2026-10-04-21h59-orchestree2/budget-serre-3.json#1",
+    "texte": "Préchauffer le four à 200 °C en chaleur tournante pour le boulgour, courge et pois chiches rôtis, puis la frittata verte à la feta. Prévoir deux plaques de 30 × 40 cm et un plat à gratin de 32 × 25 cm.",
+    "plats": [
+      {
+        "id": "8e6007fd-5157-4574-a81b-04bb2484b39c",
+        "nom": "Frittata verte à la feta",
+        "ingredients": [
+          {
+            "nom": "œuf",
+            "qte": 12,
+            "unite": "piece"
+          },
+          {
+            "nom": "pomme de terre",
+            "qte": 1050,
+            "unite": "g"
+          },
+          {
+            "nom": "épinards surgelés",
+            "qte": 600,
+            "unite": "g"
+          },
+          {
+            "nom": "oignon jaune",
+            "qte": 225,
+            "unite": "g"
+          },
+          {
+            "nom": "feta AOP",
+            "qte": 150,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 30,
+            "unite": "ml"
+          },
+          {
+            "nom": "origan",
+            "qte": 1.5,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 0.75,
+            "unite": "cc"
+          },
+          {
+            "nom": "poivre",
+            "qte": 0.38,
+            "unite": "cc"
+          },
+          {
+            "nom": "eau",
+            "qte": 90,
+            "unite": "ml"
+          }
+        ]
+      },
+      {
+        "id": "cc9d8fd0-67c2-4222-b2ca-85fa14ea61bb",
+        "nom": "Boulgour, courge et pois chiches rôtis",
+        "ingredients": [
+          {
+            "nom": "pois chiches en conserve",
+            "qte": 640,
+            "unite": "g"
+          },
+          {
+            "nom": "courge butternut",
+            "qte": 666.67,
+            "unite": "g"
+          },
+          {
+            "nom": "boulgour",
+            "qte": 240,
+            "unite": "g"
+          },
+          {
+            "nom": "chou blanc",
+            "qte": 300,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 30,
+            "unite": "ml"
+          },
+          {
+            "nom": "vinaigre de cidre",
+            "qte": 2,
+            "unite": "cs"
+          },
+          {
+            "nom": "cumin",
+            "qte": 1.33,
+            "unite": "cc"
+          },
+          {
+            "nom": "paprika fumé",
+            "qte": 0.67,
+            "unite": "cc"
+          },
+          {
+            "nom": "menthe séchée",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "eau",
+            "qte": 480,
+            "unite": "ml"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "8e6007fd-5157-4574-a81b-04bb2484b39c",
+      "cc9d8fd0-67c2-4222-b2ca-85fa14ea61bb"
+    ]
+  },
+  {
+    "cas": "nom-recette-feta-mentionnee-dans-son-propre-nom",
+    "source": "2026-10-04-21h59-orchestree2/budget-serre-3.json#9",
+    "texte": "Pour la frittata verte à la feta, chauffer 22.5 ml d'huile d'olive dans une sauteuse de 32 cm à feu moyen. Faire revenir les oignons réservés pendant 3 minutes. Ajouter 600 g d'épinards surgelés, puis cuire environ 9 minutes à feu moyen-vif en remuant et en séparant les blocs avec une spatule. Arrêter lorsque les épinards sont décongelés et qu'il ne reste plus d'eau au fond.",
+    "plats": [
+      {
+        "id": "8e6007fd-5157-4574-a81b-04bb2484b39c",
+        "nom": "Frittata verte à la feta",
+        "ingredients": [
+          {
+            "nom": "œuf",
+            "qte": 12,
+            "unite": "piece"
+          },
+          {
+            "nom": "pomme de terre",
+            "qte": 1050,
+            "unite": "g"
+          },
+          {
+            "nom": "épinards surgelés",
+            "qte": 600,
+            "unite": "g"
+          },
+          {
+            "nom": "oignon jaune",
+            "qte": 225,
+            "unite": "g"
+          },
+          {
+            "nom": "feta AOP",
+            "qte": 150,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 30,
+            "unite": "ml"
+          },
+          {
+            "nom": "origan",
+            "qte": 1.5,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 0.75,
+            "unite": "cc"
+          },
+          {
+            "nom": "poivre",
+            "qte": 0.38,
+            "unite": "cc"
+          },
+          {
+            "nom": "eau",
+            "qte": 90,
+            "unite": "ml"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "8e6007fd-5157-4574-a81b-04bb2484b39c"
+    ]
+  },
+  {
+    "cas": "oeufs-sel-poivre-origan-un-seul-saladier",
+    "source": "2026-10-04-21h59-orchestree2/budget-serre-3.json#13",
+    "texte": "Dans un saladier de 4 litres, battre 12 œufs avec 0.75 cc de sel, 0.38 cc de poivre et 1.5 cc d'origan pour la frittata verte à la feta. Incorporer 150 g de feta émiettée en morceaux de 1 cm, les pommes de terre égouttées et les épinards aux oignons. Huiler le plat à gratin de 32 × 25 cm avec 7.5 ml d'huile d'olive, puis y verser le mélange.",
+    "plats": [
+      {
+        "id": "8e6007fd-5157-4574-a81b-04bb2484b39c",
+        "nom": "Frittata verte à la feta",
+        "ingredients": [
+          {
+            "nom": "œuf",
+            "qte": 12,
+            "unite": "piece"
+          },
+          {
+            "nom": "pomme de terre",
+            "qte": 1050,
+            "unite": "g"
+          },
+          {
+            "nom": "épinards surgelés",
+            "qte": 600,
+            "unite": "g"
+          },
+          {
+            "nom": "oignon jaune",
+            "qte": 225,
+            "unite": "g"
+          },
+          {
+            "nom": "feta AOP",
+            "qte": 150,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 30,
+            "unite": "ml"
+          },
+          {
+            "nom": "origan",
+            "qte": 1.5,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 0.75,
+            "unite": "cc"
+          },
+          {
+            "nom": "poivre",
+            "qte": 0.38,
+            "unite": "cc"
+          },
+          {
+            "nom": "eau",
+            "qte": 90,
+            "unite": "ml"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "8e6007fd-5157-4574-a81b-04bb2484b39c"
+    ]
+  },
+  {
+    "cas": "chou-blanc-reserve-pour-plus-tard",
+    "source": "2026-10-04-21h59-orchestree2/budget-serre-3.json#17",
+    "texte": "Pour le boulgour, courge et pois chiches rôtis, garder 300 g de chou blanc non émincé, emballé séparément au réfrigérateur. Dans une tasse de 150 ml, mélanger 10 ml d'huile d'olive, 2 cs de vinaigre de cidre et 1 cc de menthe séchée. Couvrir la tasse et la réfrigérer ; réserver cette sauce pour assaisonner le chou émincé le jour du repas, sans congeler les crudités.",
+    "plats": [
+      {
+        "id": "cc9d8fd0-67c2-4222-b2ca-85fa14ea61bb",
+        "nom": "Boulgour, courge et pois chiches rôtis",
+        "ingredients": [
+          {
+            "nom": "pois chiches en conserve",
+            "qte": 640,
+            "unite": "g"
+          },
+          {
+            "nom": "courge butternut",
+            "qte": 666.67,
+            "unite": "g"
+          },
+          {
+            "nom": "boulgour",
+            "qte": 240,
+            "unite": "g"
+          },
+          {
+            "nom": "chou blanc",
+            "qte": 300,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 30,
+            "unite": "ml"
+          },
+          {
+            "nom": "vinaigre de cidre",
+            "qte": 2,
+            "unite": "cs"
+          },
+          {
+            "nom": "cumin",
+            "qte": 1.33,
+            "unite": "cc"
+          },
+          {
+            "nom": "paprika fumé",
+            "qte": 0.67,
+            "unite": "cc"
+          },
+          {
+            "nom": "menthe séchée",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "eau",
+            "qte": 480,
+            "unite": "ml"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "cc9d8fd0-67c2-4222-b2ca-85fa14ea61bb"
+    ]
+  },
+  {
+    "cas": "etape-partagee-deux-recettes-nommees-dans-le-texte",
+    "source": "2026-10-04-21h59-orchestree2/consigne-3.json#1",
+    "texte": "Sur une planche, avec un couteau, éplucher et préparer séparément : pour le dal aux épinards, 250 g d'oignon jaune en dés de 5 mm et 15 g d'ail finement haché ; pour la tortilla aux poivrons, 150 g d'oignon jaune en lamelles de 3 mm ; pour la polenta crémeuse, 10 g d'ail finement haché. Réserver dans quatre petits bols distincts.",
+    "plats": [
+      {
+        "id": "aef9d82a-d90d-42c5-9af6-dba4fa19cdfc",
+        "nom": "Dal aux épinards et riz parfumé",
+        "ingredients": [
+          {
+            "nom": "lentilles corail",
+            "qte": 420,
+            "unite": "g"
+          },
+          {
+            "nom": "riz basmati",
+            "qte": 360,
+            "unite": "g"
+          },
+          {
+            "nom": "épinards surgelés",
+            "qte": 600,
+            "unite": "g"
+          },
+          {
+            "nom": "tomates concassées en conserve",
+            "qte": 400,
+            "unite": "g"
+          },
+          {
+            "nom": "oignon jaune",
+            "qte": 250,
+            "unite": "g"
+          },
+          {
+            "nom": "ail",
+            "qte": 15,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 30,
+            "unite": "ml"
+          },
+          {
+            "nom": "cumin",
+            "qte": 2,
+            "unite": "cc"
+          },
+          {
+            "nom": "curry en poudre",
+            "qte": 2,
+            "unite": "cc"
+          },
+          {
+            "nom": "curcuma",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 1.5,
+            "unite": "cc"
+          },
+          {
+            "nom": "eau",
+            "qte": 1640,
+            "unite": "ml"
+          }
+        ]
+      },
+      {
+        "id": "e66fea6c-910d-4ba9-a1ec-092664f6e360",
+        "nom": "Polenta crémeuse aux champignons",
+        "ingredients": [
+          {
+            "nom": "polenta",
+            "qte": 240,
+            "unite": "g"
+          },
+          {
+            "nom": "champignon de Paris",
+            "qte": 500,
+            "unite": "g"
+          },
+          {
+            "nom": "haricots blancs en conserve",
+            "qte": 400,
+            "unite": "g"
+          },
+          {
+            "nom": "ricotta",
+            "qte": 200,
+            "unite": "g"
+          },
+          {
+            "nom": "ail",
+            "qte": 10,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 30,
+            "unite": "ml"
+          },
+          {
+            "nom": "thym séché",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "poivre",
+            "qte": 0.5,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "eau",
+            "qte": 960,
+            "unite": "ml"
+          }
+        ]
+      },
+      {
+        "id": "1e54d781-c9c3-4dc2-9dfd-9d3baa0e9db7",
+        "nom": "Tortilla dorée aux poivrons",
+        "ingredients": [
+          {
+            "nom": "œuf",
+            "qte": 8,
+            "unite": "piece"
+          },
+          {
+            "nom": "pomme de terre",
+            "qte": 800,
+            "unite": "g"
+          },
+          {
+            "nom": "poivron rouge",
+            "qte": 400,
+            "unite": "g"
+          },
+          {
+            "nom": "oignon jaune",
+            "qte": 150,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 30,
+            "unite": "ml"
+          },
+          {
+            "nom": "paprika fumé",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "poivre",
+            "qte": 0.25,
+            "unite": "cc"
+          },
+          {
+            "nom": "eau",
+            "qte": 100,
+            "unite": "ml"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "aef9d82a-d90d-42c5-9af6-dba4fa19cdfc",
+      "e66fea6c-910d-4ba9-a1ec-092664f6e360",
+      "1e54d781-c9c3-4dc2-9dfd-9d3baa0e9db7"
+    ]
+  },
+  {
+    "cas": "semoule-huile-sel-un-seul-saladier",
+    "source": "2026-10-04-21h59-orchestree2/consigne-3.json#9",
+    "texte": "Dans un saladier résistant à la chaleur de 3 litres, mélanger 360 g de semoule de couscous, 15 ml d'huile d'olive et 0,5 cc de sel. Verser l'eau bouillante préparée pour le couscous croquant et couvrir immédiatement avec une assiette. Laisser gonfler 5 minutes sans remuer : l'eau doit être absorbée.",
+    "plats": [
+      {
+        "id": "3e6bee25-7d48-4e47-b952-1c7976eaa12c",
+        "nom": "Couscous croquant, pois chiches et tahini",
+        "ingredients": [
+          {
+            "nom": "semoule de couscous",
+            "qte": 360,
+            "unite": "g"
+          },
+          {
+            "nom": "pois chiches en conserve",
+            "qte": 720,
+            "unite": "g"
+          },
+          {
+            "nom": "carotte",
+            "qte": 450,
+            "unite": "g"
+          },
+          {
+            "nom": "chou rouge",
+            "qte": 300,
+            "unite": "g"
+          },
+          {
+            "nom": "feta AOP",
+            "qte": 240,
+            "unite": "g"
+          },
+          {
+            "nom": "tahini",
+            "qte": 60,
+            "unite": "g"
+          },
+          {
+            "nom": "citron",
+            "qte": 2,
+            "unite": "piece"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 30,
+            "unite": "ml"
+          },
+          {
+            "nom": "menthe séchée",
+            "qte": 2,
+            "unite": "cc"
+          },
+          {
+            "nom": "cumin",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 0.75,
+            "unite": "cc"
+          },
+          {
+            "nom": "eau",
+            "qte": 530,
+            "unite": "ml"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "3e6bee25-7d48-4e47-b952-1c7976eaa12c"
+    ]
+  },
+  {
+    "cas": "enfourner-ensemble-deux-plats-une-etape",
+    "source": "2026-10-04-21h59-orchestree2/irregulier-1.json#17",
+    "texte": "Enfourner ensemble le plat de frittata épinards et feta et la plaque des aubergines au bœuf et boulgour sur deux niveaux à 200 °C, chaleur tournante, pendant 30 minutes. La frittata doit être légèrement dorée, avec un centre pris et une lame ressortant sans œuf liquide. Les aubergines doivent être dorées sur les arêtes et tendres à la pointe du couteau. Prolonger de 5 minutes la préparation qui n'est pas encore prête.",
+    "plats": [
+      {
+        "id": "1aa12562-8466-49ba-872f-07486c669069",
+        "nom": "Frittata épinards et feta",
+        "ingredients": [
+          {
+            "nom": "œuf",
+            "qte": 14,
+            "unite": "piece"
+          },
+          {
+            "nom": "pomme de terre",
+            "qte": 1225,
+            "unite": "g"
+          },
+          {
+            "nom": "épinards surgelés",
+            "qte": 962.5,
+            "unite": "g"
+          },
+          {
+            "nom": "feta AOP",
+            "qte": 262.5,
+            "unite": "g"
+          },
+          {
+            "nom": "lait demi-écrémé",
+            "qte": 175,
+            "unite": "ml"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 26.25,
+            "unite": "ml"
+          },
+          {
+            "nom": "origan",
+            "qte": 1.75,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 0.88,
+            "unite": "cc"
+          },
+          {
+            "nom": "poivre",
+            "qte": 0.44,
+            "unite": "cc"
+          },
+          {
+            "nom": "eau",
+            "qte": 2625,
+            "unite": "ml"
+          }
+        ]
+      },
+      {
+        "id": "5ffcc9c5-6b42-4c0b-8ece-d34e69279a87",
+        "nom": "Aubergines au bœuf et boulgour",
+        "ingredients": [
+          {
+            "nom": "bœuf haché 5 %",
+            "qte": 375,
+            "unite": "g"
+          },
+          {
+            "nom": "aubergine",
+            "qte": 600,
+            "unite": "g"
+          },
+          {
+            "nom": "oignon jaune",
+            "qte": 150,
+            "unite": "g"
+          },
+          {
+            "nom": "tomates concassées en conserve",
+            "qte": 450,
+            "unite": "g"
+          },
+          {
+            "nom": "boulgour",
+            "qte": 180,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 26.25,
+            "unite": "ml"
+          },
+          {
+            "nom": "cumin",
+            "qte": 0.75,
+            "unite": "cc"
+          },
+          {
+            "nom": "origan",
+            "qte": 0.75,
+            "unite": "cc"
+          },
+          {
+            "nom": "harissa",
+            "qte": 0.75,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 0.75,
+            "unite": "cc"
+          },
+          {
+            "nom": "eau",
+            "qte": 435,
+            "unite": "ml"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "1aa12562-8466-49ba-872f-07486c669069",
+      "5ffcc9c5-6b42-4c0b-8ece-d34e69279a87"
+    ]
+  },
+  {
+    "cas": "carottes-et-abricots-reserves-plus-tot",
+    "source": "2026-10-04-21h59-orchestree2/irregulier-1.json#20",
+    "texte": "Dans la sauteuse de 30 cm du poulet aux abricots et semoule, ajouter les carottes et les abricots préparés, 1.6 cc de cumin, 0.4 cc de cannelle, 0.8 cc de harissa, 0.6 cc de sel et 400 ml d'eau. Mélanger à la spatule et porter à petits bouillons à feu moyen pendant 3 minutes.",
+    "plats": [
+      {
+        "id": "a8bcbac7-d11b-4b86-a20e-2c40340566da",
+        "nom": "Poulet aux abricots et semoule",
+        "ingredients": [
+          {
+            "nom": "blanc de poulet",
+            "qte": 600,
+            "unite": "g"
+          },
+          {
+            "nom": "carotte",
+            "qte": 560,
+            "unite": "g"
+          },
+          {
+            "nom": "oignon jaune",
+            "qte": 160,
+            "unite": "g"
+          },
+          {
+            "nom": "abricot sec",
+            "qte": 80,
+            "unite": "g"
+          },
+          {
+            "nom": "semoule de couscous",
+            "qte": 240,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 24,
+            "unite": "ml"
+          },
+          {
+            "nom": "cumin",
+            "qte": 1.6,
+            "unite": "cc"
+          },
+          {
+            "nom": "cannelle",
+            "qte": 0.4,
+            "unite": "cc"
+          },
+          {
+            "nom": "harissa",
+            "qte": 0.8,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 0.8,
+            "unite": "cc"
+          },
+          {
+            "nom": "eau",
+            "qte": 680,
+            "unite": "ml"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "a8bcbac7-d11b-4b86-a20e-2c40340566da"
+    ]
+  },
+  {
+    "cas": "carottes-et-courgette-generique-couscous",
+    "source": "2026-10-04-21h59-orchestree2/solo-1.json#6",
+    "texte": "Dans le saladier micro-ondes de 2 litres contenant les carottes et la courgette du couscous fondant aux pois chiches, verser 200 g de tomates concassées, 50 ml d’eau, 5 ml d’huile d’olive, 1 cc de ras el hanout, 0,5 cc de cumin et 1 g de sel. Mélanger avec une cuillère, puis couvrir avec un couvercle micro-ondes en laissant une ouverture pour la vapeur.",
+    "plats": [
+      {
+        "id": "ab0590ad-fffe-4408-a7f4-ad63e517abcb",
+        "nom": "Couscous fondant aux pois chiches",
+        "ingredients": [
+          {
+            "nom": "semoule de couscous",
+            "qte": 160,
+            "unite": "g"
+          },
+          {
+            "nom": "pois chiches en conserve",
+            "qte": 265,
+            "unite": "g"
+          },
+          {
+            "nom": "carotte",
+            "qte": 250,
+            "unite": "g"
+          },
+          {
+            "nom": "courgette",
+            "qte": 250,
+            "unite": "g"
+          },
+          {
+            "nom": "tomates concassées en conserve",
+            "qte": 200,
+            "unite": "g"
+          },
+          {
+            "nom": "eau",
+            "qte": 250,
+            "unite": "ml"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 10,
+            "unite": "ml"
+          },
+          {
+            "nom": "ras el hanout",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "cumin",
+            "qte": 0.5,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 2,
+            "unite": "g"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "ab0590ad-fffe-4408-a7f4-ad63e517abcb"
+    ]
+  },
+  {
+    "cas": "nom-recette-contient-poulet-et-gnocchis",
+    "source": "2026-10-04-21h59-orchestree2/solo-2.json#3",
+    "texte": "Dans le plat à gratin préparé, ajouter 450 g de gnocchis crus, 200 g de coulis de tomate, 150 ml de crème liquide, 100 ml d'eau, 1 cc d'herbes de Provence, 0,5 cc de sel et 0,25 cc de poivre pour le gratin de gnocchis au poulet. Mélanger avec une grande cuillère pour enrober les morceaux et égaliser l'épaisseur. Répartir 60 g d'emmental râpé dessus. Couvrir hermétiquement de papier aluminium, sans contact avec les aliments.",
+    "plats": [
+      {
+        "id": "189acba2-7fbf-41f3-a6b7-1049458f674f",
+        "nom": "Gratin de gnocchis au poulet",
+        "ingredients": [
+          {
+            "nom": "gnocchis",
+            "qte": 450,
+            "unite": "g"
+          },
+          {
+            "nom": "blanc de poulet",
+            "qte": 360,
+            "unite": "g"
+          },
+          {
+            "nom": "courgette",
+            "qte": 600,
+            "unite": "g"
+          },
+          {
+            "nom": "coulis de tomate",
+            "qte": 200,
+            "unite": "g"
+          },
+          {
+            "nom": "crème liquide",
+            "qte": 150,
+            "unite": "ml"
+          },
+          {
+            "nom": "eau",
+            "qte": 100,
+            "unite": "ml"
+          },
+          {
+            "nom": "emmental râpé",
+            "qte": 60,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 1,
+            "unite": "cs"
+          },
+          {
+            "nom": "herbes de Provence",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 0.5,
+            "unite": "cc"
+          },
+          {
+            "nom": "poivre",
+            "qte": 0.25,
+            "unite": "cc"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "189acba2-7fbf-41f3-a6b7-1049458f674f"
+    ]
+  },
+  {
+    "cas": "gnocchis-pluriel-sorti-du-paquet",
+    "source": "2026-10-04-21h59-orchestree2/solo-3.json#6",
+    "texte": "Dans un saladier de 1 litre, mélanger à la cuillère 400 g de gnocchis directement sortis du paquet, 150 ml de crème liquide, 0,5 cc de sel, 0,25 cc de poivre et 0,25 cc de noix de muscade. Lorsque les gnocchis sont enrobés, verser le mélange en couche régulière sur le brocoli et le poulet dans le plat de 30 × 22 cm. Répartir 70 g d'emmental râpé sur toute la surface du gratin de gnocchis au poulet et brocoli.",
+    "plats": [
+      {
+        "id": "ded60ef6-3cdd-4d38-933a-f684199978e5",
+        "nom": "Gratin de gnocchis au poulet et brocoli",
+        "ingredients": [
+          {
+            "nom": "gnocchis",
+            "qte": 400,
+            "unite": "g"
+          },
+          {
+            "nom": "blanc de poulet",
+            "qte": 350,
+            "unite": "g"
+          },
+          {
+            "nom": "brocoli surgelé",
+            "qte": 600,
+            "unite": "g"
+          },
+          {
+            "nom": "crème liquide",
+            "qte": 150,
+            "unite": "ml"
+          },
+          {
+            "nom": "emmental râpé",
+            "qte": 70,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 5,
+            "unite": "ml"
+          },
+          {
+            "nom": "eau",
+            "qte": 50,
+            "unite": "ml"
+          },
+          {
+            "nom": "sel",
+            "qte": 0.5,
+            "unite": "cc"
+          },
+          {
+            "nom": "poivre",
+            "qte": 0.25,
+            "unite": "cc"
+          },
+          {
+            "nom": "noix de muscade",
+            "qte": 0.25,
+            "unite": "cc"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "ded60ef6-3cdd-4d38-933a-f684199978e5"
+    ]
+  },
+  {
+    "cas": "accent-sur-creme-fraiche-et-cc-cs",
+    "source": "2026-10-04-21h59-orchestree2/consigne-3.json#26",
+    "texte": "Hors du feu, incorporer 200 g de ricotta à la polenta dans la casserole de 3 litres. Mélanger 1 minute avec une cuillère en bois jusqu'à homogénéité. Verser dans un plat peu profond de 25 × 30 cm, puis répartir dessus toute la garniture de champignons et haricots blancs.",
+    "plats": [
+      {
+        "id": "e66fea6c-910d-4ba9-a1ec-092664f6e360",
+        "nom": "Polenta crémeuse aux champignons",
+        "ingredients": [
+          {
+            "nom": "polenta",
+            "qte": 240,
+            "unite": "g"
+          },
+          {
+            "nom": "champignon de Paris",
+            "qte": 500,
+            "unite": "g"
+          },
+          {
+            "nom": "haricots blancs en conserve",
+            "qte": 400,
+            "unite": "g"
+          },
+          {
+            "nom": "ricotta",
+            "qte": 200,
+            "unite": "g"
+          },
+          {
+            "nom": "ail",
+            "qte": 10,
+            "unite": "g"
+          },
+          {
+            "nom": "huile d'olive",
+            "qte": 30,
+            "unite": "ml"
+          },
+          {
+            "nom": "thym séché",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "poivre",
+            "qte": 0.5,
+            "unite": "cc"
+          },
+          {
+            "nom": "sel",
+            "qte": 1,
+            "unite": "cc"
+          },
+          {
+            "nom": "eau",
+            "qte": 960,
+            "unite": "ml"
+          }
+        ]
+      }
+    ],
+    "pour": [
+      "e66fea6c-910d-4ba9-a1ec-092664f6e360"
+    ]
+  }
+]

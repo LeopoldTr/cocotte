@@ -1,0 +1,65 @@
+{
+  "groupes": {
+    "proteine": {
+      "min": 0.7,
+      "max": 1.6,
+      "ref": {
+        "viande": 130,
+        "viande_os": 200,
+        "poisson": 130,
+        "oeuf": 110,
+        "legumineuse_seche": 70,
+        "legumineuse_cuite": 180,
+        "tofu": 150,
+        "fromage": 100
+      }
+    },
+    "feculent": {
+      "min": 0.6,
+      "max": 1.6,
+      "ref": {
+        "feculent_sec": 80,
+        "feculent_frais": 200,
+        "pdt": 250,
+        "pain": 80
+      }
+    },
+    "legume": {
+      "min": 0.6,
+      "max": 2.5,
+      "ref": {
+        "legume": 200
+      }
+    }
+  },
+  "autres": [
+    "fruit",
+    "laitier",
+    "herbe",
+    "epice",
+    "condiment",
+    "epicerie",
+    "matiere_grasse"
+  ],
+  "co2": {
+    "faible": 0.9,
+    "eleve": 2
+  },
+  "nutrition": {
+    "kcal_min": 450,
+    "kcal_max": 850,
+    "proteines_min": 20,
+    "lipides_max": 30,
+    "ags_max": 10,
+    "sel_max": 2.5,
+    "fibres_min": 6
+  },
+  "libres": [
+    "sel",
+    "poivre",
+    "eau"
+  ],
+  "gratuits": [
+    "eau"
+  ]
+}

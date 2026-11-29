@@ -1,0 +1,17 @@
+# Supprime le foyer depuis Foyer (exigence du Play Store) et finit sur l'accueil : toujours le dernier flow, il efface tout.
+# Part de Semaine, où finit cuisine.yaml.
+appId: dev.tripot.batch_cooking
+---
+- tapOn: { id: "onglet-foyer" }
+# sous la carte de l'objectif du mois, le compte est en bas de la page
+# la ligne existe déjà sous la barre flottante : scrollUntilVisible ne bougerait pas, on fait défiler pour de bon
+- scroll
+- tapOn: { id: "foyer-compte" }
+- tapOn: { id: "supprimer-foyer" }
+# le titre et le texte du dialogue forment un seul nœud accessible : on ne teste que le début
+- assertVisible: "Supprimer « .*"
+- tapOn: { id: "confirmer" }
+- assertVisible: "Créer notre foyer"
+# le jeton du téléphone ne vaut plus rien : relancer l'app ramène sur l'accueil
+- launchApp
+- assertVisible: "Créer notre foyer"

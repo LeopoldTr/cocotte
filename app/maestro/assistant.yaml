@@ -1,0 +1,15 @@
+# Connecter son assistant depuis Foyer : l'adresse du MCP de l'API locale et un code à usage unique ; finit sur Foyer, d'où part renommer-foyer.
+appId: dev.tripot.batch_cooking
+---
+- tapOn: { id: "onglet-foyer" }
+# la ligne existe déjà sous la barre flottante : on fait défiler pour de bon
+- scroll
+- tapOn: { id: "foyer-assistant" }
+- assertVisible: "(?s).*1\\. Ajoute un connecteur avec cette adresse.*"
+- assertVisible: "http://.*/mcp"
+- tapOn: { id: "assistant-code" }
+# le code du serveur, épelé pour le lecteur d'écran : « Code G 2 4 P - K Y E W »
+- assertVisible: "Code( [2-9A-HJKMNP-Z]){4} -( [2-9A-HJKMNP-Z]){4}"
+- assertVisible: "Nouveau code"
+- back
+- assertVisible: "(?s).*Connecter ton assistant.*"

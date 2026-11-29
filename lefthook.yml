@@ -1,0 +1,34 @@
+# Le hook rejoue exactement la CI (test.yml, app.yml) : vert en local = vert en CI.
+# La protection de branche n'est pas disponible (repo privé, plan gratuit) : pre-push est le verrou.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: oxlint
+      glob: "*.ts"
+      run: npx oxlint --quiet {staged_files}
+    - name: typecheck
+      glob: "*.ts"
+      run: npm run -s typecheck
+    - name: fallow
+      glob: "*.ts"
+      # fallow crée un worktree temporaire : les variables GIT_* du hook le casseraient
+      run: env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE npm run -s fallow
+    - name: gardes
+      run: npm run -s gardes
+
+commit-msg:
+  jobs:
+    - name: style
+      run: node scripts/commit-msg.ts {1}
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: node
+      run: npm run -s verifier
+    - name: image
+      run: docker build -q . > /dev/null
+    - name: flutter
+      run: |
+        git diff --quiet origin/main...HEAD -- app/ .github/workflows/app.yml scripts/flutter-gate.sh lefthook.yml && exit 0
+        sh scripts/flutter-gate.sh

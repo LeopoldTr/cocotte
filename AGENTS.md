@@ -1,0 +1,61 @@
+# AGENTS.md
+
+This file provides guidance to Codex (claude.ai/code) when working with code in this repository.
+
+Household batch-cooking planner: a TypeScript API (`server/`) on top of a menu-checking core (`bc.ts`), and a Flutter Android client (`app/`). Domain vocabulary, identifiers, API routes, error messages and comments are in French — keep it that way.
+
+## Commands
+
+Node 24 runs `.ts` files directly (type stripping) — there is no build step. `tsconfig.json` enforces `erasableSyntaxOnly`: no enums, namespaces or parameter properties, and relative imports keep their `.ts` extension.
+
+```sh
+npm test                                  # node --test (every *.test.ts, next to its module)
+node --test server/foyers.test.ts         # one file
+node --test --test-name-pattern="invite" server/foyers.test.ts   # one test
+npm run typecheck                         # tsc --noEmit
+npm run verifier                          # the whole Node gate, identical to CI and the pre-push hook
+sh scripts/flutter-gate.sh                # the Flutter gate (analyze + tests), in the warm container if one is mounted on this worktree
+
+node bc.ts check [YYYY-Www]               # validate menus/<week>.json, print report, write `estime` back
+node bc.ts catalogue [terme]              # list catalog entries with CIQUAL mapping
+node bc.ts ciqual <terme>                 # search the CIQUAL table
+```
+
+API tests run on in-memory PGlite; `server/postgres.test.ts` only runs when `TEST_DATABASE_URL` is set (CI provides a Postgres 17 service).
+
+Server entry: `DATABASE_URL=... node server/main.ts`. The server makes no LLM call and reads no API key: recipes come from the shared catalogue, the household's editor, or the user's own assistant through the MCP (`POST /mcp`, OAuth with a one-time code from the app; the phone token works too). An unknown ingredient is always rejected.
+
+### Flutter (`app/`)
+
+Native Flutter/Dart may be unavailable on a managed machine — run it in Docker (`ghcr.io/cirruslabs/flutter`, repo mounted at `/work`, workdir `/work/app`), `--platform linux/amd64` for `flutter build apk`. The app needs Flutter ≥ 3.47 (`material_ui`); the cirruslabs `stable` tag may lag, in which case build an image that runs `git checkout <version>` in its SDK.
+
+For any UI work, use the `designing-mobile-ui` project skill. CI (`.github/workflows/app.yml`) always runs `scripts/flutter-gate.sh` on PRs, and also builds the debug bundle when the diff touches `app/android/`, `app/pubspec.yaml|lock`, the workflow itself, `scripts/flutter-gate.sh` or `scripts/flutter.Dockerfile`; merging to `main` builds no APK. A release builds, signs and publishes it: `gh workflow run App --ref main`.
+
+- `flutter test test/shots_test.dart --update-goldens` regenerates working screenshots in `test/shots/` from JSON fixtures in `test/shots_fixtures/` (not committed; diffs land in `test/failures/`).
+- The API base URL defaults to prod; override with `--dart-define=API=http://...`.
+
+### End-to-end checks on the emulator: the `verifier-app` skill
+
+Every end-to-end check goes through the `verifier-app` project skill (`scripts/verif/`: doctor, launch, drive, evidence, cleanup). It runs a throwaway API and Postgres, a throwaway AVD restored from its clean snapshot and a debug APK, and replays the Maestro flows of `app/maestro/` for free (ideas are added through the MCP with fixed recipes, `scripts/verif/recettes-factices.ts`). Never drive the emulator by hand with `adb input`, uiautomator dumps and screenshots read one by one, never against production data or the emulator logged into the real household, never on port 3100 (watch-orca). Any UI change ships with its flow updated.
+
+### Gates
+
+lefthook (installed by `npm install`) runs oxlint, tsc, the fallow ratchet and `scripts/gardes.ts` on commit, the commit-message style on commit-msg, and the full CI gate on push. Branch protection isn't available on this plan: the pre-push hook is the lock — never `--no-verify`. GitHub auto-merge needs branch protection, so it is off: once a PR's CI is green, merge it with `gh pr merge --merge`; never push to `main` directly. A recurring mistake becomes an entry in `scripts/gardes.ts` (regex ban or pinned line, with what to do and why). No file may exceed 400 lines (oxlint `max-lines`, `scripts/gardes.ts` for Dart): split before adding. Complexity debt is the committed `.fallow/health-baseline.json`; regenerate it only in a behavior-preserving move, where its diff shows the same functions at new paths.
+
+## Architecture
+
+**`bc/` — pure domain core**, one module per concern (`types`, `catalogue`, `check`, `session`, `planning`, `nutrition`, `courses`, `regimes`…), each with its test next to it; `bc.ts` is only the CLI. Types (`Catalog`/`Item`, `Menu`, `Plat`, `Prep`, `Step`, `Foyer`) and the `check(menu, data)` function that computes shopping list, cost, nutrition (via CIQUAL codes), fridge/freezer planning and session duration, returning errors/warnings. The CLI works over the legacy file workflow (`menus/*.json` + `data/foyer.json`). The server reuses `check`, `menuErrors`, `dishCost`, `dishNutrition`, `lookup`, `toUnit` — domain rules belong in `bc/`, not in `server/`.
+
+**Reference data (`data/`).** `ingredients.json` is the verified catalog (price, unit, shelf, CIQUAL code, aliases, icon), `reference.json` the allowed categories/shelves, `ciqual.json` a nutrition table generated by `scripts/ciqual.ts`. At startup the server merges DB-learned ingredients and aliases (`ingredients`, `ingredient_alias` tables) into the in-memory catalog.
+
+**`server/` — Hono API.**
+- `app.ts`: `createApp({ db, data, icons?, releases? })` registers one route file per feature (`foyers`, `oauth`, `mcp`, `recettes`, `catalogue`, `semaines`, `plan`, `courses`, `statiques`) in order; dependencies are injected so tests (`server/fixtures.ts`, PGlite) pass no network. Bodies are validated with zod at the boundary (`parse()`), errors are thrown as `HttpError` and serialized as `{ erreurs: string[] }`. Auth: `POST /foyers` / `POST /foyers/rejoindre` return a device `jeton` (stored sha256-hashed); everything registered after the `/moi` guard needs `Authorization: Bearer <jeton>`.
+- Weekly flow: `GET /semaines/:semaine` creates the week on first read → ideas arrive as unchosen propositions, from the catalogue (`POST .../proposer|completer`, `GET .../remplacer/:id`) or from the user's assistant (MCP `brief_semaine` → `verifier_recettes` → `ajouter_recettes`, first batch preselected within budget) → `PUT .../recettes/:id { portions }` chooses a recipe (0 unchooses) and returns the week with a live `apercu` (cost, duration, items, blocking errors; `check` only, no LLM) → `POST .../plan` deterministically serves the chosen portions from Monday lunch onwards (one per member per meal, least-keeping dishes first), stores the `Menu` as jsonb and returns at once while the LLM orchestrates the session in the background (`session_statut` en_cours → prete | echec; only the latest plan's `session_jeton` may store its session) → `PATCH .../session/:n` ticks cooking steps. The weekly portion target and budget are household settings (`portions_semaine`, `budget_max`).
+- `db.ts`: minimal `Db` interface (`query`, `exec`) over postgres.js; `migrate()` applies `server/migrations/NNN_*.sql` in order, each file in one implicit transaction. Add a new numbered file; never edit an applied one.
+- `envies.ts`: the envies vocabulary (`data/envies.json`), the stored scores (`envies` table: 1 for the envies an assistant tagged a recipe with through `ajouter_recettes`, 0 for the others) and their per-household ranks; `consignes.ts` and `redaction.ts`: the writing instructions and household brief given to the assistant, and the checks run on its recipes. Icons and illustrations are only served (`statiques.ts`), never generated.
+
+**`app/lib/` — Flutter client, one folder per feature** (`semaine`, `courses`, `cuisine`, `recettes`, `foyer`, `onboarding`) plus `core/`: `api.dart` is a thin HTTP wrapper (throws `ApiError` with the server's `erreurs`), `state.dart` holds a single `AppState` `ChangeNotifier` exposed through `AppScope`, `ui.dart`/`weeks.dart` the shared helpers (`snack`, `euros`, `decimal`, `nombreDe`…), `home.dart` the tab shell. Tests mirror features in `app/test/`, shared fakes in `app/test/fixtures/`. The token lives in `flutter_secure_storage`. The app checks `/app/version` against its `BUILD` dart-define to offer APK updates.
+
+## Deployment
+
+Push to `main` → `.github/workflows/deploy.yml` runs `npm run verifier`, pushes the image to GHCR, then the self-hosted runner on homeServer1 pulls it and recreates the `batch-cooking` container behind Traefik at https://batch.tripot.dev (shared Postgres, `.env` in `/opt/batch-cooking`). PRs run the same gate plus an image build (`test.yml`). The Android emulator and any client pointing at the default API use **production data**.

@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": ["app/**", "node_modules/**"],
+  "rules": {
+    "max-lines": ["error", { "max": 400, "skipBlankLines": false, "skipComments": false }],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.ts"],
+      "rules": { "typescript/no-explicit-any": "off", "typescript/no-non-null-assertion": "off" }
+    },
+    {
+      "files": ["bc/schema.ts", "bc/session.ts", "server/db.ts", "server/fixtures.ts", "server/plan.ts", "server/recettes.ts"],
+      "rules": { "typescript/no-explicit-any": "off", "typescript/no-non-null-assertion": "off" }
+    }
+  ]
+}

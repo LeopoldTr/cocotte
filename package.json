@@ -1,0 +1,29 @@
+{
+  "name": "batch-cooking",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --quiet",
+    "gardes": "node scripts/gardes.ts",
+    "fallow": "fallow audit --base origin/main --fail-on-issues --health-baseline .fallow/health-baseline.json --baseline-mode identity",
+    "verifier": "npm run -s lint && npm run -s typecheck && npm run -s gardes && npm run -s fallow && npm test",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@types/node": "^24.19.0",
+    "fallow": "^3.33.1",
+    "lefthook": "^2.2.1",
+    "oxlint": "^1.87.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "hono": "^4.13.9",
+    "postgres": "^3.4.9",
+    "zod": "^4.6.5"
+  }
+}

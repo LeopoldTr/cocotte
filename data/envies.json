@@ -1,0 +1,16 @@
+{
+  "note": "A home-cooked dish from a French household that cooks ahead on the weekend and reheats portions during the week. Judge the finished dish as a whole, as an ordinary French home cook would, not single ingredients.",
+  "tags": [
+    ["reconfortant", "Réconfortant", "Is this comfort food: warm, filling and soothing, the kind of dish people crave on a cold evening or after a tiring day?"],
+    ["frais_leger", "Frais et léger", "Is this dish fresh and light, leaving you feeling light rather than full?", {"true": "Mostly vegetables, raw or barely cooked elements, herbs or acidity, little fat; you leave the table light.", "false": "Rich, creamy, cheesy, fried, starchy or heavy; a filling dish."}],
+    ["gourmand", "Gourmand", "Is this an indulgent dish people eat mainly for pleasure rather than for health?", {"true": "Rich and generous: melted cheese, cream, butter, rich sauce, frying, slow-cooked meat in sauce, or a treat-like dish.", "false": "Mainly wholesome or lean: the pleasure comes from freshness or balance rather than richness."}],
+    ["depaysant", "Voyage", "Would this dish feel like a trip to a French household: clearly rooted in a foreign cuisine with flavours uncommon in everyday French cooking?", {"true": "The flavours clearly evoke a cuisine from elsewhere.", "false": "Familiar in everyday French cooking, even if it originally came from abroad."}],
+    ["classique", "Classique familial", "Is this a well-known classic of French family cooking that most people in France would recognise by name?"],
+    ["enfants", "Les enfants aiment", "Would most young children happily eat this dish?", {"true": "Familiar, mild flavours and textures children usually like; easy to eat.", "false": "Strong, bitter, sour, very spicy or unusual flavours, or many vegetables children often refuse, are prominent."}],
+    ["parfume", "Épicé et parfumé", "Is this dish strongly flavoured with spices, aromatics or fresh herbs, whether or not it is hot?"],
+    ["croustillant", "Croustillant", "Does the dish, as served, include a clearly crispy or crunchy element?", {"true": "Something crisp or crunchy is part of the dish when eaten: a browned crust, a gratin top, toasted nuts or seeds, crisp raw vegetables.", "false": "Soft, saucy, stewed or smooth throughout."}],
+    ["festif", "Pour recevoir", "Would a home cook proudly serve this to guests for a weekend meal, rather than keep it for an ordinary weekday?", {"true": "It feels special: a celebrated dish, a long or careful preparation, noble ingredients or an impressive presentation.", "false": "A simple everyday dish: a quick weeknight meal, a basic gratin, pasta or one-pot dish you would not choose to impress guests."}],
+    ["estival", "Envie d'été", "Is this what people crave in hot weather: eaten cold or lukewarm, or built around summer produce?", {"true": "Cold or room-temperature dish, salad, or light summer vegetables.", "false": "A hot, hearty dish better suited to cold weather."}],
+    ["boite", "En boîte au bureau", "Is this dish easy to carry in a lunchbox and eat at work, reheated in a microwave or cold?", {"true": "Travels well in a closed box, reheats well, and is eaten with a fork without fuss.", "false": "Fragile, needs last-minute assembly or crisping, very runny, or awkward to eat at a desk."}]
+  ]
+}

@@ -1,0 +1,108 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy
+
+env:
+  IMAGE: ghcr.io/leopoldtr/batch-cooking
+
+jobs:
+  build:
+    runs-on: [self-hosted, homeserver1]
+    permissions:
+      contents: read
+      packages: write
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: pw
+        # port hôte aléatoire : deux jobs du même runner-hôte ne se marchent pas dessus ; données en RAM, rien ne reste sur le disque
+        ports: ["5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 15 --tmpfs /var/lib/postgresql/data
+    steps:
+      # un run annulé tue le conteneur Flutter avant son chown : on rend au runner ce qu'il a laissé en root, sinon le checkout échoue
+      - name: Rendre le dossier au runner
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/w" alpine:3 chown -R "$(id -u):$(id -g)" /w
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Test
+        run: npm ci && npm run verifier
+        env:
+          TEST_DATABASE_URL: postgres://postgres:pw@localhost:${{ job.services.postgres.ports['5432'] }}/postgres
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          builder: limited
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+
+  deploy:
+    needs: build
+    runs-on: [self-hosted, homeserver1]
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Deploy on homeServer1
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          mkdir -p /opt/batch-cooking/icones /opt/batch-cooking/releases
+          cat > /opt/batch-cooking/docker-compose.yml << COMPOSE
+          services:
+            app:
+              image: $IMAGE:latest
+              container_name: batch-cooking
+              restart: unless-stopped
+              init: true
+              env_file: .env
+              pull_policy: always
+              environment:
+                ICONS_DIR: /app/icones
+                RELEASES_DIR: /app/releases
+              volumes:
+                - ./icones:/app/icones
+                - ./releases:/app/releases:ro
+              labels:
+                - traefik.enable=true
+                - traefik.http.routers.batch-cooking.rule=Host(\`batch.tripot.dev\`)
+                - traefik.http.routers.batch-cooking.tls.certresolver=le
+                - traefik.http.services.batch-cooking.loadbalancer.server.port=3000
+                - traefik.http.middlewares.batch-rl.ratelimit.average=60
+                - traefik.http.middlewares.batch-rl.ratelimit.period=1m
+                - traefik.http.middlewares.batch-rl.ratelimit.burst=120
+                - traefik.http.routers.batch-cooking.middlewares=batch-rl
+              networks:
+                - web
+          networks:
+            web:
+              external: true
+          COMPOSE
+          cd /opt/batch-cooking
+          docker compose pull
+          docker compose up -d --force-recreate --wait --wait-timeout 60
+          docker image prune -f
+          docker logout ghcr.io

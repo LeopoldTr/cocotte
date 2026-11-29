@@ -1,0 +1,35 @@
+# Après depense.yaml (semaine semée par scripts/verif/semaine-prete.ts, validée, session pas finie) : la suivante se prépare dès maintenant.
+# Finit sur l'onglet Courses de la semaine active, comme depense.yaml.
+appId: dev.tripot.batch_cooking
+---
+- tapOn: { id: "onglet-semaine" }
+- tapOn: { id: "semaine-suivante" }
+# aujourd'hui appartient à l'active : sa carte et ses rappels de congélateur restent sur elle
+- assertNotVisible: "(?s).*Aujourd'hui · .*"
+- assertNotVisible: "(?s).*À sortir du congélateur.*"
+# Recettes remplit la semaine affichée sur Semaine : ici la suivante
+- tapOn: { id: "onglet-recettes" }
+- scrollUntilVisible:
+    element: { id: "bibliotheque-.*" }
+- tapOn: { id: "bibliotheque-.*", index: 0 }
+- assertVisible: "Dans ma semaine : .*"
+- back
+- tapOn: { id: "onglet-semaine" }
+- scrollUntilVisible:
+    element: { id: "valider" }
+- tapOn: { id: "valider" }
+- assertVisible: "Avant de valider"
+- tapOn: { id: "valider-semaine" }
+# la session en cours n'est pas finie : la suivante reste affichée, validée, et l'active ne bouge pas
+- scrollUntilVisible:
+    element: { id: "modifier-selection" }
+# les deux listes de courses, pour faire celles de la suivante en avance
+- tapOn: { id: "onglet-courses" }
+- tapOn: { id: "courses-semaine-suivante" }
+- assertVisible: { id: "courses-semaine-suivante", selected: true }
+- tapOn: { id: "courses-semaine-active" }
+- assertVisible: { id: "courses-semaine-active", selected: true }
+- tapOn: { id: "onglet-semaine" }
+- tapOn: { id: "semaine-precedente" }
+- assertVisible: { id: "jour-.*", selected: true } # l'active est déjà commencée : son bandeau des jours
+- tapOn: { id: "onglet-courses" }

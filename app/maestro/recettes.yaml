@@ -1,0 +1,62 @@
+# Après rejoindre.yaml (foyer de scripts/verif/semaine-prete.ts, recettes factices et catalogue semé) : la feuille de filtres réduit la liste,
+# la puce active la rétablit ; la description sous le titre de la fiche, son ❤ et le filtre « Aimées » ; Découvrir.
+# Finit sur l'onglet Courses, comme rejoindre.yaml.
+appId: dev.tripot.batch_cooking
+---
+- tapOn: { id: "onglet-recettes" }
+- assertVisible: { id: "bibliotheque-dinde-au-riz-et-aux-carottes" }
+- tapOn: { id: "filtres" }
+- assertVisible: "Prix max par portion"
+- tapOn: { id: "filtres-regime-vegetarien" }
+- assertVisible: { id: "filtres-voir" }
+- tapOn: { id: "filtres-voir" }
+# la dinde sort de la liste, le dahl reste, le filtre actif se voit sous la recherche
+- assertNotVisible: { id: "bibliotheque-dinde-au-riz-et-aux-carottes" }
+- assertVisible: { id: "bibliotheque-dahl-de-lentilles-corail" }
+- assertVisible: { id: "filtre-actif-regime-vegetarien" }
+- tapOn: { id: "filtre-actif-regime-vegetarien" }
+- assertNotVisible: { id: "filtre-actif-regime-vegetarien" }
+- assertVisible: { id: "bibliotheque-dinde-au-riz-et-aux-carottes" }
+# le ❤ de la fiche, hors de toute semaine : « Seulement les aimées » la retrouve
+- scrollUntilVisible:
+    element: { id: "bibliotheque-dahl-de-lentilles-corail" }
+- tapOn: { id: "bibliotheque-dahl-de-lentilles-corail" }
+# la description, à part du nom, sous le titre de la fiche
+- assertVisible: "Au lait de coco et aux épinards"
+# les doses des étapes suivent les portions : 2 portions d'une recette écrite pour 4, « 5 g de sel » devient 2,5 g
+- repeat:
+    times: 10
+    commands:
+      - tapOn: { id: "portions-moins", optional: true }
+- tapOn: { id: "portions-plus" }
+- tapOn: { id: "fiche-etapes" }
+- assertVisible: "Doses ajustées pour 2 portions \\(recette écrite pour 4\\)."
+- assertVisible: "(?s).*Saler avec 2,5 g de sel.*"
+- tapOn: { id: "favori" }
+- assertVisible: "Retirer des favoris"
+- back
+- tapOn: { id: "filtres" }
+- scrollUntilVisible:
+    element: { id: "filtres-aimees" }
+- tapOn: { id: "filtres-aimees" }
+- tapOn: { id: "filtres-voir" }
+- assertVisible: { id: "bibliotheque-dahl-de-lentilles-corail" }
+- assertVisible: { id: "filtre-actif-aimees" }
+- tapOn: { id: "filtre-actif-aimees" }
+# Découvrir : le catalogue en cartes, trois réponses ; la semaine semée est validée, donc pas de « Cette semaine »
+- tapOn: { id: "decouvrir" }
+- assertVisible: "1 sur .*"
+# la carte montre la description du plat sous son nom (celles des recettes factices)
+- assertVisible: "(?s).*(Carottes fondantes|Au lait de coco|Poivrons rouges|Mijoté au cumin|Légumes d'été|Carottes et oignons|Épinards frais).*"
+- assertNotVisible: { id: "decouvrir-semaine" }
+- tapOn: { id: "decouvrir-aime" }
+- assertVisible: "2 sur .*"
+# la dernière réponse s'annule : la carte revient sur la pile
+- tapOn: { id: "decouvrir-annuler" }
+- assertVisible: "1 sur .*"
+- tapOn: { id: "decouvrir-aime" }
+- tapOn: { id: "decouvrir-passer" }
+# en partant, le J'aime comble la semaine à préparer : la suivante, la semée étant validée
+- back
+- assertVisible: "(?s).*(Ajoutées? à ta semaine|Ta semaine est déjà complète).*"
+- tapOn: { id: "onglet-courses" }

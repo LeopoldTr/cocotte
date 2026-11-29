@@ -1,0 +1,148 @@
+# À enchaîner après creer-foyer.yaml, contre l'API de scripts/verif (catalogue semé) :
+# une fois validée, la semaine se lit en calendrier : un bandeau des 7 jours, le jour choisi dessous.
+appId: dev.tripot.batch_cooking
+---
+# la semaine vide s'ouvre sur une semaine proposée (favoris puis catalogue, sans LLM) : chaque plat choisi se remplace
+- extendedWaitUntil:
+    visible: { id: "remplacer-.*" }
+    timeout: 30000
+# une envie d'un toucher recompose la semaine (sans LLM) ; l'API de vérification n'a pas de Jev : l'ordre reste celui des goûts
+- scrollUntilVisible:
+    element: { id: "envie-.*" }
+- tapOn: { id: "envie-.*", index: 0 }
+- assertVisible: "Semaine proposée : .*"
+# les idées de l'assistant : le bouton ouvre la page qui le connecte
+- scrollUntilVisible:
+    element: { id: "idees-assistant" }
+- tapOn: { id: "idees-assistant" }
+- assertVisible: "Connecter ton assistant"
+- back
+- scrollUntilVisible:
+    element: { id: "remplacer-.*" }
+    direction: UP
+- tapOn: { id: "remplacer-.*", index: 0 }
+- assertVisible: "Remplacer .*"
+# « Plus léger » retrie les alternatives
+- tapOn: { id: "direction-frais_leger" }
+- extendedWaitUntil:
+    visible: { id: "alternative-.*" }
+    timeout: 15000
+- tapOn: { id: "alternative-.*", index: 0 }
+- assertVisible: ".* remplacée par .*"
+# une recette aux arachides choisie pour Lina (creer-foyer.yaml) : l'aperçu dit pourquoi, sans [catégorie], et « Valider » reste grisé tant qu'elle y est
+- tapOn: { id: "onglet-recettes" }
+- scrollUntilVisible:
+    element: { id: "bibliotheque-nouilles-saut.*" }
+- tapOn: { id: "bibliotheque-nouilles-saut.*" }
+- tapOn: { id: "selection-ajouter" }
+- back
+- tapOn: { id: "onglet-semaine" }
+- scrollUntilVisible:
+    element: "(?s).*arachides : cacahuète \\(Nouilles sautées aux cacahuètes\\) — Lina.*"
+- assertNotVisible: "(?s).*\\[allergene\\].*"
+- tapOn: { id: "valider" }
+- assertNotVisible: "Avant de valider"
+- tapOn: { id: "onglet-recettes" }
+- scrollUntilVisible:
+    element: { id: "bibliotheque-nouilles-saut.*" }
+- tapOn: { id: "bibliotheque-nouilles-saut.*" }
+- tapOn: { id: "selection-retirer" }
+- back
+- tapOn: { id: "onglet-semaine" }
+- assertNotVisible: "(?s).*arachides : .* — Lina.*"
+# l'onglet Recettes : accessible hors de la feuille de choix, l'ajout marche tant que la semaine n'est pas validée
+- tapOn: { id: "onglet-recettes" }
+- scrollUntilVisible:
+    element: { id: "bibliotheque-.*" }
+- tapOn: { id: "bibliotheque-.*", index: 0 }
+- assertVisible: "Dans ma semaine : .*"
+- back
+- tapOn: { id: "onglet-semaine" }
+- scrollUntilVisible:
+    element: { id: "valider" }
+- tapOn: { id: "valider" }
+# « Valider » ouvre d'abord la feuille « Avant de valider »
+- assertVisible: "Avant de valider"
+- tapOn: { id: "valider-semaine" }
+# on reste sur Semaine ; le SnackBar propose « Voir » pour les courses
+- tapOn: "Voir" # texte : action de SnackBar, SnackBarAction ne prend pas d'identifiant
+- assertVisible: ".* à acheter · .*" # le décompte de la liste : l'onglet Courses n'a plus de titre en haut
+- tapOn: { id: "onglet-semaine" }
+# les prénoms et les portions de chaque créneau ; session le samedi (creer-foyer.yaml) : le plan va du dimanche au samedi et,
+# tout neuf, il n'a pas commencé : le calendrier s'ouvre sur son jour 1, sans carte « Aujourd'hui · … » en doublon
+- assertVisible: { id: "jour-dimanche", selected: true }
+- assertVisible: "Dimanche.*"
+- assertNotVisible: "Aujourd'hui · .*"
+# le plan d'une session du samedi commence le dimanche, jour off de ce foyer : les repas sont en semaine
+- tapOn: { id: "jour-lundi" }
+- scrollUntilVisible:
+    element: { id: "repas-.*" }
+- assertNotVisible: ".*\\d\\.\\d portions.*"
+# un plat s'ouvre sur sa fiche, avec ses onglets Ingrédients / Étapes / Nutrition
+- tapOn: { id: "repas-.*", index: 0 }
+- assertVisible: "Modifier"
+# le mémo du foyer vit dans l'en-tête (visible sous tout onglet), écrit puis retrouvé après fermeture/réouverture de la fiche
+- scrollUntilVisible:
+    element: { id: "memo-ajouter" }
+- tapOn: { id: "memo-ajouter" }
+- inputText: "Moins de sel (test Maestro)"
+- tapOn: { id: "memo-enregistrer" }
+- scrollUntilVisible:
+    element: { id: "memo" }
+- assertVisible: "(?s).*Moins de sel \\(test Maestro\\).*"
+- back
+- tapOn: { id: "repas-.*", index: 0 }
+- scrollUntilVisible:
+    element: { id: "memo" }
+- assertVisible: "(?s).*Moins de sel \\(test Maestro\\).*"
+- tapOn: { id: "fiche-nutrition" }
+# chaque recette du catalogue factice dépasse un repère : l'alerte se lit sans le préfixe [nutrition]
+- scrollUntilVisible:
+    element: "(?s).*(\\((min|max) [\\d,]+\\)|\\(\\d+-\\d+\\)) par portion.*"
+- assertNotVisible: "(?s).*\\[nutrition\\].*"
+- scrollUntilVisible:
+    element: "(?s).*Repères par jour.*"
+- back
+# ⋮ d'un repas : sa fiche, ou l'échanger avec un autre ; un échange refusé dit pourquoi, un échange fait s'annule
+- tapOn: { id: "options-.*", index: 0 }
+- tapOn: { id: "echanger-repas" }
+- assertVisible: "Échanger .* avec…"
+- tapOn: { id: "echange-.*", index: 0 }
+- assertNotVisible: "Échanger .* avec…"
+- tapOn:
+    text: "Annuler" # texte : action de SnackBar, SnackBarAction ne prend pas d'identifiant
+    optional: true
+# rien n'est encore coché en cuisine : un plat se remplace dans le plan validé, sans revalider ; le retirer dit la conséquence avant
+- tapOn: { id: "options-.*", index: 0 }
+- tapOn: { id: "remplacer-plat" }
+- assertVisible: "Remplacer .*"
+- extendedWaitUntil:
+    visible: { id: "alternative-.*" }
+    timeout: 15000
+- tapOn: { id: "alternative-.*", index: 0 }
+- assertVisible: ".* remplacée par .*"
+- tapOn: { id: "options-.*", index: 0 }
+- tapOn: { id: "retirer-plat" }
+- assertVisible: "Retirer .* \\?"
+# on garde le plat pour la suite du parcours (le retrait par l'API est couvert par les tests)
+- tapOn: { id: "garder-plat" }
+# un toucher dans le bandeau choisit le jour ; un glissé sur le jour passe au suivant (samedi, le dernier du plan)
+- tapOn: { id: "jour-vendredi" }
+- assertVisible: { id: "jour-vendredi", selected: true }
+- swipe:
+    start: 85%, 45%
+    end: 15%, 45%
+- assertVisible: { id: "jour-samedi", selected: true }
+- scrollUntilVisible:
+    element: { id: "modifier-selection" }
+- tapOn: { id: "modifier-selection" }
+- assertVisible: { id: "valider" }
+# ‹ › : la semaine précédente se lit seule (pas de sélection) ; « Revenir » ramène à la semaine en cours
+- tapOn: { id: "semaine-precedente" }
+- assertVisible: { id: "revenir-semaine" }
+- assertNotVisible: { id: "modifier-selection" }
+- tapOn: { id: "semaine-suivante" }
+- assertVisible: { id: "valider" }
+- tapOn: { id: "semaine-precedente" }
+- tapOn: { id: "revenir-semaine" }
+- assertVisible: { id: "valider" }

@@ -1,0 +1,286 @@
+import 'dart:async';
+
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+import '../core/api.dart';
+import '../core/state.dart';
+import '../core/ui.dart';
+import '../l10n/l10n.dart';
+import 'attente.dart';
+import 'bande_recettes.dart';
+import 'etape.dart';
+import 'feuilles.dart';
+import 'fin_session.dart';
+import 'gestes.dart';
+import 'minuteurs.dart';
+import 'recette_cuisine.dart';
+import 'session.dart';
+
+// La session, plein écran depuis Semaine : écran allumé, pas de barre d'onglets sous les doigts mouillés.
+Future<void> ouvrirCuisine(BuildContext context) {
+  final s = AppScope.of(context);
+  return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AppScope(state: s, child: const CuisinePage())));
+}
+
+// Une recette à la fois, choisie dans la bande sous l'en-tête ; n'importe qui coche n'importe quelle étape, dans n'importe quel ordre.
+class CuisinePage extends StatefulWidget {
+  const CuisinePage({super.key});
+
+  @override
+  State<CuisinePage> createState() => _CuisinePageState();
+}
+
+class _CuisinePageState extends State<CuisinePage> with AttenteHorsLigne {
+  Timer? poll;
+  final Set<int> _enEnvoi = {};
+
+  @override
+  void initState() {
+    super.initState();
+    chargerAttente();
+    // l'avancée de l'autre relue toutes les 8 s
+    poll = Timer.periodic(const Duration(seconds: 8), (_) => AppScope.of(context).loadWeek().catchError((_) {}));
+    WakelockPlus.enable().catchError((_) {}); // pas de plugin sous flutter test
+  }
+
+  @override
+  void dispose() {
+    poll?.cancel();
+    WakelockPlus.disable().catchError((_) {});
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final menu = s.week?['menu'] as Json? ?? const {};
+    final a = Avancee(
+      steps: List<Json>.from(menu['session'] ?? const []),
+      plats: List<Json>.from(menu['plats'] ?? const []),
+      minuteurs: s.minuteurs,
+      moi: s.me?['membre']?['nom'] as String?,
+      maintenant: s.maintenant,
+      enAttente: (n) => enAttentePour(s, n),
+    );
+    final platActifId = (a.plat(s.platCuisine) != null ? s.platCuisine : null) ?? a.proposee() ?? a.plats.firstOrNull?['id'] as String?;
+    final plat = a.plat(platActifId);
+    void choisir(String id) => setState(() => s.platCuisine = id);
+
+    final Widget corps;
+    Widget? barre;
+    if (a.steps.isEmpty || plat == null) {
+      corps = ListView(padding: const EdgeInsets.all(16), children: [EmptyCard(context.t.cuiEtapesIci)]);
+    } else if (a.terminee) {
+      corps = ListView(
+        padding: sousLaBarre(context, const EdgeInsets.fromLTRB(16, 8, 16, 16)),
+        children: [
+          const SessionTerminee(),
+          if (s.week?['etiquettes'] case final List etiquettes when etiquettes.isNotEmpty) EtiquettesSession(List<Json>.from(etiquettes)),
+          const SizedBox(height: 16),
+          FilledButton.icon(icon: const Icon(LucideIcons.calendarDays), label: Text(context.t.cuiVoirRepas), onPressed: () => Navigator.of(context).pop()),
+        ],
+      );
+    } else {
+      final id = plat['id'] as String;
+      final globaux = a.etapesDe(id);
+      final recette = s.recette(id) ?? s.recetteNommee(plat['nom']);
+      final facteur = (plat['portions'] as num) / ((recette?['portions'] as num?) ?? (plat['portions'] as num));
+      final enregistree = s.vueCuisine[id];
+      final vue = globaux.isEmpty
+          ? 0
+          : (enregistree != null && enregistree < globaux.length ? enregistree : globaux.indexWhere((i) => !a.fait(i)).clamp(0, globaux.length - 1));
+      void voir(int local) => setState(() => s.vueCuisine[id] = local);
+      corps = RecetteCuisine(
+        key: ValueKey(id),
+        a: a,
+        plat: plat,
+        facteur: facteur,
+        vue: vue,
+        onVue: voir,
+        // lié à son étape : la barre du bas ne propose plus de le relancer
+        onMinuteur: (local, min) => _demarrer(s, traduction.cuiMinuteurNom(plat['nom'] as String, local + 1), min, plat: id, etape: globaux[local] + 1),
+        onSynchroniser: () => unawaited(synchroniser()),
+      );
+      barre = _barre(s, a, plat, globaux, vue, voir, choisir);
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: plat == null || a.terminee
+            ? Text(context.t.cuiTitre)
+            : Text(plat['nom'] as String, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleLarge),
+        actions: [if (plat != null && !a.terminee) _ingredients(s, plat)],
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (plat != null && !a.terminee) BandeRecettes(a: a, actif: plat['id'] as String, onChoisir: choisir),
+          BandeauMinuteurs(
+            onOuvrir: (m) => setState(() {
+              if (m['plat'] case final String id) {
+                s.platCuisine = id;
+                final local = a.etapesDe(id).indexOf((m['etape'] as int? ?? 0) - 1);
+                if (local >= 0) s.vueCuisine[id] = local;
+              }
+            }),
+            // la cuisson finie, sa recette passe devant, à sa prochaine étape
+            onArrete: (m) {
+              if (m['plat'] case final String id when id != platActifId) {
+                _passerA(s, a, id, depuis: platActifId);
+              } else if (m['plat'] case final String id) {
+                setState(() => s.vueCuisine.remove(id));
+              }
+            },
+          ),
+          Expanded(child: corps),
+        ],
+      ),
+      bottomNavigationBar: barre,
+    );
+  }
+
+  Widget _ingredients(AppState s, Json plat) {
+    final recette = s.recette(plat['id']) ?? s.recetteNommee(plat['nom']);
+    final facteur = (plat['portions'] as num) / ((recette?['portions'] as num?) ?? (plat['portions'] as num));
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Semantics(
+        identifier: 'cuisine-ingredients',
+        child: TextButton.icon(
+          icon: const Icon(LucideIcons.listChecks),
+          label: Text(context.t.cuiIngredients),
+          onPressed: () => ouvrirIngredients(context, plat, recette, facteur: facteur, rapport: s.week?['rapport'] as Json?),
+        ),
+      ),
+    );
+  }
+
+  // Changement de recette que l'app décide (cuisson lancée, minuteur arrêté) : annoncé, et « Rester » ramène où on était.
+  void _passerA(AppState s, Avancee a, String id, {required String? depuis}) {
+    final vue = depuis == null ? null : s.vueCuisine[depuis];
+    setState(() {
+      s.platCuisine = id;
+      s.vueCuisine.remove(id);
+    });
+    if (depuis == null) return;
+    // à la suite des autres messages, sans les effacer
+    ScaffoldMessenger.of(context).showSnackBar(
+      snack(
+        context.t.cuiTuPassesA(a.plat(id)?['nom'] as String? ?? ''),
+        action: SnackBarAction(
+          label: context.t.cuiRester,
+          onPressed: () => setState(() {
+            s.platCuisine = depuis;
+            if (vue != null) s.vueCuisine[depuis] = vue;
+          }),
+        ),
+        dessus: 88,
+      ),
+    );
+  }
+
+  Widget? _barre(AppState s, Avancee a, Json plat, List<int> globaux, int vue, void Function(int) voir, void Function(String) choisir) {
+    final id = plat['id'] as String;
+    final finie = globaux.every(a.fait);
+    final suivante = a.plat(a.proposee(sauf: id));
+    if (finie) {
+      if (suivante == null) return null;
+      return barreEtape(context, fait: true, envoi: false, onTerminer: () {}, onDefaire: () {}, suivante: suivante['nom'] as String, onSuivante: () => choisir(suivante['id'] as String));
+    }
+    final i = globaux[vue];
+    final prochaine = [...globaux.skip(vue + 1), ...globaux.take(vue)].where((g) => !a.fait(g)).firstOrNull;
+    return barreEtape(
+      context,
+      fait: a.fait(i),
+      envoi: _enEnvoi.contains(i),
+      onTerminer: () => _terminer(s, a, globaux, vue, id),
+      onDefaire: () => _envoyer(s, i, false),
+      // une cuisson déjà lancée ne se relance pas : sonnée, l'étape se termine
+      minuteur: a.minuteurLie(i) == null ? minuteurFinal(a.steps[i]) : null,
+      onLancer: () => _lancer(s, a, plat, i, vue),
+      enCuisson: a.cuisson(i) != null,
+      autre: suivante?['nom'] as String?,
+      onAutre: suivante == null ? null : () => choisir(suivante['id'] as String),
+      onEtapeSuivante: prochaine == null ? null : () => voir(globaux.indexOf(prochaine)),
+    );
+  }
+
+  Future<bool> _envoyer(AppState s, int i, bool valeur) async {
+    setState(() => _enEnvoi.add(i));
+    final ok = await appel(s, i + 1, {'fait': valeur});
+    if (ok) await s.loadWeek().catchError((_) {});
+    if (mounted) setState(() => _enEnvoi.remove(i));
+    return ok;
+  }
+
+  // La vue avance tout de suite ; l'envoi au serveur se fait en arrière-plan (erreur affichée par appel() si ça échoue).
+  void _terminer(AppState s, Avancee a, List<int> globaux, int vue, String platId) {
+    final i = globaux[vue];
+    final messenger = ScaffoldMessenger.of(context);
+    final t = context.t;
+    final suivant = [...globaux.skip(vue + 1), ...globaux.take(vue)].firstWhere((g) => g != i && !a.fait(g), orElse: () => i);
+    setState(() => s.vueCuisine[platId] = globaux.indexOf(suivant));
+    // finie avant la sonnerie : son minuteur n'a plus de raison de sonner
+    if (a.minuteurLie(i) case final m?) unawaited(s.arreterMinuteur(m, s.maintenant).catchError((_) {}));
+    unawaited(() async {
+      final ok = await _envoyer(s, i, true);
+      if (!mounted) return;
+      if (!ok) {
+        setState(() => s.vueCuisine[platId] = vue);
+        messenger
+          ..clearSnackBars()
+          ..showSnackBar(snack(t.cuiEtapeNonEnregistree, action: SnackBarAction(label: t.semReessayer, onPressed: () => _terminer(s, a, globaux, vue, platId))));
+        return;
+      }
+      messenger.showSnackBar(
+        snack(
+          t.cuiEtapeFaite(vue + 1),
+          action: SnackBarAction(
+            label: t.annuler,
+            onPressed: () async {
+              await _envoyer(s, i, false);
+              if (mounted) setState(() => s.vueCuisine[platId] = vue);
+            },
+          ),
+          // au-dessus du bouton du bas : le geste suivant reste sous le pouce
+          dessus: 88,
+        ),
+      );
+    }());
+  }
+
+  // « Enfourner 40 min » : le minuteur part, l'étape attend sa sonnerie, et une autre recette prend la place pendant ce temps.
+  Future<void> _lancer(AppState s, Avancee a, Json plat, int i, int vue) async {
+    final min = minuteurFinal(a.steps[i]);
+    if (min == null) return;
+    final id = plat['id'] as String;
+    await _demarrer(s, traduction.cuiMinuteurNom(plat['nom'] as String, vue + 1), min, plat: id, etape: i + 1, avantDeProposer: () {
+      s.vueCuisine[id] = vue;
+      if (a.proposee(sauf: id) case final autre?) _passerA(s, a, autre, depuis: id);
+    });
+  }
+
+  bool _alarmeProposee = false;
+
+  // Sans l'autorisation des alarmes, Android peut retarder la sonnerie écran éteint : proposé une fois, au premier minuteur.
+  // avantDeProposer : ce qui doit s'afficher avant la proposition (le changement de recette d'une cuisson lancée)
+  Future<void> _demarrer(AppState s, String nom, int min, {String? plat, int? etape, VoidCallback? avantDeProposer}) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final t = context.t;
+    await run(context, () => s.demarrerMinuteur(nom, min, plat: plat, etape: etape));
+    if (!mounted) return;
+    avantDeProposer?.call();
+    final rappels = s.rappels;
+    if (rappels == null || _alarmeProposee || await rappels.minuteursALHeure()) return;
+    _alarmeProposee = true;
+    messenger.showSnackBar(
+      snack(
+        t.cuiAlarmes,
+        action: SnackBarAction(label: t.cuiAutoriser, onPressed: rappels.autoriserMinuteursALHeure),
+        duration: const Duration(seconds: 8),
+      ),
+    );
+  }
+}

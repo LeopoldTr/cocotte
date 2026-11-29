@@ -1,0 +1,7 @@
+node_modules
+.superpowers
+icones/
+releases/
+scripts/banc/runs/
+/app/core
+.verif/

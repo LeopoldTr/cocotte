@@ -1,0 +1,32 @@
+name: Test
+
+on: pull_request
+
+jobs:
+  test:
+    runs-on: [self-hosted, homeserver1]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: pw
+        # port hôte aléatoire : deux jobs du même runner-hôte ne se marchent pas dessus ; données en RAM, rien ne reste sur le disque
+        ports: ["5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 15 --tmpfs /var/lib/postgresql/data
+    steps:
+      # un run annulé tue le conteneur Flutter avant son chown : on rend au runner ce qu'il a laissé en root, sinon le checkout échoue
+      - name: Rendre le dossier au runner
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/w" alpine:3 chown -R "$(id -u):$(id -g)" /w
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # fallow compare à origin/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # les mêmes commandes que le hook pre-push (lefthook.yml)
+      - run: npm ci && npm run verifier
+        env:
+          TEST_DATABASE_URL: postgres://postgres:pw@localhost:${{ job.services.postgres.ports['5432'] }}/postgres
+      # l'image de prod, comme deploy.yml : une PR ne doit pas casser le déploiement
+      # builder limited : dans la slice des runners, avec son cache sur disque
+      - run: docker buildx build --builder limited -q .

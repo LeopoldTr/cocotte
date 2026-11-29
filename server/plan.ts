@@ -1,0 +1,105 @@
+import { http } from "../bc/messages/http.ts"
+import { randomUUID } from "node:crypto"
+import type { Hono } from "hono"
+import { z } from "zod"
+import { echangerT } from "../bc/echange.ts"
+import { nouvellesBloquantes } from "../bc/semaine.ts"
+import { annoterSession } from "../bc/mentions.ts"
+import type { Menu } from "../bc/types.ts"
+import { hash, HttpError, parse } from "./http.ts"
+import type { Env, Minuteur } from "./http.ts"
+import { text } from "./schemas.ts"
+import type { Semaines } from "./semaines.ts"
+
+// l'étape telle qu'avant sa structure, clés dans l'ordre relu de Postgres : l'empreinte des plans déjà validés ne bouge pas
+const sansStructure = (e: object) => Object.fromEntries(Object.entries(e).filter(([k]) => k !== "gestes" && k !== "minuteurs"))
+// une recette du menu modifiée depuis le plan change l'empreinte, pas la structure dérivée de ses étapes
+export const empreinteDe = (choix: { etapes: object[] }[]) => hash(JSON.stringify(choix.map((r) => ({ ...r, etapes: r.etapes.map(sansStructure) }))))
+
+// Valider le plan, puis cuisiner ensemble les étapes des recettes
+export function routesPlan(app: Hono<Env>, s: Semaines) {
+  const { db, data, now, contexte, planifie, weekParam, weekView, semaineDuMembre, weekResponse, selection, verify, enCours } = s
+  // Valider enregistre le menu et ses étapes, celles des recettes mises bout à bout ; revalider après un changement recommence.
+  app.post("/semaines/:semaine/plan", async (c) => {
+    const { m, week } = await semaineDuMembre(c)
+    const choix = selection(week)
+    if (choix.length === 0) throw new HttpError(409, [http.aucuneRecetteChoisie()])
+    // revalider sans rien changer garde le déroulé et ce qui est déjà coché ; un plan d'avant le lot 3 n'a pas de signature et compte comme inchangé
+    const ctx = await contexte(m, week.semaine)
+    const plats = week.menu?.plats ?? []
+    // un plan sans empreinte ne compare que les portions
+    const empreinte = empreinteDe(choix)
+    const memeSelection = week.menu?.empreinte
+      ? week.menu.empreinte === empreinte
+      : plats.length === choix.length && choix.every((r) => plats.some((p) => p.id === r.id && p.portions === r.choisies))
+    if (memeSelection && (week.menu?.signature ?? ctx.signature) === ctx.signature) return c.json({ ...(await weekResponse(m, week, c.get("langue"))), inchange: true })
+    const menu: Menu = { ...planifie(ctx, week.semaine, choix), signature: ctx.signature, empreinte }
+    const r = await verify(m, menu)
+    await db.query("update semaines set menu = $1::text::jsonb, session_statut = 'prete', session_erreurs = '[]' where id = $2", [JSON.stringify({ ...menu, estime: r.paid }), week.id])
+    return c.json({ ...(await weekResponse(m, await weekView(m, week.semaine), c.get("langue"))), inchange: false })
+  })
+
+  // Échanger deux repas du plan validé (un dîner dehors mardi…) : mêmes plats et portions, donc mêmes courses et même session
+  app.patch("/semaines/:semaine/plan", async (c) => {
+    const { m, week } = await semaineDuMembre(c)
+    const repas = z.object({ jour: z.number().int().min(1).max(7), moment: z.enum(["midi", "soir"]) })
+    const { a, b } = await parse(c.req, z.object({ a: repas, b: repas }))
+    if (!week.menu) throw new HttpError(409, [http.aucunPlan()])
+    const r = echangerT(week.menu, a, b, data.catalog)
+    if (r.erreurs.length) throw new HttpError(400, r.erreurs)
+    // les contrôles de bc/ sur le plan échangé : rien de bloquant qui n'y était déjà
+    const nouvelles = nouvellesBloquantes((await verify(m, week.menu)).errors, (await verify(m, r.menu)).errors)
+    if (nouvelles.length) throw new HttpError(400, nouvelles)
+    // seuls les repas bougent : une étape cochée en même temps sur l'autre téléphone n'est pas écrasée
+    await db.query("update semaines set menu = menu || jsonb_build_object('plats', $1::text::jsonb, 'non_couverts', $2::text::jsonb) where id = $3", [
+      JSON.stringify(r.menu.plats),
+      JSON.stringify(r.menu.non_couverts),
+      week.id,
+    ])
+    return c.json(await weekResponse(m, await weekView(m, week.semaine), c.get("langue")))
+  })
+
+  app.patch("/semaines/:semaine/session/:n", async (c) => {
+    const { m, week } = await semaineDuMembre(c)
+    const n = Number(c.req.param("n"))
+    const steps = week.menu?.session ?? []
+    if (!(Number.isInteger(n) && n >= 1 && n <= steps.length)) throw new HttpError(400, [http.etapeEntre(steps.length)])
+    const body = await parse(c.req, z.object({ fait: z.boolean() }))
+    // n'importe qui coche n'importe quelle étape ; jsonb_set est atomique : deux téléphones qui touchent deux étapes ne s'écrasent pas
+    // par et le : l'autre téléphone voit qui l'a faite et devine sur quelle recette il est
+    const [row] = await db.query(`update semaines set menu = jsonb_set(menu, $1::text[], (menu #> $1::text[]) || $2::text::jsonb) where id = $3 returning menu`, [
+      `{session,${n - 1}}`,
+      JSON.stringify({ fait: body.fait, par: body.fait ? m.nom : null, le: body.fait ? now().toISOString() : null }),
+      week.id,
+    ])
+    return c.json({ session: annoterSession(row.menu, data.catalog, data.reference).session })
+  })
+
+  app.post("/semaines/:semaine/minuteurs", async (c) => {
+    const { m, week } = await semaineDuMembre(c)
+    // plat et etape : la cuisson qu'il surveille, finie quand il sonne
+    const body = await parse(
+      c.req,
+      z.object({ nom: text, minutes: z.number().positive().max(24 * 60), plat: z.string().max(100).optional(), etape: z.number().int().min(1).optional() }),
+    )
+    const lien = body.plat && body.etape ? { plat: body.plat, etape: body.etape } : {}
+    const minuteur: Minuteur = { id: randomUUID(), nom: body.nom, fin: new Date(now().getTime() + body.minutes * 60_000).toISOString(), par: m.nom, ...lien }
+    // ajout atomique : deux minuteurs lancés en même temps ne s'écrasent pas
+    const [row] = await db.query<{ minuteurs: Minuteur[] }>("update semaines set minuteurs = minuteurs || $1::text::jsonb where id = $2 returning minuteurs", [
+      JSON.stringify([minuteur]),
+      week.id,
+    ])
+    return c.json({ minuteurs: enCours(row.minuteurs) }, 201)
+  })
+
+  app.delete("/semaines/:semaine/minuteurs/:id", async (c) => {
+    const week = await weekView(c.get("membre"), weekParam(c.req.param("semaine")))
+    const [row] = await db.query<{ minuteurs: Minuteur[] }>(
+      `update semaines set minuteurs = coalesce((select jsonb_agg(x) from jsonb_array_elements(minuteurs) x where x->>'id' <> $1), '[]')
+       where id = $2 and minuteurs @> jsonb_build_array(jsonb_build_object('id', $1::text)) returning minuteurs`,
+      [c.req.param("id"), week.id],
+    )
+    if (!row) throw new HttpError(404, [http.minuteur()])
+    return c.json({ minuteurs: enCours(row.minuteurs) })
+  })
+}

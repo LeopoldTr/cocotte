@@ -1,0 +1,13 @@
+# Renomme le foyer depuis l'onglet Foyer et finit sur Courses, où finissent contraintes.yaml et depense.yaml.
+appId: dev.tripot.batch_cooking
+---
+- tapOn: { id: "onglet-foyer" }
+- tapOn: { id: "renommer-foyer" }
+- assertVisible: "Renommer le foyer"
+# le nom actuel est présélectionné : on tape par-dessus
+- inputText: "Chez Lou 42"
+- hideKeyboard
+- tapOn: { id: "nom-foyer-enregistrer" }
+# le nouveau nom remplace l'ancien en tête de la page
+- assertVisible: "Chez Lou 42"
+- tapOn: { id: "onglet-courses" }

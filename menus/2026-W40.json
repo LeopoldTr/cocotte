@@ -1,0 +1,538 @@
+{
+  "semaine": "2026-W40",
+  "params": {
+    "portions": 20,
+    "plats": 5,
+    "budget": 100,
+    "imposes": [
+      "burger"
+    ],
+    "repas": "déjeuners et dîners à 2, lun. 28/09 → ven. 02/10"
+  },
+  "preparations": [
+    {
+      "id": "legumes-rotis",
+      "nom": "Légumes rôtis",
+      "frigo_jours": 3,
+      "congelable": true,
+      "ingredients": [
+        {
+          "nom": "aubergine",
+          "qte": 1200,
+          "unite": "g"
+        },
+        {
+          "nom": "poivron rouge",
+          "qte": 600,
+          "unite": "g"
+        },
+        {
+          "nom": "courgette",
+          "qte": 800,
+          "unite": "g"
+        },
+        {
+          "nom": "oignon rouge",
+          "qte": 300,
+          "unite": "g"
+        },
+        {
+          "nom": "huile d'olive",
+          "qte": 5,
+          "unite": "cs"
+        },
+        {
+          "nom": "cumin",
+          "qte": 4,
+          "unite": "cc"
+        }
+      ],
+      "repartition": {
+        "joojeh": 0.6,
+        "ajapsandali": 0.4
+      }
+    },
+    {
+      "id": "pickles",
+      "nom": "Pickles d'oignon rouge",
+      "frigo_jours": 14,
+      "congelable": false,
+      "ingredients": [
+        {
+          "nom": "oignon rouge",
+          "qte": 300,
+          "unite": "g"
+        },
+        {
+          "nom": "vinaigre de cidre",
+          "qte": 8,
+          "unite": "cs"
+        },
+        {
+          "nom": "sucre",
+          "qte": 2,
+          "unite": "cs"
+        }
+      ],
+      "repartition": {
+        "burger": 0.5,
+        "joojeh": 0.25,
+        "mercimek": 0.25
+      }
+    },
+    {
+      "id": "sauce-yaourt",
+      "nom": "Yaourt concombre-aneth-citron",
+      "frigo_jours": 4,
+      "congelable": false,
+      "ingredients": [
+        {
+          "nom": "yaourt grec 0 %",
+          "qte": 1000,
+          "unite": "g"
+        },
+        {
+          "nom": "concombre",
+          "qte": 1,
+          "unite": "piece"
+        },
+        {
+          "nom": "aneth",
+          "qte": 40,
+          "unite": "g"
+        },
+        {
+          "nom": "citron",
+          "qte": 2,
+          "unite": "piece"
+        },
+        {
+          "nom": "ail",
+          "qte": 2,
+          "unite": "piece"
+        }
+      ],
+      "repartition": {
+        "joojeh": 0.4,
+        "burger": 0.2,
+        "mercimek": 0.4
+      }
+    }
+  ],
+  "plats": [
+    {
+      "id": "burger",
+      "nom": "Smash burgers au bœuf, pickles et sauce yaourt-harissa, potatoes",
+      "cuisine": "américaine",
+      "portions": 4,
+      "jours": [
+        1,
+        4
+      ],
+      "frigo_jours": 1,
+      "congelable": true,
+      "ingredients": [
+        {
+          "nom": "bœuf haché 5 %",
+          "qte": 600,
+          "unite": "g"
+        },
+        {
+          "nom": "pain burger",
+          "qte": 4,
+          "unite": "piece"
+        },
+        {
+          "nom": "cheddar en tranches",
+          "qte": 40,
+          "unite": "g"
+        },
+        {
+          "nom": "pomme de terre",
+          "qte": 600,
+          "unite": "g"
+        },
+        {
+          "nom": "laitue",
+          "qte": 200,
+          "unite": "g"
+        },
+        {
+          "nom": "tomate",
+          "qte": 300,
+          "unite": "g"
+        },
+        {
+          "nom": "carotte",
+          "qte": 200,
+          "unite": "g"
+        },
+        {
+          "nom": "harissa",
+          "qte": 30,
+          "unite": "g"
+        },
+        {
+          "nom": "paprika fumé",
+          "qte": 2,
+          "unite": "cc"
+        }
+      ],
+      "rangement": "2 steaks au frigo (lundi) ; 2 steaks congelés crus entre papiers cuisson (jeudi) ; crudités en saladier filmé",
+      "jour_j": "Potatoes 300 g par repas, 20 min air fryer 200 °C ; smash 2 min par face, ½ tranche de cheddar par burger ; sauce = 100 g de yaourt + 15 g d'harissa",
+      "repas": [
+        "soir",
+        "soir"
+      ]
+    },
+    {
+      "id": "joojeh",
+      "nom": "Dinde marinée citron-curcuma façon joojeh, riz, légumes rôtis et yaourt à l'aneth",
+      "cuisine": "persane",
+      "portions": 4,
+      "jours": [
+        1,
+        2
+      ],
+      "frigo_jours": 3,
+      "congelable": true,
+      "ingredients": [
+        {
+          "nom": "filet de dinde",
+          "qte": 600,
+          "unite": "g"
+        },
+        {
+          "nom": "citron",
+          "qte": 2,
+          "unite": "piece"
+        },
+        {
+          "nom": "riz basmati",
+          "qte": 240,
+          "unite": "g"
+        },
+        {
+          "nom": "curcuma",
+          "qte": 2,
+          "unite": "cc"
+        },
+        {
+          "nom": "ail",
+          "qte": 2,
+          "unite": "piece"
+        },
+        {
+          "nom": "huile d'olive",
+          "qte": 2,
+          "unite": "cs"
+        }
+      ],
+      "rangement": "Tupperware 1 (dinde + riz), légumes rôtis dans le même",
+      "jour_j": "Micro-ondes 3 min couvert ; yaourt à l'aneth et pickles froids par-dessus",
+      "repas": [
+        "midi",
+        "midi"
+      ]
+    },
+    {
+      "id": "porc",
+      "nom": "Filet mignon de porc sauté soja-miel-gingembre, riz et concombre mariné au sésame",
+      "cuisine": "coréenne",
+      "portions": 4,
+      "jours": [
+        2,
+        3
+      ],
+      "frigo_jours": 3,
+      "congelable": true,
+      "ingredients": [
+        {
+          "nom": "filet mignon de porc",
+          "qte": 800,
+          "unite": "g"
+        },
+        {
+          "nom": "sauce soja",
+          "qte": 3,
+          "unite": "cs"
+        },
+        {
+          "nom": "gingembre",
+          "qte": 40,
+          "unite": "g"
+        },
+        {
+          "nom": "ail",
+          "qte": 4,
+          "unite": "piece"
+        },
+        {
+          "nom": "oignon jaune",
+          "qte": 300,
+          "unite": "g"
+        },
+        {
+          "nom": "carotte",
+          "qte": 400,
+          "unite": "g"
+        },
+        {
+          "nom": "riz basmati",
+          "qte": 320,
+          "unite": "g"
+        },
+        {
+          "nom": "concombre",
+          "qte": 2,
+          "unite": "piece"
+        },
+        {
+          "nom": "graines de sésame",
+          "qte": 2,
+          "unite": "cs"
+        },
+        {
+          "nom": "vinaigre de cidre",
+          "qte": 4,
+          "unite": "cs"
+        },
+        {
+          "nom": "miel",
+          "qte": 2,
+          "unite": "cs"
+        },
+        {
+          "nom": "piment en flocons",
+          "qte": 1,
+          "unite": "cc"
+        }
+      ],
+      "rangement": "Tupperware 2 (porc + riz) ; concombre mariné en bocal",
+      "jour_j": "Micro-ondes 3 min ; concombre froid à côté",
+      "repas": [
+        "soir",
+        "midi"
+      ]
+    },
+    {
+      "id": "mercimek",
+      "nom": "Mercimek köftesi (boulettes lentilles corail-boulgour), laitue, tomates et menthe",
+      "cuisine": "turque",
+      "portions": 4,
+      "jours": [
+        3,
+        4
+      ],
+      "frigo_jours": 4,
+      "congelable": true,
+      "ingredients": [
+        {
+          "nom": "lentilles corail",
+          "qte": 400,
+          "unite": "g"
+        },
+        {
+          "nom": "boulgour",
+          "qte": 200,
+          "unite": "g"
+        },
+        {
+          "nom": "oignon jaune",
+          "qte": 300,
+          "unite": "g"
+        },
+        {
+          "nom": "concentré de tomate",
+          "qte": 4,
+          "unite": "cs"
+        },
+        {
+          "nom": "piment en flocons",
+          "qte": 2,
+          "unite": "cc"
+        },
+        {
+          "nom": "cumin",
+          "qte": 2,
+          "unite": "cc"
+        },
+        {
+          "nom": "oignon nouveau",
+          "qte": 2,
+          "unite": "piece"
+        },
+        {
+          "nom": "menthe",
+          "qte": 40,
+          "unite": "g"
+        },
+        {
+          "nom": "citron",
+          "qte": 2,
+          "unite": "piece"
+        },
+        {
+          "nom": "laitue",
+          "qte": 400,
+          "unite": "g"
+        },
+        {
+          "nom": "tomate",
+          "qte": 600,
+          "unite": "g"
+        }
+      ],
+      "rangement": "Tupperware 3 (boulettes) ; laitue et tomates dans un saladier filmé",
+      "jour_j": "Froides ou tièdes, roulées dans les feuilles de laitue avec tomate, pickles, yaourt et un trait de citron",
+      "repas": [
+        "soir",
+        "midi"
+      ]
+    },
+    {
+      "id": "ajapsandali",
+      "nom": "Ajapsandali (ragoût géorgien de légumes rôtis), haricots blancs et feta",
+      "cuisine": "géorgienne",
+      "portions": 4,
+      "jours": [
+        5,
+        5
+      ],
+      "frigo_jours": 3,
+      "congelable": true,
+      "ingredients": [
+        {
+          "nom": "pomme de terre",
+          "qte": 800,
+          "unite": "g"
+        },
+        {
+          "nom": "tomates concassées en conserve",
+          "qte": 2,
+          "unite": "piece"
+        },
+        {
+          "nom": "haricots blancs en conserve",
+          "qte": 2,
+          "unite": "piece"
+        },
+        {
+          "nom": "feta AOP",
+          "qte": 150,
+          "unite": "g"
+        },
+        {
+          "nom": "ail",
+          "qte": 4,
+          "unite": "piece"
+        },
+        {
+          "nom": "paprika fumé",
+          "qte": 2,
+          "unite": "cc"
+        }
+      ],
+      "rangement": "2 boîtes au congélateur (midi + soir vendredi), feta au frigo",
+      "jour_j": "Sortir du congélo jeudi soir ; micro-ondes 5 min ; feta émiettée",
+      "repas": [
+        "midi",
+        "soir"
+      ]
+    }
+  ],
+  "session": [
+    {
+      "texte": "Four à 220 °C. Couper les légumes rôtis : 1,2 kg d'aubergine (4), 600 g de poivron rouge (4), 800 g de courgette (4), 300 g d'oignon rouge (2 oignons rouges). 5 cs d'huile d'olive, 4 cc de cumin, sel. 3 plaques (ou 2 + air fryer), 35-40 min.",
+      "min": 20,
+      "pour": [
+        "legumes-rotis"
+      ]
+    },
+    {
+      "texte": "Pickles : émincer 300 g d'oignon rouge (2 oignons rouges), bocal avec 8 cs de vinaigre, 2 cs de sucre, sel, eau chaude à hauteur.",
+      "min": 10,
+      "pour": [
+        "pickles"
+      ]
+    },
+    {
+      "texte": "Joojeh : 600 g de dinde en cubes ; jus de 2 citrons, 2 cc de curcuma, 2 gousses d'ail râpées, 2 cs d'huile d'olive, sel. Mariner au frigo.",
+      "min": 10,
+      "pour": [
+        "joojeh"
+      ]
+    },
+    {
+      "texte": "Mercimek : cuire 400 g de lentilles corail dans 1 L d'eau (Thermomix 15 min / 100 °C vit. mijotage). Pendant ce temps, revenir 300 g d'oignon jaune haché + 4 cs de concentré + 2 cc de piment en flocons + 2 cc de cumin.",
+      "min": 20,
+      "pour": [
+        "mercimek"
+      ]
+    },
+    {
+      "texte": "Porc : trancher finement 800 g de filet mignon ; mariner avec 3 cs de sauce soja, 2 cs de miel, 40 g de gingembre râpé, 4 gousses d'ail, 1 cc de piment en flocons.",
+      "min": 15,
+      "pour": [
+        "porc"
+      ]
+    },
+    {
+      "texte": "Sortir les légumes rôtis. Peser : 60 % pour le joojeh, 40 % pour l'ajapsandali (réserver à part). Lancer 560 g de riz basmati (240 g joojeh + 320 g porc) au Thermomix ou à la casserole.",
+      "min": 20,
+      "pour": [
+        "legumes-rotis",
+        "joojeh",
+        "porc"
+      ]
+    },
+    {
+      "texte": "Mercimek : hors du feu, verser 200 g de boulgour dans les lentilles chaudes, couvrir 15 min. Ajouter l'oignon revenu, 2 oignons nouveaux ciselés, 40 g de menthe, le jus de 2 citrons. Façonner les boulettes.",
+      "min": 25,
+      "pour": [
+        "mercimek"
+      ]
+    },
+    {
+      "texte": "Joojeh : dinde à l'air fryer 12 min à 200 °C (ou four 15 min). 2 boîtes (lundi midi, mardi midi) avec 120 g de riz basmati chacune et 60 % des légumes rôtis.",
+      "min": 15,
+      "pour": [
+        "joojeh"
+      ]
+    },
+    {
+      "texte": "Ajapsandali : cocotte, 800 g de pommes de terre en dés + 2 boîtes de tomates concassées + 40 % des légumes rôtis + 2 boîtes de haricots blancs égouttés + 4 gousses d'ail + 2 cc de paprika fumé. Mijoter 25 min. Refroidir, congeler en 2 boîtes (feta à part).",
+      "min": 25,
+      "pour": [
+        "ajapsandali"
+      ]
+    },
+    {
+      "texte": "Porc : 300 g d'oignon jaune + 400 g de carotte en julienne, sauter à feu vif avec le porc 8 min. 2 boîtes (mardi soir, mercredi midi) avec 160 g de riz basmati chacune. Concombre mariné : 2 concombres en rondelles, 4 cs de vinaigre, 2 cs de sésame, sel.",
+      "min": 20,
+      "pour": [
+        "porc"
+      ]
+    },
+    {
+      "texte": "Sauce : 1 kg de yaourt grec 0 % + 1 concombre râpé et essoré + 40 g d'aneth + jus de 2 citrons + 2 gousses d'ail. Répartir : 400 g joojeh, 200 g burger, 400 g mercimek.",
+      "min": 10,
+      "pour": [
+        "sauce-yaourt"
+      ]
+    },
+    {
+      "texte": "Burgers : façonner 4 boules de 150 g : 2 au frigo (lundi), 2 congelées crues (jeudi). Laver 600 g de laitue (200 g burger / 400 g mercimek), râper 200 g de carotte pour le burger.",
+      "min": 20,
+      "pour": [
+        "burger"
+      ]
+    },
+    {
+      "texte": "Rangement, étiquettes (plat + jour), vaisselle.",
+      "min": 20,
+      "pour": []
+    }
+  ],
+  "estime": 91.06
+}

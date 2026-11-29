@@ -1,0 +1,13 @@
+# Après rejoindre.yaml (foyer de scripts/verif/semaine-prete.ts, courses hier, dépense pas notée) : la carte de Semaine demande la dépense.
+# Finit sur l'onglet Courses, comme rejoindre.yaml. La notification de 19 h se teste dans app/test/depense_rappel_test.dart.
+appId: dev.tripot.batch_cooking
+---
+- tapOn: { id: "onglet-semaine" }
+- assertVisible: { id: "depense-saisir" }
+- assertVisible: { id: "depense-plus-tard" }
+- tapOn: { id: "depense-saisir" }
+- inputText: "96,50"
+- tapOn: { id: "depense-enregistrer" }
+# la dépense notée, la carte s'en va
+- assertNotVisible: { id: "depense-saisir" }
+- tapOn: { id: "onglet-courses" }

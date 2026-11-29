@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/config-schema.json",
+  // .fallow/health-baseline.json (passé par `npm run fallow`) ne se régénère que sur un déplacement sans changement de comportement : son diff montre les mêmes fonctions, aux mêmes métriques, à de nouveaux chemins
+  // lancés par chemin (node <fichier>), invisibles du graphe d'imports
+  "entry": [
+    "bc.ts", // CLI : node bc.ts check|catalogue|ciqual
+    "server/main.ts", // Dockerfile
+    "scripts/commit-msg.ts", // lefthook commit-msg
+    "scripts/ciqual.ts", // génère data/ciqual.json
+    "scripts/ademe.ts", // génère data/co2.json et la saison des articles frais
+    "scripts/verif/api.ts", // skill verifier-app : launch.sh
+    "scripts/verif/etat.ts", // skill verifier-app : evidence.sh
+    "scripts/verif/semaine-prete.ts", // skill verifier-app : drive.sh --semaine-prete
+    "scripts/verif/catalogue-factice.ts" // skill verifier-app : reset.sh
+  ]
+}

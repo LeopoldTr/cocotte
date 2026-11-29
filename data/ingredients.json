@@ -1,0 +1,6121 @@
+{
+  "agneau haché": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 20.9,
+    "vendu_par": 350,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "21514",
+    "ciqual_nom": "Agneau, collier cru",
+    "ciqual_note": "pas d'agneau haché dans CIQUAL : collier (~14 % MG), morceau courant du haché",
+    "alias": [
+      "haché d'agneau",
+      "viande hachée d'agneau"
+    ],
+    "icone": "raw-ground-lamb-mince"
+  },
+  "bavette de bœuf": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 26.5,
+    "vendu_par": 250,
+    "poids_piece": 125,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "6212",
+    "ciqual_nom": "Boeuf, bavette d'aloyau crue",
+    "alias": [
+      "bavette",
+      "bavette d'aloyau"
+    ],
+    "icone": "beef-steak"
+  },
+  "blanc de poulet": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 14.5,
+    "vendu_par": 500,
+    "poids_piece": 125,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "36017",
+    "ciqual_nom": "Poulet, filet sans peau cru",
+    "alias": [
+      "filet de poulet",
+      "blancs de poulet",
+      "escalope de poulet"
+    ],
+    "icone": "chicken-breast-raw"
+  },
+  "bœuf à bourguignon": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 15.9,
+    "vendu_par": 1000,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "6231",
+    "ciqual_nom": "Boeuf, à bourguignon ou pot-au-feu, cru",
+    "alias": [
+      "bœuf bourguignon",
+      "bœuf en morceaux",
+      "bœuf à mijoter"
+    ],
+    "icone": "raw-beef-stew-chunks-cubed"
+  },
+  "bœuf haché 15 %": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 15.9,
+    "vendu_par": 350,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "6254",
+    "ciqual_nom": "Boeuf, steak haché 15% MG cru",
+    "alias": [
+      "steak haché",
+      "viande hachée"
+    ],
+    "icone": "raw-ground-beef-mince"
+  },
+  "bœuf haché 5 %": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 17,
+    "vendu_par": 350,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "6250",
+    "ciqual_nom": "Boeuf, steak haché 5% MG cru",
+    "icone": "raw-lean-ground-beef-mince"
+  },
+  "bœuf pour pot-au-feu": {
+    "cat": "viande_os",
+    "unite": "g",
+    "prix": 12.9,
+    "vendu_par": 1000,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "6231",
+    "ciqual_nom": "Boeuf, à bourguignon ou pot-au-feu, cru",
+    "alias": [
+      "bœuf à pot-au-feu",
+      "viande pour pot-au-feu"
+    ],
+    "comestible": 0.8,
+    "icone": "raw-beef-shank-pieces-with-bone-for-stew"
+  },
+  "chair à saucisse": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 9.9,
+    "vendu_par": 500,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "30051",
+    "ciqual_nom": "Chair à saucisse, pur porc, crue",
+    "alias": [
+      "farce de porc"
+    ],
+    "ciqual_note": "chair à saucisse pur porc, seule entrée avec les AG saturés",
+    "icone": "raw-pork-sausage-meat"
+  },
+  "chipolata": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 13.6,
+    "vendu_par": 330,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "30115",
+    "ciqual_nom": "Chipolata crue",
+    "icone": "raw-thin-chipolata-pork-sausages"
+  },
+  "côte de porc": {
+    "cat": "viande_os",
+    "unite": "g",
+    "prix": 8.9,
+    "vendu_par": 800,
+    "poids_piece": 200,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28100",
+    "ciqual_nom": "Porc, côte crue",
+    "alias": [
+      "côtes de porc",
+      "côtelette de porc"
+    ],
+    "comestible": 0.8,
+    "icone": "raw-pork-chop-with-bone"
+  },
+  "cuisse de poulet": {
+    "cat": "viande_os",
+    "unite": "g",
+    "prix": 6.9,
+    "vendu_par": 1000,
+    "poids_piece": 250,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "36002",
+    "ciqual_nom": "Poulet, cuisse, viande et peau crue",
+    "alias": [
+      "cuisses de poulet",
+      "haut de cuisse",
+      "hauts de cuisse"
+    ],
+    "comestible": 0.75,
+    "icone": "chicken-leg-raw"
+  },
+  "échine de porc": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 9.9,
+    "vendu_par": 400,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28302",
+    "ciqual_nom": "Porc, échine crue",
+    "icone": "raw-pork-shoulder-blade-steak"
+  },
+  "épaule d'agneau": {
+    "cat": "viande_os",
+    "unite": "g",
+    "prix": 17.9,
+    "poids_piece": 1500,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "21504",
+    "ciqual_nom": "Agneau, épaule crue",
+    "comestible": 0.75,
+    "icone": "lamb"
+  },
+  "escalope de porc": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 11.5,
+    "vendu_par": 500,
+    "poids_piece": 125,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28460",
+    "ciqual_nom": "Porc, escalope de jambon crue",
+    "alias": [
+      "escalopes de porc"
+    ],
+    "icone": "raw-thin-pork-cutlet"
+  },
+  "escalope de veau": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 33.9,
+    "vendu_par": 250,
+    "poids_piece": 125,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "6521",
+    "ciqual_nom": "Veau, escalope crue",
+    "alias": [
+      "escalopes de veau"
+    ],
+    "icone": "raw-thin-veal-escalope"
+  },
+  "filet de dinde": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 13,
+    "vendu_par": 300,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "36304",
+    "ciqual_nom": "Dinde, escalope crue",
+    "alias": [
+      "escalope de dinde",
+      "blanc de dinde"
+    ],
+    "icone": "chicken-breast-raw"
+  },
+  "filet mignon de porc": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 16.5,
+    "vendu_par": 400,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28204",
+    "ciqual_nom": "Porc, filet mignon cru",
+    "icone": "raw-whole-pork-tenderloin"
+  },
+  "foie de volaille": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 7.9,
+    "vendu_par": 500,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "40108",
+    "ciqual_nom": "Foie, volaille, cru",
+    "alias": [
+      "foies de volaille",
+      "foie de poulet"
+    ],
+    "icone": "raw-chicken-livers"
+  },
+  "gigot d'agneau": {
+    "cat": "viande_os",
+    "unite": "g",
+    "prix": 21.9,
+    "poids_piece": 1600,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "21502",
+    "ciqual_nom": "Agneau, gigot cru",
+    "alias": [
+      "gigot"
+    ],
+    "comestible": 0.8,
+    "icone": "lamb"
+  },
+  "haché de volaille": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 12.5,
+    "vendu_par": 350,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "28927",
+    "ciqual_nom": "Haché de volaille",
+    "alias": [
+      "dinde hachée",
+      "poulet haché",
+      "volaille hachée"
+    ],
+    "icone": "raw-ground-chicken-mince"
+  },
+  "joue de bœuf": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 17.5,
+    "vendu_par": 800,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "6140",
+    "ciqual_nom": "Boeuf, joue crue",
+    "alias": [
+      "joues de bœuf"
+    ],
+    "icone": "raw-beef-cheeks"
+  },
+  "magret de canard": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 24.9,
+    "poids_piece": 350,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "36206",
+    "ciqual_nom": "Canard, magret cru",
+    "alias": [
+      "magret",
+      "magrets de canard"
+    ],
+    "icone": "raw-duck-breast-with-scored-fat-skin"
+  },
+  "merguez": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 12.9,
+    "vendu_par": 330,
+    "poids_piece": 55,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "30150",
+    "ciqual_nom": "Merguez crue",
+    "icone": "raw-merguez-sausages-thin-and-red"
+  },
+  "paleron de bœuf": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 16.9,
+    "vendu_par": 800,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "6270",
+    "ciqual_nom": "Boeuf, paleron cru",
+    "alias": [
+      "paleron",
+      "bœuf à braiser"
+    ],
+    "icone": "raw-beef-chuck-roast-piece"
+  },
+  "petit salé": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 9.9,
+    "vendu_par": 800,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28550",
+    "ciqual_nom": "Poitrine de porc demi-sel",
+    "alias": [
+      "poitrine demi-sel",
+      "poitrine de porc demi-sel"
+    ],
+    "icone": "salted-pork-belly-pieces"
+  },
+  "pilon de poulet": {
+    "cat": "viande_os",
+    "unite": "g",
+    "prix": 7.5,
+    "vendu_par": 800,
+    "poids_piece": 110,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "36022",
+    "ciqual_nom": "Poulet, pilon cru",
+    "alias": [
+      "pilons de poulet",
+      "pilon"
+    ],
+    "comestible": 0.7,
+    "icone": "chicken-leg-raw"
+  },
+  "poitrine de porc": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 9.9,
+    "vendu_par": 500,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28002",
+    "ciqual_nom": "Porc, poitrine crue",
+    "alias": [
+      "poitrine de porc fraîche"
+    ],
+    "icone": "raw-pork-belly-slab-with-skin"
+  },
+  "poulet entier": {
+    "cat": "viande_os",
+    "unite": "g",
+    "prix": 6.9,
+    "poids_piece": 1400,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "36003",
+    "ciqual_nom": "Poulet, viande crue",
+    "alias": [
+      "poulet prêt à cuire"
+    ],
+    "ciqual_note": "viande de poulet crue ; os et carcasse retirés via la part comestible",
+    "comestible": 0.6,
+    "icone": "whole-raw-chicken"
+  },
+  "rôti de bœuf": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 28.9,
+    "vendu_par": 800,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "6160",
+    "ciqual_nom": "Boeuf, tende de tranche crue",
+    "ciqual_note": "pas de rôti de bœuf dans CIQUAL : tende de tranche, morceau à rôtir courant",
+    "alias": [
+      "rosbif"
+    ],
+    "icone": "raw-beef-roast-tied-with-string"
+  },
+  "rôti de porc": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 10.5,
+    "vendu_par": 1000,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28300",
+    "ciqual_nom": "Porc, rôti cru",
+    "alias": [
+      "longe de porc",
+      "filet de porc"
+    ],
+    "icone": "raw-pork-loin-roast-tied-with-string"
+  },
+  "rouelle de porc": {
+    "cat": "viande_os",
+    "unite": "g",
+    "prix": 7.5,
+    "poids_piece": 1200,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28473",
+    "ciqual_nom": "Porc, jambon sans jarret, sans bateau, découenné, dégraissé, désossé, cru",
+    "alias": [
+      "rouelle"
+    ],
+    "ciqual_note": "jambon de porc désossé ; l'os est retiré via la part comestible",
+    "comestible": 0.85,
+    "icone": "raw-round-pork-leg-steak-with-center-bone"
+  },
+  "saucisse de Toulouse": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 11.5,
+    "vendu_par": 500,
+    "poids_piece": 125,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "30110",
+    "ciqual_nom": "Saucisse de Toulouse crue",
+    "alias": [
+      "saucisses de Toulouse"
+    ],
+    "icone": "sausage"
+  },
+  "sauté d'agneau": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 22.9,
+    "vendu_par": 600,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "21504",
+    "ciqual_nom": "Agneau, épaule crue",
+    "ciqual_note": "sauté taillé dans l'épaule désossée",
+    "alias": [
+      "agneau en morceaux",
+      "épaule d'agneau désossée"
+    ],
+    "icone": "raw-lamb-stew-cubes"
+  },
+  "sauté de dinde": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 10.9,
+    "vendu_par": 500,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "36307",
+    "ciqual_nom": "Dinde, cuisse, viande crue",
+    "ciqual_note": "sauté taillé dans la cuisse désossée",
+    "alias": [
+      "dinde en morceaux"
+    ],
+    "icone": "raw-turkey-stew-chunks"
+  },
+  "sauté de porc": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 8.9,
+    "vendu_par": 800,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28001",
+    "ciqual_nom": "Porc, épaule crue",
+    "ciqual_note": "sauté taillé dans l'épaule",
+    "alias": [
+      "épaule de porc",
+      "porc en morceaux"
+    ],
+    "icone": "raw-pork-stew-cubes"
+  },
+  "sauté de veau": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 23.9,
+    "vendu_par": 800,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "6560",
+    "ciqual_nom": "Veau, épaule crue",
+    "ciqual_note": "sauté taillé dans l'épaule",
+    "alias": [
+      "épaule de veau",
+      "veau à blanquette",
+      "veau pour blanquette"
+    ],
+    "icone": "raw-veal-stew-cubes"
+  },
+  "steak de bœuf": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 23.5,
+    "vendu_par": 250,
+    "poids_piece": 125,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "6160",
+    "ciqual_nom": "Boeuf, tende de tranche crue",
+    "ciqual_note": "steak maigre type tende de tranche ; « steak ou bifteck » CIQUAL est à 17 % MG",
+    "alias": [
+      "pavé de bœuf",
+      "émincé de bœuf",
+      "bifteck"
+    ],
+    "icone": "beef-steak"
+  },
+  "travers de porc": {
+    "cat": "viande_os",
+    "unite": "g",
+    "prix": 9.5,
+    "vendu_par": 1000,
+    "rayon": "Boucherie",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28400",
+    "ciqual_nom": "Porc, travers cru",
+    "alias": [
+      "ribs de porc",
+      "travers"
+    ],
+    "comestible": 0.6,
+    "icone": "raw-pork-spare-ribs-rack"
+  },
+  "baguette": {
+    "cat": "pain",
+    "unite": "piece",
+    "prix": 1.1,
+    "poids_piece": 250,
+    "rayon": "Boulangerie",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "7001",
+    "ciqual_nom": "Pain blanc (par ex. : baguette, boule…)",
+    "alias": [
+      "baguettes"
+    ],
+    "icone": "baguette"
+  },
+  "pain burger": {
+    "cat": "pain",
+    "unite": "piece",
+    "prix": 0.55,
+    "vendu_par": 4,
+    "poids_piece": 75,
+    "rayon": "Boulangerie",
+    "allergenes": [
+      "gluten",
+      "oeufs",
+      "lait",
+      "sesame"
+    ],
+    "animal": [
+      "lait",
+      "oeuf"
+    ],
+    "ciqual": "7259",
+    "ciqual_nom": "Pain pour burger ou hot dog (bun), préemballé",
+    "icone": "sesame-burger-bun"
+  },
+  "pain complet": {
+    "cat": "pain",
+    "unite": "piece",
+    "prix": 2.4,
+    "poids_piece": 400,
+    "rayon": "Boulangerie",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "7110",
+    "ciqual_nom": "Pain complet ou intégral (à la farine T150)",
+    "icone": "whole-wheat-bread-loaf"
+  },
+  "pain de campagne": {
+    "cat": "pain",
+    "unite": "piece",
+    "prix": 2.4,
+    "poids_piece": 400,
+    "rayon": "Boulangerie",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "7100",
+    "ciqual_nom": "Pain de campagne",
+    "icone": "sourdough-bread"
+  },
+  "pain de mie": {
+    "cat": "pain",
+    "unite": "g",
+    "prix": 3.8,
+    "vendu_par": 500,
+    "poids_piece": 25,
+    "rayon": "Boulangerie",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "7200",
+    "ciqual_nom": "Pain de mie blanc, préemballé",
+    "icone": "bread-slice"
+  },
+  "pain pita": {
+    "cat": "pain",
+    "unite": "piece",
+    "prix": 0.38,
+    "vendu_par": 6,
+    "poids_piece": 67,
+    "rayon": "Boulangerie",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "7180",
+    "ciqual_nom": "Pain pita",
+    "icone": "pita-bread"
+  },
+  "beurre demi-sel": {
+    "cat": "matiere_grasse",
+    "unite": "g",
+    "prix": 9.9,
+    "vendu_par": 250,
+    "rayon": "Crèmerie",
+    "placard": true,
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "16402",
+    "ciqual_nom": "Beurre à 80% MG, demi-sel",
+    "g_par_cs": 15,
+    "icone": "butter"
+  },
+  "beurre doux": {
+    "cat": "matiere_grasse",
+    "unite": "g",
+    "prix": 9.5,
+    "vendu_par": 250,
+    "rayon": "Crèmerie",
+    "placard": true,
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "16400",
+    "ciqual_nom": "Beurre à 80% MG minimum, doux",
+    "g_par_cs": 15,
+    "alias": [
+      "beurre"
+    ],
+    "icone": "butter"
+  },
+  "bûche de chèvre": {
+    "cat": "fromage",
+    "unite": "g",
+    "prix": 13,
+    "vendu_par": 180,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "12812",
+    "ciqual_nom": "Fromage de chèvre bûche",
+    "alias": [
+      "chèvre en bûche"
+    ],
+    "icone": "goat-cheese"
+  },
+  "burrata": {
+    "cat": "fromage",
+    "unite": "g",
+    "prix": 20,
+    "vendu_par": 125,
+    "poids_piece": 125,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "12072",
+    "ciqual_nom": "Burrata",
+    "co2_ciqual": "19590",
+    "icone": "burrata-cheese"
+  },
+  "cheddar en tranches": {
+    "cat": "fromage",
+    "unite": "g",
+    "prix": 12,
+    "vendu_par": 200,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "12726",
+    "ciqual_nom": "Cheddar",
+    "icone": "cheddar-cheese"
+  },
+  "chèvre frais": {
+    "cat": "fromage",
+    "unite": "g",
+    "prix": 13.5,
+    "vendu_par": 150,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "12805",
+    "ciqual_nom": "Fromage de chèvre frais, type palet, crottin ou bûchette",
+    "alias": [
+      "fromage de chèvre frais"
+    ],
+    "icone": "goat-cheese"
+  },
+  "comté": {
+    "cat": "fromage",
+    "unite": "g",
+    "prix": 19.5,
+    "vendu_par": 250,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "12110",
+    "ciqual_nom": "Comté",
+    "icone": "comte-cheese-wedge"
+  },
+  "crème fraîche épaisse": {
+    "cat": "laitier",
+    "unite": "ml",
+    "prix": 7.9,
+    "vendu_par": 200,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "19410",
+    "ciqual_nom": "Crème 30% MG, épaisse, rayon frais",
+    "alias": [
+      "crème fraîche",
+      "crème épaisse"
+    ],
+    "icone": "sour-cream"
+  },
+  "crème fraîche légère": {
+    "cat": "laitier",
+    "unite": "ml",
+    "prix": 6.7,
+    "vendu_par": 200,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "19431",
+    "ciqual_nom": "Crème 12 à 25% MG, légère, épaisse, rayon frais",
+    "alias": [
+      "crème légère"
+    ],
+    "icone": "sour-cream"
+  },
+  "crème liquide": {
+    "cat": "laitier",
+    "unite": "ml",
+    "prix": 6.5,
+    "vendu_par": 200,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "19417",
+    "ciqual_nom": "Crème 30% MG, fluide, UHT",
+    "co2_ciqual": "19415",
+    "alias": [
+      "crème liquide entière",
+      "crème fleurette",
+      "crème fraîche liquide"
+    ],
+    "icone": "heavy-cream"
+  },
+  "emmental râpé": {
+    "cat": "fromage",
+    "unite": "g",
+    "prix": 12,
+    "vendu_par": 200,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "12118",
+    "ciqual_nom": "Emmental ou emmenthal, râpé",
+    "alias": [
+      "gruyère râpé",
+      "fromage râpé",
+      "gruyère"
+    ],
+    "icone": "grated-emmental-cheese"
+  },
+  "feta AOP": {
+    "cat": "fromage",
+    "unite": "g",
+    "prix": 13.05,
+    "vendu_par": 200,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "12066",
+    "ciqual_nom": "Feta, au lait de brebis 70% minimum et lait de chèvre 30% maximum",
+    "co2_ciqual": "12061",
+    "alias": [
+      "feta"
+    ],
+    "icone": "feta-cheese"
+  },
+  "fromage blanc 3 %": {
+    "cat": "laitier",
+    "unite": "g",
+    "prix": 2.9,
+    "vendu_par": 500,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "19646",
+    "ciqual_nom": "Fromage blanc, nature, 2-3% MG",
+    "alias": [
+      "fromage blanc"
+    ],
+    "icone": "bowl-of-smooth-white-fromage-blanc"
+  },
+  "halloumi": {
+    "cat": "fromage",
+    "unite": "g",
+    "prix": 16,
+    "vendu_par": 250,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "12111",
+    "ciqual_nom": "Fromage à effilocher ou à dérouler",
+    "ciqual_note": "absent de CIQUAL : fromage à effilocher (pâte filée), macros proches",
+    "co2_ciqual": "12827",
+    "alias": [
+      "haloumi"
+    ],
+    "icone": "halloumi-cheese"
+  },
+  "lait demi-écrémé": {
+    "cat": "laitier",
+    "unite": "ml",
+    "prix": 1.05,
+    "vendu_par": 1000,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "19041",
+    "ciqual_nom": "Lait demi-écrémé, UHT",
+    "alias": [
+      "lait"
+    ],
+    "densite": 1.03,
+    "icone": "milk"
+  },
+  "mascarpone": {
+    "cat": "fromage",
+    "unite": "g",
+    "prix": 9.5,
+    "vendu_par": 250,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "19584",
+    "ciqual_nom": "Mascarpone",
+    "co2_ciqual": "19410",
+    "icone": "mascarpone-cheese"
+  },
+  "mozzarella": {
+    "cat": "fromage",
+    "unite": "g",
+    "prix": 5.7,
+    "vendu_par": 125,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "19590",
+    "ciqual_nom": "Mozzarella au lait de vache",
+    "alias": [
+      "boule de mozzarella"
+    ],
+    "icone": "fresh-mozzarella"
+  },
+  "parmesan": {
+    "cat": "fromage",
+    "unite": "g",
+    "prix": 23.9,
+    "vendu_par": 250,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "12120",
+    "ciqual_nom": "Parmesan",
+    "alias": [
+      "parmigiano reggiano",
+      "parmigiano",
+      "parmesan râpé"
+    ],
+    "icone": "parmessan-cheese"
+  },
+  "raclette": {
+    "cat": "fromage",
+    "unite": "g",
+    "prix": 13,
+    "vendu_par": 400,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "12749",
+    "ciqual_nom": "Raclette (fromage)",
+    "alias": [
+      "fromage à raclette"
+    ],
+    "icone": "raclette-cheese-wedge"
+  },
+  "reblochon": {
+    "cat": "fromage",
+    "unite": "g",
+    "prix": 15,
+    "vendu_par": 450,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "12045",
+    "ciqual_nom": "Reblochon",
+    "icone": "round-reblochon-cheese"
+  },
+  "ricotta": {
+    "cat": "fromage",
+    "unite": "g",
+    "prix": 9.5,
+    "vendu_par": 250,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "12071",
+    "ciqual_nom": "Brousse (fromage de brebis frais au lactosérum)",
+    "ciqual_note": "Ricotta CIQUAL sans énergie : brousse, fromage de lactosérum équivalent",
+    "co2_ciqual": "19664",
+    "icone": "ricotta-cheese"
+  },
+  "œuf": {
+    "cat": "oeuf",
+    "unite": "piece",
+    "prix": 0.28,
+    "vendu_par": 12,
+    "poids_piece": 55,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "oeufs"
+    ],
+    "animal": [
+      "oeuf"
+    ],
+    "ciqual": "22000",
+    "ciqual_nom": "Oeuf cru",
+    "alias": [
+      "oeufs"
+    ],
+    "icone": "brown-egg"
+  },
+  "yaourt à la grecque": {
+    "cat": "laitier",
+    "unite": "g",
+    "prix": 2.42,
+    "vendu_par": 500,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "19860",
+    "ciqual_nom": "Yaourt à la grecque nature",
+    "icone": "yogurt"
+  },
+  "yaourt grec 0 %": {
+    "cat": "laitier",
+    "unite": "g",
+    "prix": 4.4,
+    "vendu_par": 500,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "19644",
+    "ciqual_nom": "Fromage blanc, nature, 0% MG",
+    "ciqual_note": "pas de yaourt grec 0 % dans CIQUAL : fromage blanc 0 %, le plus proche (égoutté)",
+    "icone": "yogurt"
+  },
+  "yaourt nature": {
+    "cat": "laitier",
+    "unite": "g",
+    "prix": 1.8,
+    "vendu_par": 500,
+    "poids_piece": 125,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "19593",
+    "ciqual_nom": "Yaourt ou lait fermenté, nature",
+    "alias": [
+      "yaourt"
+    ],
+    "icone": "yogurt"
+  },
+  "abricot sec": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 12,
+    "vendu_par": 250,
+    "poids_piece": 8,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "sulfites"
+    ],
+    "ciqual": "13001",
+    "ciqual_nom": "Abricot, dénoyauté, sec",
+    "g_par_cs": 10,
+    "alias": [
+      "abricots secs"
+    ],
+    "icone": "dried-apricots"
+  },
+  "amande": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 16,
+    "vendu_par": 200,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "fruits_a_coque"
+    ],
+    "ciqual": "15000",
+    "ciqual_nom": "Amande, avec peau, sans sel ajouté",
+    "g_par_cs": 9,
+    "alias": [
+      "amandes",
+      "amandes entières"
+    ],
+    "icone": "almonds"
+  },
+  "beurre de cacahuète": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 8,
+    "vendu_par": 350,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "arachides"
+    ],
+    "ciqual": "15202",
+    "ciqual_nom": "Beurre de cacahuète ou pâte d'arachide",
+    "g_par_cs": 16,
+    "alias": [
+      "beurre d'arachide",
+      "pâte d'arachide"
+    ],
+    "icone": "peanut-butter"
+  },
+  "bouillon de bœuf": {
+    "cat": "condiment",
+    "unite": "piece",
+    "prix": 0.15,
+    "vendu_par": 10,
+    "poids_piece": 10,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "celeri"
+    ],
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "11001",
+    "ciqual_nom": "Bouillon de boeuf, déshydraté",
+    "co2_ciqual": "11172",
+    "alias": [
+      "cube de bouillon de bœuf"
+    ],
+    "icone": "broth-cube"
+  },
+  "bouillon de légumes": {
+    "cat": "condiment",
+    "unite": "piece",
+    "prix": 0.15,
+    "vendu_par": 10,
+    "poids_piece": 10,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "celeri"
+    ],
+    "ciqual": "11041",
+    "ciqual_nom": "Bouillon de légumes, déshydraté",
+    "co2_ciqual": "11172",
+    "alias": [
+      "cube de bouillon de légumes",
+      "bouillon cube légumes",
+      "bouillon",
+      "bouillon de légume"
+    ],
+    "icone": "broth-cube"
+  },
+  "bouillon de volaille": {
+    "cat": "condiment",
+    "unite": "piece",
+    "prix": 0.15,
+    "vendu_par": 10,
+    "poids_piece": 10,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "gluten",
+      "celeri"
+    ],
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "11174",
+    "ciqual_nom": "Bouillon de volaille, déshydraté",
+    "co2_ciqual": "11172",
+    "alias": [
+      "cube de bouillon de volaille",
+      "bouillon de poule"
+    ],
+    "icone": "broth-cube"
+  },
+  "boulgour": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 3.7,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "9690",
+    "ciqual_nom": "Boulgour de blé, cru",
+    "icone": "dry-bulgur-wheat-grains"
+  },
+  "cacahuète": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 9,
+    "vendu_par": 250,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "arachides"
+    ],
+    "ciqual": "15053",
+    "ciqual_nom": "Cacahuète, grillée, sans sel ajouté",
+    "co2_ciqual": "15037",
+    "g_par_cs": 9,
+    "alias": [
+      "cacahuètes",
+      "arachide"
+    ],
+    "icone": "raw-peanuts"
+  },
+  "cacao en poudre": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 20,
+    "vendu_par": 250,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "soja"
+    ],
+    "ciqual": "18100",
+    "ciqual_nom": "Cacao, sans sucres ajoutés, poudre soluble",
+    "g_par_cs": 6,
+    "alias": [
+      "cacao",
+      "cacao non sucré"
+    ],
+    "icone": "unsweetened-cocoa-powder"
+  },
+  "câpres": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 25,
+    "vendu_par": 50,
+    "g_par_cs": 10,
+    "rayon": "Épicerie",
+    "ciqual": "11040",
+    "ciqual_nom": "Câpres, au vinaigre",
+    "ciqual_note": "kcal non renseigné dans CIQUAL",
+    "co2_ciqual": "13147",
+    "icone": "capers"
+  },
+  "chapelure": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 4.8,
+    "vendu_par": 250,
+    "g_par_cs": 8,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "7500",
+    "ciqual_nom": "Chapelure",
+    "co2_ciqual": "7400",
+    "icone": "bread-crumbs"
+  },
+  "chocolat noir": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 13,
+    "vendu_par": 200,
+    "rayon": "Épicerie",
+    "ciqual": "31085",
+    "ciqual_nom": "Chocolat noir 40% de cacao et plus, à pâtisser, tablette",
+    "alias": [
+      "chocolat pâtissier",
+      "chocolat noir pâtissier"
+    ],
+    "icone": "dark-chocolate-bar"
+  },
+  "concentré de tomate": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 8,
+    "vendu_par": 140,
+    "rayon": "Épicerie",
+    "placard": true,
+    "ciqual": "20068",
+    "ciqual_nom": "Tomate, concentré, appertisé",
+    "co2_ciqual": "20268",
+    "alias": [
+      "double concentré de tomate"
+    ],
+    "icone": "tomato-paste"
+  },
+  "confiture": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 6,
+    "vendu_par": 370,
+    "rayon": "Épicerie",
+    "placard": true,
+    "ciqual": "31006",
+    "ciqual_nom": "Confiture ou marmelade ou gelée, tout type de fruits, non allégée en sucres (aliment moyen)",
+    "co2_ciqual": "31037",
+    "g_par_cs": 20,
+    "icone": "fruit-jam"
+  },
+  "cornichon": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 8.5,
+    "vendu_par": 200,
+    "poids_piece": 7,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "moutarde",
+      "sulfites"
+    ],
+    "ciqual": "11004",
+    "ciqual_nom": "Cornichon, au vinaigre",
+    "co2_ciqual": "13147",
+    "alias": [
+      "cornichons"
+    ],
+    "icone": "dill-pickles"
+  },
+  "coulis de tomate": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.4,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "ciqual": "20260",
+    "ciqual_nom": "Tomate, coulis, appertisé (purée de tomates mi-réduite à 11%)",
+    "alias": [
+      "passata",
+      "coulis de tomates",
+      "purée de tomates"
+    ],
+    "icone": "tomato-puree"
+  },
+  "cœurs d'artichaut en conserve": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 2.2,
+    "poids_piece": 240,
+    "rayon": "Épicerie",
+    "conditionnement": "boîte de 400 g (240 g égouttés)",
+    "ciqual": "20155",
+    "ciqual_nom": "Artichaut, coeur, appertisé, égoutté",
+    "alias": [
+      "cœurs d'artichaut",
+      "artichauts en conserve"
+    ],
+    "icone": "canned-artichoke-hearts"
+  },
+  "datte": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 8,
+    "vendu_par": 500,
+    "poids_piece": 8,
+    "rayon": "Épicerie",
+    "ciqual": "13011",
+    "ciqual_nom": "Datte, chair et peau, sans noyau, sèche",
+    "g_par_cs": 10,
+    "alias": [
+      "dattes"
+    ],
+    "icone": "dried-dates"
+  },
+  "farine de blé": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 1.1,
+    "vendu_par": 1000,
+    "g_par_cs": 10,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "9436",
+    "ciqual_nom": "Farine de blé tendre ou froment T55 (pour pains)",
+    "alias": [
+      "farine",
+      "farine T55",
+      "farine T45"
+    ],
+    "icone": "white-flour"
+  },
+  "fécule de maïs": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 4.5,
+    "vendu_par": 400,
+    "g_par_cs": 10,
+    "rayon": "Épicerie",
+    "placard": true,
+    "ciqual": "9510",
+    "ciqual_nom": "Amidon de maïs ou fécule de maïs",
+    "alias": [
+      "maïzena",
+      "amidon de maïs"
+    ],
+    "icone": "white-cornstarch-powder"
+  },
+  "feuilles de lasagne": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 3,
+    "vendu_par": 500,
+    "poids_piece": 20,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "gluten",
+      "oeufs"
+    ],
+    "animal": [
+      "oeuf"
+    ],
+    "ciqual": "9810",
+    "ciqual_nom": "Pâtes sèches, standard, crues",
+    "ciqual_note": "feuilles sèches = pâtes sèches standard (parfois aux œufs)",
+    "alias": [
+      "lasagnes",
+      "plaques de lasagne",
+      "lasagne"
+    ],
+    "icone": "dry-lasagna-sheets"
+  },
+  "flageolets en conserve": {
+    "cat": "legumineuse_cuite",
+    "unite": "piece",
+    "prix": 1.1,
+    "poids_piece": 265,
+    "rayon": "Épicerie",
+    "conditionnement": "boîte de 400 g (265 g égouttés)",
+    "ciqual": "20508",
+    "ciqual_nom": "Haricot flageolet, appertisé, égoutté",
+    "alias": [
+      "flageolets"
+    ],
+    "icone": "canned-pale-green-flageolet-beans"
+  },
+  "flocons d'avoine": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 3,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "32140",
+    "ciqual_nom": "Flocons d'avoine",
+    "icone": "oats"
+  },
+  "fond de veau": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 33,
+    "vendu_par": 90,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "gluten"
+    ],
+    "animal": [
+      "viande"
+    ],
+    "ciqual": "11169",
+    "ciqual_nom": "Fond de veau pour sauces et cuisson, déshydraté",
+    "co2_ciqual": "11172",
+    "g_par_cs": 7,
+    "icone": "brown-veal-stock-powder"
+  },
+  "graines de courge": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 14,
+    "vendu_par": 200,
+    "rayon": "Épicerie",
+    "ciqual": "15064",
+    "ciqual_nom": "Courge, graine, séchée",
+    "co2_ciqual": "15011",
+    "g_par_cs": 9,
+    "alias": [
+      "graines de citrouille"
+    ],
+    "icone": "green-pumpkin-seeds"
+  },
+  "graines de sésame": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 15,
+    "vendu_par": 100,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "sesame"
+    ],
+    "ciqual": "15010",
+    "ciqual_nom": "Sésame, graine",
+    "g_par_cs": 9,
+    "icone": "sesame-seed"
+  },
+  "graines de tournesol": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 8,
+    "vendu_par": 250,
+    "rayon": "Épicerie",
+    "ciqual": "15011",
+    "ciqual_nom": "Tournesol, graine",
+    "g_par_cs": 9,
+    "icone": "shelled-sunflower-seeds"
+  },
+  "haricots blancs en conserve": {
+    "cat": "legumineuse_cuite",
+    "unite": "piece",
+    "prix": 0.95,
+    "poids_piece": 250,
+    "rayon": "Épicerie",
+    "conditionnement": "boîte de 400 g (250 g égouttés)",
+    "ciqual": "20511",
+    "ciqual_nom": "Haricot blanc, appertisé, égoutté",
+    "alias": [
+      "haricots blancs"
+    ],
+    "icone": "cannellini-beans-canned"
+  },
+  "haricots blancs secs": {
+    "cat": "legumineuse_seche",
+    "unite": "g",
+    "prix": 4,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "ciqual": "20501",
+    "ciqual_nom": "Haricot blanc, sec",
+    "alias": [
+      "haricots lingots",
+      "lingots"
+    ],
+    "icone": "navy-beans-dry"
+  },
+  "haricots rouges en conserve": {
+    "cat": "legumineuse_cuite",
+    "unite": "piece",
+    "prix": 0.95,
+    "poids_piece": 250,
+    "rayon": "Épicerie",
+    "conditionnement": "boîte de 400 g (250 g égouttés)",
+    "ciqual": "20524",
+    "ciqual_nom": "Haricot rouge, appertisé, égoutté",
+    "alias": [
+      "haricots rouges"
+    ],
+    "icone": "dark-red-kidney-beans-canned"
+  },
+  "haricots verts en conserve": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 1.6,
+    "poids_piece": 440,
+    "rayon": "Épicerie",
+    "conditionnement": "boîte de 800 g (440 g égouttés)",
+    "ciqual": "20062",
+    "ciqual_nom": "Haricot vert, appertisé, égoutté",
+    "icone": "canned-green-beans"
+  },
+  "huile d'olive": {
+    "cat": "matiere_grasse",
+    "unite": "ml",
+    "prix": 7.49,
+    "vendu_par": 750,
+    "rayon": "Épicerie",
+    "placard": true,
+    "ciqual": "17270",
+    "ciqual_nom": "Huile d'olive vierge extra",
+    "densite": 0.92,
+    "icone": "olive-oil"
+  },
+  "huile de colza": {
+    "cat": "matiere_grasse",
+    "unite": "ml",
+    "prix": 2.7,
+    "vendu_par": 1000,
+    "rayon": "Épicerie",
+    "placard": true,
+    "ciqual": "17130",
+    "ciqual_nom": "Huile de colza",
+    "densite": 0.92,
+    "icone": "bottle-of-rapeseed-oil"
+  },
+  "huile neutre": {
+    "cat": "matiere_grasse",
+    "unite": "ml",
+    "prix": 3,
+    "vendu_par": 1000,
+    "rayon": "Épicerie",
+    "placard": true,
+    "ciqual": "17440",
+    "ciqual_nom": "Huile de tournesol",
+    "alias": [
+      "huile de tournesol",
+      "huile"
+    ],
+    "densite": 0.92,
+    "icone": "bottle-of-sunflower-oil"
+  },
+  "ketchup": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 3.2,
+    "vendu_par": 560,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "celeri"
+    ],
+    "ciqual": "11008",
+    "ciqual_nom": "Ketchup, préemballé",
+    "g_par_cs": 17,
+    "icone": "ketchup"
+  },
+  "lentilles blondes": {
+    "cat": "legumineuse_seche",
+    "unite": "g",
+    "prix": 4.4,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "ciqual": "20586",
+    "ciqual_nom": "Lentille blonde, sèche",
+    "icone": "brown-lentils"
+  },
+  "lentilles brunes": {
+    "cat": "legumineuse_seche",
+    "unite": "g",
+    "prix": 4.4,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "ciqual": "20359",
+    "ciqual_nom": "Lentille, sèche (aliment moyen)",
+    "ciqual_note": "pas d'entrée lentille brune : lentille sèche, aliment moyen",
+    "co2_ciqual": "20504",
+    "icone": "brown-lentils"
+  },
+  "lentilles corail": {
+    "cat": "legumineuse_seche",
+    "unite": "g",
+    "prix": 4.4,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "ciqual": "20535",
+    "ciqual_nom": "Lentille corail, sèche",
+    "icone": "dry-red-coral-lentils"
+  },
+  "lentilles en conserve": {
+    "cat": "legumineuse_cuite",
+    "unite": "piece",
+    "prix": 1.05,
+    "poids_piece": 265,
+    "rayon": "Épicerie",
+    "conditionnement": "boîte de 400 g (265 g égouttés)",
+    "ciqual": "20510",
+    "ciqual_nom": "Lentille, cuisinée, appertisée, égouttée",
+    "ciqual_note": "seule entrée appertisée : lentilles cuisinées égouttées",
+    "alias": [
+      "lentilles cuites"
+    ],
+    "icone": "cooked-brown-lentils"
+  },
+  "lentilles vertes": {
+    "cat": "legumineuse_seche",
+    "unite": "g",
+    "prix": 2.87,
+    "vendu_par": 1000,
+    "rayon": "Épicerie",
+    "ciqual": "20585",
+    "ciqual_nom": "Lentille verte, sèche",
+    "icone": "dry-green-puy-lentils"
+  },
+  "levure chimique": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 16,
+    "vendu_par": 88,
+    "poids_piece": 11,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "11046",
+    "ciqual_nom": "Levure chimique ou poudre à lever",
+    "g_par_cs": 12,
+    "alias": [
+      "poudre à lever",
+      "levure pâtissière"
+    ],
+    "icone": "baking-powder"
+  },
+  "maïs doux en conserve": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 0.99,
+    "poids_piece": 285,
+    "rayon": "Épicerie",
+    "conditionnement": "boîte de 340 g (285 g égouttés)",
+    "ciqual": "20066",
+    "ciqual_nom": "Maïs doux, appertisé, égoutté",
+    "alias": [
+      "maïs doux",
+      "maïs"
+    ],
+    "icone": "canned-sweet-corn-kernels"
+  },
+  "mayonnaise": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 6.5,
+    "vendu_par": 235,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "oeufs",
+      "moutarde"
+    ],
+    "animal": [
+      "oeuf"
+    ],
+    "ciqual": "11054",
+    "ciqual_nom": "Mayonnaise (70% MG min.), préemballée",
+    "alias": [
+      "mayo"
+    ],
+    "icone": "mayonnaise"
+  },
+  "miel": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 12,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "placard": true,
+    "animal": [
+      "miel"
+    ],
+    "ciqual": "31008",
+    "ciqual_nom": "Miel",
+    "g_par_cs": 21,
+    "alias": [
+      "miel liquide"
+    ],
+    "icone": "honey"
+  },
+  "moutarde à l'ancienne": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 5.5,
+    "vendu_par": 350,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "moutarde",
+      "sulfites"
+    ],
+    "ciqual": "11021",
+    "ciqual_nom": "Moutarde à l'ancienne",
+    "alias": [
+      "moutarde en grains"
+    ],
+    "icone": "jar-of-whole-grain-mustard"
+  },
+  "moutarde de Dijon": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 4.5,
+    "vendu_par": 370,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "moutarde",
+      "sulfites"
+    ],
+    "ciqual": "11013",
+    "ciqual_nom": "Moutarde",
+    "alias": [
+      "moutarde",
+      "moutarde forte"
+    ],
+    "icone": "dijon-mustard"
+  },
+  "noisette": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 18,
+    "vendu_par": 200,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "fruits_a_coque"
+    ],
+    "ciqual": "15004",
+    "ciqual_nom": "Noisette, sans sel ajouté",
+    "g_par_cs": 9,
+    "alias": [
+      "noisettes"
+    ],
+    "icone": "hazelnuts"
+  },
+  "noix": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 22,
+    "vendu_par": 200,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "fruits_a_coque"
+    ],
+    "ciqual": "15005",
+    "ciqual_nom": "Noix, cerneau, séchée",
+    "g_par_cs": 7,
+    "alias": [
+      "cerneaux de noix"
+    ],
+    "icone": "walnuts"
+  },
+  "noix de cajou": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 19,
+    "vendu_par": 200,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "fruits_a_coque"
+    ],
+    "ciqual": "15054",
+    "ciqual_nom": "Noix de cajou, grillée, sans sel ajouté",
+    "co2_ciqual": "15019",
+    "g_par_cs": 9,
+    "icone": "cashews"
+  },
+  "noix de coco râpée": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 11,
+    "vendu_par": 200,
+    "rayon": "Épicerie",
+    "ciqual": "15007",
+    "ciqual_nom": "Noix de coco, chair, sèche",
+    "g_par_cs": 6,
+    "alias": [
+      "coco râpée"
+    ],
+    "icone": "desiccated-shredded-coconut"
+  },
+  "olive noire": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 13,
+    "vendu_par": 150,
+    "rayon": "Épicerie",
+    "ciqual": "13032",
+    "ciqual_nom": "Olive noire, en saumure, égouttée",
+    "co2_ciqual": "13147",
+    "alias": [
+      "olives noires",
+      "olives kalamata"
+    ],
+    "icone": "black-olives"
+  },
+  "olive verte": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 11,
+    "vendu_par": 150,
+    "rayon": "Épicerie",
+    "ciqual": "13033",
+    "ciqual_nom": "Olive verte, en saumure, égouttée",
+    "co2_ciqual": "13147",
+    "alias": [
+      "olives vertes"
+    ],
+    "icone": "olive"
+  },
+  "orzo": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 3.5,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "9810",
+    "ciqual_nom": "Pâtes sèches, standard, crues",
+    "ciqual_note": "pâtes sèches standard (l'orzo est une pâte)",
+    "icone": "dry-orzo-pasta"
+  },
+  "pâtes courtes": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 1.9,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "9810",
+    "ciqual_nom": "Pâtes sèches, standard, crues",
+    "alias": [
+      "pâtes",
+      "penne",
+      "fusilli",
+      "coquillettes",
+      "macaroni",
+      "farfalle",
+      "rigatoni"
+    ],
+    "icone": "penne-rigate"
+  },
+  "pâtes longues": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 1.9,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "9810",
+    "ciqual_nom": "Pâtes sèches, standard, crues",
+    "alias": [
+      "spaghetti",
+      "linguine",
+      "spaghettis"
+    ],
+    "icone": "penne-rigate"
+  },
+  "pâtes complètes": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 2.8,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "9870",
+    "ciqual_nom": "Pâtes sèches, au blé complet, crues",
+    "alias": [
+      "pâtes au blé complet",
+      "spaghetti complets"
+    ],
+    "icone": "whole-wheat-penne-pasta"
+  },
+  "tagliatelles": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 1.9,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "gluten",
+      "oeufs"
+    ],
+    "animal": [
+      "oeuf"
+    ],
+    "ciqual": "9821",
+    "ciqual_nom": "Pâtes sèches, aux oeufs, crues",
+    "alias": [
+      "tagliatelle",
+      "tagliatelles aux œufs"
+    ],
+    "icone": "dry-egg-noodle-nests"
+  },
+  "pesto": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 12,
+    "vendu_par": 190,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "oeufs",
+      "lait",
+      "fruits_a_coque"
+    ],
+    "animal": [
+      "lait",
+      "oeuf"
+    ],
+    "ciqual": "11179",
+    "ciqual_nom": "Sauce pesto, préemballée",
+    "alias": [
+      "pesto vert",
+      "pesto alla genovese"
+    ],
+    "icone": "pesto"
+  },
+  "petits pois en conserve": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 1.05,
+    "poids_piece": 280,
+    "rayon": "Épicerie",
+    "conditionnement": "boîte de 400 g (280 g égouttés)",
+    "ciqual": "20036",
+    "ciqual_nom": "Petits pois, appertisés, égouttés",
+    "icone": "canned-green-peas"
+  },
+  "pignon de pin": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 55,
+    "vendu_par": 100,
+    "rayon": "Épicerie",
+    "ciqual": "15025",
+    "ciqual_nom": "Pignon de pin",
+    "g_par_cs": 9,
+    "alias": [
+      "pignons de pin",
+      "pignons"
+    ],
+    "icone": "pine-nuts"
+  },
+  "pistache": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 40,
+    "vendu_par": 100,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "fruits_a_coque"
+    ],
+    "ciqual": "15044",
+    "ciqual_nom": "Pistache, grillée, sans sel ajouté",
+    "g_par_cs": 8,
+    "alias": [
+      "pistaches",
+      "pistaches décortiquées"
+    ],
+    "icone": "pistachios"
+  },
+  "pois cassés": {
+    "cat": "legumineuse_seche",
+    "unite": "g",
+    "prix": 3,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "ciqual": "20515",
+    "ciqual_nom": "Pois cassé, sec",
+    "icone": "dry-green-split-peas"
+  },
+  "pois chiches en conserve": {
+    "cat": "legumineuse_cuite",
+    "unite": "piece",
+    "prix": 0.83,
+    "poids_piece": 265,
+    "rayon": "Épicerie",
+    "conditionnement": "boîte de 400 g (265 g égouttés)",
+    "ciqual": "20532",
+    "ciqual_nom": "Pois chiche, appertisé, égoutté",
+    "alias": [
+      "pois chiches"
+    ],
+    "icone": "chickpeas"
+  },
+  "pois chiches secs": {
+    "cat": "legumineuse_seche",
+    "unite": "g",
+    "prix": 3.4,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "ciqual": "20516",
+    "ciqual_nom": "Pois chiche, sec",
+    "icone": "chickpeas"
+  },
+  "poivrons grillés en bocal": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 2.3,
+    "poids_piece": 170,
+    "rayon": "Épicerie",
+    "ciqual": "20275",
+    "ciqual_nom": "Poivron rouge, appertisé, égoutté",
+    "ciqual_note": "poivron rouge appertisé égoutté (grillé non distingué)",
+    "alias": [
+      "poivrons grillés",
+      "piquillos"
+    ],
+    "icone": "jar-of-roasted-red-peppers"
+  },
+  "polenta": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 3.6,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "ciqual": "9614",
+    "ciqual_nom": "Polenta ou semoule de maïs, précuite, à cuire",
+    "alias": [
+      "semoule de maïs"
+    ],
+    "icone": "cornmeal"
+  },
+  "poudre d'amande": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 18,
+    "vendu_par": 125,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "fruits_a_coque"
+    ],
+    "ciqual": "15041",
+    "ciqual_nom": "Amande, émondée, sans sel ajouté",
+    "g_par_cs": 7,
+    "alias": [
+      "poudre d'amandes",
+      "amande en poudre",
+      "amandes en poudre"
+    ],
+    "icone": "almond-flour"
+  },
+  "pruneau": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 11,
+    "vendu_par": 250,
+    "poids_piece": 9,
+    "rayon": "Épicerie",
+    "ciqual": "13042",
+    "ciqual_nom": "Pruneau, sans noyau, sec",
+    "g_par_cs": 10,
+    "alias": [
+      "pruneaux"
+    ],
+    "icone": "prunes"
+  },
+  "purée en flocons": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 4.6,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "ciqual": "4022",
+    "ciqual_nom": "Flocons de pomme de terre, nature, déshydratés",
+    "alias": [
+      "flocons de pomme de terre",
+      "purée mousline"
+    ],
+    "icone": "instant-mashed-potato-flakes"
+  },
+  "quinoa": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 7.5,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "ciqual": "9340",
+    "ciqual_nom": "Quinoa, cru",
+    "icone": "quinoa"
+  },
+  "raisin sec": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 7,
+    "vendu_par": 250,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "sulfites"
+    ],
+    "ciqual": "13046",
+    "ciqual_nom": "Raisin sec",
+    "g_par_cs": 10,
+    "alias": [
+      "raisins secs"
+    ],
+    "icone": "raisins"
+  },
+  "riz arborio": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 3.9,
+    "vendu_par": 1000,
+    "rayon": "Épicerie",
+    "ciqual": "9100",
+    "ciqual_nom": "Riz blanc, cru",
+    "ciqual_note": "pas d'entrée riz arborio : riz blanc cru",
+    "alias": [
+      "riz à risotto",
+      "riz carnaroli"
+    ],
+    "icone": "white-rice-bowl"
+  },
+  "riz basmati": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 1.93,
+    "vendu_par": 1000,
+    "rayon": "Épicerie",
+    "ciqual": "9119",
+    "ciqual_nom": "Riz thaï ou basmati, cru",
+    "icone": "white-rice-bowl"
+  },
+  "riz blanc": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 1.75,
+    "vendu_par": 1000,
+    "rayon": "Épicerie",
+    "ciqual": "9100",
+    "ciqual_nom": "Riz blanc, cru",
+    "alias": [
+      "riz long",
+      "riz long grain",
+      "riz"
+    ],
+    "icone": "white-rice-bowl"
+  },
+  "riz complet": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 2.9,
+    "vendu_par": 1000,
+    "rayon": "Épicerie",
+    "ciqual": "9102",
+    "ciqual_nom": "Riz complet, cru",
+    "alias": [
+      "riz brun"
+    ],
+    "icone": "brown-rice-bowl"
+  },
+  "riz rond": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 2.3,
+    "vendu_par": 1000,
+    "rayon": "Épicerie",
+    "ciqual": "9100",
+    "ciqual_nom": "Riz blanc, cru",
+    "ciqual_note": "pas d'entrée riz rond : riz blanc cru",
+    "icone": "white-rice-bowl"
+  },
+  "riz thaï": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 2.3,
+    "vendu_par": 1000,
+    "rayon": "Épicerie",
+    "ciqual": "9119",
+    "ciqual_nom": "Riz thaï ou basmati, cru",
+    "alias": [
+      "riz jasmin"
+    ],
+    "icone": "white-rice-bowl"
+  },
+  "sardine à l'huile": {
+    "cat": "poisson",
+    "unite": "piece",
+    "prix": 2.3,
+    "poids_piece": 100,
+    "rayon": "Épicerie",
+    "conditionnement": "boîte de 135 g (100 g égouttés)",
+    "allergenes": [
+      "poissons"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "26034",
+    "ciqual_nom": "Sardine, à l'huile, appertisée, égouttée",
+    "alias": [
+      "sardines à l'huile",
+      "sardines en conserve"
+    ],
+    "icone": "sardines-tin"
+  },
+  "sarrasin": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 5.5,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "ciqual": "9380",
+    "ciqual_nom": "Sarrasin complet, cru",
+    "alias": [
+      "kasha",
+      "graines de sarrasin"
+    ],
+    "icone": "buckwheat-groats"
+  },
+  "sauce tomate cuisinée": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 4,
+    "vendu_par": 400,
+    "rayon": "Épicerie",
+    "ciqual": "25525",
+    "ciqual_nom": "Sauce tomate cuisinée pour pizza",
+    "ciqual_note": "sauce tomate cuisinée (entrée « pour pizza »)",
+    "alias": [
+      "sauce tomate",
+      "sauce tomate basilic"
+    ],
+    "icone": "jar-of-tomato-pasta-sauce"
+  },
+  "sel": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 1,
+    "vendu_par": 1000,
+    "rayon": "Épicerie",
+    "placard": true,
+    "ciqual": "11058",
+    "ciqual_nom": "Sel blanc alimentaire, iodé, non fluoré (marin, ignigène ou gemme)",
+    "g_par_cs": 18,
+    "icone": "salt"
+  },
+  "semoule de couscous": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 1.95,
+    "vendu_par": 1000,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "9681",
+    "ciqual_nom": "Graine de couscous (semoule de blé dur précuite), à cuire",
+    "alias": [
+      "semoule",
+      "graine de couscous",
+      "couscous"
+    ],
+    "icone": "dry-couscous-grains"
+  },
+  "sirop d'érable": {
+    "cat": "epicerie",
+    "unite": "ml",
+    "prix": 20,
+    "vendu_par": 250,
+    "rayon": "Épicerie",
+    "placard": true,
+    "ciqual": "31034",
+    "ciqual_nom": "Sirop d'érable",
+    "densite": 1.32,
+    "icone": "maple-syrup"
+  },
+  "sucre": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 1.5,
+    "vendu_par": 1000,
+    "rayon": "Épicerie",
+    "placard": true,
+    "ciqual": "31016",
+    "ciqual_nom": "Sucre blanc",
+    "g_par_cs": 12,
+    "icone": "sugar-granulated"
+  },
+  "sucre roux": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 3,
+    "vendu_par": 1000,
+    "rayon": "Épicerie",
+    "placard": true,
+    "ciqual": "31017",
+    "ciqual_nom": "Sucre roux",
+    "g_par_cs": 13,
+    "alias": [
+      "cassonade",
+      "sucre de canne"
+    ],
+    "icone": "brown-cane-sugar"
+  },
+  "thon au naturel": {
+    "cat": "poisson",
+    "unite": "piece",
+    "prix": 3.3,
+    "poids_piece": 112,
+    "rayon": "Épicerie",
+    "conditionnement": "boîte de 140 g (112 g égouttés)",
+    "allergenes": [
+      "poissons"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "26039",
+    "ciqual_nom": "Thon, au naturel, appertisé, égoutté",
+    "alias": [
+      "thon en conserve",
+      "thon en boîte",
+      "thon"
+    ],
+    "icone": "can-of-tuna"
+  },
+  "tomates concassées en conserve": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 1,
+    "poids_piece": 400,
+    "rayon": "Épicerie",
+    "conditionnement": "boîte de 400 g",
+    "ciqual": "20169",
+    "ciqual_nom": "Tomate, chair, appertisée",
+    "ciqual_note": "chair de tomate appertisée",
+    "alias": [
+      "tomates concassées",
+      "chair de tomate",
+      "tomate concassée"
+    ],
+    "icone": "can-of-crushed-tomatoes"
+  },
+  "tomates pelées en conserve": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 1.05,
+    "poids_piece": 400,
+    "rayon": "Épicerie",
+    "conditionnement": "boîte de 400 g",
+    "ciqual": "20137",
+    "ciqual_nom": "Tomate, pelée, appertisée, au jus, non égouttée",
+    "co2_ciqual": "20048",
+    "alias": [
+      "tomates pelées",
+      "tomate pelée"
+    ],
+    "icone": "can-of-whole-peeled-tomatoes"
+  },
+  "tomates séchées": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 17,
+    "vendu_par": 170,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "sulfites"
+    ],
+    "ciqual": "20256",
+    "ciqual_nom": "Tomate, séchée, à l'huile",
+    "ciqual_note": "kcal non renseigné dans CIQUAL",
+    "alias": [
+      "tomates séchées à l'huile"
+    ],
+    "icone": "sun-dried-tomatoes-in-oil"
+  },
+  "vinaigre balsamique": {
+    "cat": "condiment",
+    "unite": "ml",
+    "prix": 4.5,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "sulfites"
+    ],
+    "ciqual": "11091",
+    "ciqual_nom": "Vinaigre balsamique",
+    "alias": [
+      "balsamique"
+    ],
+    "icone": "balsamic-vinegar"
+  },
+  "vinaigre de cidre": {
+    "cat": "condiment",
+    "unite": "ml",
+    "prix": 3,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "lait",
+      "sulfites"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "11090",
+    "ciqual_nom": "Vinaigre de cidre",
+    "icone": "apple-cider-vinegar"
+  },
+  "vinaigre de vin rouge": {
+    "cat": "condiment",
+    "unite": "ml",
+    "prix": 1.5,
+    "vendu_par": 1000,
+    "rayon": "Épicerie",
+    "placard": true,
+    "allergenes": [
+      "sulfites"
+    ],
+    "ciqual": "11220",
+    "ciqual_nom": "Vinaigre de vin rouge",
+    "co2_ciqual": "11018",
+    "alias": [
+      "vinaigre de vin"
+    ],
+    "icone": "red-wine-vinegar"
+  },
+  "crème de coco": {
+    "cat": "epicerie",
+    "unite": "ml",
+    "prix": 8.5,
+    "vendu_par": 200,
+    "rayon": "Épicerie du monde",
+    "conditionnement": "brique de 200 ml",
+    "ciqual": "18041",
+    "ciqual_nom": "Lait de coco",
+    "ciqual_note": "absente de CIQUAL : lait de coco (un peu moins gras)",
+    "icone": "can-of-coconut-cream"
+  },
+  "feuilles de riz": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 9,
+    "vendu_par": 250,
+    "poids_piece": 10,
+    "rayon": "Épicerie du monde",
+    "ciqual": "9900",
+    "ciqual_nom": "Vermicelles de riz sèches, crues",
+    "ciqual_note": "galettes de riz (riz, tapioca) ≈ vermicelles de riz sèches",
+    "alias": [
+      "galettes de riz",
+      "papier de riz"
+    ],
+    "icone": "rice-paper"
+  },
+  "freekeh": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 8,
+    "vendu_par": 500,
+    "rayon": "Épicerie du monde",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "51510",
+    "ciqual_nom": "Frik (blé dur immature concassé), cru",
+    "alias": [
+      "frik"
+    ],
+    "icone": "dry-cracked-freekeh-grains"
+  },
+  "gochujang": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 12,
+    "vendu_par": 500,
+    "rayon": "Épicerie du monde",
+    "allergenes": [
+      "gluten",
+      "soja"
+    ],
+    "piquant": true,
+    "ciqual": "20916",
+    "ciqual_nom": "Miso",
+    "ciqual_note": "absent de CIQUAL : miso, pâte fermentée la plus proche (énergie, sel)",
+    "g_par_cs": 20,
+    "alias": [
+      "pâte de piment coréenne"
+    ],
+    "icone": "gochujang"
+  },
+  "harissa": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 25,
+    "vendu_par": 70,
+    "rayon": "Épicerie du monde",
+    "piquant": true,
+    "ciqual": "11112",
+    "ciqual_nom": "Harissa (sauce au piment), préemballée",
+    "icone": "harissa-paste"
+  },
+  "huile de sésame": {
+    "cat": "matiere_grasse",
+    "unite": "ml",
+    "prix": 18,
+    "vendu_par": 250,
+    "rayon": "Épicerie du monde",
+    "placard": true,
+    "allergenes": [
+      "sesame"
+    ],
+    "ciqual": "17400",
+    "ciqual_nom": "Huile de sésame",
+    "alias": [
+      "huile de sésame grillé"
+    ],
+    "densite": 0.92,
+    "icone": "sesame-oil"
+  },
+  "lait de coco": {
+    "cat": "epicerie",
+    "unite": "ml",
+    "prix": 4.8,
+    "vendu_par": 200,
+    "rayon": "Épicerie du monde",
+    "conditionnement": "brique de 200 ml",
+    "ciqual": "18041",
+    "ciqual_nom": "Lait de coco",
+    "icone": "can-of-coconut-milk"
+  },
+  "mélasse de grenade": {
+    "cat": "condiment",
+    "unite": "ml",
+    "prix": 15,
+    "vendu_par": 300,
+    "rayon": "Épicerie du monde",
+    "ciqual": "31067",
+    "ciqual_nom": "Mélasse de canne",
+    "ciqual_note": "absente de CIQUAL : mélasse de canne (sirop, sucres proches)",
+    "alias": [
+      "sirop de grenade"
+    ],
+    "densite": 1.35,
+    "icone": "bottle-of-pomegranate-molasses"
+  },
+  "miso": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 15,
+    "vendu_par": 300,
+    "rayon": "Épicerie du monde",
+    "allergenes": [
+      "gluten",
+      "soja"
+    ],
+    "ciqual": "20916",
+    "ciqual_nom": "Miso",
+    "g_par_cs": 18,
+    "alias": [
+      "pâte de miso"
+    ],
+    "icone": "miso-paste"
+  },
+  "nouilles aux œufs": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 6.4,
+    "vendu_par": 250,
+    "rayon": "Épicerie du monde",
+    "allergenes": [
+      "gluten",
+      "oeufs"
+    ],
+    "animal": [
+      "oeuf"
+    ],
+    "ciqual": "9863",
+    "ciqual_nom": "Pâtes ou nouilles asiatiques sèches, au blé et aux oeufs, nature, crues",
+    "alias": [
+      "nouilles chinoises",
+      "nouilles"
+    ],
+    "icone": "dry-egg-noodle-nests"
+  },
+  "nouilles de riz": {
+    "cat": "feculent_sec",
+    "unite": "g",
+    "prix": 7,
+    "vendu_par": 250,
+    "rayon": "Épicerie du monde",
+    "ciqual": "9900",
+    "ciqual_nom": "Vermicelles de riz sèches, crues",
+    "ciqual_note": "nouilles de riz ≈ vermicelles de riz sèches (riz + eau)",
+    "alias": [
+      "vermicelles de riz",
+      "pâtes de riz"
+    ],
+    "icone": "dry-rice-noodles"
+  },
+  "panko": {
+    "cat": "epicerie",
+    "unite": "g",
+    "prix": 14,
+    "vendu_par": 200,
+    "g_par_cs": 5,
+    "rayon": "Épicerie du monde",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "7500",
+    "ciqual_nom": "Chapelure",
+    "ciqual_note": "chapelure japonaise ≈ chapelure",
+    "co2_ciqual": "7400",
+    "alias": [
+      "chapelure panko"
+    ],
+    "icone": "panko-flakes"
+  },
+  "pâte de curry": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 22,
+    "vendu_par": 110,
+    "rayon": "Épicerie du monde",
+    "piquant": true,
+    "ciqual": "11112",
+    "ciqual_nom": "Harissa (sauce au piment), préemballée",
+    "ciqual_note": "absente de CIQUAL : harissa, pâte de piment la plus proche (moins salée)",
+    "alias": [
+      "pâte de curry rouge",
+      "pâte de curry vert"
+    ],
+    "icone": "red-curry-paste"
+  },
+  "sauce d'huître": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 11,
+    "vendu_par": 255,
+    "rayon": "Épicerie du monde",
+    "allergenes": [
+      "gluten",
+      "mollusques"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "11223",
+    "ciqual_nom": "Sauce d'huître, préemballée",
+    "co2_ciqual": "11104",
+    "g_par_cs": 18,
+    "alias": [
+      "sauce aux huîtres"
+    ],
+    "icone": "bottle-of-oyster-sauce"
+  },
+  "sauce nuoc-mâm": {
+    "cat": "condiment",
+    "unite": "ml",
+    "prix": 10,
+    "vendu_par": 250,
+    "rayon": "Épicerie du monde",
+    "allergenes": [
+      "poissons"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "11194",
+    "ciqual_nom": "Sauce nuoc mâm ou sauce au poisson, préemballée",
+    "alias": [
+      "nuoc-mâm",
+      "sauce de poisson"
+    ],
+    "densite": 1.2,
+    "icone": "bottle-of-fish-sauce"
+  },
+  "sauce soja": {
+    "cat": "condiment",
+    "unite": "ml",
+    "prix": 6,
+    "vendu_par": 250,
+    "rayon": "Épicerie du monde",
+    "placard": true,
+    "allergenes": [
+      "gluten",
+      "soja"
+    ],
+    "ciqual": "11104",
+    "ciqual_nom": "Sauce soja, préemballée",
+    "densite": 1.2,
+    "icone": "soy-sauce"
+  },
+  "sumac": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 30,
+    "vendu_par": 100,
+    "rayon": "Épicerie du monde",
+    "placard": true,
+    "ciqual": "11081",
+    "ciqual_nom": "Epice (aliment moyen)",
+    "ciqual_note": "absent de CIQUAL : épice (aliment moyen)",
+    "co2_ciqual": "11056",
+    "g_par_cs": 7,
+    "icone": "ground-sumac-spice"
+  },
+  "tahini": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 12.9,
+    "vendu_par": 454,
+    "rayon": "Épicerie du monde",
+    "allergenes": [
+      "sesame"
+    ],
+    "ciqual": "15203",
+    "ciqual_nom": "Tahin ou purée de sésame",
+    "icone": "jar-of-tahini-sesame-paste"
+  },
+  "tortilla de blé": {
+    "cat": "pain",
+    "unite": "piece",
+    "prix": 0.25,
+    "vendu_par": 8,
+    "poids_piece": 40,
+    "rayon": "Épicerie du monde",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "7815",
+    "ciqual_nom": "Tortilla souple (à garnir), à base de blé",
+    "alias": [
+      "tortillas",
+      "tortillas de blé",
+      "wraps"
+    ],
+    "icone": "flour-tortillas"
+  },
+  "vinaigre de riz": {
+    "cat": "condiment",
+    "unite": "ml",
+    "prix": 8,
+    "vendu_par": 250,
+    "rayon": "Épicerie du monde",
+    "placard": true,
+    "ciqual": "11018",
+    "ciqual_nom": "Vinaigre",
+    "ciqual_note": "absent de CIQUAL : vinaigre générique",
+    "icone": "rice-vinegar"
+  },
+  "za'atar": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 30,
+    "vendu_par": 100,
+    "rayon": "Épicerie du monde",
+    "placard": true,
+    "allergenes": [
+      "sesame"
+    ],
+    "ciqual": "11038",
+    "ciqual_nom": "Thym, séché",
+    "ciqual_note": "mélange thym-sumac-sésame : thym séché, le plus proche",
+    "g_par_cs": 5,
+    "alias": [
+      "zaatar"
+    ],
+    "icone": "za-atar-spice-blend"
+  },
+  "ail en poudre": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 35,
+    "vendu_par": 50,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11023",
+    "ciqual_nom": "Ail séché, poudre",
+    "g_par_cs": 9,
+    "alias": [
+      "ail semoule",
+      "ail séché"
+    ],
+    "icone": "garlic-powder"
+  },
+  "anis étoilé": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 60,
+    "vendu_par": 25,
+    "poids_piece": 1,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11066",
+    "ciqual_nom": "Fenouil, graine",
+    "ciqual_note": "badiane absente de CIQUAL : graine de fenouil (même arôme anisé)",
+    "g_par_cs": 6,
+    "alias": [
+      "badiane"
+    ],
+    "icone": "star-anise"
+  },
+  "basilic séché": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 70,
+    "vendu_par": 15,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11032",
+    "ciqual_nom": "Basilic, séché",
+    "g_par_cs": 2,
+    "icone": "dried-basil-flakes"
+  },
+  "cannelle": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 40,
+    "vendu_par": 50,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11025",
+    "ciqual_nom": "Cannelle, poudre",
+    "g_par_cs": 8,
+    "icone": "cinnamon-stick"
+  },
+  "cardamome": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 110,
+    "vendu_par": 35,
+    "poids_piece": 0.2,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11075",
+    "ciqual_nom": "Cardamome, poudre",
+    "g_par_cs": 6,
+    "alias": [
+      "cardamome verte",
+      "gousse de cardamome"
+    ],
+    "icone": "green-cardamom"
+  },
+  "clou de girofle": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 90,
+    "vendu_par": 30,
+    "poids_piece": 0.1,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11052",
+    "ciqual_nom": "Clou de girofle",
+    "g_par_cs": 6,
+    "alias": [
+      "clous de girofle",
+      "girofle"
+    ],
+    "icone": "cloves"
+  },
+  "coriandre en graines": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 40,
+    "vendu_par": 35,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11026",
+    "ciqual_nom": "Coriandre, graine",
+    "g_par_cs": 5,
+    "alias": [
+      "graines de coriandre",
+      "coriandre moulue"
+    ],
+    "icone": "coriander-seeds"
+  },
+  "cumin": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 40,
+    "vendu_par": 50,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11042",
+    "ciqual_nom": "Cumin, graine",
+    "g_par_cs": 6,
+    "icone": "cumin-seeds"
+  },
+  "curcuma": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 40,
+    "vendu_par": 50,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11089",
+    "ciqual_nom": "Curcuma, poudre",
+    "g_par_cs": 7,
+    "icone": "turmeric-powder"
+  },
+  "curry en poudre": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 40,
+    "vendu_par": 50,
+    "rayon": "Épices",
+    "placard": true,
+    "allergenes": [
+      "moutarde"
+    ],
+    "ciqual": "11005",
+    "ciqual_nom": "Curry, poudre",
+    "g_par_cs": 7,
+    "alias": [
+      "curry"
+    ],
+    "icone": "yellow-curry-powder"
+  },
+  "fenugrec": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 40,
+    "vendu_par": 50,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11077",
+    "ciqual_nom": "Fenugrec, graine",
+    "g_par_cs": 11,
+    "icone": "fenugreek-seeds"
+  },
+  "garam masala": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 50,
+    "vendu_par": 40,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11081",
+    "ciqual_nom": "Epice (aliment moyen)",
+    "ciqual_note": "mélange absent de CIQUAL : épice (aliment moyen)",
+    "co2_ciqual": "11056",
+    "g_par_cs": 6,
+    "icone": "garam-masala-spice-powder"
+  },
+  "gingembre en poudre": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 45,
+    "vendu_par": 35,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11006",
+    "ciqual_nom": "Gingembre, poudre",
+    "g_par_cs": 5,
+    "alias": [
+      "gingembre moulu"
+    ],
+    "icone": "ground-ginger-powder"
+  },
+  "herbes de Provence": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 45,
+    "vendu_par": 30,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11060",
+    "ciqual_nom": "Herbes de Provence, séchées",
+    "g_par_cs": 3,
+    "alias": [
+      "herbe de Provence"
+    ],
+    "icone": "dried-herbes-de-provence-mix"
+  },
+  "laurier": {
+    "cat": "herbe",
+    "unite": "g",
+    "prix": 200,
+    "vendu_par": 10,
+    "poids_piece": 0.2,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11053",
+    "ciqual_nom": "Laurier, feuille",
+    "ciqual_note": "feuilles séchées ; pièce = une feuille",
+    "alias": [
+      "feuille de laurier",
+      "feuilles de laurier"
+    ],
+    "icone": "bay-leaf"
+  },
+  "menthe séchée": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 60,
+    "vendu_par": 20,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11029",
+    "ciqual_nom": "Menthe, séchée",
+    "co2_ciqual": "11060",
+    "g_par_cs": 2,
+    "icone": "dried-mint-leaves"
+  },
+  "noix de muscade": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 80,
+    "vendu_par": 35,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11048",
+    "ciqual_nom": "Noix de muscade",
+    "g_par_cs": 7,
+    "alias": [
+      "muscade"
+    ],
+    "icone": "nutmeg"
+  },
+  "origan": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 60,
+    "vendu_par": 15,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11035",
+    "ciqual_nom": "Origan, séché",
+    "g_par_cs": 3,
+    "alias": [
+      "origan séché"
+    ],
+    "icone": "dried-oregano"
+  },
+  "paprika fumé": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 40,
+    "vendu_par": 50,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11049",
+    "ciqual_nom": "Paprika, poudre",
+    "g_par_cs": 7,
+    "alias": [
+      "paprika",
+      "paprika doux"
+    ],
+    "icone": "red-paprika-powder"
+  },
+  "piment d'Espelette": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 170,
+    "vendu_par": 40,
+    "rayon": "Épices",
+    "placard": true,
+    "piquant": true,
+    "ciqual": "11088",
+    "ciqual_nom": "Poivre de Cayenne ou piment de Cayenne, poudre",
+    "ciqual_note": "absent de CIQUAL : piment de Cayenne en poudre",
+    "g_par_cs": 6,
+    "icone": "piment-d-espelette-red-chili-powder"
+  },
+  "piment en flocons": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 40,
+    "vendu_par": 50,
+    "rayon": "Épices",
+    "placard": true,
+    "piquant": true,
+    "ciqual": "11088",
+    "ciqual_nom": "Poivre de Cayenne ou piment de Cayenne, poudre",
+    "ciqual_note": "piment de Cayenne en poudre",
+    "g_par_cs": 5,
+    "alias": [
+      "piment de Cayenne"
+    ],
+    "icone": "chili-flakes"
+  },
+  "poivre": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 30,
+    "vendu_par": 50,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11015",
+    "ciqual_nom": "Poivre noir, poudre",
+    "g_par_cs": 7,
+    "alias": [
+      "poivre du moulin",
+      "poivre noir"
+    ],
+    "icone": "black-peppercorns"
+  },
+  "ras el hanout": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 45,
+    "vendu_par": 40,
+    "rayon": "Épices",
+    "placard": true,
+    "allergenes": [
+      "moutarde"
+    ],
+    "ciqual": "11081",
+    "ciqual_nom": "Epice (aliment moyen)",
+    "ciqual_note": "mélange absent de CIQUAL : épice (aliment moyen)",
+    "co2_ciqual": "11056",
+    "g_par_cs": 6,
+    "icone": "ras-el-hanout-spice-blend"
+  },
+  "safran": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 25000,
+    "vendu_par": 0.1,
+    "rayon": "Épices",
+    "ciqual": "11039",
+    "ciqual_nom": "Safran",
+    "icone": "saffron"
+  },
+  "thym séché": {
+    "cat": "epice",
+    "unite": "g",
+    "prix": 60,
+    "vendu_par": 20,
+    "rayon": "Épices",
+    "placard": true,
+    "ciqual": "11038",
+    "ciqual_nom": "Thym, séché",
+    "g_par_cs": 3,
+    "alias": [
+      "thym"
+    ],
+    "icone": "thyme-sprig"
+  },
+  "chorizo": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 19.9,
+    "vendu_par": 250,
+    "rayon": "Frais",
+    "allergenes": [
+      "soja",
+      "lait"
+    ],
+    "animal": [
+      "viande",
+      "porc",
+      "lait"
+    ],
+    "piquant": true,
+    "ciqual": "30315",
+    "ciqual_nom": "Chorizo",
+    "alias": [
+      "chorizo doux",
+      "chorizo fort"
+    ],
+    "icone": "chorizo-sausage"
+  },
+  "feuilles de brick": {
+    "cat": "pain",
+    "unite": "g",
+    "prix": 11,
+    "vendu_par": 170,
+    "poids_piece": 17,
+    "rayon": "Frais",
+    "allergenes": [
+      "gluten",
+      "soja"
+    ],
+    "ciqual": "51550",
+    "ciqual_nom": "Feuille de brick ou khatfa, préemballée",
+    "alias": [
+      "brick",
+      "feuilles de brik"
+    ],
+    "icone": "phyllo-dough"
+  },
+  "gnocchis": {
+    "cat": "feculent_frais",
+    "unite": "g",
+    "prix": 4,
+    "vendu_par": 500,
+    "rayon": "Frais",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "26264",
+    "ciqual_nom": "Gnocchi à la pomme de terre, à cuire",
+    "icone": "potato-gnocchi"
+  },
+  "jambon blanc": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 17.5,
+    "vendu_par": 240,
+    "poids_piece": 40,
+    "rayon": "Frais",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28900",
+    "ciqual_nom": "Jambon cuit, supérieur",
+    "alias": [
+      "jambon de Paris",
+      "jambon cuit",
+      "tranche de jambon",
+      "jambon"
+    ],
+    "icone": "slices-of-cooked-ham"
+  },
+  "jambon cru": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 28,
+    "vendu_par": 120,
+    "poids_piece": 15,
+    "rayon": "Frais",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28800",
+    "ciqual_nom": "Jambon cru",
+    "alias": [
+      "jambon sec",
+      "jambon de pays"
+    ],
+    "icone": "slices-of-cured-raw-ham"
+  },
+  "jambon en dés": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 15.5,
+    "vendu_par": 150,
+    "rayon": "Frais",
+    "allergenes": [
+      "celeri"
+    ],
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28922",
+    "ciqual_nom": "Dés, allumettes, râpé ou haché de jambon",
+    "alias": [
+      "dés de jambon",
+      "allumettes de jambon"
+    ],
+    "icone": "diced-ham-cubes"
+  },
+  "lardon fumé": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 14.5,
+    "vendu_par": 200,
+    "rayon": "Frais",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28720",
+    "ciqual_nom": "Lardon fumé, cru",
+    "alias": [
+      "lardons fumés",
+      "lardons",
+      "lardon"
+    ],
+    "icone": "bacon"
+  },
+  "lardon nature": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 14.5,
+    "vendu_par": 200,
+    "rayon": "Frais",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "28501",
+    "ciqual_nom": "Lardon nature, cru",
+    "alias": [
+      "lardons nature"
+    ],
+    "icone": "bacon"
+  },
+  "pâte à pizza": {
+    "cat": "pain",
+    "unite": "piece",
+    "prix": 1.6,
+    "poids_piece": 260,
+    "rayon": "Frais",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "37001",
+    "ciqual_nom": "Pâte à pizza, préemballée, crue",
+    "icone": "pizza-dough"
+  },
+  "pâte brisée": {
+    "cat": "pain",
+    "unite": "piece",
+    "prix": 1.3,
+    "poids_piece": 230,
+    "rayon": "Frais",
+    "allergenes": [
+      "gluten",
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "23410",
+    "ciqual_nom": "Pâte brisée, matière grasse végétale, préemballée, crue",
+    "icone": "pie-crust"
+  },
+  "pâte feuilletée": {
+    "cat": "pain",
+    "unite": "piece",
+    "prix": 1.4,
+    "poids_piece": 230,
+    "rayon": "Frais",
+    "allergenes": [
+      "gluten",
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "23420",
+    "ciqual_nom": "Pâte feuilletée, matière grasse végétale, crue",
+    "icone": "puff-pastry-dough"
+  },
+  "pâte filo": {
+    "cat": "pain",
+    "unite": "g",
+    "prix": 10.4,
+    "vendu_par": 250,
+    "poids_piece": 25,
+    "rayon": "Frais",
+    "allergenes": [
+      "gluten"
+    ],
+    "ciqual": "23445",
+    "ciqual_nom": "Pâte phyllo ou pâte filo, crue",
+    "alias": [
+      "pâte phyllo",
+      "feuilles de filo"
+    ],
+    "icone": "phyllo-dough"
+  },
+  "saucisse fumée": {
+    "cat": "viande",
+    "unite": "g",
+    "prix": 12.5,
+    "vendu_par": 400,
+    "poids_piece": 100,
+    "rayon": "Frais",
+    "animal": [
+      "viande",
+      "porc"
+    ],
+    "ciqual": "30105",
+    "ciqual_nom": "Saucisse de Montbéliard, à cuire",
+    "alias": [
+      "saucisses fumées",
+      "saucisse de Montbéliard"
+    ],
+    "ciqual_note": "saucisse de Montbéliard, fumée, à cuire",
+    "icone": "sausage"
+  },
+  "seitan": {
+    "cat": "tofu",
+    "unite": "g",
+    "prix": 17.9,
+    "vendu_par": 250,
+    "rayon": "Frais",
+    "allergenes": [
+      "gluten",
+      "soja"
+    ],
+    "ciqual": "25598",
+    "ciqual_nom": "Seitan, préemballé",
+    "icone": "seitan-block"
+  },
+  "tempeh": {
+    "cat": "tofu",
+    "unite": "g",
+    "prix": 19.9,
+    "vendu_par": 200,
+    "rayon": "Frais",
+    "allergenes": [
+      "soja"
+    ],
+    "ciqual": "20917",
+    "ciqual_nom": "Tempeh",
+    "icone": "tempeh-block"
+  },
+  "tofu ferme": {
+    "cat": "tofu",
+    "unite": "g",
+    "prix": 10.9,
+    "vendu_par": 400,
+    "rayon": "Frais",
+    "allergenes": [
+      "soja"
+    ],
+    "ciqual": "20904",
+    "ciqual_nom": "Tofu nature, préemballé",
+    "alias": [
+      "tofu",
+      "tofu nature"
+    ],
+    "icone": "tofu-firm"
+  },
+  "tofu fumé": {
+    "cat": "tofu",
+    "unite": "g",
+    "prix": 15.9,
+    "vendu_par": 200,
+    "rayon": "Frais",
+    "allergenes": [
+      "soja"
+    ],
+    "ciqual": "20912",
+    "ciqual_nom": "Tofu fumé, préemballé",
+    "icone": "smoked-tofu-block-with-brown-exterior"
+  },
+  "abricot": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 4.5,
+    "poids_piece": 45,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13000",
+    "ciqual_nom": "Abricot, dénoyauté, cru",
+    "alias": [
+      "abricots"
+    ],
+    "comestible": 0.9,
+    "icone": "apricot",
+    "saison": [
+      6,
+      7,
+      8
+    ]
+  },
+  "ail": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 8,
+    "vendu_par": 250,
+    "poids_piece": 5,
+    "rayon": "Fruits et légumes",
+    "placard": true,
+    "ciqual": "11000",
+    "ciqual_nom": "Ail, cru",
+    "alias": [
+      "gousse d'ail"
+    ],
+    "icone": "garlic-bulb",
+    "saison": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "ananas": {
+    "cat": "fruit",
+    "unite": "piece",
+    "prix": 2.4,
+    "poids_piece": 650,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13002",
+    "ciqual_nom": "Ananas, chair sans peau, cru",
+    "comestible": 0.55,
+    "icone": "pineapple",
+    "saison": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "aneth": {
+    "cat": "herbe",
+    "unite": "g",
+    "prix": 60,
+    "vendu_par": 20,
+    "rayon": "Fruits et légumes",
+    "ciqual": "11093",
+    "ciqual_nom": "Aneth, frais",
+    "icone": "fresh-dill"
+  },
+  "artichaut": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 1.6,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20052",
+    "ciqual_nom": "Artichaut, cru",
+    "alias": [
+      "artichauts"
+    ],
+    "comestible": 0.4,
+    "icone": "globe-artichoke",
+    "saison": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "asperge blanche": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 9,
+    "vendu_par": 500,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20282",
+    "ciqual_nom": "Asperge, blanche ou violette, pelée, crue",
+    "alias": [
+      "asperges blanches"
+    ],
+    "comestible": 0.6,
+    "icone": "white-asparagus",
+    "saison": [
+      4,
+      5,
+      6
+    ]
+  },
+  "asperge verte": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 10,
+    "vendu_par": 500,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20279",
+    "ciqual_nom": "Asperge, verte, crue",
+    "alias": [
+      "asperges vertes",
+      "asperge",
+      "asperges"
+    ],
+    "comestible": 0.8,
+    "icone": "asparagus",
+    "saison": [
+      4,
+      5,
+      6
+    ]
+  },
+  "aubergine": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 3.95,
+    "poids_piece": 300,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20053",
+    "ciqual_nom": "Aubergine, crue",
+    "icone": "eggplant",
+    "saison": [
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "avocat": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 1.1,
+    "poids_piece": 200,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13004",
+    "ciqual_nom": "Avocat, chair sans peau, sans noyau, cru",
+    "alias": [
+      "avocats"
+    ],
+    "comestible": 0.7,
+    "icone": "avocado",
+    "saison": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "banane": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 2,
+    "poids_piece": 180,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13005",
+    "ciqual_nom": "Banane, chair sans peau, crue",
+    "alias": [
+      "bananes"
+    ],
+    "comestible": 0.65,
+    "icone": "banana",
+    "saison": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "basilic": {
+    "cat": "herbe",
+    "unite": "g",
+    "prix": 45,
+    "vendu_par": 30,
+    "rayon": "Fruits et légumes",
+    "ciqual": "11033",
+    "ciqual_nom": "Basilic, frais",
+    "alias": [
+      "basilic frais"
+    ],
+    "icone": "basil"
+  },
+  "batavia": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 1.2,
+    "poids_piece": 300,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20123",
+    "ciqual_nom": "Batavia, crue",
+    "co2_ciqual": "20031",
+    "alias": [
+      "salade verte",
+      "salade"
+    ],
+    "comestible": 0.8,
+    "icone": "green-leaf-lettuce",
+    "saison": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "betterave cuite": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 3.3,
+    "vendu_par": 500,
+    "poids_piece": 125,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20003",
+    "ciqual_nom": "Betterave rouge, cuite",
+    "alias": [
+      "betterave",
+      "betteraves",
+      "betterave rouge"
+    ],
+    "icone": "beets"
+  },
+  "blette": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 3,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20004",
+    "ciqual_nom": "Bette ou blette, côte (sans feuille), crue",
+    "ciqual_note": "côtes crues ; pas d'entrée crue côtes + feuilles",
+    "alias": [
+      "blettes",
+      "bette",
+      "bettes"
+    ],
+    "icone": "swiss-chard",
+    "saison": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "brocoli": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 3.6,
+    "poids_piece": 400,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20057",
+    "ciqual_nom": "Brocoli, cru",
+    "alias": [
+      "brocolis"
+    ],
+    "comestible": 0.65,
+    "icone": "broccoli",
+    "saison": [
+      9,
+      10,
+      11
+    ]
+  },
+  "carotte": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 1.8,
+    "poids_piece": 100,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20009",
+    "ciqual_nom": "Carotte, crue",
+    "alias": [
+      "carottes"
+    ],
+    "comestible": 0.9,
+    "icone": "carrot",
+    "saison": [
+      1,
+      2,
+      3,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "céleri branche": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 4,
+    "vendu_par": 500,
+    "poids_piece": 40,
+    "rayon": "Fruits et légumes",
+    "allergenes": [
+      "celeri"
+    ],
+    "ciqual": "20023",
+    "ciqual_nom": "Céleri branche, cru",
+    "ciqual_note": "pièce = une branche ; vendu au pied (~500 g)",
+    "alias": [
+      "céleri en branche",
+      "branche de céleri",
+      "céleri"
+    ],
+    "icone": "celery",
+    "saison": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  "céleri-rave": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 3,
+    "poids_piece": 800,
+    "rayon": "Fruits et légumes",
+    "allergenes": [
+      "celeri"
+    ],
+    "ciqual": "20055",
+    "ciqual_nom": "Céleri-rave, cru",
+    "comestible": 0.75,
+    "icone": "celeriac-root",
+    "saison": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  "cerise": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 8.5,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13008",
+    "ciqual_nom": "Ceriser, chair et peau, sans noyau, crue",
+    "alias": [
+      "cerises"
+    ],
+    "icone": "cherries",
+    "saison": [
+      6,
+      7
+    ]
+  },
+  "champignon de Paris": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 6,
+    "vendu_par": 250,
+    "poids_piece": 20,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20056",
+    "ciqual_nom": "Champignon de Paris ou champignon de couche, cru",
+    "co2_ciqual": "20079",
+    "alias": [
+      "champignon",
+      "champignons",
+      "champignons de Paris"
+    ],
+    "icone": "white-button-mushroom"
+  },
+  "chou blanc": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2,
+    "poids_piece": 1200,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20116",
+    "ciqual_nom": "Chou blanc, cru",
+    "comestible": 0.8,
+    "icone": "cabbage",
+    "saison": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  "chou de Bruxelles": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 4.5,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20058",
+    "ciqual_nom": "Chou de Bruxelles, cru",
+    "alias": [
+      "choux de Bruxelles"
+    ],
+    "icone": "brussels-sprouts",
+    "saison": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  "chou kale": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 11,
+    "vendu_par": 200,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20346",
+    "ciqual_nom": "Chou kale, cru",
+    "co2_ciqual": "20069",
+    "alias": [
+      "kale"
+    ],
+    "icone": "curly-kale",
+    "saison": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  "chou rouge": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.2,
+    "poids_piece": 1000,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20014",
+    "ciqual_nom": "Chou rouge, cru",
+    "comestible": 0.8,
+    "icone": "red-cabbage",
+    "saison": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  "chou vert": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.3,
+    "poids_piece": 1000,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20069",
+    "ciqual_nom": "Chou vert, cru",
+    "alias": [
+      "chou de Milan"
+    ],
+    "comestible": 0.8,
+    "icone": "cabbage",
+    "saison": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  "chou-fleur": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.5,
+    "poids_piece": 1000,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20016",
+    "ciqual_nom": "Chou-fleur, cru",
+    "alias": [
+      "choux-fleurs"
+    ],
+    "comestible": 0.6,
+    "icone": "cauliflower",
+    "saison": [
+      1,
+      2,
+      3,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "ciboulette": {
+    "cat": "herbe",
+    "unite": "g",
+    "prix": 60,
+    "vendu_par": 20,
+    "rayon": "Fruits et légumes",
+    "ciqual": "11003",
+    "ciqual_nom": "Ciboule ou ciboulette, fraîche",
+    "icone": "fresh-chives"
+  },
+  "citron": {
+    "cat": "fruit",
+    "unite": "piece",
+    "prix": 0.5,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13009",
+    "ciqual_nom": "Citron, chair sans peau, sans pépins, cru",
+    "ciqual_note": "chair et jus ; 100 g brut par citron, 60 % comestible",
+    "alias": [
+      "citron jaune"
+    ],
+    "poids_piece": 100,
+    "comestible": 0.6,
+    "icone": "meyer-lemon",
+    "saison": [
+      1,
+      2
+    ]
+  },
+  "citron vert": {
+    "cat": "fruit",
+    "unite": "piece",
+    "prix": 0.45,
+    "poids_piece": 70,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13067",
+    "ciqual_nom": "Citron vert ou lime, chair sans peau, sans pépins, cru",
+    "ciqual_note": "chair ; 45 g par citron vert (jus et pulpe)",
+    "alias": [
+      "citrons verts",
+      "lime"
+    ],
+    "comestible": 0.65,
+    "icone": "lime"
+  },
+  "citronnelle": {
+    "cat": "herbe",
+    "unite": "g",
+    "prix": 25,
+    "vendu_par": 80,
+    "poids_piece": 20,
+    "rayon": "Fruits et légumes",
+    "ciqual": "11080",
+    "ciqual_nom": "Herbes aromatiques fraîches (aliment moyen)",
+    "ciqual_note": "pas de citronnelle dans CIQUAL : herbes aromatiques fraîches (moyenne) ; pièce = une tige",
+    "co2_ciqual": "11027",
+    "icone": "lemongrass-stalks"
+  },
+  "clémentine": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 3.2,
+    "poids_piece": 70,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13024",
+    "ciqual_nom": "Clémentine ou mandarine, chair sans peau, sans pépins, crue",
+    "alias": [
+      "clémentines",
+      "mandarine"
+    ],
+    "comestible": 0.75,
+    "icone": "clementine",
+    "saison": [
+      1,
+      2,
+      11,
+      12
+    ]
+  },
+  "coing": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 4,
+    "poids_piece": 300,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13010",
+    "ciqual_nom": "Coing, cru",
+    "alias": [
+      "coings"
+    ],
+    "comestible": 0.8,
+    "icone": "quince",
+    "saison": [
+      10
+    ]
+  },
+  "concombre": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 0.9,
+    "poids_piece": 300,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20019",
+    "ciqual_nom": "Concombre, chair et peau, cru",
+    "icone": "cucumber",
+    "saison": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "coriandre fraîche": {
+    "cat": "herbe",
+    "unite": "g",
+    "prix": 40,
+    "vendu_par": 30,
+    "rayon": "Fruits et légumes",
+    "ciqual": "11094",
+    "ciqual_nom": "Coriandre, fraiche",
+    "alias": [
+      "coriandre"
+    ],
+    "icone": "cilantro"
+  },
+  "courge butternut": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.3,
+    "poids_piece": 1200,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20138",
+    "ciqual_nom": "Courge butternut (doubeurre), chair sans peau, crue",
+    "alias": [
+      "butternut",
+      "courge"
+    ],
+    "comestible": 0.8,
+    "icone": "butternut-squash",
+    "saison": [
+      1,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "courge spaghetti": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.6,
+    "poids_piece": 1200,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20145",
+    "ciqual_nom": "Courge spaghetti, chair sans peau, crue",
+    "comestible": 0.7,
+    "icone": "spaghetti-squash",
+    "saison": [
+      1,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "courgette": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.43,
+    "poids_piece": 200,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20020",
+    "ciqual_nom": "Courgette, chair et peau, crue",
+    "icone": "zucchini",
+    "saison": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "cresson": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 15,
+    "vendu_par": 100,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20022",
+    "ciqual_nom": "Cresson de fontaine, cru",
+    "alias": [
+      "cresson de fontaine"
+    ],
+    "icone": "watercress",
+    "saison": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "échalote": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 6.5,
+    "poids_piece": 30,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20097",
+    "ciqual_nom": "Échalote, crue",
+    "alias": [
+      "échalotes"
+    ],
+    "comestible": 0.85,
+    "icone": "shallots",
+    "saison": [
+      10,
+      11,
+      12
+    ]
+  },
+  "endive": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 3.4,
+    "poids_piece": 120,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20026",
+    "ciqual_nom": "Endive, crue",
+    "alias": [
+      "endives",
+      "chicon"
+    ],
+    "comestible": 0.9,
+    "icone": "belgian-endive",
+    "saison": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      10
+    ]
+  },
+  "épi de maïs": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 1,
+    "vendu_par": 2,
+    "poids_piece": 110,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20049",
+    "ciqual_nom": "Maïs doux, en épis, cuit",
+    "ciqual_note": "vendu cuit sous vide par 2 ; pièce = grains d'un épi (~110 g)",
+    "alias": [
+      "épis de maïs",
+      "maïs en épi"
+    ],
+    "comestible": 0.6,
+    "icone": "corn",
+    "saison": [
+      7,
+      8,
+      9
+    ]
+  },
+  "épinards frais": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 6,
+    "vendu_par": 400,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20059",
+    "ciqual_nom": "Épinard, cru",
+    "alias": [
+      "épinard",
+      "épinards"
+    ],
+    "icone": "spinach",
+    "saison": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "estragon": {
+    "cat": "herbe",
+    "unite": "g",
+    "prix": 70,
+    "vendu_par": 20,
+    "rayon": "Fruits et légumes",
+    "ciqual": "11092",
+    "ciqual_nom": "Estragon, frais",
+    "icone": "fresh-tarragon"
+  },
+  "fenouil": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 3.8,
+    "poids_piece": 250,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20028",
+    "ciqual_nom": "Fenouil, cru",
+    "comestible": 0.8,
+    "icone": "fennel",
+    "saison": [
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "figue": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 8.5,
+    "poids_piece": 50,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13012",
+    "ciqual_nom": "Figue, crue",
+    "alias": [
+      "figues"
+    ],
+    "icone": "fig",
+    "saison": [
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "fraise": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 10,
+    "vendu_par": 250,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13014",
+    "ciqual_nom": "Fraise, crue",
+    "alias": [
+      "fraises"
+    ],
+    "icone": "strawberry",
+    "saison": [
+      5,
+      6,
+      7
+    ]
+  },
+  "framboise": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 21,
+    "vendu_par": 125,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13015",
+    "ciqual_nom": "Framboise, crue",
+    "alias": [
+      "framboises"
+    ],
+    "icone": "raspberry",
+    "saison": [
+      6,
+      7,
+      8
+    ]
+  },
+  "frisée": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 1.9,
+    "poids_piece": 350,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20012",
+    "ciqual_nom": "Salade ou chicorée frisée, crue",
+    "alias": [
+      "salade frisée",
+      "chicorée frisée"
+    ],
+    "comestible": 0.8,
+    "icone": "frisee-curly-endive-lettuce",
+    "saison": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "gingembre": {
+    "cat": "condiment",
+    "unite": "g",
+    "prix": 10,
+    "poids_piece": 50,
+    "rayon": "Fruits et légumes",
+    "ciqual": "11074",
+    "ciqual_nom": "Gingembre, racine fraîche",
+    "alias": [
+      "gingembre frais"
+    ],
+    "icone": "ginger-root"
+  },
+  "grenade": {
+    "cat": "fruit",
+    "unite": "piece",
+    "prix": 1.5,
+    "poids_piece": 300,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13018",
+    "ciqual_nom": "Grenade, chair sans peau, avec pépins, crue",
+    "alias": [
+      "grenades"
+    ],
+    "comestible": 0.55,
+    "icone": "pomegranate",
+    "saison": [
+      1,
+      2,
+      11,
+      12
+    ]
+  },
+  "haricot vert": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 6,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20061",
+    "ciqual_nom": "Haricot vert, cru",
+    "alias": [
+      "haricots verts"
+    ],
+    "icone": "fresh-green-beans",
+    "saison": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "kiwi": {
+    "cat": "fruit",
+    "unite": "piece",
+    "prix": 0.4,
+    "poids_piece": 80,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13021",
+    "ciqual_nom": "Kiwi, chair sans peau, avec pépins, cru",
+    "alias": [
+      "kiwis"
+    ],
+    "comestible": 0.85,
+    "icone": "kiwi",
+    "saison": [
+      1,
+      2,
+      3,
+      11,
+      12
+    ]
+  },
+  "laitue": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 1.2,
+    "poids_piece": 300,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20031",
+    "ciqual_nom": "Laitue, crue",
+    "comestible": 0.8,
+    "icone": "lettuce",
+    "saison": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "mâche": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 12.5,
+    "vendu_par": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20099",
+    "ciqual_nom": "Mâche, crue",
+    "icone": "mache-lambs-lettuce",
+    "saison": [
+      1,
+      2,
+      10,
+      11,
+      12
+    ]
+  },
+  "mangue": {
+    "cat": "fruit",
+    "unite": "piece",
+    "prix": 1.7,
+    "poids_piece": 400,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13025",
+    "ciqual_nom": "Mangue, chair sans peau, sans noyau, crue",
+    "alias": [
+      "mangues"
+    ],
+    "comestible": 0.7,
+    "icone": "mango",
+    "saison": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "melon": {
+    "cat": "fruit",
+    "unite": "piece",
+    "prix": 2.3,
+    "poids_piece": 900,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13026",
+    "ciqual_nom": "Melon cantaloup (par ex.: Charentais), chair sans peau, sans pépins, cru",
+    "alias": [
+      "melon charentais"
+    ],
+    "comestible": 0.55,
+    "icone": "cantaloupe",
+    "saison": [
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "menthe": {
+    "cat": "herbe",
+    "unite": "g",
+    "prix": 60,
+    "vendu_par": 20,
+    "rayon": "Fruits et légumes",
+    "ciqual": "11027",
+    "ciqual_nom": "Menthe, fraîche",
+    "icone": "mint-leaves"
+  },
+  "mesclun": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 14,
+    "vendu_par": 125,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20272",
+    "ciqual_nom": "Mesclun ou salade, mélange de jeunes pousses",
+    "alias": [
+      "jeunes pousses",
+      "salade mélangée"
+    ],
+    "icone": "mesclun-mixed-baby-salad-leaves",
+    "saison": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "mûre": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 22,
+    "vendu_par": 125,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13029",
+    "ciqual_nom": "Mûre (de ronce), crue",
+    "alias": [
+      "mûres"
+    ],
+    "icone": "blackberry",
+    "saison": [
+      8,
+      9
+    ]
+  },
+  "myrtille": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 18,
+    "vendu_par": 125,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13028",
+    "ciqual_nom": "Myrtille, crue",
+    "alias": [
+      "myrtilles"
+    ],
+    "icone": "blueberries",
+    "saison": [
+      7,
+      8,
+      9
+    ]
+  },
+  "navet": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.8,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20064",
+    "ciqual_nom": "Navet, pelé, cru",
+    "alias": [
+      "navets"
+    ],
+    "comestible": 0.85,
+    "icone": "turnip",
+    "saison": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      10,
+      11,
+      12
+    ]
+  },
+  "nectarine": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 3.6,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13399",
+    "ciqual_nom": "Nectarine ou brugnon, chair et peau, sans noyau, crue (aliment moyen)",
+    "co2_ciqual": "13030",
+    "alias": [
+      "nectarines",
+      "brugnon"
+    ],
+    "comestible": 0.9,
+    "icone": "nectarine",
+    "saison": [
+      8,
+      9
+    ]
+  },
+  "oignon jaune": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.52,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20239",
+    "ciqual_nom": "Oignon jaune, cru",
+    "co2_ciqual": "20034",
+    "alias": [
+      "oignon",
+      "oignons",
+      "oignon blanc"
+    ],
+    "comestible": 0.9,
+    "icone": "yellow-onion",
+    "saison": [
+      1,
+      2,
+      3,
+      4,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "oignon nouveau": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 1.3,
+    "poids_piece": 100,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20323",
+    "ciqual_nom": "Oignon nouveau ou oignon frais ou cébette, sauté/poêlé sans matière grasse",
+    "ciqual_note": "seule entrée CIQUAL : sauté sans matière grasse",
+    "co2_ciqual": "20034",
+    "icone": "spring-onions",
+    "saison": [
+      1,
+      2,
+      3,
+      4,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "oignon rouge": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 3,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20238",
+    "ciqual_nom": "Oignon rouge, cru",
+    "co2_ciqual": "20034",
+    "comestible": 0.9,
+    "icone": "red-onion",
+    "saison": [
+      1,
+      2,
+      3,
+      4,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "orange": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 2.6,
+    "poids_piece": 200,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13034",
+    "ciqual_nom": "Orange, chair sans peau, sans pépins, crue",
+    "alias": [
+      "oranges"
+    ],
+    "comestible": 0.7,
+    "icone": "orange",
+    "saison": [
+      1,
+      2,
+      3
+    ]
+  },
+  "pak choï": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 5,
+    "poids_piece": 250,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20340",
+    "ciqual_nom": "Chou chinois pak choï ou pak choy (feuilles vertes ressemblant à des blettes), cru",
+    "co2_ciqual": "20167",
+    "alias": [
+      "bok choy"
+    ],
+    "comestible": 0.85,
+    "icone": "bok-choy"
+  },
+  "pamplemousse": {
+    "cat": "fruit",
+    "unite": "piece",
+    "prix": 1,
+    "poids_piece": 400,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13040",
+    "ciqual_nom": "Pomelo (dit Pamplemousse), chair sans peau, sans pépins, cru",
+    "alias": [
+      "pomelo"
+    ],
+    "comestible": 0.6,
+    "icone": "grapefruit",
+    "saison": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "panais": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 4,
+    "poids_piece": 200,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20181",
+    "ciqual_nom": "Panais, cru",
+    "comestible": 0.85,
+    "icone": "parsnip",
+    "saison": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  "patate douce": {
+    "cat": "pdt",
+    "unite": "g",
+    "prix": 3.2,
+    "poids_piece": 400,
+    "rayon": "Fruits et légumes",
+    "ciqual": "4101",
+    "ciqual_nom": "Patate douce, crue",
+    "alias": [
+      "patates douces"
+    ],
+    "comestible": 0.85,
+    "icone": "sweet-potato"
+  },
+  "pêche": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 3.6,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13043",
+    "ciqual_nom": "Pêche, chair et peau, sans noyau, crue",
+    "alias": [
+      "pêches"
+    ],
+    "comestible": 0.9,
+    "icone": "peach",
+    "saison": [
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "persil frisé": {
+    "cat": "herbe",
+    "unite": "g",
+    "prix": 20,
+    "vendu_par": 50,
+    "rayon": "Fruits et légumes",
+    "ciqual": "11014",
+    "ciqual_nom": "Persil, frais",
+    "icone": "parsley"
+  },
+  "persil plat": {
+    "cat": "herbe",
+    "unite": "g",
+    "prix": 22,
+    "vendu_par": 50,
+    "rayon": "Fruits et légumes",
+    "ciqual": "11014",
+    "ciqual_nom": "Persil, frais",
+    "alias": [
+      "persil"
+    ],
+    "icone": "parsley"
+  },
+  "petits pois frais": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 11,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20072",
+    "ciqual_nom": "Petits pois, crus",
+    "ciqual_note": "quantité et prix en pois écossés (~2,5 kg de cosses par kg)",
+    "icone": "fresh-green-peas-in-pod",
+    "saison": [
+      5,
+      6,
+      7
+    ]
+  },
+  "piment frais": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 24,
+    "vendu_par": 50,
+    "poids_piece": 10,
+    "rayon": "Fruits et légumes",
+    "piquant": true,
+    "ciqual": "20151",
+    "ciqual_nom": "Piment, cru",
+    "alias": [
+      "piment",
+      "piments"
+    ],
+    "icone": "thai-red-chili"
+  },
+  "poire": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 3.2,
+    "poids_piece": 170,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13037",
+    "ciqual_nom": "Poire, chair et peau, crue",
+    "alias": [
+      "poires"
+    ],
+    "comestible": 0.9,
+    "icone": "pear",
+    "saison": [
+      1,
+      2,
+      3,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "poireau": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.9,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20039",
+    "ciqual_nom": "Poireau, cru",
+    "alias": [
+      "poireaux"
+    ],
+    "comestible": 0.6,
+    "icone": "leek",
+    "saison": [
+      1,
+      2,
+      3,
+      4,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "pois gourmand": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 15,
+    "vendu_par": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20173",
+    "ciqual_nom": "Pois mange-tout ou pois gourmand, cru",
+    "alias": [
+      "pois gourmands",
+      "pois mange-tout"
+    ],
+    "icone": "snow-peas",
+    "saison": [
+      5,
+      6,
+      7
+    ]
+  },
+  "poivron jaune": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 4.2,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20168",
+    "ciqual_nom": "Poivron jaune, cru",
+    "icone": "yellow-bell-pepper",
+    "saison": [
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "poivron rouge": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 4.08,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20087",
+    "ciqual_nom": "Poivron rouge, cru",
+    "icone": "red-bell-pepper",
+    "saison": [
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "poivron vert": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 3.5,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20085",
+    "ciqual_nom": "Poivron vert, cru",
+    "icone": "green-bell-pepper",
+    "saison": [
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "pomme à croquer": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 2.6,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13039",
+    "ciqual_nom": "Pomme, chair et peau, crue",
+    "alias": [
+      "pommes à croquer",
+      "pomme",
+      "pommes",
+      "golden",
+      "gala",
+      "pink lady"
+    ],
+    "comestible": 0.9,
+    "icone": "red-apple",
+    "saison": [
+      1,
+      2,
+      3,
+      4,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "pomme à cuire": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 2.6,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13039",
+    "ciqual_nom": "Pomme, chair et peau, crue",
+    "alias": [
+      "pommes à cuire",
+      "boskoop",
+      "reine des reinettes",
+      "pomme canada",
+      "pomme pour tarte"
+    ],
+    "comestible": 0.9,
+    "icone": "red-apple",
+    "saison": [
+      1,
+      2,
+      3,
+      4,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "pomme de terre à chair ferme": {
+    "cat": "pdt",
+    "unite": "g",
+    "prix": 1.8,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "4008",
+    "ciqual_nom": "Pomme de terre, sans peau, crue",
+    "alias": [
+      "pommes de terre à chair ferme",
+      "pomme de terre",
+      "pommes de terre",
+      "patate",
+      "charlotte",
+      "amandine",
+      "pomme de terre grenaille"
+    ],
+    "comestible": 0.85,
+    "icone": "potato"
+  },
+  "pomme de terre à chair tendre": {
+    "cat": "pdt",
+    "unite": "g",
+    "prix": 1.8,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "4008",
+    "ciqual_nom": "Pomme de terre, sans peau, crue",
+    "alias": [
+      "pommes de terre à chair tendre",
+      "pomme de terre farineuse",
+      "pommes de terre farineuses",
+      "bintje",
+      "agria",
+      "pomme de terre pour purée"
+    ],
+    "comestible": 0.85,
+    "icone": "potato"
+  },
+  "potimarron": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 2.71,
+    "poids_piece": 1200,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20132",
+    "ciqual_nom": "Potimarron, chair sans peau, cru",
+    "comestible": 0.85,
+    "icone": "potimarron",
+    "saison": [
+      1,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "potiron": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.1,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20044",
+    "ciqual_nom": "Potiron, cru",
+    "alias": [
+      "citrouille"
+    ],
+    "comestible": 0.75,
+    "icone": "large-orange-pumpkin",
+    "saison": [
+      1,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "pousses de soja": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 6,
+    "vendu_par": 250,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20183",
+    "ciqual_nom": "Graine germée de haricot mungo ou pousse de \"soja\", crue",
+    "alias": [
+      "germes de soja",
+      "pousse de soja"
+    ],
+    "icone": "mung-bean-sprouts"
+  },
+  "prune": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 3.8,
+    "poids_piece": 40,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13100",
+    "ciqual_nom": "Prune, sans noyau, crue",
+    "alias": [
+      "prunes",
+      "quetsche"
+    ],
+    "comestible": 0.9,
+    "icone": "plum",
+    "saison": [
+      7,
+      8,
+      9
+    ]
+  },
+  "radis": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 7,
+    "vendu_par": 200,
+    "poids_piece": 12,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20045",
+    "ciqual_nom": "Radis rouge, cru",
+    "ciqual_note": "botte ≈ 200 g de radis ; pièce = un radis",
+    "icone": "bunch-of-red-radishes",
+    "saison": [
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "raisin": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 4.2,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13395",
+    "ciqual_nom": "Raisin cru (aliment moyen)",
+    "co2_ciqual": "13112",
+    "alias": [
+      "raisins"
+    ],
+    "icone": "red-grapes",
+    "saison": [
+      9,
+      10
+    ]
+  },
+  "rhubarbe": {
+    "cat": "fruit",
+    "unite": "g",
+    "prix": 5.5,
+    "poids_piece": 120,
+    "rayon": "Fruits et légumes",
+    "ciqual": "13047",
+    "ciqual_nom": "Rhubarbe, tige, crue",
+    "comestible": 0.85,
+    "icone": "rhubarb",
+    "saison": [
+      4,
+      5,
+      6
+    ]
+  },
+  "romaine": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 1.4,
+    "poids_piece": 350,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20171",
+    "ciqual_nom": "Laitue romaine, crue",
+    "alias": [
+      "laitue romaine",
+      "salade romaine"
+    ],
+    "comestible": 0.8,
+    "icone": "romaine-lettuce",
+    "saison": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "romarin": {
+    "cat": "herbe",
+    "unite": "g",
+    "prix": 60,
+    "vendu_par": 20,
+    "rayon": "Fruits et légumes",
+    "ciqual": "11068",
+    "ciqual_nom": "Romarin, frais",
+    "alias": [
+      "romarin frais"
+    ],
+    "icone": "rosemary-sprig"
+  },
+  "roquette": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 14,
+    "vendu_par": 125,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20217",
+    "ciqual_nom": "Roquette, crue",
+    "icone": "arugula"
+  },
+  "sauge": {
+    "cat": "herbe",
+    "unite": "g",
+    "prix": 70,
+    "vendu_par": 20,
+    "rayon": "Fruits et légumes",
+    "ciqual": "11069",
+    "ciqual_nom": "Sauge, fraîche",
+    "icone": "fresh-sage-leaves"
+  },
+  "shiitaké": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 20,
+    "vendu_par": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20010",
+    "ciqual_nom": "Champignon, tout type, cru",
+    "ciqual_note": "pas de shiitaké cru dans CIQUAL : champignon cru, tout type",
+    "co2_ciqual": "20079",
+    "alias": [
+      "champignon shiitaké"
+    ],
+    "icone": "shiitake-mushroom"
+  },
+  "sucrine": {
+    "cat": "legume",
+    "unite": "piece",
+    "prix": 0.85,
+    "vendu_par": 2,
+    "poids_piece": 120,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20288",
+    "ciqual_nom": "Salade sucrine, crue",
+    "co2_ciqual": "20031",
+    "alias": [
+      "sucrines",
+      "salade sucrine"
+    ],
+    "comestible": 0.85,
+    "icone": "little-gem-lettuce",
+    "saison": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "thym frais": {
+    "cat": "herbe",
+    "unite": "g",
+    "prix": 60,
+    "vendu_par": 20,
+    "rayon": "Fruits et légumes",
+    "ciqual": "11070",
+    "ciqual_nom": "Thym, frais",
+    "icone": "thyme-sprig"
+  },
+  "tomate": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 3,
+    "poids_piece": 150,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20276",
+    "ciqual_nom": "Tomate ronde, crue",
+    "co2_ciqual": "20047",
+    "alias": [
+      "tomates"
+    ],
+    "icone": "tomato",
+    "saison": [
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "tomate cerise": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 8,
+    "vendu_par": 250,
+    "poids_piece": 12,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20172",
+    "ciqual_nom": "Tomate cerise, crue",
+    "alias": [
+      "tomates cerises"
+    ],
+    "icone": "cherry-tomatoes-on-the-vine",
+    "saison": [
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "topinambour": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 4.5,
+    "rayon": "Fruits et légumes",
+    "ciqual": "20196",
+    "ciqual_nom": "Topinambour, cru",
+    "alias": [
+      "topinambours"
+    ],
+    "comestible": 0.8,
+    "icone": "jerusalem-artichokes",
+    "saison": [
+      1,
+      2,
+      11,
+      12
+    ]
+  },
+  "crevette cuite": {
+    "cat": "poisson",
+    "unite": "g",
+    "prix": 26.9,
+    "vendu_par": 200,
+    "rayon": "Poissonnerie",
+    "allergenes": [
+      "crustaces",
+      "sulfites"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "10086",
+    "ciqual_nom": "Crevettes, décortiquées, cuites, réfrigérées, préemballées",
+    "co2_ciqual": "10007_1",
+    "alias": [
+      "crevettes cuites",
+      "crevettes cuites décortiquées",
+      "crevette décortiquée",
+      "crevettes roses",
+      "crevette rose"
+    ],
+    "icone": "cooked-peeled-pink-shrimp"
+  },
+  "filet de cabillaud": {
+    "cat": "poisson",
+    "unite": "g",
+    "prix": 27.9,
+    "vendu_par": 300,
+    "poids_piece": 150,
+    "rayon": "Poissonnerie",
+    "allergenes": [
+      "poissons"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "26043",
+    "ciqual_nom": "Cabillaud, cru",
+    "alias": [
+      "cabillaud",
+      "dos de cabillaud"
+    ],
+    "icone": "cod-fillet-raw"
+  },
+  "filet de lieu noir": {
+    "cat": "poisson",
+    "unite": "g",
+    "prix": 16.9,
+    "poids_piece": 150,
+    "rayon": "Poissonnerie",
+    "allergenes": [
+      "poissons"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "26134",
+    "ciqual_nom": "Lieu noir, cru",
+    "alias": [
+      "lieu noir",
+      "lieu"
+    ],
+    "icone": "pollock-fillet-raw"
+  },
+  "filet de maquereau": {
+    "cat": "poisson",
+    "unite": "g",
+    "prix": 15.9,
+    "poids_piece": 100,
+    "rayon": "Poissonnerie",
+    "allergenes": [
+      "poissons"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "26051",
+    "ciqual_nom": "Maquereau, cru",
+    "alias": [
+      "maquereau"
+    ],
+    "icone": "mackerel"
+  },
+  "filet de merlu": {
+    "cat": "poisson",
+    "unite": "g",
+    "prix": 19.9,
+    "poids_piece": 150,
+    "rayon": "Poissonnerie",
+    "allergenes": [
+      "poissons"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "26044",
+    "ciqual_nom": "Merlu, cru",
+    "alias": [
+      "merlu",
+      "colin"
+    ],
+    "icone": "haddock-fillet-raw"
+  },
+  "filet de truite": {
+    "cat": "poisson",
+    "unite": "g",
+    "prix": 22.9,
+    "vendu_par": 240,
+    "poids_piece": 120,
+    "rayon": "Poissonnerie",
+    "allergenes": [
+      "poissons"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "27009",
+    "ciqual_nom": "Truite arc en ciel, élevage, crue",
+    "alias": [
+      "truite"
+    ],
+    "icone": "steelhead-trout-fillet-raw"
+  },
+  "moule": {
+    "cat": "poisson",
+    "unite": "g",
+    "prix": 6.5,
+    "vendu_par": 1000,
+    "rayon": "Poissonnerie",
+    "allergenes": [
+      "mollusques"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "10014",
+    "ciqual_nom": "Moule commune, crue",
+    "ciqual_note": "valeurs pour la chair ; ~30 % du poids avec coquilles",
+    "alias": [
+      "moules",
+      "moules de bouchot"
+    ],
+    "icone": "blue-mussels"
+  },
+  "pavé de saumon": {
+    "cat": "poisson",
+    "unite": "g",
+    "prix": 28.5,
+    "vendu_par": 250,
+    "poids_piece": 125,
+    "rayon": "Poissonnerie",
+    "allergenes": [
+      "poissons"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "26036",
+    "ciqual_nom": "Saumon, élevage, cru",
+    "alias": [
+      "saumon",
+      "filet de saumon",
+      "pavés de saumon"
+    ],
+    "icone": "salmon-fillet-raw"
+  },
+  "saumon fumé": {
+    "cat": "poisson",
+    "unite": "g",
+    "prix": 42,
+    "vendu_par": 120,
+    "poids_piece": 30,
+    "rayon": "Poissonnerie",
+    "allergenes": [
+      "poissons"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "26037",
+    "ciqual_nom": "Saumon fumé",
+    "icone": "smoked-salmon-slices"
+  },
+  "surimi": {
+    "cat": "poisson",
+    "unite": "g",
+    "prix": 10.5,
+    "vendu_par": 250,
+    "rayon": "Poissonnerie",
+    "allergenes": [
+      "gluten",
+      "crustaces",
+      "oeufs",
+      "poissons",
+      "lait",
+      "mollusques"
+    ],
+    "animal": [
+      "poisson",
+      "lait",
+      "oeuf"
+    ],
+    "ciqual": "26046",
+    "ciqual_nom": "Surimi, bâtonnets, tranche ou râpé saveur crabe",
+    "alias": [
+      "bâtonnets de surimi"
+    ],
+    "icone": "surimi"
+  },
+  "brocoli surgelé": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.9,
+    "vendu_par": 1000,
+    "rayon": "Surgelés",
+    "ciqual": "20204",
+    "ciqual_nom": "Brocoli, surgelé, cru",
+    "icone": "broccoli"
+  },
+  "calamar": {
+    "cat": "poisson",
+    "unite": "g",
+    "prix": 13.9,
+    "vendu_par": 400,
+    "rayon": "Surgelés",
+    "allergenes": [
+      "mollusques"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "10001",
+    "ciqual_nom": "Calmar ou calamar ou encornet, cru",
+    "alias": [
+      "encornet",
+      "anneaux de calamar",
+      "calmar"
+    ],
+    "icone": "squid-raw"
+  },
+  "colin d'Alaska surgelé": {
+    "cat": "poisson",
+    "unite": "g",
+    "prix": 10.9,
+    "vendu_par": 1000,
+    "poids_piece": 100,
+    "rayon": "Surgelés",
+    "allergenes": [
+      "poissons"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "26006",
+    "ciqual_nom": "Lieu ou colin d'Alaska, cru",
+    "alias": [
+      "colin d'Alaska",
+      "lieu d'Alaska",
+      "poisson blanc"
+    ],
+    "icone": "pollock-fillet-raw"
+  },
+  "crevette crue": {
+    "cat": "poisson",
+    "unite": "g",
+    "prix": 19.9,
+    "vendu_par": 400,
+    "rayon": "Surgelés",
+    "allergenes": [
+      "crustaces",
+      "sulfites"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "10038",
+    "ciqual_nom": "Crevette, surgelée, crue",
+    "alias": [
+      "crevettes crues",
+      "crevettes",
+      "crevette"
+    ],
+    "icone": "prawn-raw"
+  },
+  "épinards surgelés": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.5,
+    "vendu_par": 1000,
+    "rayon": "Surgelés",
+    "ciqual": "20083",
+    "ciqual_nom": "Epinard, haché ou purée ou en branches, surgelé, cru",
+    "alias": [
+      "épinards hachés",
+      "épinards en branches"
+    ],
+    "icone": "frozen-chopped-spinach-portions"
+  },
+  "fèves surgelées": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 7,
+    "vendu_par": 600,
+    "rayon": "Surgelés",
+    "ciqual": "20541",
+    "ciqual_nom": "Fève, pelée, fraîche, surgelée, crue",
+    "alias": [
+      "fèves",
+      "fèves pelées"
+    ],
+    "icone": "shelled-green-broad-beans"
+  },
+  "frites surgelées": {
+    "cat": "pdt",
+    "unite": "g",
+    "prix": 2.4,
+    "vendu_par": 1000,
+    "rayon": "Surgelés",
+    "ciqual": "4044",
+    "ciqual_nom": "Frites de pommes de terre, surgelées, préfrites, pour cuisson au four",
+    "alias": [
+      "frites"
+    ],
+    "icone": "frozen-french-fries"
+  },
+  "haricots verts surgelés": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.9,
+    "vendu_par": 1000,
+    "rayon": "Surgelés",
+    "ciqual": "20070",
+    "ciqual_nom": "Haricot vert, surgelé, cru",
+    "icone": "frozen-green-beans"
+  },
+  "petits pois surgelés": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 2.7,
+    "vendu_par": 1000,
+    "rayon": "Surgelés",
+    "ciqual": "20084",
+    "ciqual_nom": "Petits pois, surgelés, crus",
+    "alias": [
+      "petits pois",
+      "petit pois"
+    ],
+    "icone": "frozen-green-peas"
+  },
+  "poêlée de légumes surgelée": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 3.4,
+    "vendu_par": 1000,
+    "rayon": "Surgelés",
+    "allergenes": [
+      "gluten",
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "20101",
+    "ciqual_nom": "Légumes, mélange surgelé, crus",
+    "ciqual_note": "poêlée ≈ mélange de légumes surgelé cru",
+    "alias": [
+      "poêlée de légumes",
+      "légumes surgelés"
+    ],
+    "icone": "frozen-mixed-vegetables"
+  },
+  "wok de légumes surgelé": {
+    "cat": "legume",
+    "unite": "g",
+    "prix": 4,
+    "vendu_par": 750,
+    "rayon": "Surgelés",
+    "allergenes": [
+      "gluten",
+      "soja"
+    ],
+    "ciqual": "20273",
+    "ciqual_nom": "Poêlée de légumes assaisonnés à l'asiatiques ou wok de légumes, surgelée, crue",
+    "alias": [
+      "légumes pour wok",
+      "poêlée asiatique"
+    ],
+    "icone": "frozen-asian-stir-fry-vegetable-mix"
+  },
+  "vin blanc": {
+    "cat": "epicerie",
+    "unite": "ml",
+    "prix": 5,
+    "vendu_par": 750,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "sulfites"
+    ],
+    "ciqual": "5215",
+    "alias": [
+      "vin blanc sec"
+    ],
+    "ciqual_nom": "Vin blanc sec",
+    "icone": "bottle-of-white-wine"
+  },
+  "vin rouge": {
+    "cat": "epicerie",
+    "unite": "ml",
+    "prix": 5,
+    "vendu_par": 750,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "sulfites"
+    ],
+    "ciqual": "5214",
+    "ciqual_nom": "Vin rouge",
+    "icone": "bottle-of-red-wine"
+  },
+  "eau": {
+    "cat": "epicerie",
+    "unite": "ml",
+    "prix": 0.004,
+    "rayon": "Épicerie",
+    "placard": true,
+    "ciqual": "18066",
+    "alias": [
+      "eau froide",
+      "eau chaude"
+    ],
+    "ciqual_nom": "Eau du robinet",
+    "icone": "water"
+  },
+  "jaune d'œuf": {
+    "cat": "oeuf",
+    "unite": "piece",
+    "prix": 0.28,
+    "poids_piece": 18,
+    "rayon": "Crèmerie",
+    "allergenes": [
+      "oeufs"
+    ],
+    "animal": [
+      "oeuf"
+    ],
+    "ciqual": "22002",
+    "ciqual_note": "s'achète en œufs entiers",
+    "alias": [
+      "jaunes d'œufs"
+    ],
+    "ciqual_nom": "Oeuf, jaune (jaune d'oeuf), cru",
+    "icone": "raw-egg-yolk"
+  },
+  "jus de citron": {
+    "cat": "condiment",
+    "unite": "ml",
+    "prix": 6,
+    "vendu_par": 250,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "sulfites"
+    ],
+    "ciqual": "2028",
+    "ciqual_nom": "Jus de citron, pur jus",
+    "icone": "bottle-of-lemon-juice"
+  },
+  "béchamel": {
+    "cat": "condiment",
+    "unite": "ml",
+    "prix": 4,
+    "vendu_par": 500,
+    "rayon": "Épicerie",
+    "allergenes": [
+      "gluten",
+      "lait"
+    ],
+    "animal": [
+      "lait"
+    ],
+    "ciqual": "11101",
+    "alias": [
+      "sauce béchamel"
+    ],
+    "ciqual_nom": "Sauce béchamel, préemballée",
+    "icone": "bowl-of-bechamel-white-sauce"
+  },
+  "noix de Saint-Jacques": {
+    "cat": "poisson",
+    "unite": "g",
+    "prix": 45,
+    "vendu_par": 300,
+    "rayon": "Surgelés",
+    "allergenes": [
+      "mollusques"
+    ],
+    "animal": [
+      "poisson"
+    ],
+    "ciqual": "10045",
+    "alias": [
+      "saint-jacques",
+      "coquilles Saint-Jacques"
+    ],
+    "ciqual_nom": "Coquille Saint-Jacques, noix, crue",
+    "icone": "sea-scallop-raw"
+  }
+}

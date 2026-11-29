@@ -1,0 +1,48 @@
+# Une semaine validée, depuis n'importe quel onglet : après courses.yaml, ou rejoindre.yaml sur une semaine semée par l'API.
+# La cuisine n'a plus d'onglet : elle s'ouvre en plein écran depuis la carte de session de Semaine.
+appId: dev.tripot.batch_cooking
+---
+- tapOn: { id: "onglet-semaine" }
+- tapOn: { id: "lancer-session" }
+- assertVisible: "Étape 1 sur .*"
+# l'en-tête : le nom de la recette et « Ingrédients », plus de liste des étapes ni de lien vers la fiche
+- assertNotVisible: "Toutes les étapes"
+- assertNotVisible: "Voir la recette"
+# la bande des recettes, toujours visible : la recette en cours y est sélectionnée
+- assertVisible: { id: "cuisine-recettes" }
+- assertVisible: { id: "cuisine-recette-1", selected: true }
+# glisser change d'étape comme les flèches et les points, sans la cocher
+- swipe:
+    direction: LEFT
+- assertVisible: "Étape 2 sur .*"
+- tapOn: { id: "etape-point-1" }
+- assertVisible: "Étape 1 sur .*"
+# la mise en place : tous les ingrédients de la recette, aux quantités cuisinées
+- tapOn: { id: "cuisine-ingredients" }
+- assertVisible: "Ingrédients pour .*"
+- back
+- tapOn: { id: "etape-terminee" }
+- assertVisible: "Étape 2 sur .*"
+# les flèches reviennent sur l'étape déjà cochée, puis on repart en avant
+- tapOn: { id: "etape-precedente" }
+- assertVisible: "Faite"
+- assertVisible: { id: "etape-point-1", text: "Étape 1, faite" }
+- tapOn: { id: "etape-suivante" }
+- assertVisible: "Étape 2 sur .*"
+# l'étape 2 des recettes factices finit par « 20 min » : pas de puce en double, le minuteur part du bas et une autre recette prend la place, annoncée
+- assertNotVisible: { id: "minuteur-20" }
+- tapOn: { id: "etape-lancer" }
+- assertVisible: "Tu passes à .*"
+# le compte à rebours suit l'horloge du serveur, que celle de l'émulateur restauré peut précéder de quelques minutes
+- assertVisible: ".* étape 2 : \\d+:\\d\\d"
+- assertVisible: "Étape 1 sur .*"
+# la bande : la première recette attend son minuteur, et y revenir propose d'avancer ailleurs pendant ce temps
+- assertVisible: { id: "cuisine-recette-1", text: ".*minuteur en cours.*" }
+- tapOn: { id: "cuisine-recette-1" }
+- assertVisible: { id: "pendant-ce-temps" }
+# le retour Android ramène à Semaine, où la session et son minuteur restent visibles
+- back
+- assertVisible: "(?s).*Session en cours.*"
+- assertVisible: ".* étape 2 : \\d+:\\d\\d"
+- scrollUntilVisible:
+    element: { id: "modifier-selection" }

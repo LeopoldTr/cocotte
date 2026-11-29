@@ -1,0 +1,11 @@
+# À enchaîner après ma-semaine.yaml (Lina allergique aux arachides) : la semaine proposée est validée,
+# et les courses rappellent l'allergie du foyer.
+appId: dev.tripot.batch_cooking
+---
+- scrollUntilVisible:
+    element: { id: "valider" }
+- tapOn: { id: "valider" }
+- assertVisible: "Avant de valider"
+- tapOn: { id: "valider-semaine" }
+- tapOn: { id: "onglet-courses" }
+- assertVisible: "Allergies du foyer : arachides.*"

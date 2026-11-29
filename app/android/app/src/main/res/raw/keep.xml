@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- l'icône des notifications n'est nommée que depuis Dart : le rétrécissement des ressources ne la voit pas -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/ic_notification" />

@@ -1,0 +1,134 @@
+# À enchaîner après creer-foyer.yaml + contraintes.yaml, qui laissent l'app sur l'onglet Courses d'une semaine validée.
+# Une ligne d'article se vise par id: article-<nom en kebab-case> (repere() de core/ui.dart).
+appId: dev.tripot.batch_cooking
+---
+# un article perso : ajouté, puis coché, il rejoint « Dans le panier »
+- tapOn: { id: "courses-ajout" }
+- inputText: "pain"
+- hideKeyboard
+- tapOn: { id: "courses-ajouter" }
+- assertVisible: { id: "article-pain" }
+- tapOn: { id: "article-pain" }
+# la section « Dans le panier » est repliée en bas de la liste
+- scrollUntilVisible:
+    element: { id: "panier" }
+    centerElement: true
+    visibilityPercentage: 100
+- tapOn: { id: "panier" }
+- scrollUntilVisible:
+    element: { id: "article-pain" }
+
+# un article perso que le catalogue reconnaît se range dans son rayon, pas dans un bloc à part
+- scrollUntilVisible:
+    element: { id: "courses-ajout" }
+    direction: UP
+- tapOn: { id: "courses-ajout" }
+- inputText: "Champignons de Paris 400 g"
+- hideKeyboard
+- tapOn: { id: "courses-ajouter" }
+- scrollUntilVisible:
+    element: { id: "article-champignons-de-paris-400-g" }
+    centerElement: true
+    visibilityPercentage: 100
+- assertVisible:
+    id: "article-champignons-de-paris-400-g"
+    below: "Fruits et légumes"
+
+# le placard : une ligne passée « À acheter » quitte la carte Placard et devient une ligne cochable normale, dans son rayon
+- scrollUntilVisible:
+    element: { id: "placard" }
+    direction: UP
+- tapOn: { id: "placard" }
+- copyTextFrom: ".*articles? à acheter.*"
+- tapOn: { id: "placard-.*", index: 0 }
+- assertNotVisible: "${maestro.copiedText}"
+# la ligne rejoint son rayon, rendu après la carte Placard
+- scrollUntilVisible:
+    element: { id: "deja-.*" }
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
+# l'action « J'en ai déjà » est un bouton séparé de la case : elle quitte la liste sans être cochée, et revient dans la carte Placard
+- tapOn: { id: "deja-.*", index: 0 }
+- scrollUntilVisible:
+    element: { id: "placard" }
+    direction: UP
+- tapOn: { id: "placard" }
+- assertVisible: { id: "placard-.*" }
+
+# bascule « Par recette » : même liste, groupée par plat ; retour « Par rayon »
+- scrollUntilVisible:
+    element: { id: "vue-recette" }
+    direction: UP
+- tapOn: { id: "vue-recette" }
+- assertVisible: ".*articles? à acheter.*"
+- tapOn: { id: "vue-rayon" }
+- assertVisible: ".*articles? à acheter.*"
+
+# coche sur plusieurs rayons, bascule de vue, puis décoche depuis le panier : la liste ne se vide jamais (téléphone, build 153)
+- runFlow:
+    when:
+      visible: { id: "placard-.*" }
+    commands:
+      - tapOn: { id: "placard" }
+- scrollUntilVisible:
+    element: { id: "courses-ajout" }
+    direction: UP
+- copyTextFrom: "\\d+ sur \\d+"
+# la barre de navigation flotte sur le bas de la liste : une ligne à moitié dessous prendrait le toucher pour un onglet
+- scrollUntilVisible:
+    element: { id: "article-carotte" }
+    centerElement: true
+    visibilityPercentage: 100
+- tapOn: { id: "article-carotte" }
+# un autre légume des recettes factices, où qu'il soit dans le rayon : on repart du haut
+- scrollUntilVisible:
+    element: { id: "courses-ajout" }
+    direction: UP
+- scrollUntilVisible:
+    element: { id: "article-(tomate|épinards-frais|poivron-rouge|courgette|aubergine|patate-douce)" }
+    centerElement: true
+    visibilityPercentage: 100
+- tapOn: { id: "article-(tomate|épinards-frais|poivron-rouge|courgette|aubergine|patate-douce)" }
+# un article d'épicerie de la semaine factice, dans un autre rayon
+- scrollUntilVisible:
+    element: { id: "article-(riz-basmati|riz-thaï|quinoa|lentilles-corail|lentilles-vertes|lait-de-coco|pois-chiches-en-conserve|haricots-rouges-en-conserve)" }
+    centerElement: true
+    visibilityPercentage: 100
+- tapOn: { id: "article-(riz-basmati|riz-thaï|quinoa|lentilles-corail|lentilles-vertes|lait-de-coco|pois-chiches-en-conserve|haricots-rouges-en-conserve)" }
+- tapOn: { id: "vue-recette" }
+# la vue par recette garde le défilement de la vue par rayon : on repart du haut
+- scrollUntilVisible:
+    element: { id: "courses-ajout" }
+    direction: UP
+- scrollUntilVisible:
+    element: { id: "article-oignon-jaune", index: 0 }
+    centerElement: true
+    visibilityPercentage: 100
+- tapOn: { id: "article-oignon-jaune", index: 0 }
+- tapOn: { id: "vue-rayon" }
+- assertNotVisible: "${maestro.copiedText}"
+# des lignes de la liste à l'écran, pas seulement l'en-tête (une ligne d'article tient sur plusieurs lignes)
+- assertVisible: "(?s)[^\n]+\n.*\\d+[,.]\\d\\d.€.*"
+- scrollUntilVisible:
+    element: { id: "panier" }
+# le panier peut être resté déplié depuis plus haut : on ne le déplie que s'il est réduit (l'état se lit dans le libellé fusionné)
+- runFlow:
+    when:
+      visible: "(?s)Dans le panier \\(\\d+\\).*Réduit.*"
+    commands:
+      - tapOn: { id: "panier" }
+- scrollUntilVisible:
+    element: { id: "article-carotte" }
+    centerElement: true
+    visibilityPercentage: 100
+# le panier est groupé comme la liste : l'en-tête de rayon de la carotte est dans le panier
+- assertVisible: { id: "panier-groupe" }
+- assertVisible: "Fruits et légumes"
+- tapOn: { id: "article-carotte" }
+- tapOn: { id: "vue-recette" }
+- tapOn: { id: "vue-rayon" }
+- scrollUntilVisible:
+    element: { id: "courses-ajout" }
+    direction: UP
+- assertVisible: { id: "article-carotte" }

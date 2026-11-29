@@ -1,0 +1,307 @@
+{
+  "equipements": [
+    {
+      "cle": "four",
+      "libelle": "Four",
+      "exemples": null
+    },
+    {
+      "cle": "micro_ondes",
+      "libelle": "Micro-ondes",
+      "exemples": null
+    },
+    {
+      "cle": "airfryer",
+      "libelle": "Airfryer",
+      "exemples": null
+    },
+    {
+      "cle": "robot_cuiseur",
+      "libelle": "Robot cuiseur",
+      "exemples": "Thermomix, Monsieur Cuisine…"
+    },
+    {
+      "cle": "autocuiseur",
+      "libelle": "Autocuiseur",
+      "exemples": "Cookeo, cocotte-minute"
+    },
+    {
+      "cle": "mijoteuse",
+      "libelle": "Mijoteuse",
+      "exemples": null
+    },
+    {
+      "cle": "mixeur",
+      "libelle": "Mixeur plongeant",
+      "exemples": null
+    },
+    {
+      "cle": "blender",
+      "libelle": "Blender",
+      "exemples": null
+    },
+    {
+      "cle": "robot_patissier",
+      "libelle": "Robot pâtissier",
+      "exemples": null
+    },
+    {
+      "cle": "plancha",
+      "libelle": "Plancha",
+      "exemples": null
+    },
+    {
+      "cle": "cuiseur_vapeur",
+      "libelle": "Cuiseur vapeur",
+      "exemples": null
+    }
+  ],
+  "regimes": [
+    {
+      "cle": "omnivore",
+      "court": "Tout",
+      "resume": "mange de tout",
+      "aide": "Mange de tout"
+    },
+    {
+      "cle": "pescetarien",
+      "court": "Poisson",
+      "resume": "pescétarien",
+      "aide": "Pescétarien : du poisson, pas de viande"
+    },
+    {
+      "cle": "vegetarien",
+      "court": "Végé",
+      "resume": "végétarien",
+      "aide": "Végétarien : ni viande ni poisson"
+    },
+    {
+      "cle": "vegetalien",
+      "court": "Vegan",
+      "resume": "vegan",
+      "aide": "Vegan : rien d'origine animale"
+    }
+  ],
+  "allergenes": [
+    {
+      "cle": "gluten",
+      "libelle": "gluten"
+    },
+    {
+      "cle": "crustaces",
+      "libelle": "crustacés"
+    },
+    {
+      "cle": "oeufs",
+      "libelle": "œufs"
+    },
+    {
+      "cle": "poissons",
+      "libelle": "poissons"
+    },
+    {
+      "cle": "arachides",
+      "libelle": "arachides"
+    },
+    {
+      "cle": "soja",
+      "libelle": "soja"
+    },
+    {
+      "cle": "lait",
+      "libelle": "lait"
+    },
+    {
+      "cle": "fruits_a_coque",
+      "libelle": "fruits à coque"
+    },
+    {
+      "cle": "celeri",
+      "libelle": "céleri"
+    },
+    {
+      "cle": "moutarde",
+      "libelle": "moutarde"
+    },
+    {
+      "cle": "sesame",
+      "libelle": "sésame"
+    },
+    {
+      "cle": "sulfites",
+      "libelle": "sulfites"
+    },
+    {
+      "cle": "lupin",
+      "libelle": "lupin"
+    },
+    {
+      "cle": "mollusques",
+      "libelle": "mollusques"
+    }
+  ],
+  "pays": [
+    {
+      "cle": "FR",
+      "nom": "France"
+    },
+    {
+      "cle": "BE",
+      "nom": "Belgique"
+    },
+    {
+      "cle": "CH",
+      "nom": "Suisse"
+    },
+    {
+      "cle": "LU",
+      "nom": "Luxembourg"
+    },
+    {
+      "cle": "MC",
+      "nom": "Monaco"
+    },
+    {
+      "cle": "DE",
+      "nom": "Allemagne"
+    },
+    {
+      "cle": "ES",
+      "nom": "Espagne"
+    },
+    {
+      "cle": "IT",
+      "nom": "Italie"
+    },
+    {
+      "cle": "PT",
+      "nom": "Portugal"
+    },
+    {
+      "cle": "NL",
+      "nom": "Pays-Bas"
+    },
+    {
+      "cle": "GB",
+      "nom": "Royaume-Uni"
+    },
+    {
+      "cle": "IE",
+      "nom": "Irlande"
+    },
+    {
+      "cle": "CA",
+      "nom": "Canada"
+    },
+    {
+      "cle": "US",
+      "nom": "États-Unis"
+    },
+    {
+      "cle": "MA",
+      "nom": "Maroc"
+    },
+    {
+      "cle": "DZ",
+      "nom": "Algérie"
+    },
+    {
+      "cle": "TN",
+      "nom": "Tunisie"
+    },
+    {
+      "cle": "SN",
+      "nom": "Sénégal"
+    },
+    {
+      "cle": "CI",
+      "nom": "Côte d'Ivoire"
+    },
+    {
+      "cle": "CM",
+      "nom": "Cameroun"
+    },
+    {
+      "cle": "MG",
+      "nom": "Madagascar"
+    },
+    {
+      "cle": "MU",
+      "nom": "Maurice"
+    },
+    {
+      "cle": "GP",
+      "nom": "Guadeloupe"
+    },
+    {
+      "cle": "MQ",
+      "nom": "Martinique"
+    },
+    {
+      "cle": "GF",
+      "nom": "Guyane"
+    },
+    {
+      "cle": "RE",
+      "nom": "La Réunion"
+    },
+    {
+      "cle": "YT",
+      "nom": "Mayotte"
+    },
+    {
+      "cle": "AU",
+      "nom": "Australie"
+    },
+    {
+      "cle": "NZ",
+      "nom": "Nouvelle-Zélande"
+    },
+    {
+      "cle": "AR",
+      "nom": "Argentine"
+    },
+    {
+      "cle": "CL",
+      "nom": "Chili"
+    },
+    {
+      "cle": "ZA",
+      "nom": "Afrique du Sud"
+    }
+  ],
+  "lieux_courses": [
+    {
+      "cle": "marche",
+      "libelle": "Marché",
+      "resume": "au marché"
+    },
+    {
+      "cle": "supermarche",
+      "libelle": "Supermarché",
+      "resume": "au supermarché"
+    },
+    {
+      "cle": "drive",
+      "libelle": "Drive",
+      "resume": "au drive"
+    },
+    {
+      "cle": "mixte",
+      "libelle": "Un peu de tout",
+      "resume": "marché et supermarché"
+    }
+  ],
+  "rayons": [
+    "Fruits et légumes",
+    "Boulangerie",
+    "Boucherie",
+    "Poissonnerie",
+    "Crèmerie",
+    "Frais",
+    "Épicerie",
+    "Épicerie du monde",
+    "Épices",
+    "Surgelés"
+  ]
+}

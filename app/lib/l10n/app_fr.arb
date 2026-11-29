@@ -1,0 +1,2132 @@
+{
+  "@@locale": "fr",
+  "annuler": "Annuler",
+  "ajouter": "Ajouter",
+  "enregistrer": "Enregistrer",
+  "retirer": "Retirer",
+  "supprimer": "Supprimer",
+  "continuer": "Continuer",
+  "suivant": "Suivant",
+  "terminer": "Terminer",
+  "prenom": "Prénom",
+  "nom": "Nom",
+  "unitePortions": "portions",
+  "uniteMin": "min",
+  "pasDeConnexion": "Pas de connexion, réessaie plus tard.",
+  "erreurServeur": "Le serveur a répondu une erreur ({code}), réessaie plus tard.",
+  "@erreurServeur": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "moiSuffixe": "{nom} (toi)",
+  "@moiSuffixe": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "enfant": "Enfant",
+  "adulte": "Adulte",
+  "adulteOuAdo": "Adulte ou ado",
+  "momentMidi": "midi",
+  "momentSoir": "soir",
+  "portions": "{texte} {n, plural, one{portion} other{portions}}",
+  "@portions": {
+    "placeholders": {
+      "texte": {
+        "type": "String"
+      },
+      "n": {
+        "type": "num"
+      }
+    }
+  },
+  "dureeMinutes": "{m} min",
+  "@dureeMinutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "dureeHeures": "{h} h {m}",
+  "@dureeHeures": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "semaineDu": "Semaine du {date}",
+  "@semaineDu": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "semaineDuMinuscule": "semaine du {date}",
+  "@semaineDuMinuscule": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "majDisponible": "Une nouvelle version de l'app est disponible. Android demandera d'autoriser l'installation depuis le navigateur.",
+  "plusTard": "Plus tard",
+  "mettreAJour": "Mettre à jour",
+  "ongletSemaine": "Semaine",
+  "ongletCourses": "Courses",
+  "ongletRecettes": "Recettes",
+  "ongletFoyer": "Foyer",
+  "semainePrecedente": "Semaine précédente",
+  "semaineSuivante": "Semaine suivante",
+  "horsLigne": "Pas de connexion · données de {jour}, {heure}",
+  "@horsLigne": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      },
+      "heure": {
+        "type": "String"
+      }
+    }
+  },
+  "rappelSortirTitre": "À sortir du congélateur ce soir",
+  "rappelSortirCorps": "{plats} : au frigo ce soir, pour décongeler.",
+  "@rappelSortirCorps": {
+    "placeholders": {
+      "plats": {
+        "type": "String"
+      }
+    }
+  },
+  "rappelSortirPlat": "{plat} ({portions}, demain {moment})",
+  "@rappelSortirPlat": {
+    "placeholders": {
+      "plat": {
+        "type": "String"
+      },
+      "portions": {
+        "type": "String"
+      },
+      "moment": {
+        "type": "String"
+      }
+    }
+  },
+  "rappelBatchTitre": "Demain, batch : les courses sont faites ?",
+  "rappelBatchCorps": "La session de cuisine est prévue {jour}.",
+  "@rappelBatchCorps": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      }
+    }
+  },
+  "rappelMenuTitre": "Choisis le menu de la semaine prochaine",
+  "rappelMenuCorps": "Pars du catalogue ou demande des idées à ton assistant.",
+  "canalRappels": "Rappels",
+  "canalRappelsDescription": "Sortir un plat du congélateur, choisir la semaine",
+  "canalMinuteurs": "Minuteurs",
+  "canalMinuteursDescription": "Fin d'un minuteur de cuisine",
+  "depenseTitre": "Combien as-tu dépensé ?",
+  "depenseCorps": "Note le total des courses de la semaine du {date} pour suivre ton budget.",
+  "@depenseCorps": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "minuteurTitre": "Minuteur terminé",
+  "minuteurCorps": "{nom} : c'est prêt.",
+  "@minuteurCorps": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationPartage": "Rejoins notre foyer sur Cocotte : installe l'app {lien} puis choisis « Rejoindre un foyer » avec le code {code}",
+  "@invitationPartage": {
+    "placeholders": {
+      "lien": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "onbCreerFoyer": "Créer notre foyer",
+  "onbRejoindreFoyer": "Rejoindre un foyer",
+  "onbIntroCreer": "Tu ajouteras ensuite les autres personnes du foyer, même celles qui n'ont pas l'app.",
+  "onbTonPrenom": "Ton prénom",
+  "onbCreerLeFoyer": "Créer le foyer",
+  "onbIntroCode": "Le code est dans l'app d'une personne du foyer, sous Foyer et réglages : elle peut te l'envoyer avec « Inviter quelqu'un ».",
+  "onbCodeInvitation": "Code d'invitation",
+  "onbQuiEsTu": "Qui es-tu ?",
+  "onbIntroQui": "Si quelqu'un t'a déjà ajouté au foyer, choisis ton prénom : ton profil t'attend.",
+  "onbAutreTelephone": "connecté sur un autre téléphone",
+  "onbPasDansLaListe": "Je ne suis pas dans la liste",
+  "onbIntroNouveau": "Tu rejoins le foyer comme nouvelle personne.",
+  "onbRejoindreLeFoyer": "Rejoindre le foyer",
+  "onbIndiqueTonPrenom": "Indique ton prénom",
+  "onbIndiqueLeCode": "Indique le code d'invitation",
+  "onbCestBienToi": "C'est bien toi, {nom} ?",
+  "@onbCestBienToi": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "onbProfilAutreTel": "Ce profil est utilisé sur un autre téléphone, qui sera déconnecté.",
+  "onbCestMoi": "C'est moi",
+  "onbTitre": "Batch cooking en famille",
+  "onbSousTitre": "Les repas de toute la semaine, préparés ensemble en une seule session.",
+  "onbCommentCaMarche": "Comment ça marche",
+  "onbEtape1": "Choisissez les recettes de la semaine",
+  "onbEtape2": "L'app fait la liste de courses",
+  "onbEtape3": "Cuisinez tout en une session guidée",
+  "onbEtapeN": "Étape {n}",
+  "@onbEtapeN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "qEtapeSur": "Étape {n}/{total}",
+  "@qEtapeSur": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "qEtapePrecedente": "Étape précédente",
+  "qPersonnesTitre": "Qui mange à la maison ?",
+  "qPersonnesIntro": "Toutes les personnes dont on prépare les repas, même sans téléphone : les enfants, ton ou ta partenaire qui pourra rejoindre plus tard.",
+  "qRegimesTitre": "Régimes et allergies",
+  "qRegimesIntro": "Les menus en tiennent compte pour chaque personne. Les allergies sont valables pour toute la session de cuisine : aucun plat de la semaine n'en contiendra.",
+  "qJourTitre": "Quel jour cuisines-tu ?",
+  "qJourIntro": "Le jour de la session de cuisine : les repas préparés couvrent les 7 jours qui suivent.",
+  "qJoursSansPlan": "Des jours sans le plan ?",
+  "qRepasTitre": "Quels repas préparer à l'avance ?",
+  "qRepasIntro": "Pour chacun, les repas de la semaine qui viendront de la session de cuisine.",
+  "qCoursesTitre": "Tes courses",
+  "qCoursesIntro": "Les recettes suivent ce qu'on trouve là où tu les fais.",
+  "qOrganisationTitre": "Ton organisation",
+  "qOrganisationIntro": "Tout se change ensuite dans Foyer et réglages.",
+  "qFinTitre": "Rappels et invitation",
+  "qPortionsParSemaine": "{n, plural, one{{n} portion par semaine} other{{n} portions par semaine}}",
+  "@qPortionsParSemaine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "qRappelsIntro": "L'app te prévient la veille pour sortir un plat du congélateur, et quand il est temps de choisir le menu de la semaine.",
+  "qActiverRappels": "Activer les rappels",
+  "qRappelsActives": "Rappels activés",
+  "qRappelsRefuses": "Rappels refusés : tu peux les activer dans les réglages du téléphone.",
+  "qInvitation": "Invitation",
+  "qInvitationTexte": "Les autres adultes du foyer installent l'app et choisissent « Rejoindre un foyer » avec le code {code}.",
+  "@qInvitationTexte": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "qBienvenue": "Bienvenue {nom} !",
+  "@qBienvenue": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "qBienvenueTexte": "Dis-nous ce que tu manges : les menus du foyer en tiendront compte. Tout se change ensuite dans Foyer et réglages.",
+  "qTesRepas": "Tes repas",
+  "qCestParti": "C'est parti",
+  "foyerRenommer": "Renommer le foyer",
+  "foyerNomChamp": "Nom du foyer",
+  "foyerPortionsParSemaine": "{n, plural, one{{n} portion par semaine, d'après les repas de chacun} other{{n} portions par semaine, d'après les repas de chacun}}",
+  "@foyerPortionsParSemaine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "foyerAjouterPersonne": "Ajouter une personne",
+  "foyerBudgetSemaine": "Budget par semaine",
+  "foyerOrganisation": "Organisation",
+  "foyerRappels": "Rappels",
+  "foyerRappelsCoupes": "Coupés sur ce téléphone",
+  "foyerRappelsPrevus": "{n, plural, =0{Aucun prévu sur ce téléphone} one{{n} prévu sur ce téléphone} other{{n} prévus sur ce téléphone}}",
+  "@foyerRappelsPrevus": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "foyerActivite": "Activité récente",
+  "foyerRienPourLInstant": "Rien pour l'instant",
+  "foyerCompte": "Compte et données",
+  "foyerCompteResume": "Code, déconnexion, suppression du foyer, confidentialité",
+  "evenementRejoint": "{qui} a rejoint le foyer",
+  "@evenementRejoint": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      }
+    }
+  },
+  "evenementReclame": "{qui} a connecté son téléphone",
+  "@evenementReclame": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      }
+    }
+  },
+  "evenementAjoute": "{qui} a ajouté {nom}",
+  "@evenementAjoute": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      },
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "evenementRetire": "{qui} a retiré {nom} du foyer",
+  "@evenementRetire": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      },
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "evenementQuitte": "{qui} a quitté le foyer",
+  "@evenementQuitte": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      }
+    }
+  },
+  "evenementDeconnecte": "{qui} a déconnecté son téléphone",
+  "@evenementDeconnecte": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      }
+    }
+  },
+  "evenementRenomme": "{qui} a renommé le foyer {nom}",
+  "@evenementRenomme": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      },
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "evenementCode": "{qui} a changé le code d'invitation",
+  "@evenementCode": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      }
+    }
+  },
+  "evenementReglages": "{qui} a modifié les réglages",
+  "@evenementReglages": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      }
+    }
+  },
+  "evenementReglagesDetail": "{qui} a modifié les réglages : {cles}",
+  "@evenementReglagesDetail": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      },
+      "cles": {
+        "type": "String"
+      }
+    }
+  },
+  "evenementAutre": "{qui} a modifié le foyer",
+  "@evenementAutre": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      }
+    }
+  },
+  "evenementUnePersonne": "une personne",
+  "reglageBudget": "budget",
+  "reglageDuree": "durée de la session",
+  "reglageJourSession": "jour de session",
+  "reglageCuisiniers": "cuisiniers",
+  "reglageCongelateur": "congélateur",
+  "reglageJoursOff": "jours sans le plan",
+  "reglageJourCourses": "jour des courses",
+  "reglageLieuCourses": "lieu des courses",
+  "reglagePays": "pays",
+  "reglageEquipement": "équipement",
+  "reglageMateriel": "matériel",
+  "reglageCuisines": "cuisines",
+  "reglageRepetitions": "répétitions",
+  "reglageContenants": "contenants",
+  "reglageLieu": "lieu",
+  "reglageStyle": "style",
+  "resumeMinMax": "{min} min max",
+  "@resumeMinMax": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "resumeCuisiniers": "{n, plural, =1{à 1} other{à {n}}}",
+  "@resumeCuisiniers": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "resumeSansPlan": "sans plan {jours}",
+  "@resumeSansPlan": {
+    "placeholders": {
+      "jours": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeCourses": "courses {quand}",
+  "@resumeCourses": {
+    "placeholders": {
+      "quand": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeCongelateur": "{n, plural, one{congélateur {n} portion} other{congélateur {n} portions}}",
+  "@resumeCongelateur": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "orgDureeMax": "Durée max de la session",
+  "orgJourSession": "Jour de session",
+  "orgJoursSansPlan": "Jours sans le plan",
+  "orgSeulOuDeux": "Tu cuisines seul ou à deux ?",
+  "orgUnCuisinier": "À 1",
+  "orgDeuxCuisiniers": "À 2",
+  "orgEntreEt": "Entre {min} et {max} {suffixe}",
+  "@orgEntreEt": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "suffixe": {
+        "type": "String"
+      }
+    }
+  },
+  "orgRepasPrepares": "Les repas préparés vont du {debut} au {fin} suivant.",
+  "@orgRepasPrepares": {
+    "placeholders": {
+      "debut": {
+        "type": "String"
+      },
+      "fin": {
+        "type": "String"
+      }
+    }
+  },
+  "orgJoursOffAide": "Repas de famille, restaurant, restes… ces jours-là, rien n'est prévu.",
+  "orgQuelJourCourses": "Quel jour fais-tu les courses ?",
+  "orgOuCourses": "Où les fais-tu ?",
+  "orgOuHabites": "Où habites-tu ?",
+  "orgPaysFrance": "France",
+  "orgPaysSaison": "Pour les fruits et légumes de saison",
+  "regPlaceCongelateur": "Place au congélateur",
+  "regCongelateurAide": "Facultatif : le nombre de boîtes qui y tiennent",
+  "regTonEquipement": "Ton équipement",
+  "regEquipementAide": "Les recettes n'utilisent que ces appareils, en plus des plaques de cuisson.",
+  "regRappelsSurTelephone": "Rappels sur ce téléphone",
+  "regNotificationsBloquees": "Android bloque les notifications de l'app : aucun rappel ne s'affichera.",
+  "regAutoriserNotifications": "Autoriser les notifications",
+  "regAucunRappel": "Aucun rappel prévu pour l'instant.",
+  "regRappelQuand": "{jour} {date} à {heure}",
+  "@regRappelQuand": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "heure": {
+        "type": "String"
+      }
+    }
+  },
+  "regActiviteVide": "Rien pour l'instant : les arrivées et les changements du foyer s'afficheront ici.",
+  "regToutAfficher": "Tout afficher ({n})",
+  "@regToutAfficher": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "regAValider": "Ingrédients à vérifier",
+  "regAValiderAide": "Choisis l'aliment qui correspond pour calculer la nutrition",
+  "regAucunNeCorrespond": "Aucun ne correspond",
+  "assistantConnecter": "Connecter ton assistant",
+  "assistantResume": "Claude, ChatGPT… rédige tes recettes",
+  "assistantIntro": "Ton assistant lit les goûts, les régimes et le budget du foyer, rédige les recettes de ta semaine, et Cocotte les vérifie avant de les ajouter à tes idées.",
+  "assistantEtape1": "Ajoute un connecteur avec cette adresse",
+  "assistantEtape1Texte": "Depuis un ordinateur. Claude : Paramètres → Connecteurs → Ajouter un connecteur personnalisé. ChatGPT : active le mode développeur (Paramètres → Applications → Paramètres avancés), puis Créer.",
+  "assistantCopierAdresse": "Copier l'adresse",
+  "assistantAdresseCopiee": "Adresse copiée",
+  "assistantEtape2": "Recopie ce code quand il te le demande",
+  "assistantEtape2Texte": "Le code ne sert qu'une fois et expire vite : demande-le au moment de te connecter.",
+  "assistantObtenirCode": "Obtenir un code",
+  "assistantCopierCode": "Copier le code",
+  "assistantCodeCopie": "Code copié",
+  "assistantNouveauCode": "Nouveau code",
+  "assistantCodeSemantique": "Code {code}",
+  "@assistantCodeSemantique": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantEtape3Semaine": "Demande-lui ta semaine",
+  "assistantEtape3Date": "Demande-lui les recettes de la semaine du {date}",
+  "@assistantEtape3Date": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantEtape3TexteSemaine": "« Rédige les recettes de ma semaine. » Elles arrivent dans l'onglet Semaine, à choisir comme les autres idées.",
+  "assistantEtape3TexteDate": "« Rédige les recettes de la semaine {semaine}. » Elles arrivent dans l'onglet Semaine, à choisir comme les autres idées.",
+  "@assistantEtape3TexteDate": {
+    "placeholders": {
+      "semaine": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantDeconnecterBouton": "Déconnecter mes assistants",
+  "assistantDeconnecterTitre": "Déconnecter tes assistants ?",
+  "assistantDeconnecterTexte": "Ils ne pourront plus lire ton foyer ni ajouter de recettes. Pour en reconnecter un, il faudra un nouveau code.",
+  "assistantDeconnecter": "Déconnecter",
+  "assistantsDeconnectes": "Assistants déconnectés",
+  "compteInviter": "Inviter quelqu'un",
+  "compteCodeInvitation": "Code d'invitation : {code}",
+  "@compteCodeInvitation": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "compteNouveauCode": "Nouveau code",
+  "compteCodeActuel": "Code actuel : {code}",
+  "@compteCodeActuel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "compteSeDeconnecterTelephone": "Se déconnecter de ce téléphone",
+  "compteQuitterFoyer": "Quitter le foyer",
+  "compteSupprimerFoyer": "Supprimer le foyer et ses données",
+  "compteConfidentialite": "Confidentialité",
+  "compteChangerCodeTitre": "Changer le code ?",
+  "compteChangerCodeTexte": "L'ancien code ne marchera plus ; les personnes déjà dans le foyer restent connectées.",
+  "compteChangerCode": "Changer le code",
+  "compteSeDeconnecterTitre": "Se déconnecter ?",
+  "compteSeDeconnecterTexte": "Ton profil reste dans le foyer. Pour revenir, choisis « Rejoindre un foyer » avec le code {code}.",
+  "@compteSeDeconnecterTexte": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "compteSeDeconnecter": "Se déconnecter",
+  "compteQuitterTitre": "Quitter le foyer ?",
+  "compteQuitterTexte": "Ton profil et tes préférences seront supprimés. Pour revenir, il faudra rejoindre le foyer avec son code d'invitation.",
+  "compteQuitter": "Quitter",
+  "compteSupprimerTitre": "Supprimer « {nom} » ?",
+  "@compteSupprimerTitre": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "compteSupprimerTexte": "Toutes les personnes, recettes, semaines et listes de courses du foyer seront effacées définitivement, sur tous les téléphones.",
+  "compteFoyerSupprime": "Foyer supprimé, avec toutes ses données.",
+  "presetMidiSoir": "Midi et soir en semaine",
+  "presetSoir": "Seulement le soir",
+  "presetTous": "Tous les jours",
+  "resumeSansPorc": "sans porc",
+  "resumeAllergies": "allergies : {liste}",
+  "@resumeAllergies": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeRepas": "{n, plural, one{{n} repas par semaine} other{{n} repas par semaine}}",
+  "@resumeRepas": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "personneIndiquePrenom": "Indique son prénom",
+  "personneRetirerDuFoyer": "Retirer {nom} du foyer",
+  "@personneRetirerDuFoyer": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "personneRetirerTitre": "Retirer {nom} ?",
+  "@personneRetirerTitre": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "personneRetirerTexteTel": "Son profil sera supprimé du foyer et son téléphone déconnecté.",
+  "personneRetirerTexte": "Son profil sera supprimé du foyer.",
+  "personneAbsente": "Cette personne ne fait plus partie du foyer.",
+  "personneModifieDepuisTel": "{nom} modifie son profil depuis son téléphone.",
+  "@personneModifieDepuisTel": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "personnePrefereEviter": "Préfère éviter",
+  "personneNomPrefereEviter": "{nom} préfère éviter",
+  "@personneNomPrefereEviter": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "personneAime": "Aime",
+  "personneNomAime": "{nom} aime",
+  "@personneNomAime": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "personneNotes": "Notes",
+  "personneNotesHint": "ex. petit appétit le soir, rien de trop épicé",
+  "personneRepas": "Repas",
+  "champRegime": "Régime",
+  "champSansPorc": "Sans porc",
+  "champAllergies": "Allergies",
+  "champAllergiesAide": "Valables pour toute la session de cuisine : aucun plat de la semaine n'en contiendra.",
+  "champNeMangePas": "Ne mange pas",
+  "champNeMangePasAide": "Jamais dans ses repas.",
+  "champNomNeMangePas": "{nom} ne mange pas",
+  "@champNomNeMangePas": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "grilleJourOff": "jour off",
+  "grilleMaison": "Maison",
+  "grilleEmporter": "À emporter",
+  "grilleLibelle": "{jour} {moment}",
+  "@grilleLibelle": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      },
+      "moment": {
+        "type": "String"
+      }
+    }
+  },
+  "grilleJourOffValeur": "jour off, rien n'est prévu",
+  "grillePasConcerne": "pas concerné",
+  "grilleAide": "Touche une case pour passer de Maison à À emporter, puis à « — » : pas concerné (cantine, restaurant, repas à part).",
+  "grilleMicroOndes": "Micro-ondes sur place",
+  "grilleMicroOndesAide": "Pour réchauffer les repas à emporter",
+  "listeRienIndique": "Rien d'indiqué",
+  "listeRetirer": "Retirer {valeur}",
+  "@listeRetirer": {
+    "placeholders": {
+      "valeur": {
+        "type": "String"
+      }
+    }
+  },
+  "listeAjouterA": "Ajouter à « {titre} »",
+  "@listeAjouterA": {
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      }
+    }
+  },
+  "listeHint": "ex. coriandre fraîche, poisson…",
+  "listeAucuneCorrespondance": "Aucun ingrédient du catalogue : l'IA en tiendra compte",
+  "listeDansCatalogue": "Dans le catalogue : {liste}",
+  "@listeDansCatalogue": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  },
+  "listeDansCatalogueEtAutres": "Dans le catalogue : {liste} et {n} autres",
+  "@listeDansCatalogueEtAutres": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "progObjectif": "Objectif du mois",
+  "progSemainesDansBudget": "{tenues}/{objectif} {tenues, plural, one{semaine} other{semaines}} dans le budget",
+  "@progSemainesDansBudget": {
+    "placeholders": {
+      "tenues": {
+        "type": "int"
+      },
+      "objectif": {
+        "type": "int"
+      }
+    }
+  },
+  "progSemainesDansBudgetLu": "{tenues} {tenues, plural, one{semaine} other{semaines}} sur {objectif} dans le budget ce mois-ci",
+  "@progSemainesDansBudgetLu": {
+    "placeholders": {
+      "tenues": {
+        "type": "int"
+      },
+      "objectif": {
+        "type": "int"
+      }
+    }
+  },
+  "progSousBudget": "{montant} sous le budget",
+  "@progSousBudget": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "progAuDessusBudget": "{montant} au-dessus du budget",
+  "@progAuDessusBudget": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
+  "progNoterDepense": "Noter la dépense · semaine du {date}",
+  "@progNoterDepense": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "semCreneauMidi": "Midi",
+  "semCreneauSoir": "Soir",
+  "semDemainMidi": "Demain midi",
+  "semAujourdhuiJour": "Aujourd'hui · {jour}",
+  "@semAujourdhuiJour": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      }
+    }
+  },
+  "semRienDePrevu": "Rien de prévu",
+  "semAujourdhui": "Aujourd'hui",
+  "semASortirCeSoir": "À sortir du congélateur ce soir",
+  "semASortirLeSoir": "À sortir du congélateur le soir",
+  "semASortirDetail": "{plat} · {portions} pour demain {moment}",
+  "@semASortirDetail": {
+    "placeholders": {
+      "plat": {
+        "type": "String"
+      },
+      "portions": {
+        "type": "String"
+      },
+      "moment": {
+        "type": "String"
+      }
+    }
+  },
+  "semAvantDeValider": "Avant de valider",
+  "semCeQuiVaSePasser": "Ce qui va se passer",
+  "semListeCoursesTout": "Liste de courses tout de suite",
+  "semDerouleTout": "Déroulé de cuisine prêt tout de suite",
+  "semRappelsDecongelation": "Rappels de décongélation",
+  "semValiderSemaine": "Valider la semaine",
+  "semLabelAujourdhui": ", aujourd'hui",
+  "semLabelRien": ", rien de prévu",
+  "montantRond": "{n} €",
+  "@montantRond": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "semChoisisDesRecettes": "Choisis des recettes : objectif {objectif} portions, {budget}",
+  "@semChoisisDesRecettes": {
+    "placeholders": {
+      "objectif": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "semTotalPortions": "{total}/{objectif} portions",
+  "@semTotalPortions": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "objectif": {
+        "type": "String"
+      }
+    }
+  },
+  "semRepasCouverts": " · {servis}/{total} repas couverts",
+  "@semRepasCouverts": {
+    "placeholders": {
+      "servis": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "semCoutDepasse": "{cout} (+{plus})",
+  "@semCoutDepasse": {
+    "placeholders": {
+      "cout": {
+        "type": "String"
+      },
+      "plus": {
+        "type": "String"
+      }
+    }
+  },
+  "semCoutBudget": "{cout}/{budget} €",
+  "@semCoutBudget": {
+    "placeholders": {
+      "cout": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "semDureeMax": " {duree} / {max} max",
+  "@semDureeMax": {
+    "placeholders": {
+      "duree": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "semDureeBatch": " · ≈ {duree} en batch",
+  "@semDureeBatch": {
+    "placeholders": {
+      "duree": {
+        "type": "String"
+      }
+    }
+  },
+  "semCo2Portion": " · {co2} kg CO2e/portion",
+  "@semCo2Portion": {
+    "placeholders": {
+      "co2": {
+        "type": "String"
+      }
+    }
+  },
+  "semCoutAjuste": "Coût ajusté sur tes dépenses (×{facteur})",
+  "@semCoutAjuste": {
+    "placeholders": {
+      "facteur": {
+        "type": "String"
+      }
+    }
+  },
+  "semValidation": "Validation…",
+  "semValider": "Valider",
+  "semParPortion": "{prix}/portion",
+  "@semParPortion": {
+    "placeholders": {
+      "prix": {
+        "type": "String"
+      }
+    }
+  },
+  "semVegan": "Vegan",
+  "semVege": "Végé",
+  "semPiquant": "Piquant",
+  "semCo2Faible": "CO2 faible",
+  "semCo2Eleve": "CO2 élevé",
+  "semHorsSaison": "Hors saison",
+  "semMangerLeJourMeme": "à manger le jour même",
+  "semFrigoJours": "frigo {n} j",
+  "@semFrigoJours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "semJoursAuFrigo": "{n, plural, one{{n} jour au frigo} other{{n} jours au frigo}}",
+  "@semJoursAuFrigo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "semContient": "contient : {allergene}",
+  "@semContient": {
+    "placeholders": {
+      "allergene": {
+        "type": "String"
+      }
+    }
+  },
+  "semChoisirPortions": "Choisir, {portions}",
+  "@semChoisirPortions": {
+    "placeholders": {
+      "portions": {
+        "type": "String"
+      }
+    }
+  },
+  "semRetirerSelection": "Retirer de la sélection : {nom}",
+  "@semRetirerSelection": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "semValiderGrise": "Valider reste grisé tant que cette recette est choisie.",
+  "semVoirOuEcarter": "Voir la recette, pas pour nous…",
+  "semVoirRecette": "Voir la recette",
+  "semPasPourNous": "Pas pour nous…",
+  "semPortionsTitre": "Portions",
+  "semRetirerPortions": "Retirer des portions : {nom}",
+  "@semRetirerPortions": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "semAjouterPortions": "Ajouter des portions : {nom}",
+  "@semAjouterPortions": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "semRemplacer": "Remplacer",
+  "semRemplacerNom": "Remplacer : {nom}",
+  "@semRemplacerNom": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "semTotalConditionnements": "Le total suit les conditionnements (une boîte entamée compte entière).",
+  "semPlats": "{n, plural, one{{n} plat} other{{n} plats}}",
+  "@semPlats": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "semSemaineProposee": "Semaine proposée : {plats}. Remplace ceux qui ne te tentent pas.",
+  "@semSemaineProposee": {
+    "placeholders": {
+      "plats": {
+        "type": "String"
+      }
+    }
+  },
+  "semSemaineProposeeBoites": "Semaine proposée : {plats}, dont {boites} pour les boîtes. Remplace ceux qui ne te tentent pas.",
+  "@semSemaineProposeeBoites": {
+    "placeholders": {
+      "plats": {
+        "type": "String"
+      },
+      "boites": {
+        "type": "String"
+      }
+    }
+  },
+  "semAnnonceSelection": "{nom} : {portions}. Sélection : {total}/{objectif} portions",
+  "@semAnnonceSelection": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "portions": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "objectif": {
+        "type": "String"
+      }
+    }
+  },
+  "semAnnonceSelectionCout": "{nom} : {portions}. Sélection : {total}/{objectif} portions, {cout} €",
+  "@semAnnonceSelectionCout": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "portions": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "objectif": {
+        "type": "String"
+      },
+      "cout": {
+        "type": "String"
+      }
+    }
+  },
+  "semRienChange": "Rien n'a changé : la liste et le déroulé restent les mêmes.",
+  "semCoursesPretes": "Courses prêtes.",
+  "semVoir": "Voir",
+  "semTuAsAime": "Tu as aimé",
+  "semNouvellesIdees": "Nouvelles idées",
+  "semIdeesAssistant": "Idées de ton assistant",
+  "semPasIdees": "Pas encore d'idées pour cette semaine.",
+  "semToutesRecettes": "Toutes nos recettes",
+  "semEnvieDeQuoi": "Envie de quoi cette semaine ?",
+  "semRaisonEpice": "Trop épicé",
+  "semRaisonLong": "Trop long",
+  "semRaisonSaison": "Pas de saison",
+  "semRaisonDejaMange": "Déjà mangé récemment",
+  "semRaisonPasEnvie": "Pas envie",
+  "semRaisonAutre": "Autre…",
+  "semPourquoiPas": "Pourquoi pas pour nous ?",
+  "semRaison": "Raison",
+  "semOk": "OK",
+  "semRetiree": "{nom} retirée",
+  "@semRetiree": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "semRechercher": "Rechercher",
+  "semCreerRecette": "Créer une recette",
+  "semAjoutee": "Ajoutée",
+  "semOptionsPlat": "Options : {plat}, {jour} {moment}",
+  "@semOptionsPlat": {
+    "placeholders": {
+      "plat": {
+        "type": "String"
+      },
+      "jour": {
+        "type": "String"
+      },
+      "moment": {
+        "type": "String"
+      }
+    }
+  },
+  "semRienPrevuPour": "{jour} {moment} : rien de prévu pour {qui}",
+  "@semRienPrevuPour": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      },
+      "moment": {
+        "type": "String"
+      },
+      "qui": {
+        "type": "String"
+      }
+    }
+  },
+  "semRienCeJour": "Rien de prévu ce jour-là.",
+  "semPasCommence": "Pas encore commencé en cuisine",
+  "semDejaCommence": "Déjà commencé en cuisine",
+  "semEchangerAutre": "Échanger avec un autre repas",
+  "semRemplacerPlat": "Remplacer ce plat",
+  "semRetirerSemaine": "Retirer de la semaine",
+  "semEchangerAvec": "Échanger {repas} avec…",
+  "@semEchangerAvec": {
+    "placeholders": {
+      "repas": {
+        "type": "String"
+      }
+    }
+  },
+  "semRepasEchanges": "{a} et {b} échangés",
+  "@semRepasEchanges": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "semRetirerPlatTitre": "Retirer {plat} ?",
+  "@semRetirerPlatTitre": {
+    "placeholders": {
+      "plat": {
+        "type": "String"
+      }
+    }
+  },
+  "semRetirerPlatTexte": "Ses étapes quittent la session et ses repas restent à prévoir. La liste de courses est recalculée.",
+  "semGarder": "Garder",
+  "semPlatRetire": "{plat} retiré de la semaine",
+  "@semPlatRetire": {
+    "placeholders": {
+      "plat": {
+        "type": "String"
+      }
+    }
+  },
+  "semNosPlats": "Nos plats",
+  "semPasAime": "Pas aimé : {nom}",
+  "@semPasAime": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "semAime": "Aimé : {nom}",
+  "@semAime": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "semEtLaSemaineDerniere": "Et la semaine dernière ?",
+  "semJeCompose": "Je compose ta semaine avec tes favoris et le catalogue…",
+  "semReessayer": "Réessayer",
+  "semPlusLeger": "Plus léger",
+  "semPlusReconfortant": "Plus réconfortant",
+  "semRemplacerTitre": "Remplacer {nom}",
+  "@semRemplacerTitre": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "semAlternativesErreur": "Impossible de charger les autres recettes, réessaie plus tard.",
+  "semAucuneAlternative": "Aucune autre recette ne tient dans ta semaine.",
+  "semRemplaceePar": "{nom} remplacée par {par}",
+  "@semRemplaceePar": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "par": {
+        "type": "String"
+      }
+    }
+  },
+  "semSemaineIntrouvable": "Impossible de charger cette semaine.",
+  "semRevenir": "Revenir à cette semaine",
+  "semAucuneSemaine": "Aucune semaine choisie.",
+  "semSemaineErreur": "Impossible de charger la semaine.",
+  "semRecalculerTitre": "Recalculer le déroulé ?",
+  "semRecalculerTexte": "{n, plural, one{{n} étape faite sera réorganisée} other{{n} étapes faites seront réorganisées}}",
+  "@semRecalculerTexte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "semRecalculer": "Recalculer",
+  "semModifierSelection": "Modifier la sélection",
+  "semRestes": "{n, plural, one{{n} reste à finir} other{{n} restes à finir}}",
+  "@semRestes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "semFoyerChange": "Le foyer a changé depuis la validation",
+  "semDerouleRecalcule": "Déroulé recalculé.",
+  "recMinutes": "{m} min",
+  "@recMinutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "recDuFoyer": "du foyer",
+  "recAimee": "Aimée",
+  "recAiment": "{noms} {n, plural, one{aime} other{aiment}}",
+  "@recAiment": {
+    "placeholders": {
+      "noms": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recAimeeParFoyer": "Aimée par tout le foyer",
+  "recMatchTitre": "Premier match du foyer !",
+  "recMatchTexte": "Tout le foyer aime « {nom} ». Elle passera en priorité dans les semaines proposées.",
+  "@recMatchTexte": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "recSuper": "Super",
+  "recAimeeParLeFoyer": "aimée par le foyer",
+  "recMetaListe": "{cuisine} · {duree} · {prix}/portion",
+  "@recMetaListe": {
+    "placeholders": {
+      "cuisine": {
+        "type": "String"
+      },
+      "duree": {
+        "type": "String"
+      },
+      "prix": {
+        "type": "String"
+      }
+    }
+  },
+  "recAucunAllergeneN": "Aucun des {n} allergènes réglementaires",
+  "@recAucunAllergeneN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recAucunAllergene": "Aucun allergène réglementaire",
+  "recAVerifier": "{noms} : vérifie l'étiquette",
+  "@recAVerifier": {
+    "placeholders": {
+      "noms": {
+        "type": "String"
+      }
+    }
+  },
+  "recInconnusPour": "Inconnus pour {noms}",
+  "@recInconnusPour": {
+    "placeholders": {
+      "noms": {
+        "type": "String"
+      }
+    }
+  },
+  "recPresentsInconnusPour": "{presents} ; inconnus pour {noms}",
+  "@recPresentsInconnusPour": {
+    "placeholders": {
+      "presents": {
+        "type": "String"
+      },
+      "noms": {
+        "type": "String"
+      }
+    }
+  },
+  "recCuillereSoupe": "c. à soupe",
+  "recCuillereCafe": "c. à café",
+  "recCo2Ligne": "≈ {valeur} kg CO2e/portion",
+  "@recCo2Ligne": {
+    "placeholders": {
+      "valeur": {
+        "type": "String"
+      }
+    }
+  },
+  "recCo2LigneMin": "≈ {valeur} kg CO2e/portion au minimum",
+  "@recCo2LigneMin": {
+    "placeholders": {
+      "valeur": {
+        "type": "String"
+      }
+    }
+  },
+  "recNiveauFaible": " (faible)",
+  "recNiveauEleve": " (élevé)",
+  "recCo2Reperes": "Un repas végétarien ≈ 0,85 kg, au bœuf ≈ 5 kg.",
+  "recCo2SansValeur": "Sans valeur connue : {noms}.",
+  "@recCo2SansValeur": {
+    "placeholders": {
+      "noms": {
+        "type": "String"
+      }
+    }
+  },
+  "recCo2HorsSaison": "Pas de saison en ce moment : {noms}.",
+  "@recCo2HorsSaison": {
+    "placeholders": {
+      "noms": {
+        "type": "String"
+      }
+    }
+  },
+  "recCo2Moyenne": "Le CO2 affiché est une moyenne sur l'année : hors saison, ces produits viennent souvent d'une serre chauffée ou de loin, leur empreinte réelle est plus élevée (une tomate cerise en hiver, par exemple).",
+  "recMemoAbandonnerTitre": "Abandonner le mémo en cours ?",
+  "recMemoContinuer": "Continuer la saisie",
+  "recMemoAbandonner": "Abandonner",
+  "recMemoTitre": "Mémo du foyer",
+  "recMemoAstuce": "Moins de sel, doubler l’ail…",
+  "recMemoAjouter": "Ajouter un mémo",
+  "recMemoModifier": "Modifier le mémo",
+  "recRechercher": "Rechercher",
+  "recDecouvrirDesRecettes": "Découvrir des recettes",
+  "recAucuneAvecFiltres": "Aucune recette avec ces filtres.",
+  "recRevenirEnHaut": "Revenir en haut",
+  "recRegVegetarien": "Végétarien",
+  "recRegVegetalien": "Végétalien",
+  "recRegSansPorc": "Sans porc",
+  "recDejaToutes": "Toutes",
+  "recDejaOui": "Oui",
+  "recDejaNon": "Non",
+  "recPrixMax": "{prix} € max/portion",
+  "@recPrixMax": {
+    "placeholders": {
+      "prix": {
+        "type": "int"
+      }
+    }
+  },
+  "recPrixPalier": "{prix} €",
+  "@recPrixPalier": {
+    "placeholders": {
+      "prix": {
+        "type": "int"
+      }
+    }
+  },
+  "recDureeMax": "{duree} max",
+  "@recDureeMax": {
+    "placeholders": {
+      "duree": {
+        "type": "String"
+      }
+    }
+  },
+  "recHeures": "{h} h",
+  "@recHeures": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "recDejaCuisinees": "Déjà cuisinées",
+  "recJamaisCuisinees": "Jamais cuisinées",
+  "recAimees": "Aimées",
+  "recRetirerFiltre": "Retirer le filtre {label}",
+  "@recRetirerFiltre": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "recFiltres": "Filtres",
+  "recFiltresActifs": "{n, plural, one{{n} filtre actif} other{{n} filtres actifs}}",
+  "@recFiltresActifs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recPrixMaxParPortion": "Prix max par portion",
+  "recTous": "Tous",
+  "recTempsTotalMax": "Temps total max",
+  "recCuisine": "Cuisine",
+  "recSeulementAimees": "Seulement les aimées",
+  "recReinitialiser": "Réinitialiser",
+  "recAucuneRecette": "Aucune recette",
+  "recVoirN": "Voir {n, plural, one{{n} recette} other{{n} recettes}}",
+  "@recVoirN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recMoinsPortions": "Moins de portions",
+  "recPlusPortions": "Plus de portions",
+  "recAfficherPour": "Afficher pour {portions}",
+  "@recAfficherPour": {
+    "placeholders": {
+      "portions": {
+        "type": "String"
+      }
+    }
+  },
+  "recDansMaSemaine": "Dans ma semaine : {portions}",
+  "@recDansMaSemaine": {
+    "placeholders": {
+      "portions": {
+        "type": "String"
+      }
+    }
+  },
+  "recRetirerPortions": "Retirer des portions : {nom}",
+  "@recRetirerPortions": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "recAjouterPortions": "Ajouter des portions : {nom}",
+  "@recAjouterPortions": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "recRetirerRecette": "Retirer : {nom}",
+  "@recRetirerRecette": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "recMinutesInsecable": "{m} min",
+  "@recMinutesInsecable": {
+    "placeholders": {
+      "m": {
+        "type": "num"
+      }
+    }
+  },
+  "recPortionsPrevues": "Les portions prévues au menu.",
+  "recAllergenes": "Allergènes",
+  "recJourJ": "Le jour J",
+  "recRangement": "Rangement",
+  "recDosesAjustees": "Doses ajustées pour {portions} (recette écrite pour {base}).",
+  "@recDosesAjustees": {
+    "placeholders": {
+      "portions": {
+        "type": "String"
+      },
+      "base": {
+        "type": "int"
+      }
+    }
+  },
+  "recParPortion": "par portion",
+  "recProteines": "protéines",
+  "recGlucides": "glucides",
+  "recDontSucres": "dont sucres",
+  "recMatieresGrasses": "matières grasses",
+  "recDontSaturees": "dont saturées",
+  "recFibres": "fibres",
+  "recSel": "sel",
+  "recSousEstimees": "Valeurs un peu sous-estimées : pas de données pour {noms}.",
+  "@recSousEstimees": {
+    "placeholders": {
+      "noms": {
+        "type": "String"
+      }
+    }
+  },
+  "recPortionEnfant": "Portion enfant (moitié) : {kcal} kcal · {sel} g de sel",
+  "@recPortionEnfant": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      },
+      "sel": {
+        "type": "String"
+      }
+    }
+  },
+  "recReperes": "Repères par jour : adulte, environ 2 000 kcal et 6 g de sel",
+  "recReperesEnfant": " ; enfant de 4 à 10 ans : environ 3 g de sel",
+  "recEmpreinteCarbone": "Empreinte carbone",
+  "recRetours": "Retours",
+  "recTonAvis": "Ton avis · {semaine}",
+  "@recTonAvis": {
+    "placeholders": {
+      "semaine": {
+        "type": "String"
+      }
+    }
+  },
+  "recAdore": "J'ai adoré",
+  "recPasAime": "Je n'ai pas aimé",
+  "recMembreAdore": "{membre} a adoré",
+  "@recMembreAdore": {
+    "placeholders": {
+      "membre": {
+        "type": "String"
+      }
+    }
+  },
+  "recMembreAime": "{membre} a aimé",
+  "@recMembreAime": {
+    "placeholders": {
+      "membre": {
+        "type": "String"
+      }
+    }
+  },
+  "recMembreBof": "{membre} n'a pas aimé",
+  "@recMembreBof": {
+    "placeholders": {
+      "membre": {
+        "type": "String"
+      }
+    }
+  },
+  "recRetireeFavoris": "Retirée des favoris",
+  "recAjouteeFavoris": "Ajoutée aux favoris",
+  "recIntrouvable": "Recette introuvable",
+  "recVegan": "Vegan",
+  "recPiquant": "Piquant",
+  "recRicheProteines": "Riche en protéines",
+  "recRicheFibres": "Riche en fibres",
+  "recPeuSale": "Peu salé",
+  "recOngletIngredients": "Ingrédients",
+  "recOngletEtapes": "Étapes",
+  "recOngletNutrition": "Nutrition",
+  "recRetirerFavoris": "Retirer des favoris",
+  "recAjouterFavoris": "Ajouter aux favoris",
+  "recModifier": "Modifier",
+  "recPrixParPortion": "{prix}/portion",
+  "@recPrixParPortion": {
+    "placeholders": {
+      "prix": {
+        "type": "String"
+      }
+    }
+  },
+  "recJourMeme": "à manger le jour même",
+  "recFrigoJours": "{n} j au frigo",
+  "@recFrigoJours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recSeCongele": "se congèle",
+  "recNeSeCongelePas": "ne se congèle pas",
+  "recKcalParPortion": " kcal/portion  ",
+  "recKcalLu": "{n} kilocalories par portion",
+  "@recKcalLu": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recKcalLuMin": "au moins {n} kilocalories par portion",
+  "@recKcalLuMin": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recCo2Lu": "environ {valeur} kilos de CO2 équivalent par portion",
+  "@recCo2Lu": {
+    "placeholders": {
+      "valeur": {
+        "type": "String"
+      }
+    }
+  },
+  "recHorsSaison": "Hors saison",
+  "recAlertesNutrition": "{n, plural, one{{n} alerte nutrition} other{{n} alertes nutrition}}",
+  "@recAlertesNutrition": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recDansSemaineValidee": "Cette recette fait partie de la semaine validée.",
+  "recRecalculer": "Recalculer",
+  "recNouvelleRecette": "Nouvelle recette",
+  "recModifierRecette": "Modifier la recette",
+  "recDuCatalogue": "Recette du catalogue partagé : tes modifications en feront la version de ton foyer.",
+  "recNomRecette": "Nom de la recette",
+  "recDescriptionFacultative": "Description (facultative)",
+  "recDescriptionAstuce": "Ce qui l'accompagne ou la distingue",
+  "recPortionsLabel": "Portions",
+  "recJoursFrigo": "Jours au frigo",
+  "recSeCongeleSwitch": "Se congèle",
+  "recSeMangeFroid": "Se mange froid",
+  "recSeMangeFroidAide": "Sans réchauffer : salade, taboulé, wrap…",
+  "recQuantitesPour": "Quantités pour {portions}, telles qu'achetées",
+  "@recQuantitesPour": {
+    "placeholders": {
+      "portions": {
+        "type": "String"
+      }
+    }
+  },
+  "recIngredientRetire": "Ingrédient retiré",
+  "recAjouterIngredient": "Ajouter un ingrédient",
+  "recEtapeN": "Étape {n}",
+  "@recEtapeN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recEtapeAstuce": "Ce qu'on fait, avec les grammages",
+  "recDuree": "Durée",
+  "recRetirerEtape": "Retirer l'étape",
+  "recEtapeRetiree": "Étape retirée",
+  "recAjouterEtape": "Ajouter une étape",
+  "recIngredient": "Ingrédient",
+  "recIngredientAstuce": "Du catalogue",
+  "recQte": "Qté",
+  "recUnitePiece": "pièce",
+  "recUniteCs": "cs",
+  "recUniteCc": "cc",
+  "recRetirerIngredient": "Retirer l'ingrédient",
+  "recJaime": "J'aime",
+  "recPasser": "Passer",
+  "recCetteSemaine": "Cette semaine",
+  "recTamponAime": "J'AIME",
+  "recTamponSemaine": "CETTE SEMAINE",
+  "recTamponPasser": "PASSER",
+  "recSuivante": " Suivante : {nom}.",
+  "@recSuivante": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "recAjouteeSemaine": "{nom} ajoutée à la semaine",
+  "@recAjouteeSemaine": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "recPassee": "Passée",
+  "recRevient": "{nom} revient",
+  "@recRevient": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "recSemaineComplete": "Ta semaine est déjà complète : tes J'aime t'attendent dans « Tu as aimé ».",
+  "recAjouteesSemaine": "{n, plural, one{Ajoutée} other{Ajoutées}} à ta semaine : {noms}.",
+  "@recAjouteesSemaine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "noms": {
+        "type": "String"
+      }
+    }
+  },
+  "recReessayer": "Réessayer",
+  "recNoteAccueil": "C'est noté ! Les semaines proposées partiront de tes goûts.",
+  "recPlusDeNouvelles": "Plus de nouvelles recettes à découvrir pour l'instant.",
+  "recToutesVues": "Tu as vu toutes les nouvelles recettes.",
+  "recSessionTerminee": "Session terminée : tes goûts sont notés.",
+  "recEncoreN": "Encore {n}",
+  "@recEncoreN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recRevenirCarte": "Revenir à la dernière carte",
+  "recCestParti": "C'est parti",
+  "recRetourRecettes": "Retour aux recettes",
+  "recDisCeQuiTente": "Dis ce qui te tente : les semaines proposées partiront de tes goûts.",
+  "recCarteSur": "{i} sur {n}",
+  "@recCarteSur": {
+    "placeholders": {
+      "i": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recTesGouts": "Tes goûts",
+  "recDecouvrir": "Découvrir",
+  "couDiffChange": "a changé depuis le cochage",
+  "couDiffDepuis": "{valeur} depuis la modification",
+  "@couDiffDepuis": {
+    "placeholders": {
+      "valeur": {
+        "type": "String"
+      }
+    }
+  },
+  "couPlacard": "Placard",
+  "couPerso": "Perso",
+  "couAjouts": "Ajouts",
+  "couDansLePanier": "Dans le panier ({n})",
+  "@couDansLePanier": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "couChargementImpossible": "Impossible de charger la semaine : vérifie la connexion puis tire vers le bas.",
+  "couPasDeListe": "Choisis tes recettes et valide la semaine (onglet Semaine) pour obtenir la liste de courses.",
+  "couEtiquette": "Étiquette à vérifier",
+  "couToutAchete": "Tout est acheté",
+  "couArticlesAAcheter": "{n, plural, one{{n} article à acheter · {total}} other{{n} articles à acheter · {total}}}",
+  "@couArticlesAAcheter": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "couPartager": "Partager la liste",
+  "couParRayon": "Par rayon",
+  "couParRecette": "Par recette",
+  "couCoursesFaites": "Courses faites",
+  "couPanierSur": "{a} sur {b}",
+  "@couPanierSur": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "couAllergies": "Allergies du foyer : {liste}. Vérifie l'étiquette des produits marqués, des traces sont possibles.",
+  "@couAllergies": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  },
+  "couSupprime": "{nom} supprimé",
+  "@couSupprime": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "couAjouterArticle": "Ajouter un article",
+  "couAjouterArticleTip": "Ajouter l'article",
+  "couIlEnFaut": "il en faut {besoin}",
+  "@couIlEnFaut": {
+    "placeholders": {
+      "besoin": {
+        "type": "String"
+      }
+    }
+  },
+  "couCochePar": "Coché par {par}",
+  "@couCochePar": {
+    "placeholders": {
+      "par": {
+        "type": "String"
+      }
+    }
+  },
+  "couHorsLigneSync": "Hors ligne, sera synchronisé",
+  "couJenAiDeja": "J'en ai déjà, retirer de la liste",
+  "couAjoutePar": "Ajouté par {par}",
+  "@couAjoutePar": {
+    "placeholders": {
+      "par": {
+        "type": "String"
+      }
+    }
+  },
+  "couSupprimerNom": "Supprimer {nom}",
+  "@couSupprimerNom": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "couPlacardVerifie": "Placard : vérifie que tu en as",
+  "couAAcheter": "À acheter",
+  "couJenAi": "J'en ai",
+  "couTotalCourses": "Total des courses",
+  "couNoteDepense": "Note ce que tu as dépensé pour suivre ton budget de {budget}.",
+  "@couNoteDepense": {
+    "placeholders": {
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "couDepenseSous": "{depense} dépensés : {ecart} sous ton budget.",
+  "@couDepenseSous": {
+    "placeholders": {
+      "depense": {
+        "type": "String"
+      },
+      "ecart": {
+        "type": "String"
+      }
+    }
+  },
+  "couDepenseAuDessus": "{depense} dépensés : {ecart} au-dessus de ton budget.",
+  "@couDepenseAuDessus": {
+    "placeholders": {
+      "depense": {
+        "type": "String"
+      },
+      "ecart": {
+        "type": "String"
+      }
+    }
+  },
+  "couNoter": "Noter",
+  "couDepenseAttendue": "Note le total des courses : la semaine comptera pour ton objectif du mois.",
+  "couSaisir": "Saisir",
+  "cuiMinuteurNom": "{plat} étape {n}",
+  "@cuiMinuteurNom": {
+    "placeholders": {
+      "plat": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cuiTermine": "{nom} : terminé",
+  "@cuiTermine": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "cuiArreter": "Arrêter",
+  "cuiAnnulerMinuteurHint": "annuler le minuteur",
+  "cuiMinuteurAnnule": "Minuteur annulé",
+  "cuiMinuteurLabel": "{nom} : {reste}",
+  "@cuiMinuteurLabel": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "reste": {
+        "type": "String"
+      }
+    }
+  },
+  "cuiRecetteTerminee": "Recette terminée : {nom}.",
+  "@cuiRecetteTerminee": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "cuiHorsLigneSync": "hors ligne, sera synchronisé",
+  "cuiEtapeFaiteLabel": "Étape {n}, faite",
+  "@cuiEtapeFaiteLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cuiEtapeAFaireLabel": "Étape {n}, à faire",
+  "@cuiEtapeAFaireLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cuiBandeTerminee": "terminée",
+  "cuiBandeEtapes": "étapes faites : {faites} sur {total}",
+  "@cuiBandeEtapes": {
+    "placeholders": {
+      "faites": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cuiBandeMinuteur": "minuteur en cours",
+  "cuiBandeAvec": "avec {nom}",
+  "@cuiBandeAvec": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "cuiSessionEnCours": "Session en cours",
+  "cuiSessionCuisine": "Session de cuisine",
+  "cuiEtapesFaites": "{faites}/{total} étapes faites",
+  "@cuiEtapesFaites": {
+    "placeholders": {
+      "faites": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cuiRecettesEtapes": "{recettes, plural, one{{recettes} recette} other{{recettes} recettes}} · {etapes, plural, one{{etapes} étape} other{{etapes} étapes}}",
+  "@cuiRecettesEtapes": {
+    "placeholders": {
+      "recettes": {
+        "type": "int"
+      },
+      "etapes": {
+        "type": "int"
+      }
+    }
+  },
+  "cuiReprendre": "Reprendre",
+  "cuiCommencer": "Commencer",
+  "cuiIngredientsPour": "Ingrédients pour {portions}",
+  "@cuiIngredientsPour": {
+    "placeholders": {
+      "portions": {
+        "type": "String"
+      }
+    }
+  },
+  "cuiPourRecette": "{quantite} pour {recette}",
+  "@cuiPourRecette": {
+    "placeholders": {
+      "quantite": {
+        "type": "String"
+      },
+      "recette": {
+        "type": "String"
+      }
+    }
+  },
+  "cuiLaisse": "Laisse {liste}",
+  "@cuiLaisse": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  },
+  "cuiEtiquettes": "Étiquettes",
+  "cuiSessionTerminee": "Session terminée",
+  "cuiRangerTexte": "Il reste à ranger chaque plat au frigo ou au congélateur, étiqueté.",
+  "cuiEtapesIci": "Les étapes apparaissent ici une fois la semaine validée.",
+  "cuiVoirRepas": "Voir les repas de la semaine",
+  "cuiTitre": "Cuisine",
+  "cuiIngredients": "Ingrédients",
+  "cuiTuPassesA": "Tu passes à {nom}",
+  "@cuiTuPassesA": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "cuiRester": "Rester",
+  "cuiEtapeNonEnregistree": "Étape non enregistrée",
+  "cuiEtapeFaite": "Étape {n} faite",
+  "@cuiEtapeFaite": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cuiAutoriser": "Autoriser",
+  "cuiAlarmes": "Écran éteint, Android peut faire sonner les minuteurs en retard.",
+  "cuiEtapePrecedente": "Étape précédente",
+  "cuiEtapeSuivante": "Étape suivante",
+  "cuiEtapeSur": "Étape {numero} sur {total} · {minutes} min",
+  "@cuiEtapeSur": {
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "num"
+      }
+    }
+  },
+  "cuiFaite": "Faite",
+  "cuiFaitePar": "Faite par {par}",
+  "@cuiFaitePar": {
+    "placeholders": {
+      "par": {
+        "type": "String"
+      }
+    }
+  },
+  "cuiMinuteurMin": "Minuteur {m} min",
+  "@cuiMinuteurMin": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "cuiRecetteSuivante": "Recette suivante : {nom}",
+  "@cuiRecetteSuivante": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "cuiDejaFait": "Déjà fait",
+  "cuiPendantCeTemps": "Pendant ce temps : {nom}",
+  "@cuiPendantCeTemps": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "cuiEnCuisson": "En cuisson",
+  "cuiLancer": "Lancer {min} min",
+  "@cuiLancer": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "cuiFaitSuivante": "Fait, suivante"
+}

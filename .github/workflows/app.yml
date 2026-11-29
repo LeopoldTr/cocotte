@@ -1,0 +1,84 @@
+name: App
+
+# Une fusion sur main ne construit pas l'APK (sa PR l'a déjà vérifiée) ; une release la publie : `gh workflow run App --ref main`.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["app/**", ".github/workflows/app.yml", "scripts/flutter-gate.sh", "scripts/flutter.Dockerfile"]
+
+# un push plus récent remplace le run de sa PR ; les releases font la queue
+concurrency:
+  group: app-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # une release construit toujours ; une PR ne construit le bundle que si le diff touche l'Android natif ou l'outillage du build
+  diff:
+    runs-on: [self-hosted, homeserver1]
+    outputs:
+      android: ${{ steps.diff.outputs.android }}
+    steps:
+      # un run annulé tue le conteneur Flutter avant son chown : on rend au runner ce qu'il a laissé en root, sinon le checkout échoue
+      - name: Rendre le dossier au runner
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/w" alpine:3 chown -R "$(id -u):$(id -g)" /w
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then echo "android=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(git diff --name-only "$BASE...$HEAD")
+          pattern='^(app/android/|app/pubspec\.(yaml|lock)$|\.github/workflows/app\.yml$|scripts/flutter-gate\.sh$|scripts/flutter\.Dockerfile$)'
+          if grep -qE "$pattern" <<< "$files"; then built=true; else built=false; fi
+          echo "android=$built" >> "$GITHUB_OUTPUT"
+
+  quality-flutter:
+    needs: diff
+    # le SDK Android n'est pas sur l'hôte : tout tourne dans l'image de scripts/flutter.Dockerfile, construite une fois puis gardée
+    runs-on: [self-hosted, homeserver1]
+    env:
+      # Les PR touchant l'Android natif construisent un bundle Play (debug) pour attraper une config cassée ; seule une release lancée sur main construit et publie l'APK signée.
+      RELEASE: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+    steps:
+      # un run annulé tue le conteneur Flutter avant son chown : on rend au runner ce qu'il a laissé en root, sinon le checkout échoue
+      - name: Rendre le dossier au runner
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/w" alpine:3 chown -R "$(id -u):$(id -g)" /w
+      - uses: actions/checkout@v4
+      - name: Flutter image
+        run: |
+          img=batch-cooking-flutter:$(sha256sum scripts/flutter.Dockerfile | cut -c1-12)
+          docker image inspect "$img" > /dev/null 2>&1 || docker buildx build --builder limited --load -t "$img" - < scripts/flutter.Dockerfile
+          echo "IMG=$img" >> "$GITHUB_ENV"
+      - name: Signing key
+        if: env.RELEASE == 'true'
+        working-directory: app
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE" | base64 -d > android/app/upload-keystore.jks
+          printf 'storeFile=upload-keystore.jks\nstorePassword=%s\nkeyPassword=%s\nkeyAlias=upload\n' "$PASSWORD" "$PASSWORD" > android/key.properties
+      # les mêmes commandes que le hook pre-push (scripts/flutter-gate.sh), puis l'APK si le diff le demande ; une PR ne vérifie que la config Android et le bundle : debug, une ABI, sans R8
+      - name: Gate and APK
+        env:
+          BUILD_APK: ${{ needs.diff.outputs.android }}
+        run: |
+          if [ "$RELEASE" = true ]; then build="flutter build apk --release --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} && flutter build appbundle --release --build-number=${{ github.run_number }} --dart-define=PLAY=true"
+          elif [ "$BUILD_APK" = true ]; then build="flutter build appbundle --debug --target-platform android-arm64 --dart-define=PLAY=true"
+          else build=":"; fi
+          # le conteneur écrit en root : on rend le dossier au runner, sinon le checkout suivant ne peut pas le nettoyer
+          # flock : les runs de PR différentes partagent le volume Gradle, et Gradle ne sait pas se coordonner entre conteneurs
+          flock /tmp/batch-cooking-gradle.lock docker run --rm -e CI=true -v "$PWD:/work" -w /work -v batch-cooking-pub:/root/.pub-cache -v batch-cooking-gradle:/root/.gradle "$IMG" \
+            sh -c "sh scripts/flutter-gate.sh && cd app && $build; s=\$?; chown -R $(id -u):$(id -g) /work; exit \$s"
+      - name: Publish release
+        if: env.RELEASE == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p /opt/batch-cooking/releases
+          cp app/build/app/outputs/flutter-apk/app-release.apk /opt/batch-cooking/releases/batch-cooking.apk
+          # le bundle du Play Store (--dart-define=PLAY) : pas servi par l'API, à envoyer dans la Play Console
+          cp app/build/app/outputs/bundle/release/app-release.aab /opt/batch-cooking/releases/batch-cooking.aab
+          echo '{"build": ${{ github.run_number }}}' > /opt/batch-cooking/releases/version.json

@@ -1,0 +1,59 @@
+{
+  "lieu": "Nanterre (92000)",
+  "mangeurs": "2 adultes (Alex, Marie) midi et soir ; Noé au dîner selon les semaines. Toujours reconfirmer avant de proposer.",
+  "portions_defaut": 10,
+  "budget_max": 100,
+  "session_max_min": 240,
+  "anti_repetition_semaines": 4,
+  "materiel": [
+    "four",
+    "air fryer",
+    "Thermomix",
+    "micro-ondes"
+  ],
+  "contenants": "4 Tupperware ; le reste en saladiers ou plats filmés (achat de boîtes non confirmé)",
+  "exclus": [
+    "cuisse de poulet",
+    "coriandre fraîche",
+    "persil plat"
+  ],
+  "a_eviter": [
+    "poisson",
+    "blanc de poulet"
+  ],
+  "style": "Méditerranéen, levantin, « un peu Ottolenghi » : épices, marinades, sauces, pickles. Simple mais jamais fade, équilibré, budget raisonnable.",
+  "notes": [
+    "Simple ne veut pas dire fade : deux menus trop classiques rejetés.",
+    "La variété vient des assemblages (une plaque de légumes rôtis déclinée avec des sauces), pas d'une préparation par plat.",
+    "Compter les repas avant de proposer : déjeuners oubliés le 19/09.",
+    "Grammage à chaque utilisation, plat concerné, ingrédients à réserver : aubergines/courgettes mal réparties le 20/09.",
+    "Accompagnement étape par étape en cuisine, en tenant compte de ce qui est déjà fait.",
+    "On cuisine ensemble, un seul déroulé ; four, air fryer, Thermomix.",
+    "Filet de dinde plutôt que blanc de poulet, jamais de hauts de cuisse ; peu de poisson ; Marie n'aime pas la coriandre ni le persil plat.",
+    "Succès confirmé : pitas à la viande marinée + pickles d'oignon rouge (W36)."
+  ],
+  "cuisines": [
+    "levantine",
+    "turque",
+    "grecque",
+    "marocaine",
+    "persane",
+    "géorgienne",
+    "indienne",
+    "thaïlandaise",
+    "vietnamienne",
+    "coréenne",
+    "japonaise",
+    "mexicaine",
+    "américaine",
+    "italienne",
+    "espagnole",
+    "française"
+  ],
+  "magasins": [
+    "Marché du centre (Nanterre) : mer. et sam. 8h-13h ; stand de maraîcher local",
+    "Supermarché de quartier (Nanterre) ; supérette et magasin de surgelés",
+    "Hypermarché et discount en périphérie (rayon monde : gochujang, mélasse de grenade)",
+    "Épicerie orientale (sumac/mélasse non vérifiés)"
+  ]
+}
