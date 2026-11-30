@@ -10,7 +10,7 @@ import { repas } from "./fixtures.ts"
 // « [code] texte » relu en problème : le texte renvoyé au modèle doit en ressortir à l'identique
 const lu = (f: typeof erreur) => (s: string) => f(s.slice(1, s.indexOf("]")) as Code, t(s.slice(s.indexOf("]") + 2), ""))
 
-test("the check's findings keep the hard problems and leaves out nutrition, leftovers, conservation, session length and a repeated cuisine", () => {
+test("the check's findings keep the hard problems and a meal with nothing planned, and leave out nutrition, leftovers, conservation, session length and a repeated cuisine", () => {
   const courses = [10, 30, 5, 20, 1, 25].map((cout, i) => ({ rayon: "x", nom: `article ${i}`, besoin: "", achat: "", surplus: false, cout, verifier: [], recettes: [] }))
   const r = retours({
     errors: [
@@ -28,6 +28,7 @@ test("the check's findings keep the hard problems and leaves out nutrition, left
       lu(alerte)("[à éviter] saumon (Dinde)"),
       lu(alerte)("[structure] cuisine hors rotation : bretonne (Dinde)"),
       lu(alerte)("[variété] cuisine en double : levantine"),
+      lu(alerte)("[repas] vendredi soir : rien de prévu pour Anne"),
     ],
     courses,
   })
@@ -37,6 +38,7 @@ test("the check's findings keep the hard problems and leaves out nutrition, left
     "[session] étape 2 mentionne carotte, absent des recettes de l'étape",
     "[à éviter] saumon (Dinde)",
     "[structure] cuisine hors rotation : bretonne (Dinde)",
+    "[repas] vendredi soir : rien de prévu pour Anne",
   ])
 })
 

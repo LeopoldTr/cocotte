@@ -167,7 +167,7 @@ export function besoinsPrompt(personnes: Mangeur[], debut: number, depart = 1): 
 
 // Seules les erreurs franches sont signalées à l'assistant. Avec les alertes de nutrition, de restes et de conservation, il dénaturait ses recettes pour
 // passer le contrôle (banc : fidélité à la cuisine 98 → 65 %, duel recettes perdu 1 à 13). La durée totale de session non plus : les étapes
-// sont enchaînées recette par recette, la somme dépasse toujours et il tricherait sur les minutes.
+// sont enchaînées recette par recette, la somme dépasse toujours et il tricherait sur les minutes. Un repas sans plat, si : la semaine ne serait pas préremplie.
 export function retours(r: Pick<Result, "errors" | "warnings" | "courses">, langue: Langue = "fr"): string[] {
   const chers = [...r.courses]
     .sort((a, b) => b.cout - a.cout)
@@ -178,6 +178,6 @@ export function retours(r: Pick<Result, "errors" | "warnings" | "courses">, lang
     ...r.errors
       .filter((e) => !(e.code === "session" && /^[\d.,]+ min/.test(e.texte)) && e.code !== "conservation")
       .map((e) => (e.code === "budget" ? `${enClairDans(e, langue)} ; ${langue === "fr" ? "postes les plus chers :" : "most expensive items:"} ${chers}` : enClairDans(e, langue))),
-    ...r.warnings.filter((w) => ["à éviter", "structure", "session"].includes(w.code)).map((w) => enClairDans(w, langue)),
+    ...r.warnings.filter((w) => ["à éviter", "structure", "session", "repas"].includes(w.code)).map((w) => enClairDans(w, langue)),
   ]
 }
