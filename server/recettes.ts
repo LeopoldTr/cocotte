@@ -27,17 +27,29 @@ export function recetteServices(deps: Dependances) {
   const { db, data, now } = deps
   // Les noms d'ingrédients sont ramenés aux clés du catalogue : la recette stockée est déterministe ; un inconnu est refusé.
 
-  const canonical = async (r: Recette): Promise<Recette> => {
+  // la recette sans ses lignes fautives, pour contrôler le reste quand même, et ce qui ne va pas
+  const ramener = (r: Recette): { recette: Recette; erreurs: Texte[] } => {
     const erreurs: Texte[] = []
     const ingredients: Recette["ingredients"] = []
     for (const [i, l] of r.ingredients.entries()) {
       const found = lookup(data.catalog, l.nom)
       if (!found) erreurs.push(http.ingredientAbsent(i, l.nom))
-      if (found && toUnit(l, found[1]) === null) erreurs.push(http.uniteImpossible(i, l.unite, found[0]))
-      ingredients.push(found ? { ...l, nom: found[0] } : l)
+      else if (toUnit(l, found[1]) === null) erreurs.push(http.uniteImpossible(i, l.unite, found[0]))
+      else ingredients.push({ ...l, nom: found[0] })
     }
+    return { recette: { ...r, ingredients, etapes: r.etapes.map(structurerEtape) }, erreurs }
+  }
+
+  const canonical = async (r: Recette): Promise<Recette> => {
+    const { recette, erreurs } = ramener(r)
     if (erreurs.length) throw new HttpError(422, erreurs)
-    return { ...r, ingredients, etapes: r.etapes.map(structurerEtape) }
+    return recette
+  }
+
+  // pour un rédacteur : tout ce qui ne va pas d'un coup, et la recette à passer quand même au plan à blanc
+  const examinerRecette = (r: Recette): { recette: Recette; erreurs: Texte[] } => {
+    const { recette, erreurs } = ramener(r)
+    return { recette, erreurs: erreurs.length ? erreurs : etapesIncoherentesT(recette, data.catalog) }
   }
 
   // enregistrée, une recette se cuisine seule ; l'import ne fait qu'un brouillon que l'éditeur corrige avant de l'enregistrer
@@ -130,7 +142,7 @@ export function recetteServices(deps: Dependances) {
     return rows.map((r) => recipeView(r, { langue, notes: de(notesDe, r.id) as { note: string }[], dejaCuisinee: faites.has(r.id), avis: de(avisDe, r.id) as Avis[], votants: qui, mois }))
   }
 
-  return { canonical, autonome, summary, recipeView, moisDuFoyer, visibleRecipe, recettesVues, votants }
+  return { canonical, autonome, examinerRecette, summary, recipeView, moisDuFoyer, visibleRecipe, recettesVues, votants }
 }
 export type Recettes = Dependances & ReturnType<typeof recetteServices>
 

@@ -61,6 +61,8 @@ export function toUnit(l: Line, it: Item): number | null {
   if (spoon && it.unite !== "piece") return l.qte * spoon * (it.g_par_cs ?? 15)
   if (it.poids_piece && l.unite === "piece" && it.unite === "g") return l.qte * it.poids_piece
   if (it.poids_piece && l.unite === "g" && it.unite === "piece") return l.qte / it.poids_piece
+  // ce qui se vend au litre est liquide ou crémeux : « 150 g de crème » se pèse comme 150 ml
+  if (l.unite === "g" && it.unite === "ml") return l.qte / (it.densite ?? 1)
   return null
 }
 

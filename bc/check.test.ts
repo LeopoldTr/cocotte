@@ -200,6 +200,7 @@ test("step mentions ignore look-alike words and generic names of the recipe's ow
     "riz blanc": { ...catalog["riz rond"], alias: ["riz"] },
     "maïs doux": { cat: "legume", unite: "piece", prix: 1, poids_piece: 140, rayon: "Épicerie", alias: ["maïs"] },
     "bouillon de légumes": { cat: "epice", unite: "piece", prix: 0.15, rayon: "Épicerie", placard: true, alias: ["bouillon"] },
+    moule: { cat: "poisson", unite: "g", prix: 6, rayon: "Poissonnerie" },
     carotte: { cat: "legume", unite: "g", prix: 1.8, rayon: "Fruits et légumes" },
   }
   const m = menu({
@@ -210,12 +211,13 @@ test("step mentions ignore look-alike words and generic names of the recipe's ow
       { texte: "Ajouter l'oignon émincé", min: 5, pour: ["a"] },
       { texte: "Cuire 12 minutes, mais garder du croquant", min: 12, pour: ["a"] },
       { texte: "Râper 1 carotte", min: 5, pour: ["a"] },
+      { texte: "Beurrer un moule de 26 cm", min: 2, pour: ["a"] },
     ],
   })
   const r = check(m, data({ catalog: cat }))
   assert.deepEqual(r.warnings.map(enClair).filter((w) => w.includes("mentionne")), ["[session] étape 5 (Dinde au riz) mentionne carotte, absent des recettes de l'étape"])
   // l'illustration de l'étape : l'ingrédient de la recette que désigne le nom générique, rien pour un mot sosie ni un ingrédient absent
-  assert.deepEqual(r.ingredients_etapes, [[], ["riz basmati"], ["oignon rouge"], [], []])
+  assert.deepEqual(r.ingredients_etapes, [[], ["riz basmati"], ["oignon rouge"], [], [], []])
 })
 
 test("step mentions skip recipe names and match a plural alias to the recipe's singular ingredient", () => {

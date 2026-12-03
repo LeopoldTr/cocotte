@@ -179,6 +179,11 @@ test("verifier_recettes sends back the hard problems only: catalogue, microwave 
   const micro = recette("Micro MCP", "levantine", { etapes: [{ texte: "Cuire la dinde et le riz basmati au micro-ondes 12 minutes à 800 W.", min: 12 }] })
   assert.match(await verifier([micro]), /Micro MCP : etapes\.0 : cuisson au micro-ondes/)
   assert.match(await verifier([recette("Bonne MCP", "levantine")]), /\[à éviter\] Bonne MCP : riz basmati — Alex préfère éviter riz basmati/)
+  // une recette fautive passe quand même le plan à blanc : tout arrive au premier contrôle
+  const fautive = recette("Fautive MCP", "levantine", { ingredients: [...recette("x", "x").ingredients, { nom: "sriracha", qte: 10, unite: "g" }] })
+  const tout = await verifier([fautive])
+  assert.match(tout, /« sriracha » absent du catalogue/)
+  assert.match(tout, /\[à éviter\] Fautive MCP : riz basmati/)
   await client.close()
 })
 
