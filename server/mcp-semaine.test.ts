@@ -133,3 +133,14 @@ test("the same idea named twice is handled once, with no partial write", async (
   assert.equal((await get()).propositions[0].portions, 8)
   await client.close()
 })
+
+test("an idea is designated by its identifier with or without brackets, or by the full label voir_semaine shows", async () => {
+  const { client, outil, get } = await semaine("2026-W50")
+  const [, id] = texte(await outil("voir_semaine")).match(/Dinde B \[(\w{8})\]/) ?? []
+  for (const [n, portions] of [[id, 8], [`[${id}]`, 12], [`Dinde B [${id}]`, 16]] as const) {
+    const r = await outil("choisir_recettes", { choix: [{ nom: n, portions }] })
+    assert.equal(r.isError, undefined, texte(r))
+    assert.equal((await get()).propositions[1].portions, portions)
+  }
+  await client.close()
+})

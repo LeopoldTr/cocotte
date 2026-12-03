@@ -30,8 +30,13 @@ function resume(r: Reponse, langue: Langue) {
   ].join("\n")
 }
 
-const idee = (p: { recette: { id: string } }) => `[${p.recette.id.slice(0, 8)}]`.toLowerCase()
-const etiquette = (p: { recette: { id: string; nom: string } }) => `${p.recette.nom} ${idee(p)}`
+const court = (p: { recette: { id: string } }) => p.recette.id.slice(0, 8).toLowerCase()
+const etiquette = (p: { recette: { id: string; nom: string } }) => `${p.recette.nom} [${court(p)}]`
+// l'identifiant seul, entre crochets ou non, ou l'étiquette complète telle que voir_semaine l'affiche
+const designe = (p: { recette: { id: string; nom: string } }, n: string) => {
+  const q = n.trim().toLowerCase()
+  return [court(p), `[${court(p)}]`].includes(q) || q.endsWith(` [${court(p)}]`) || norm(p.recette.nom) === norm(n)
+}
 
 // les outils qui changent le choix et le plan d'une semaine, appelant les mêmes services que les routes de l'application
 export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sauf }: Contexte) {
@@ -40,7 +45,7 @@ export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sa
 
   // une idée par son nom ou son identifiant : ambiguë, elle est refusée ; inconnue, undefined
   const trouver = (week: Awaited<ReturnType<typeof weekView>>, n: string) => {
-    const idees = week.propositions.filter((p) => idee(p) === n.trim().toLowerCase() || norm(p.recette.nom) === norm(n))
+    const idees = week.propositions.filter((p) => designe(p, n))
     if (idees.length > 1) throw new HttpError(422, [msg.nomAmbigu(idees.map(etiquette))])
     return idees[0]
   }
@@ -57,7 +62,7 @@ export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sa
     "voir_semaine",
     {
       title: "Voir la semaine",
-      description: "L'état d'une semaine comme l'application l'affiche : idées et portions choisies, objectif de portions, menu validé ou non, aperçu (coût face au budget, repas couverts, erreurs bloquantes).",
+      description: "L'état d'une semaine comme l'application l'affiche : idées (nom et identifiant entre crochets, que les autres outils acceptent) et portions choisies, objectif de portions, menu validé ou non, aperçu (coût face au budget, repas couverts, erreurs bloquantes).",
       inputSchema: { semaine: SemaineApp },
       annotations: { readOnlyHint: true },
     },
@@ -69,7 +74,7 @@ export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sa
     {
       title: "Choisir des recettes",
       description:
-        "Fixe les portions d'idées de la semaine, désignées par leur nom : 0 retire la recette de la sélection sans la retirer des idées. Marche aussi sur une semaine dont le menu est validé (le plan reste à refaire avec planifier_semaine). Renvoie l'aperçu à jour.",
+        "Fixe les portions d'idées de la semaine, désignées par leur nom ou leur identifiant (celui que voir_semaine affiche entre crochets) : 0 retire la recette de la sélection sans la retirer des idées. Marche aussi sur une semaine dont le menu est validé (le plan reste à refaire avec planifier_semaine). Renvoie l'aperçu à jour.",
       inputSchema: { semaine: SemaineApp, choix: z.array(z.object({ nom: z.string().min(1).max(200), portions: z.number().int().min(0).max(40) })).min(1).max(20) },
       annotations: { idempotentHint: true },
     },
@@ -86,7 +91,7 @@ export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sa
     "ecarter_recettes",
     {
       title: "Écarter des recettes",
-      description: "Retire des idées de la semaine, désignées par leur nom ; la raison nourrit le brief des prochaines semaines. Les recettes restent dans la bibliothèque.",
+      description: "Retire des idées de la semaine, désignées par leur nom ou leur identifiant (celui que voir_semaine affiche entre crochets) ; la raison nourrit le brief des prochaines semaines. Les recettes restent dans la bibliothèque.",
       inputSchema: { semaine: SemaineApp, noms: z.array(z.string().min(1).max(200)).min(1).max(20), raison: long.optional().describe("pourquoi le foyer n'en veut pas") },
     },
     ({ semaine, noms, raison }) => sauf(async () => {
