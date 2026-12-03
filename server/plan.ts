@@ -5,9 +5,10 @@ import { z } from "zod"
 import { echangerT } from "../bc/echange.ts"
 import { nouvellesBloquantes } from "../bc/semaine.ts"
 import { annoterSession } from "../bc/mentions.ts"
+import type { Langue } from "../bc/messages.ts"
 import type { Menu } from "../bc/types.ts"
 import { hash, HttpError, parse } from "./http.ts"
-import type { Env, Minuteur } from "./http.ts"
+import type { Env, Membre, Minuteur } from "./http.ts"
 import { text } from "./schemas.ts"
 import type { Semaines } from "./semaines.ts"
 
@@ -16,27 +17,36 @@ const sansStructure = (e: object) => Object.fromEntries(Object.entries(e).filter
 // une recette du menu modifiée depuis le plan change l'empreinte, pas la structure dérivée de ses étapes
 export const empreinteDe = (choix: { etapes: object[] }[]) => hash(JSON.stringify(choix.map((r) => ({ ...r, etapes: r.etapes.map(sansStructure) }))))
 
+// le menu enregistré vient des mêmes recettes aux mêmes portions : un plan sans empreinte ne compare que les portions
+const memesPlats = (menu: Menu | null, choix: { id: string; choisies: number }[], empreinte: string) =>
+  menu?.empreinte ? menu.empreinte === empreinte : menu?.plats.length === choix.length && choix.every((r) => menu.plats.some((p) => p.id === r.id && p.portions === r.choisies))
+
+const memeSelection = (menu: Menu | null, choix: { id: string; choisies: number }[], empreinte: string, signature: string) => memesPlats(menu, choix, empreinte) && (menu?.signature ?? signature) === signature
+
+// Valider le plan de la semaine : une semaine déjà validée est replanifiée, et ses étapes cochées repartent de zéro, sauf si rien n'a changé
+export async function valider(s: Semaines, m: Membre, week: Awaited<ReturnType<Semaines["weekView"]>>, langue: Langue) {
+  const choix = s.selection(week)
+  if (choix.length === 0) throw new HttpError(409, [http.aucuneRecetteChoisie()])
+  // revalider sans rien changer garde le déroulé et ce qui est déjà coché ; un plan d'avant le lot 3 n'a pas de signature et compte comme inchangé
+  const ctx = await s.contexte(m, week.semaine)
+  const empreinte = empreinteDe(choix)
+  const inchange = memeSelection(week.menu, choix, empreinte, ctx.signature)
+  if (!inchange) await enregistrerPlan(s, m, week.id, { ...s.planifie(ctx, week.semaine, choix), signature: ctx.signature, empreinte })
+  return { ...(await s.weekResponse(m, inchange ? week : await s.weekView(m, week.semaine), langue)), inchange }
+}
+
+const enregistrerPlan = async (s: Semaines, m: Membre, semaineId: string, menu: Menu) => {
+  const r = await s.verify(m, menu)
+  await s.db.query("update semaines set menu = $1::text::jsonb, session_statut = 'prete', session_erreurs = '[]' where id = $2", [JSON.stringify({ ...menu, estime: r.paid }), semaineId])
+}
+
 // Valider le plan, puis cuisiner ensemble les étapes des recettes
 export function routesPlan(app: Hono<Env>, s: Semaines) {
-  const { db, data, now, contexte, planifie, weekParam, weekView, semaineDuMembre, weekResponse, selection, verify, enCours } = s
+  const { db, data, now, weekParam, weekView, semaineDuMembre, weekResponse, verify, enCours } = s
   // Valider enregistre le menu et ses étapes, celles des recettes mises bout à bout ; revalider après un changement recommence.
   app.post("/semaines/:semaine/plan", async (c) => {
     const { m, week } = await semaineDuMembre(c)
-    const choix = selection(week)
-    if (choix.length === 0) throw new HttpError(409, [http.aucuneRecetteChoisie()])
-    // revalider sans rien changer garde le déroulé et ce qui est déjà coché ; un plan d'avant le lot 3 n'a pas de signature et compte comme inchangé
-    const ctx = await contexte(m, week.semaine)
-    const plats = week.menu?.plats ?? []
-    // un plan sans empreinte ne compare que les portions
-    const empreinte = empreinteDe(choix)
-    const memeSelection = week.menu?.empreinte
-      ? week.menu.empreinte === empreinte
-      : plats.length === choix.length && choix.every((r) => plats.some((p) => p.id === r.id && p.portions === r.choisies))
-    if (memeSelection && (week.menu?.signature ?? ctx.signature) === ctx.signature) return c.json({ ...(await weekResponse(m, week, c.get("langue"))), inchange: true })
-    const menu: Menu = { ...planifie(ctx, week.semaine, choix), signature: ctx.signature, empreinte }
-    const r = await verify(m, menu)
-    await db.query("update semaines set menu = $1::text::jsonb, session_statut = 'prete', session_erreurs = '[]' where id = $2", [JSON.stringify({ ...menu, estime: r.paid }), week.id])
-    return c.json({ ...(await weekResponse(m, await weekView(m, week.semaine), c.get("langue"))), inchange: false })
+    return c.json(await valider(s, m, week, c.get("langue")))
   })
 
   // Échanger deux repas du plan validé (un dîner dehors mardi…) : mêmes plats et portions, donc mêmes courses et même session

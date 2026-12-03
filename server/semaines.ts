@@ -151,11 +151,23 @@ export function semaineServices(s: Foyers & Recettes) {
     }
   }
 
-  return { weekParam, enCours, weekView, semaineDuMembre, ensureWeek, selection, verifier, verify, menusRecents, bloquantes, weekResponse }
+  const fixerPortions = (m: Membre, semaineId: string, recetteId: string, portions: number) =>
+    db.query(
+      "insert into propositions (semaine_id, recette_id, auteur_id, portions) values ($1, $2, $3, $4) on conflict (semaine_id, recette_id) do update set portions = excluded.portions",
+      [semaineId, recetteId, m.id, portions],
+    )
+
+  const ecarterIdee = async (semaineId: string, recette: { id: string; nom: string }, raison: string) => {
+    const [retiree] = await db.query("delete from propositions where semaine_id = $1 and recette_id = $2 returning id", [semaineId, recette.id])
+    if (!retiree) throw new HttpError(404, [http.recetteAbsenteSemaine()])
+    await db.query("update semaines set ecartees = ecartees || $1::text::jsonb where id = $2", [JSON.stringify([{ nom: recette.nom, raison: raison.trim() }]), semaineId])
+  }
+
+  return { weekParam, enCours, weekView, semaineDuMembre, ensureWeek, selection, fixerPortions, ecarterIdee, verifier, verify, menusRecents, bloquantes, weekResponse }
 }
 export type Semaines = Foyers & Recettes & ReturnType<typeof semaineServices>
 
-export function routesSemaines(app: Hono<Env>, { db, visibleRecipe, weekParam, weekView, ensureWeek, weekResponse }: Semaines) {
+export function routesSemaines(app: Hono<Env>, { visibleRecipe, weekParam, weekView, ensureWeek, weekResponse, fixerPortions, ecarterIdee }: Semaines) {
   app.get("/semaines/:semaine", async (c) => {
     const m = c.get("membre")
     return c.json(await weekResponse(m, await ensureWeek(m, weekParam(c.req.param("semaine"))), c.get("langue")))
@@ -167,10 +179,7 @@ export function routesSemaines(app: Hono<Env>, { db, visibleRecipe, weekParam, w
     const week = await ensureWeek(m, weekParam(c.req.param("semaine")))
     const row = await visibleRecipe(m, c.req.param("id"))
     const body = await parse(c.req, z.object({ portions: z.number().int().min(0).max(40) }))
-    await db.query(
-      "insert into propositions (semaine_id, recette_id, auteur_id, portions) values ($1, $2, $3, $4) on conflict (semaine_id, recette_id) do update set portions = excluded.portions",
-      [week.id, row.id, m.id, body.portions],
-    )
+    await fixerPortions(m, week.id, row.id, body.portions)
     return c.json(await weekResponse(m, await weekView(m, week.semaine), c.get("langue")))
   })
 
@@ -180,9 +189,7 @@ export function routesSemaines(app: Hono<Env>, { db, visibleRecipe, weekParam, w
     const week = await weekView(m, weekParam(c.req.param("semaine")))
     const row = await visibleRecipe(m, c.req.param("id"))
     const { raison } = await parse(c.req, z.object({ raison: long.default("") }).default({ raison: "" }))
-    const [retiree] = await db.query("delete from propositions where semaine_id = $1 and recette_id = $2 returning id", [week.id, row.id])
-    if (!retiree) throw new HttpError(404, [http.recetteAbsenteSemaine()])
-    await db.query("update semaines set ecartees = ecartees || $1::text::jsonb where id = $2", [JSON.stringify([{ nom: row.contenu.nom, raison: raison.trim() }]), week.id])
+    await ecarterIdee(week.id, { id: row.id, nom: row.contenu.nom }, raison)
     return c.json(await weekResponse(m, await weekView(m, week.semaine), c.get("langue")))
   })
 }
