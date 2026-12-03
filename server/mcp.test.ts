@@ -51,6 +51,45 @@ test("an assistant reads the brief, gets the check's findings, then adds the wee
   await client.close()
 })
 
+test("the server keeps checked recipes as a draft: the assistant sends back only the one it fixes, then adds them without sending them again", async () => {
+  const f = await newFoyer()
+  await call("PUT", `/membres/${f.membre.id}`, { profil: { repas: repas(4) } }, f.jeton)
+  const client = await connecter(f.jeton)
+  const outil = async (name: string, args: object) => client.callTool({ name, arguments: { semaine: "2026-W44", ...args } })
+  const fautive = recette("Dinde B", "turque", { ingredients: [{ nom: "poudre de licorne", qte: 10, unite: "g" }] })
+
+  const premier = texte(await outil("verifier_recettes", { recettes: [recette("Dinde A", "turque"), fautive] }))
+  assert.match(premier, /Dinde B : .*« poudre de licorne » absent du catalogue/)
+  assert.match(premier, /Brouillon de la semaine : Dinde A, Dinde B\./)
+  const corrige = texte(await outil("verifier_recettes", { recettes: [recette("Dinde B", "turque")] }))
+  assert.doesNotMatch(corrige, /licorne/)
+  assert.match(corrige, /Brouillon de la semaine : Dinde A, Dinde B\./)
+  assert.match(texte(await outil("verifier_recettes", { recettes: [recette("Dinde C", "turque")], retirer: ["dinde c"] })), /Brouillon de la semaine : Dinde A, Dinde B, Dinde C\./)
+  assert.match(texte(await outil("verifier_recettes", { retirer: ["dinde c"] })), /Brouillon de la semaine : Dinde A, Dinde B\./)
+  assert.equal((await call("GET", "/semaines/2026-W44", undefined, f.jeton)).body.propositions.length, 0)
+
+  assert.match(texte(await outil("ajouter_recettes", { noms: ["Dinde Z"] })), /Pas dans le brouillon : Dinde Z\./)
+  assert.match(texte(await outil("ajouter_recettes", {})), /Ajoutées à la semaine 2026-W44 : Dinde A, Dinde B\./)
+  assert.deepEqual((await call("GET", "/semaines/2026-W44", undefined, f.jeton)).body.propositions.map((p: any) => p.recette.nom).sort(), ["Dinde A", "Dinde B"])
+  const vide = await outil("verifier_recettes", {})
+  assert.equal(vide.isError, true)
+  assert.match(texte(vide), /brouillon de la semaine est vide/)
+
+  // une recette écartée à l'ajout reste au brouillon pour être corrigée ; un nouveau brief vide le brouillon
+  await outil("verifier_recettes", { recettes: [{ ...fautive, nom: "Dinde D" }] })
+  assert.equal((await outil("ajouter_recettes", {})).isError, true)
+  assert.match(texte(await outil("verifier_recettes", {})), /Brouillon de la semaine : Dinde D\./)
+  await outil("brief_semaine", {})
+  assert.match(texte(await outil("ajouter_recettes", {})), /brouillon de la semaine est vide/)
+
+  // le brouillon est celui du membre : l'assistant d'un autre membre du foyer ne le voit pas
+  await outil("verifier_recettes", { recettes: [recette("Dinde E", "turque")] })
+  const autre = await connecter((await call("POST", "/foyers/rejoindre", { code: f.foyer.code, nom: "Sam" })).body.jeton)
+  assert.match(texte(await autre.callTool({ name: "verifier_recettes", arguments: { semaine: "2026-W44" } })), /brouillon de la semaine est vide/)
+  await autre.close()
+  await client.close()
+})
+
 test("the MCP endpoint needs a member's token", async () => {
   const res = await app.request("/mcp", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: "{}" })
   assert.equal(res.status, 401)
