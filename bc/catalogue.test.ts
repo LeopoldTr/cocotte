@@ -187,6 +187,8 @@ test("catalogue allergens, animal origins and heat use known values and agree wi
 
 test("spoons convert to the catalog unit", () => {
   assert.equal(toUnit({ nom: "huile d'olive", qte: 2, unite: "cs" }, catalog["huile d'olive"]), 30)
+  assert.equal(toUnit({ nom: "crème", qte: 150, unite: "g" }, { cat: "laitier", unite: "ml", prix: 4, rayon: "Frais" }), 150)
+  assert.equal(toUnit({ nom: "huile", qte: 92, unite: "g" }, { cat: "epice", unite: "ml", prix: 8, densite: 0.92, rayon: "Épicerie" }), 100)
   assert.equal(toUnit({ nom: "cumin", qte: 3, unite: "cc" }, catalog.cumin), 6)
   assert.equal(toUnit({ nom: "citron", qte: 1, unite: "cs" }, catalog.citron), null)
   const oil = shopping(menu({ plats: [plat({ ingredients: [{ nom: "huile d'olive", qte: 2, unite: "cs" }, { nom: "huile d'olive", qte: 100, unite: "ml" }] })] }), catalog)[0]

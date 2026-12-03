@@ -13,7 +13,6 @@ import { SYSTEM } from "./consignes.ts"
 import { HttpError, membreDuTelephone } from "./http.ts"
 import { membreAssistant, metadonneesRessource } from "./oauth.ts"
 import type { Env, Membre } from "./http.ts"
-import { recetteServices } from "./recettes.ts"
 import { redactionServices } from "./redaction.ts"
 import { long, Recette, WEEK } from "./schemas.ts"
 import type { Semaines } from "./semaines.ts"
@@ -54,7 +53,7 @@ const compteRendu = (langue: Langue, semaine: string, noms: string[], ecartees: 
 // Le foyer rédige ses recettes avec son propre assistant : le serveur MCP lui donne le brief et les contrôles, au nom du membre authentifié
 function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
   const { data, now, weekView, foyerOf } = s
-  const { brief, examiner, enregistrer } = redactionServices({ ...s, autonome: recetteServices(s).autonome })
+  const { brief, examiner, enregistrer } = redactionServices(s)
   const serveur = new McpServer({ name: "batch-cooking", version: "1.0.0" }, { instructions: INSTRUCTIONS })
   // sans semaine : la première, à partir de celle que prépare l'application, dont le menu n'est pas encore validé
   const semaineDe = async (semaine?: string) => {

@@ -9,6 +9,7 @@ import { http } from "../bc/messages/http.ts"
 import { deuxPoints, rendre, t } from "../bc/messages.ts"
 import type { Langue, Texte } from "../bc/messages.ts"
 import { enClairDans, erreur } from "../bc/problemes.ts"
+import type { Probleme } from "../bc/problemes.ts"
 import { menuErrors } from "../bc/schema.ts"
 import type { Menu } from "../bc/types.ts"
 import type { ContexteSemaine as Contexte } from "./contexte.ts"
@@ -18,9 +19,15 @@ import type { Membre } from "./http.ts"
 import { Recette } from "./schemas.ts"
 import type { Semaines } from "./semaines.ts"
 
+// une étape qui nomme une ligne écartée du plan à blanc, dans sa propre recette : la ligne est déjà reprochée
+const sansMentionDe = <R extends { warnings: Probleme[] }>(ecartees: { nom: string; cle: string }[], r: R): R => ({
+  ...r,
+  warnings: r.warnings.filter((w) => !ecartees.some((e) => w.texte.includes(`(${e.nom}) mentionne ${e.cle},`))),
+})
+
 // Ce que la rédaction des recettes d'une semaine partage, quel que soit le rédacteur : le brief du foyer, le contrôle des recettes rédigées, leur enregistrement en idées
 export function redactionServices(s: Semaines) {
-  const { db, data, contexte, planifie, personneNePeut, mangeable, autonome, summary, recipeView, moisDuFoyer, ensureWeek, weekView, verify, verifier, menusRecents, bloquantes } = s
+  const { db, data, contexte, planifie, personneNePeut, mangeable, examinerRecette, summary, recipeView, moisDuFoyer, ensureWeek, weekView, verify, verifier, menusRecents, bloquantes } = s
 
   // tout ce que le rédacteur doit savoir du foyer pour cette semaine, en clair
   const brief = async (m: Membre, semaine: string, demande: { nombre?: number; consigne: string }) => {
@@ -75,6 +82,8 @@ export function redactionServices(s: Semaines) {
   const examiner = async (m: Membre, ctx: Contexte, semaine: string, raw: unknown, nombre: number, langue: Langue = "fr") => {
     const problemes: string[] = []
     const recettes: Recette[] = []
+    const aBlanc: Recette[] = []
+    const ecartees: { nom: string; cle: string }[] = []
     const liste = z.object({ recettes: z.array(z.unknown()) }).safeParse(raw)
     if (!liste.success) problemes.push(http.reponseForme()[langue])
     const brutes = liste.success ? liste.data.recettes.slice(0, nombre) : []
@@ -86,20 +95,16 @@ export function redactionServices(s: Semaines) {
         problemes.push(deuxPoints(langue, nom, rendre(problemesZod(Recette, r, parsed.error, ""), langue).join(" ; ")))
         continue
       }
-      const cuissons = rendre(cuissonsAuMicroOndesT(parsed.data), langue)
-      if (cuissons.length) {
-        problemes.push(deuxPoints(langue, parsed.data.nom, cuissons.join(" ; ")))
-        continue
-      }
-      try {
-        recettes.push(await autonome(parsed.data))
-      } catch (e) {
-        if (!(e instanceof HttpError)) throw e
-        problemes.push(deuxPoints(langue, parsed.data.nom, rendre(e.erreurs, langue).join(" ; ")))
-      }
+      // une recette fautive passe quand même le plan à blanc, sans ses lignes fautives : tout est signalé dès le premier contrôle
+      const { recette, erreurs, ecartes } = examinerRecette(parsed.data)
+      ecartees.push(...ecartes.map((cle) => ({ nom: recette.nom, cle })))
+      const fautes = rendre([...cuissonsAuMicroOndesT(parsed.data), ...erreurs], langue)
+      if (fautes.length) problemes.push(deuxPoints(langue, parsed.data.nom, fautes.join(" ; ")))
+      else recettes.push(recette)
+      if (recette.ingredients.length) aBlanc.push(recette)
     }
-    const parts = repartir(ctx.objectif, Math.max(1, recettes.length), ctx.pas)
-    if (recettes.length) problemes.push(...retours(await verify(m, planifie(ctx, semaine, recettes.map((r, i) => ({ ...r, id: `r${i}`, choisies: parts[i] })))), langue))
+    const parts = repartir(ctx.objectif, Math.max(1, aBlanc.length), ctx.pas)
+    if (aBlanc.length) problemes.push(...retours(sansMentionDe(ecartees, await verify(m, planifie(ctx, semaine, aBlanc.map((r, i) => ({ ...r, id: `r${i}`, choisies: parts[i] }))))), langue))
     for (const r of recettes)
       if (personneNePeut(r, ctx.convives))
         problemes.push(enClairDans(erreur("exclu", msg.personneNePeut(r.nom, qui(r, ctx.convives))), langue))

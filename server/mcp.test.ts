@@ -179,6 +179,26 @@ test("verifier_recettes sends back the hard problems only: catalogue, microwave 
   const micro = recette("Micro MCP", "levantine", { etapes: [{ texte: "Cuire la dinde et le riz basmati au micro-ondes 12 minutes à 800 W.", min: 12 }] })
   assert.match(await verifier([micro]), /Micro MCP : etapes\.0 : cuisson au micro-ondes/)
   assert.match(await verifier([recette("Bonne MCP", "levantine")]), /\[à éviter\] Bonne MCP : riz basmati — Alex préfère éviter riz basmati/)
+  // une recette fautive passe quand même le plan à blanc : tout arrive au premier contrôle
+  const fautive = recette("Fautive MCP", "levantine", { ingredients: [...recette("x", "x").ingredients, { nom: "sriracha", qte: 10, unite: "g" }] })
+  const tout = await verifier([fautive])
+  assert.match(tout, /« sriracha » absent du catalogue/)
+  assert.match(tout, /\[à éviter\] Fautive MCP : riz basmati/)
+  const citron = recette("Citron MCP", "levantine", {
+    ingredients: [...recette("x", "x").ingredients, { nom: "citron", qte: 1, unite: "cs" }, { nom: "sriracha", qte: 10, unite: "g" }],
+    etapes: [...(recette("x", "x").etapes as object[]), { texte: "Saisir 900 g de filet de dinde, presser le citron dessus.", min: 10 }],
+  })
+  const une = await verifier([citron])
+  assert.match(une, /« cs » impossible pour citron/)
+  assert.doesNotMatch(une, /mentionne citron/)
+  assert.match(une, /« sriracha » absent du catalogue.*filet de dinde/)
+  // la ligne écartée ne couvre que sa recette, et ne masque pas la dose d'un article voisin
+  const voisine = recette("Voisine MCP", "levantine", { etapes: [{ texte: "Cuire la dinde, le riz basmati et les tomates ; ajouter le citron", min: 30 }] })
+  const jus = { ...citron, ingredients: [...(citron.ingredients as object[]), { nom: "jus de citron", qte: 20, unite: "ml" }], etapes: [...(citron.etapes as object[]), { texte: "Verser 200 ml de jus de citron.", min: 1 }] }
+  const deux = await verifier([jus, voisine])
+  assert.match(deux, /200 ml de jus de citron/)
+  assert.match(deux, /\(Voisine MCP\) mentionne citron/)
+  assert.doesNotMatch(deux, /\(Citron MCP\) mentionne citron/)
   await client.close()
 })
 

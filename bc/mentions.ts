@@ -29,6 +29,8 @@ function mentionnes(texte: string, normalise: string, names: NomCatalogue[]): No
 export type Mention = { key: string; raw: string; sorti: string | null; libre: boolean }
 
 // « à gros bouillons » décrit l'ébullition, pas du bouillon ; le nom d'une recette (« le poulet aux abricots ») n'est pas un ingrédient
+// « le moule de 26 cm » est un ustensile : les moules à cuisiner se nomment au pluriel dans une étape
+const ustensiles = (t: string) => t.replace(/ (?:gros|petits) bouillons? /g, " # ").replace(/ moule /g, " # ")
 const exclusDe = (m: Menu) => ["gros bouillon", "petit bouillon", ...m.plats.map((p) => p.nom)]
 
 export function mentionsSession(m: Menu, catalog: Catalog, reference: Reference): Mention[][] {
@@ -42,7 +44,7 @@ export function mentionsSession(m: Menu, catalog: Catalog, reference: Reference)
   const noms = m.plats.map((p) => norm(p.nom)).sort((a, b) => b.length - a.length)
   return (m.session ?? []).map((st) => {
     const used = new Set(st.pour.flatMap((id) => (byId.get(id)?.ingredients ?? []).flatMap((l) => lookup(catalog, l.nom)?.[0] ?? [])))
-    const text = noms.reduce((t, nom) => t.replaceAll(` ${nom} `, " # "), ` ${norm(st.texte)} `.replace(/ (?:gros|petits) bouillons? /g, " # "))
+    const text = noms.reduce((t, nom) => t.replaceAll(` ${nom} `, " # "), ustensiles(` ${norm(st.texte)} `))
     return mentionnes(st.texte, text, names).map(({ key, raw, n }) => {
       // « le riz » d'une étape au riz basmati désigne le riz basmati, pas celui d'un vinaigre de riz ; « les abricots », l'abricot sec
       const generique = new RegExp(`^${n.split(" ").map((w) => `${w.replace(/(?<=..)[sx]$/, "")}(?:s|x)?`).join(" ")}(?: |$)`)
