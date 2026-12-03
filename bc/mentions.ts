@@ -29,7 +29,7 @@ function mentionnes(texte: string, normalise: string, names: NomCatalogue[]): No
 export type Mention = { key: string; raw: string; sorti: string | null; libre: boolean }
 
 // « à gros bouillons » décrit l'ébullition, pas du bouillon ; le nom d'une recette (« le poulet aux abricots ») n'est pas un ingrédient
-// « le moule de 26 cm » est un ustensile : les moules du catalogue s'écrivent au pluriel
+// « le moule de 26 cm » est un ustensile : les moules à cuisiner se nomment au pluriel dans une étape
 const ustensiles = (t: string) => t.replace(/ (?:gros|petits) bouillons? /g, " # ").replace(/ moule /g, " # ")
 const exclusDe = (m: Menu) => ["gros bouillon", "petit bouillon", ...m.plats.map((p) => p.nom)]
 

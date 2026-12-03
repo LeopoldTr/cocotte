@@ -184,6 +184,14 @@ test("verifier_recettes sends back the hard problems only: catalogue, microwave 
   const tout = await verifier([fautive])
   assert.match(tout, /« sriracha » absent du catalogue/)
   assert.match(tout, /\[à éviter\] Fautive MCP : riz basmati/)
+  const citron = recette("Citron MCP", "levantine", {
+    ingredients: [...recette("x", "x").ingredients, { nom: "citron", qte: 1, unite: "cs" }, { nom: "sriracha", qte: 10, unite: "g" }],
+    etapes: [...(recette("x", "x").etapes as object[]), { texte: "Saisir 900 g de filet de dinde, presser le citron dessus.", min: 10 }],
+  })
+  const une = await verifier([citron])
+  assert.match(une, /« cs » impossible pour citron/)
+  assert.doesNotMatch(une, /mentionne citron/)
+  assert.match(une, /« sriracha » absent du catalogue.*filet de dinde/)
   await client.close()
 })
 

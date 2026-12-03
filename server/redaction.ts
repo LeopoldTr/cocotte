@@ -9,6 +9,7 @@ import { http } from "../bc/messages/http.ts"
 import { deuxPoints, rendre, t } from "../bc/messages.ts"
 import type { Langue, Texte } from "../bc/messages.ts"
 import { enClairDans, erreur } from "../bc/problemes.ts"
+import type { Probleme } from "../bc/problemes.ts"
 import { menuErrors } from "../bc/schema.ts"
 import type { Menu } from "../bc/types.ts"
 import type { ContexteSemaine as Contexte } from "./contexte.ts"
@@ -17,6 +18,9 @@ import { HttpError, problemesZod } from "./http.ts"
 import type { Membre } from "./http.ts"
 import { Recette } from "./schemas.ts"
 import type { Semaines } from "./semaines.ts"
+
+// une étape qui nomme une ligne écartée du plan à blanc : la ligne est déjà reprochée
+const sansMentionDe = <R extends { warnings: Probleme[] }>(cles: string[], r: R): R => ({ ...r, warnings: r.warnings.filter((w) => !cles.some((k) => w.texte.includes(`mentionne ${k},`))) })
 
 // Ce que la rédaction des recettes d'une semaine partage, quel que soit le rédacteur : le brief du foyer, le contrôle des recettes rédigées, leur enregistrement en idées
 export function redactionServices(s: Semaines) {
@@ -76,6 +80,7 @@ export function redactionServices(s: Semaines) {
     const problemes: string[] = []
     const recettes: Recette[] = []
     const aBlanc: Recette[] = []
+    const ecartees: string[] = []
     const liste = z.object({ recettes: z.array(z.unknown()) }).safeParse(raw)
     if (!liste.success) problemes.push(http.reponseForme()[langue])
     const brutes = liste.success ? liste.data.recettes.slice(0, nombre) : []
@@ -88,14 +93,15 @@ export function redactionServices(s: Semaines) {
         continue
       }
       // une recette fautive passe quand même le plan à blanc, sans ses lignes fautives : tout est signalé dès le premier contrôle
-      const { recette, erreurs } = examinerRecette(parsed.data)
+      const { recette, erreurs, ecartes } = examinerRecette(parsed.data)
+      ecartees.push(...ecartes)
       const fautes = rendre([...cuissonsAuMicroOndesT(parsed.data), ...erreurs], langue)
       if (fautes.length) problemes.push(deuxPoints(langue, parsed.data.nom, fautes.join(" ; ")))
       else recettes.push(recette)
       if (recette.ingredients.length) aBlanc.push(recette)
     }
     const parts = repartir(ctx.objectif, Math.max(1, aBlanc.length), ctx.pas)
-    if (aBlanc.length) problemes.push(...retours(await verify(m, planifie(ctx, semaine, aBlanc.map((r, i) => ({ ...r, id: `r${i}`, choisies: parts[i] })))), langue))
+    if (aBlanc.length) problemes.push(...retours(sansMentionDe(ecartees, await verify(m, planifie(ctx, semaine, aBlanc.map((r, i) => ({ ...r, id: `r${i}`, choisies: parts[i] }))))), langue))
     for (const r of recettes)
       if (personneNePeut(r, ctx.convives))
         problemes.push(enClairDans(erreur("exclu", msg.personneNePeut(r.nom, qui(r, ctx.convives))), langue))
