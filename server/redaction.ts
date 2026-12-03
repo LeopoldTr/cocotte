@@ -36,10 +36,17 @@ export function redactionServices(s: Semaines) {
     const ctx = await contexte(m, semaine)
     const nombre = demande.nombre ?? Math.min(7, Math.ceil(ctx.objectif / 5))
     const { foyer, objectif } = ctx
-    // les restes de la semaine d'avant, d'après son rapport
-    const [precedente] = await db.query<{ menu: Menu }>("select menu from semaines where foyer_id = $1 and semaine = $2 and menu is not null", [m.foyer_id, decalerSemaine(semaine, -1)])
+    // les restes de la semaine d'avant, d'après son rapport : seulement ce que le foyer a coché comme acheté, un plan n'est pas des courses faites
+    const [precedente] = await db.query<{ menu: Menu; achetes: string[] }>(
+      `select s.menu, coalesce(array_agg(c.nom) filter (where c.coche), '{}') as achetes
+       from semaines s left join courses_cochees c on c.semaine_id = s.id where s.foyer_id = $1 and s.semaine = $2 and s.menu is not null group by s.id`,
+      [m.foyer_id, decalerSemaine(semaine, -1)],
+    )
+    const achete = (texte: string) => precedente.achetes.some((nom) => texte.startsWith(`${nom} : `))
     const restes =
-      precedente && menuErrors(precedente.menu).length === 0 ? (await verify(m, precedente.menu)).warnings.filter((w) => w.code === "reste").map((w) => w.texte) : []
+      precedente && menuErrors(precedente.menu).length === 0
+        ? (await verify(m, precedente.menu)).warnings.filter((w) => w.code === "reste" && achete(w.texte)).map((w) => w.texte)
+        : []
     const membres = await db.query("select nom, preferences, profil from membres where foyer_id = $1 order by rang", [m.foyer_id])
     const recentes = await menusRecents(m.foyer_id, semaine, foyer.reglages.anti_repetition_semaines)
     const connues = await db.query<{ nom: string; notes: { note: string; retour: string }[] }>(
