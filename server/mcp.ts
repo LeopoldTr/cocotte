@@ -167,7 +167,7 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
     {
       title: "Ajouter des recettes",
       description:
-        "Enregistre en idées de la semaine les recettes du brouillon (toutes, ou celles nommées) ou celles passées, que le foyer choisit ensuite dans l'application ; les recettes ajoutées quittent le brouillon. Une recette invalide ou qu'un allergique ne peut pas manger est écartée et reste au brouillon.",
+        "Enregistre en idées de la semaine les recettes du brouillon (toutes, ou celles nommées) ou celles passées, que le foyer choisit ensuite dans l'application ; les recettes ajoutées quittent le brouillon. Une recette invalide ou qu'un allergique ne peut pas manger est écartée ; prise du brouillon, elle y reste pour être corrigée.",
       inputSchema: {
         semaine: Semaine,
         noms: Noms.optional().describe("n'ajouter que ces recettes du brouillon"),
