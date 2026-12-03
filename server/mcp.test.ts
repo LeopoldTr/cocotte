@@ -249,6 +249,9 @@ test("an idea set aside leaves the week but not the library, and its reason reac
   await call("PUT", `/semaines/2026-W40/recettes/${r0.id}`, { portions: 2 }, f.jeton)
   const restes = (await call("POST", "/semaines/2026-W40/plan", {}, f.jeton)).body.rapport.warnings.filter((w: Probleme) => w.code === "reste").map((w: Probleme) => w.texte)
   assert.ok(restes.length > 0)
+  // seul ce qui a été coché comme acheté reste au frigo
+  assert.doesNotMatch(await brief(client, { semaine: "2026-W41" }), /Restes de la semaine/)
+  await call("PUT", `/semaines/2026-W40/courses/${encodeURIComponent(restes[0].split(" : ")[0])}`, { coche: true }, f.jeton)
 
   await ajouter(client, "2026-W41", [recette("Idée 1", "turque")])
   assert.doesNotMatch(await brief(client, { semaine: "2026-W41" }), /écartées/)
