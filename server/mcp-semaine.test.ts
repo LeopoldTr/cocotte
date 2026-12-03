@@ -2,7 +2,8 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js"
-import { app, call, newFoyer, recette, repas } from "./fixtures.ts"
+import { semaineCible } from "../bc/calendrier.ts"
+import { AVANT, app, call, newFoyer, recette, repas } from "./fixtures.ts"
 
 const connecter = async (jeton: string) => {
   const client = new Client({ name: "test", version: "1.0.0" })
@@ -28,8 +29,8 @@ test("voir_semaine shows the ideas, the target and the live preview", async () =
   const { client, outil } = await semaine("2026-W50")
   const vue = texte(await outil("voir_semaine"))
   assert.match(vue, /Semaine 2026-W50 : menu pas encore validé ; 4 portions choisies sur un objectif de \d+/)
-  assert.match(vue, /- Dinde A : 4 portions/)
-  assert.match(vue, /- Dinde B : pas choisie/)
+  assert.match(vue, /- Dinde A \[\w{8}\] : 4 portions/)
+  assert.match(vue, /- Dinde B \[\w{8}\] : pas choisie/)
   assert.match(vue, /Aperçu : [\d.]+ € pour un budget de \d+ € ; \d+ repas couverts sur \d+/)
   await client.close()
 })
@@ -38,13 +39,13 @@ test("choisir_recettes sets portions by name, 0 unchooses, an unknown name chang
   const { client, outil, get } = await semaine("2026-W50")
   const r = await outil("choisir_recettes", { choix: [{ nom: "dinde b", portions: 4 }, { nom: "Dinde A", portions: 0 }] })
   assert.equal(r.isError, undefined)
-  assert.match(texte(r), /- Dinde A : pas choisie/)
-  assert.match(texte(r), /- Dinde B : 4 portions/)
+  assert.match(texte(r), /- Dinde A \[\w{8}\] : pas choisie/)
+  assert.match(texte(r), /- Dinde B \[\w{8}\] : 4 portions/)
   assert.deepEqual((await get()).propositions.map((p: any) => [p.recette.nom, p.portions]), [["Dinde A", 0], ["Dinde B", 4]])
 
   const inconnu = await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 8 }, { nom: "Licorne", portions: 4 }] })
   assert.equal(inconnu.isError, true)
-  assert.match(texte(inconnu), /Pas dans les idées de la semaine : Licorne\. Idées disponibles : Dinde A, Dinde B\./)
+  assert.match(texte(inconnu), /Pas dans les idées de la semaine : Licorne\. Idées disponibles : Dinde A \[\w{8}\], Dinde B \[\w{8}\]\./)
   assert.equal((await get()).propositions[0].portions, 0)
   await client.close()
 })
@@ -58,7 +59,7 @@ test("ecarter_recettes removes the idea and keeps the reason for the next brief"
   assert.deepEqual(week.ecartees, [{ nom: "Dinde A", raison: "trop sec" }])
   const absente = await outil("ecarter_recettes", { noms: ["Dinde A"] })
   assert.equal(absente.isError, true)
-  assert.match(texte(absente), /Pas dans les idées de la semaine : Dinde A\. Idées disponibles : Dinde B\./)
+  assert.match(texte(absente), /Pas dans les idées de la semaine : Dinde A\. Idées disponibles : Dinde B \[\w{8}\]\./)
   await client.close()
 })
 
@@ -90,5 +91,45 @@ test("planifier_semaine refuses like the app when no recipe is chosen", async ()
   const r = await outil("planifier_semaine")
   assert.equal(r.isError, true)
   assert.match(texte(r), /aucune recette choisie pour cette semaine/)
+  await client.close()
+})
+
+test("without a week the four tools target the week the app targets, validated or not", async () => {
+  const sem = semaineCible(AVANT(), 1)
+  const { client, get } = await semaine(sem)
+  const outil = (name: string, args: Record<string, unknown> = {}) => client.callTool({ name, arguments: args })
+  assert.match(texte(await outil("planifier_semaine")), new RegExp(`Semaine ${sem} : menu validé`))
+  assert.deepEqual((await get()).menu.plats.map((p: any) => p.nom), ["Dinde A"])
+  assert.match(texte(await outil("voir_semaine")), new RegExp(`Semaine ${sem} : menu validé`))
+  await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 0 }, { nom: "Dinde B", portions: 4 }] })
+  assert.match(texte(await outil("planifier_semaine")), /Plan recalculé/)
+  assert.deepEqual((await get()).menu.plats.map((p: any) => p.nom), ["Dinde B"])
+  assert.match(texte(await outil("ecarter_recettes", { noms: ["Dinde A"] })), new RegExp(`Semaine ${sem} :`))
+  await client.close()
+})
+
+test("two ideas with the same name are refused when named, and told apart by the identifier voir_semaine shows", async () => {
+  const { f, client, outil, get } = await semaine("2026-W50")
+  const double = (await call("POST", "/recettes", recette("Dinde A", "turque", { frigo_jours: 3 }), f.jeton)).body
+  await call("PUT", `/semaines/2026-W50/recettes/${double.id}`, { portions: 0 }, f.jeton)
+  const ambigu = await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 8 }] })
+  assert.equal(ambigu.isError, true)
+  assert.match(texte(ambigu), /Plusieurs idées portent ce nom : Dinde A \[\w{8}\], Dinde A \[\w{8}\]/)
+  assert.deepEqual((await get()).propositions.map((p: any) => p.portions), [4, 0, 0])
+  const id = texte(await outil("voir_semaine")).match(/Dinde A (\[\w{8}\]) : pas choisie/)?.[1] ?? ""
+  await outil("choisir_recettes", { choix: [{ nom: id, portions: 8 }] })
+  assert.deepEqual((await get()).propositions.map((p: any) => p.portions), [4, 0, 8])
+  await client.close()
+})
+
+test("the same idea named twice is handled once, with no partial write", async () => {
+  const { client, outil, get } = await semaine("2026-W50")
+  const r = await outil("ecarter_recettes", { noms: ["Dinde B", "dinde b"] })
+  assert.equal(r.isError, undefined)
+  assert.match(texte(r), /Écartées de la semaine : Dinde B\./)
+  assert.deepEqual((await get()).ecartees.map((e: any) => e.nom), ["Dinde B"])
+  const c = await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 4 }, { nom: "dinde a", portions: 8 }] })
+  assert.match(texte(c), /1 recette mise à jour/)
+  assert.equal((await get()).propositions[0].portions, 8)
   await client.close()
 })

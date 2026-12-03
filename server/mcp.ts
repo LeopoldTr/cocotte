@@ -58,10 +58,12 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
   const { data, now, weekView, foyerOf } = s
   const { brief, examiner, enregistrer } = redactionServices(s)
   const serveur = new McpServer({ name: "batch-cooking", version: "1.0.0" }, { instructions: INSTRUCTIONS })
-  // sans semaine : la première, à partir de celle que prépare l'application, dont le menu n'est pas encore validé
+  // sans semaine, celle que cible l'application, validée ou non
+  const semaineApp = async (semaine?: string) => semaine ?? semaineCible(now(), ((await foyerOf(m)).reglages.jour_session % 7) + 1)
+  // pour rédiger : la première, à partir de celle-là, dont le menu n'est pas encore validé
   const semaineDe = async (semaine?: string) => {
     if (semaine) return semaine
-    let cible = semaineCible(now(), ((await foyerOf(m)).reglages.jour_session % 7) + 1)
+    let cible = await semaineApp()
     for (let i = 0; i < 8; i++, cible = decalerSemaine(cible, 1)) {
       if (!(await s.db.query("select 1 from semaines where foyer_id = $1 and semaine = $2 and menu is not null", [m.foyer_id, cible])).length) break
     }
@@ -196,7 +198,7 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
     }),
   )
 
-  outilsSemaine(serveur, { s, m, langue, semaineDe, sauf })
+  outilsSemaine(serveur, { s, m, langue, semaineApp, sauf })
 
   serveur.registerPrompt(
     "rediger_semaine",

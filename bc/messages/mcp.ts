@@ -40,6 +40,8 @@ export const mcp = {
       `Pas dans les idées de la semaine : ${noms.join(", ")}. Idées disponibles : ${idees.join(", ") || "aucune"}.`,
       `Not among the week's ideas: ${noms.join(", ")}. Available ideas: ${idees.join(", ") || "none"}.`,
     ),
+  nomAmbigu: (noms: string[]) =>
+    t(`Plusieurs idées portent ce nom : ${noms.join(", ")}. Désigne-les par leur identifiant entre crochets.`, `Several ideas share this name: ${noms.join(", ")}. Refer to them by the identifier in brackets.`),
   choisiesMaj: (n: number) => t(`${n} recette${n > 1 ? "s" : ""} mise${n > 1 ? "s" : ""} à jour.`, `${n} recipe${n === 1 ? "" : "s"} updated.`),
   ecarteesMaj: (noms: string[]) => t(`Écartées de la semaine : ${noms.join(", ")}.`, `Set aside from the week: ${noms.join(", ")}.`),
   planInchange: () => t("Plan inchangé : la sélection est la même, le déroulé et les étapes cochées sont conservés.", "Plan unchanged: same selection, so the schedule and ticked steps are kept."),
