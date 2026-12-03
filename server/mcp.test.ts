@@ -192,6 +192,13 @@ test("verifier_recettes sends back the hard problems only: catalogue, microwave 
   assert.match(une, /« cs » impossible pour citron/)
   assert.doesNotMatch(une, /mentionne citron/)
   assert.match(une, /« sriracha » absent du catalogue.*filet de dinde/)
+  // la ligne écartée ne couvre que sa recette, et ne masque pas la dose d'un article voisin
+  const voisine = recette("Voisine MCP", "levantine", { etapes: [{ texte: "Cuire la dinde, le riz basmati et les tomates ; ajouter le citron", min: 30 }] })
+  const jus = { ...citron, ingredients: [...(citron.ingredients as object[]), { nom: "jus de citron", qte: 20, unite: "ml" }], etapes: [...(citron.etapes as object[]), { texte: "Verser 200 ml de jus de citron.", min: 1 }] }
+  const deux = await verifier([jus, voisine])
+  assert.match(deux, /200 ml de jus de citron/)
+  assert.match(deux, /\(Voisine MCP\) mentionne citron/)
+  assert.doesNotMatch(deux, /\(Citron MCP\) mentionne citron/)
   await client.close()
 })
 

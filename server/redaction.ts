@@ -19,8 +19,11 @@ import type { Membre } from "./http.ts"
 import { Recette } from "./schemas.ts"
 import type { Semaines } from "./semaines.ts"
 
-// une étape qui nomme une ligne écartée du plan à blanc : la ligne est déjà reprochée
-const sansMentionDe = <R extends { warnings: Probleme[] }>(cles: string[], r: R): R => ({ ...r, warnings: r.warnings.filter((w) => !cles.some((k) => w.texte.includes(`mentionne ${k},`))) })
+// une étape qui nomme une ligne écartée du plan à blanc, dans sa propre recette : la ligne est déjà reprochée
+const sansMentionDe = <R extends { warnings: Probleme[] }>(ecartees: { nom: string; cle: string }[], r: R): R => ({
+  ...r,
+  warnings: r.warnings.filter((w) => !ecartees.some((e) => w.texte.includes(`(${e.nom}) mentionne ${e.cle},`))),
+})
 
 // Ce que la rédaction des recettes d'une semaine partage, quel que soit le rédacteur : le brief du foyer, le contrôle des recettes rédigées, leur enregistrement en idées
 export function redactionServices(s: Semaines) {
@@ -80,7 +83,7 @@ export function redactionServices(s: Semaines) {
     const problemes: string[] = []
     const recettes: Recette[] = []
     const aBlanc: Recette[] = []
-    const ecartees: string[] = []
+    const ecartees: { nom: string; cle: string }[] = []
     const liste = z.object({ recettes: z.array(z.unknown()) }).safeParse(raw)
     if (!liste.success) problemes.push(http.reponseForme()[langue])
     const brutes = liste.success ? liste.data.recettes.slice(0, nombre) : []
@@ -94,7 +97,7 @@ export function redactionServices(s: Semaines) {
       }
       // une recette fautive passe quand même le plan à blanc, sans ses lignes fautives : tout est signalé dès le premier contrôle
       const { recette, erreurs, ecartes } = examinerRecette(parsed.data)
-      ecartees.push(...ecartes)
+      ecartees.push(...ecartes.map((cle) => ({ nom: recette.nom, cle })))
       const fautes = rendre([...cuissonsAuMicroOndesT(parsed.data), ...erreurs], langue)
       if (fautes.length) problemes.push(deuxPoints(langue, parsed.data.nom, fautes.join(" ; ")))
       else recettes.push(recette)

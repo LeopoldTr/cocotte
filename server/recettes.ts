@@ -28,16 +28,16 @@ export function recetteServices(deps: Dependances) {
   // Les noms d'ingrédients sont ramenés aux clés du catalogue : la recette stockée est déterministe ; un inconnu est refusé.
 
   // la recette sans ses lignes fautives, pour contrôler le reste quand même, et ce qui ne va pas
-  const ramener = (r: Recette): { recette: Recette; erreurs: Texte[]; ecartes: string[] } => {
+  const ramener = (r: Recette): { recette: Recette; erreurs: Texte[]; ecartes: Recette["ingredients"] } => {
     const erreurs: Texte[] = []
-    const ecartes: string[] = []
+    const ecartes: Recette["ingredients"] = []
     const ingredients: Recette["ingredients"] = []
     for (const [i, l] of r.ingredients.entries()) {
       const found = lookup(data.catalog, l.nom)
       if (!found) erreurs.push(http.ingredientAbsent(i, l.nom))
       else if (toUnit(l, found[1]) === null) {
         erreurs.push(http.uniteImpossible(i, l.unite, found[0]))
-        ecartes.push(found[0])
+        ecartes.push({ nom: found[0], qte: Number.MAX_SAFE_INTEGER, unite: found[1].unite })
       } else ingredients.push({ ...l, nom: found[0] })
     }
     return { recette: { ...r, ingredients, etapes: r.etapes.map(structurerEtape) }, erreurs, ecartes }
@@ -52,8 +52,9 @@ export function recetteServices(deps: Dependances) {
   // pour un rédacteur : tout ce qui ne va pas d'un coup, et la recette à passer quand même au plan à blanc ; une ligne écartée n'est reprochée qu'une fois
   const examinerRecette = (r: Recette) => {
     const { recette, erreurs, ecartes } = ramener(r)
-    const etapes = etapesIncoherentesT(recette, data.catalog).filter((e) => !ecartes.some((k) => e.fr.includes(k)))
-    return { recette, erreurs: [...erreurs, ...etapes], ecartes }
+    // une ligne écartée reste citable par les étapes, sans plafond de dose : elle n'est reprochée que pour son unité
+    const etapes = etapesIncoherentesT({ ...recette, ingredients: [...recette.ingredients, ...ecartes] }, data.catalog)
+    return { recette, erreurs: [...erreurs, ...etapes], ecartes: ecartes.map((l) => l.nom) }
   }
 
   // enregistrée, une recette se cuisine seule ; l'import ne fait qu'un brouillon que l'éditeur corrige avant de l'enregistrer
