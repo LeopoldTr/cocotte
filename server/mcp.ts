@@ -13,7 +13,7 @@ import { SYSTEM } from "./consignes.ts"
 import { HttpError, membreDuTelephone } from "./http.ts"
 import { membreAssistant, metadonneesRessource } from "./oauth.ts"
 import type { Env, Membre } from "./http.ts"
-import { ecrireBrouillon, fusionner, lireBrouillon, nomsAbsents } from "./brouillon.ts"
+import { ecrireBrouillon, fusionner, lireBrouillon, nomsAbsents, parNoms } from "./brouillon.ts"
 import { redactionServices } from "./redaction.ts"
 import { long, Recette, WEEK } from "./schemas.ts"
 import type { Semaines } from "./semaines.ts"
@@ -85,6 +85,8 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
     },
     ({ semaine, nombre, consigne }) => sauf(async () => {
       const b = await brief(m, await semaineDe(semaine), { nombre, consigne: consigne ?? "" })
+      // un nouveau brief commence une rédaction : le brouillon d'une conversation abandonnée ne s'y mêle pas
+      await ecrireBrouillon(s.db, m.id, b.week.semaine, [])
       return texte([`Semaine ${b.week.semaine} : rédige ${b.nombre} recettes.`, "", LANGUE_UTILISATEUR, "", "# Consignes de rédaction", SYSTEM, "", "# Le foyer", b.texte].join("\n"))
     }),
   )
@@ -114,17 +116,23 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
 
   // le brouillon de la semaine avec ces recettes : refusé vide ou au-delà de 7
   const brouillonAvec = async (semaine: string, recettes: Etiquetee[] = [], retirer: string[] = []) => {
-    const brouillon = fusionner(await lireBrouillon<Etiquetee>(s.db, m.foyer_id, semaine), recettes, retirer)
+    const brouillon = fusionner(await lireBrouillon<Etiquetee>(s.db, m.id, semaine), recettes, retirer)
     if (!brouillon.length) throw new HttpError(422, [msg.brouillonVide()])
     if (brouillon.length > 7) throw new HttpError(422, [msg.brouillonPlein(brouillon.map((x) => x.nom))])
     return brouillon
   }
 
-  // les recettes du brouillon à ajouter : celles nommées, sinon toutes
-  const choisir = (brouillon: Etiquetee[], noms?: string[]) => {
+  const nonVide = (brouillon: Etiquetee[]) => {
+    if (!brouillon.length) throw new HttpError(422, [msg.brouillonVide()])
+    return brouillon
+  }
+
+  // les recettes à ajouter : celles envoyées telles quelles, sinon celles nommées du brouillon, sinon tout le brouillon
+  const choisir = (brouillon: Etiquetee[], noms?: string[], recettes?: Etiquetee[]) => {
+    if (recettes) return fusionner([], recettes)
     const absents = nomsAbsents(brouillon, noms ?? [])
     if (absents.length) throw new HttpError(422, [msg.absentsDuBrouillon(absents)])
-    return noms ? brouillon.filter((x) => noms.some((n) => norm(n) === norm(x.nom))) : brouillon
+    return nonVide(parNoms(brouillon, noms))
   }
 
   serveur.registerTool(
@@ -144,7 +152,7 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
       const sem = await semaineDe(semaine)
       const brouillon = await brouillonAvec(sem, recettes, retirer)
       const r = await controler(sem, brouillon.map(nue))
-      await ecrireBrouillon(s.db, m.foyer_id, sem, brouillon)
+      await ecrireBrouillon(s.db, m.id, sem, brouillon)
       const verdict = liste(msg.aCorriger()[langue], r.problemes).join("\n") || msg.passentLeControle(r.recettes.length)[langue]
       return texte([verdict, msg.brouillon(brouillon.map((x) => x.nom))[langue]].join("\n"))
     }),
@@ -159,28 +167,28 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
     {
       title: "Ajouter des recettes",
       description:
-        "Enregistre en idées de la semaine les recettes du brouillon (toutes, ou celles nommées), que le foyer choisit ensuite dans l'application, et les retire du brouillon. Une recette invalide ou qu'un allergique ne peut pas manger est écartée et reste au brouillon.",
+        "Enregistre en idées de la semaine les recettes du brouillon (toutes, ou celles nommées) ou celles passées, que le foyer choisit ensuite dans l'application ; les recettes ajoutées quittent le brouillon. Une recette invalide ou qu'un allergique ne peut pas manger est écartée et reste au brouillon.",
       inputSchema: {
         semaine: Semaine,
         noms: Noms.optional().describe("n'ajouter que ces recettes du brouillon"),
-        recettes: Recettes.optional().describe("inutile après verifier_recettes : des recettes à verser au brouillon puis à ajouter"),
+        recettes: Recettes.optional().describe("inutile après verifier_recettes : des recettes à ajouter telles quelles, sans passer par le brouillon"),
       },
     },
     ({ semaine, noms, recettes }) => sauf(async () => {
       const sem = await semaineDe(semaine)
-      const brouillon = await brouillonAvec(sem, recettes)
-      const choix = choisir(brouillon, noms ?? recettes?.map((x) => x.nom))
+      const brouillon = await lireBrouillon<Etiquetee>(s.db, m.id, sem)
+      const choix = choisir(brouillon, noms, recettes)
       const etiquettes = new Map(choix.map((x) => [norm(x.nom), x.envies ?? []]))
       const r = await controler(sem, choix.map(nue))
-      // les recettes valides quittent le brouillon, les écartées y restent pour être corrigées
-      await ecrireBrouillon(s.db, m.foyer_id, sem, fusionner(brouillon, [], r.recettes.map((x) => x.nom)))
       if (r.recettes.length === 0) return refus([msg.aucuneAjoutee()[langue], ...r.problemes])
       const deja = new Set(r.b.week.propositions.map((p) => norm(p.recette.nom)))
       const nouvelles = r.recettes.filter((x) => !deja.has(norm(x.nom)))
-      if (nouvelles.length === 0) return texte(msg.dejaDansLaSemaine(r.b.week.semaine)[langue])
       const ignorees = r.recettes.filter((x) => deja.has(norm(x.nom))).map((x) => msg.dejaLa(x.nom)[langue])
-      const creees = await enregistrer(m, r.b.ctx, r.b.week, nouvelles, r.b.recentes)
+      const creees = nouvelles.length ? await enregistrer(m, r.b.ctx, r.b.week, nouvelles, r.b.recentes) : []
       await etiqueterCreees(creees, etiquettes)
+      // une fois dans la semaine, les recettes valides quittent le brouillon ; les écartées y restent pour être corrigées
+      await ecrireBrouillon(s.db, m.id, sem, fusionner(brouillon, [], r.recettes.map((x) => x.nom)))
+      if (nouvelles.length === 0) return texte(msg.dejaDansLaSemaine(r.b.week.semaine)[langue])
       const choisies = (await weekView(m, r.b.week.semaine)).propositions.filter((p) => p.portions > 0).length
       return texte(compteRendu(langue, r.b.week.semaine, creees.map((c) => c.nom), r.ecartees, choisies, [...ignorees, ...r.problemes]))
     }),

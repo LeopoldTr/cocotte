@@ -9,8 +9,8 @@ export const mcp = {
   passentLeControle: (n: number) => t(`Les ${n} recettes passent le contrôle.`, `All ${n} recipes pass the check.`),
   brouillon: (noms: string[]) =>
     t(
-      `Brouillon de la semaine : ${noms.join(", ")}. Pour corriger, renvoie seulement les recettes modifiées, sous le même nom ; ajoute-les ensuite avec ajouter_recettes sans les renvoyer.`,
-      `Week draft: ${noms.join(", ")}. To fix them, send back only the changed recipes, under the same name; then add them with ajouter_recettes without sending them again.`,
+      `Brouillon de la semaine : ${noms.join(", ")}. Pour corriger, renvoie seulement les recettes modifiées, sous le même nom, et retire celles que tu abandonnes avec retirer ; ajoute-les ensuite avec ajouter_recettes sans les renvoyer.`,
+      `Week draft: ${noms.join(", ")}. To fix them, send back only the changed recipes, under the same name, and remove the ones you drop with retirer; then add them with ajouter_recettes without sending them again.`,
     ),
   brouillonVide: () => t("Le brouillon de la semaine est vide : passe des recettes.", "The week draft is empty: send recipes."),
   brouillonPlein: (noms: string[]) => t(`Le brouillon dépasserait 7 recettes (${noms.join(", ")}) : retire-en avec retirer.`, `The draft would exceed 7 recipes (${noms.join(", ")}): remove some with retirer.`),

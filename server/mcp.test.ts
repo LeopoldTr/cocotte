@@ -75,9 +75,18 @@ test("the server keeps checked recipes as a draft: the assistant sends back only
   assert.equal(vide.isError, true)
   assert.match(texte(vide), /brouillon de la semaine est vide/)
 
-  // une recette écartée à l'ajout reste au brouillon pour être corrigée
-  await outil("ajouter_recettes", { recettes: [{ ...fautive, nom: "Dinde D" }] })
+  // une recette écartée à l'ajout reste au brouillon pour être corrigée ; un nouveau brief vide le brouillon
+  await outil("verifier_recettes", { recettes: [{ ...fautive, nom: "Dinde D" }] })
+  assert.equal((await outil("ajouter_recettes", {})).isError, true)
   assert.match(texte(await outil("verifier_recettes", {})), /Brouillon de la semaine : Dinde D\./)
+  await outil("brief_semaine", {})
+  assert.match(texte(await outil("ajouter_recettes", {})), /brouillon de la semaine est vide/)
+
+  // le brouillon est celui du membre : l'assistant d'un autre membre du foyer ne le voit pas
+  await outil("verifier_recettes", { recettes: [recette("Dinde E", "turque")] })
+  const autre = await connecter((await call("POST", "/foyers/rejoindre", { code: f.foyer.code, nom: "Sam" })).body.jeton)
+  assert.match(texte(await autre.callTool({ name: "verifier_recettes", arguments: { semaine: "2026-W44" } })), /brouillon de la semaine est vide/)
+  await autre.close()
   await client.close()
 })
 
