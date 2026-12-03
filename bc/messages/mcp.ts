@@ -23,4 +23,28 @@ export const mcp = {
   choisies: (n: number) => t(`${accord(n, "recette", "recipe").fr} déjà choisie${n > 1 ? "s" : ""} dans la semaine.`, `${accord(n, "recipe", "recipe").en} already chosen in the week.`),
   signale: () => t("Signalé par le contrôle :", "Flagged by the check:"),
   retrouver: () => t("Le foyer les retrouve dans l'onglet Semaine de l'application.", "The household will find them in the app's Week tab."),
+  semaineVue: (semaine: string, valide: boolean, objectif: number, choisies: number) =>
+    t(
+      `Semaine ${semaine} : menu ${valide ? "validé" : "pas encore validé"} ; ${choisies} portions choisies sur un objectif de ${objectif}.`,
+      `Week ${semaine}: menu ${valide ? "validated" : "not validated yet"}; ${choisies} portions chosen out of a target of ${objectif}.`,
+    ),
+  idees: () => t("Idées de la semaine :", "The week's ideas:"),
+  aucuneIdee: () => t("Aucune idée dans la semaine : ajoute-en avec ajouter_recettes.", "No idea in the week: add some with ajouter_recettes."),
+  portions: (n: number) => t(n ? `${n} portions` : "pas choisie", n ? `${n} portions` : "not chosen"),
+  apercu: (cout: number, budget: number, servis: number, total: number) =>
+    t(`Aperçu : ${cout} € pour un budget de ${budget} € ; ${servis} repas couverts sur ${total}.`, `Preview: ${cout} € for a budget of ${budget} €; ${servis} meals covered out of ${total}.`),
+  aucunApercu: () => t("Aperçu : aucune recette choisie.", "Preview: no recipe chosen."),
+  bloquantes: () => t("À corriger avant de valider :", "To fix before validating:"),
+  nomInconnu: (noms: string[], idees: string[]) =>
+    t(
+      `Pas dans les idées de la semaine : ${noms.join(", ")}. Idées disponibles : ${idees.join(", ") || "aucune"}.`,
+      `Not among the week's ideas: ${noms.join(", ")}. Available ideas: ${idees.join(", ") || "none"}.`,
+    ),
+  choisiesMaj: (n: number) => t(`${n} recette${n > 1 ? "s" : ""} mise${n > 1 ? "s" : ""} à jour.`, `${n} recipe${n === 1 ? "" : "s"} updated.`),
+  ecarteesMaj: (noms: string[]) => t(`Écartées de la semaine : ${noms.join(", ")}.`, `Set aside from the week: ${noms.join(", ")}.`),
+  planInchange: () => t("Plan inchangé : la sélection est la même, le déroulé et les étapes cochées sont conservés.", "Plan unchanged: same selection, so the schedule and ticked steps are kept."),
+  planFait: (remplace: boolean) =>
+    remplace
+      ? t("Plan recalculé : le menu précédent est remplacé et le déroulé de cuisine repart de zéro (les étapes déjà cochées sont perdues).", "Plan recomputed: the previous menu is replaced and the cooking schedule restarts from scratch (ticked steps are lost).")
+      : t("Plan validé : le menu et le déroulé de cuisine sont enregistrés.", "Plan validated: the menu and the cooking schedule are saved."),
 }

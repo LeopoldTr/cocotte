@@ -1,0 +1,94 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { Client } from "@modelcontextprotocol/sdk/client/index.js"
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js"
+import { app, call, newFoyer, recette, repas } from "./fixtures.ts"
+
+const connecter = async (jeton: string) => {
+  const client = new Client({ name: "test", version: "1.0.0" })
+  await client.connect(new StreamableHTTPClientTransport(new URL("http://test/mcp"), { requestInit: { headers: { authorization: `Bearer ${jeton}` } }, fetch: async (url, init) => app.request(String(url), init) }))
+  return client
+}
+const texte = (r: Awaited<ReturnType<Client["callTool"]>>) => (r.content as { text: string }[]).map((c) => c.text).join("\n")
+
+// un foyer avec deux idées dans la semaine, la première choisie
+async function semaine(sem: string) {
+  const f = await newFoyer()
+  await call("PUT", `/membres/${f.membre.id}`, { profil: { repas: repas(4) } }, f.jeton)
+  const [a, b] = await Promise.all(["Dinde A", "Dinde B"].map(async (nom) => (await call("POST", "/recettes", recette(nom, "turque"), f.jeton)).body))
+  await call("PUT", `/semaines/${sem}/recettes/${a.id}`, { portions: 4 }, f.jeton)
+  await call("PUT", `/semaines/${sem}/recettes/${b.id}`, { portions: 0 }, f.jeton)
+  const client = await connecter(f.jeton)
+  const outil = (name: string, args: object = {}) => client.callTool({ name, arguments: { semaine: sem, ...args } })
+  const get = async () => (await call("GET", `/semaines/${sem}`, undefined, f.jeton)).body
+  return { f, client, outil, get }
+}
+
+test("voir_semaine shows the ideas, the target and the live preview", async () => {
+  const { client, outil } = await semaine("2026-W50")
+  const vue = texte(await outil("voir_semaine"))
+  assert.match(vue, /Semaine 2026-W50 : menu pas encore validé ; 4 portions choisies sur un objectif de \d+/)
+  assert.match(vue, /- Dinde A : 4 portions/)
+  assert.match(vue, /- Dinde B : pas choisie/)
+  assert.match(vue, /Aperçu : [\d.]+ € pour un budget de \d+ € ; \d+ repas couverts sur \d+/)
+  await client.close()
+})
+
+test("choisir_recettes sets portions by name, 0 unchooses, an unknown name changes nothing and lists the ideas", async () => {
+  const { client, outil, get } = await semaine("2026-W50")
+  const r = await outil("choisir_recettes", { choix: [{ nom: "dinde b", portions: 4 }, { nom: "Dinde A", portions: 0 }] })
+  assert.equal(r.isError, undefined)
+  assert.match(texte(r), /- Dinde A : pas choisie/)
+  assert.match(texte(r), /- Dinde B : 4 portions/)
+  assert.deepEqual((await get()).propositions.map((p: any) => [p.recette.nom, p.portions]), [["Dinde A", 0], ["Dinde B", 4]])
+
+  const inconnu = await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 8 }, { nom: "Licorne", portions: 4 }] })
+  assert.equal(inconnu.isError, true)
+  assert.match(texte(inconnu), /Pas dans les idées de la semaine : Licorne\. Idées disponibles : Dinde A, Dinde B\./)
+  assert.equal((await get()).propositions[0].portions, 0)
+  await client.close()
+})
+
+test("ecarter_recettes removes the idea and keeps the reason for the next brief", async () => {
+  const { client, outil, get } = await semaine("2026-W50")
+  const r = await outil("ecarter_recettes", { noms: ["Dinde A"], raison: "trop sec" })
+  assert.match(texte(r), /Écartées de la semaine : Dinde A\./)
+  const week = await get()
+  assert.deepEqual(week.propositions.map((p: any) => p.recette.nom), ["Dinde B"])
+  assert.deepEqual(week.ecartees, [{ nom: "Dinde A", raison: "trop sec" }])
+  const absente = await outil("ecarter_recettes", { noms: ["Dinde A"] })
+  assert.equal(absente.isError, true)
+  assert.match(texte(absente), /Pas dans les idées de la semaine : Dinde A\. Idées disponibles : Dinde B\./)
+  await client.close()
+})
+
+test("planifier_semaine replans a validated week after the choice changed: the stored menu follows, ticked steps restart", async () => {
+  const { f, client, outil, get } = await semaine("2026-W50")
+  assert.match(texte(await outil("planifier_semaine")), /Plan validé/)
+  assert.deepEqual((await get()).menu.plats.map((p: any) => p.nom), ["Dinde A"])
+  await call("PATCH", "/semaines/2026-W50/session/1", { fait: true }, f.jeton)
+  assert.equal((await get()).menu.session[0].fait, true)
+
+  // même sélection : rien n'est touché, l'étape cochée reste
+  assert.match(texte(await outil("planifier_semaine")), /Plan inchangé/)
+  assert.equal((await get()).menu.session[0].fait, true)
+
+  await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 0 }, { nom: "Dinde B", portions: 4 }] })
+  assert.deepEqual((await get()).menu.plats.map((p: any) => p.nom), ["Dinde A"])
+  const refait = await outil("planifier_semaine")
+  assert.match(texte(refait), /Plan recalculé : .*étapes déjà cochées sont perdues/)
+  assert.match(texte(refait), /menu validé/)
+  const menu = (await get()).menu
+  assert.deepEqual(menu.plats.map((p: any) => p.nom), ["Dinde B"])
+  assert.equal(menu.session[0].fait, false)
+  await client.close()
+})
+
+test("planifier_semaine refuses like the app when no recipe is chosen", async () => {
+  const { client, outil } = await semaine("2026-W50")
+  await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 0 }] })
+  const r = await outil("planifier_semaine")
+  assert.equal(r.isError, true)
+  assert.match(texte(r), /aucune recette choisie pour cette semaine/)
+  await client.close()
+})
