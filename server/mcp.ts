@@ -4,6 +4,7 @@ import { mcp as msg } from "../bc/messages/mcp.ts"
 import { rendre } from "../bc/messages.ts"
 import type { Langue } from "../bc/messages.ts"
 import { z } from "zod"
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js"
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js"
 import { decalerSemaine, semaineCible } from "../bc/calendrier.ts"
@@ -15,7 +16,8 @@ import { membreAssistant, metadonneesRessource } from "./oauth.ts"
 import type { Env, Membre } from "./http.ts"
 import { ecrireBrouillon, fusionner, lireBrouillon, nomsAbsents, parNoms } from "./brouillon.ts"
 import { redactionServices } from "./redaction.ts"
-import { long, Recette, WEEK } from "./schemas.ts"
+import { outilsSemaine, Semaine } from "./mcp-semaine.ts"
+import { long, Recette } from "./schemas.ts"
 import type { Semaines } from "./semaines.ts"
 
 // les consignes restent en français ; l'assistant parle à l'utilisateur dans la langue de celui-ci, les recettes restent en français
@@ -24,12 +26,12 @@ const LANGUE_UTILISATEUR = "Parle à l'utilisateur dans sa langue (celle de ses 
 const INSTRUCTIONS = [
   "Batch cooking d'un foyer : tu rédiges les recettes de sa semaine, l'application les contrôle, les planifie et fait les courses.",
   "Commence par brief_semaine, rédige les recettes en suivant ses consignes, passe-les à verifier_recettes et corrige tout ce qu'il signale en ne renvoyant que les recettes corrigées, puis ajoute-les avec ajouter_recettes sans les renvoyer : le serveur garde les recettes vérifiées en brouillon.",
+  "Pour changer une semaine déjà préparée, voir_semaine donne l'état, choisir_recettes et ecarter_recettes changent les recettes choisies, planifier_semaine valide ou refait le menu.",
   "Un ingrédient doit porter un nom du catalogue : cherche-le avec chercher_ingredient en cas de doute.",
   LANGUE_UTILISATEUR,
   "Étiquette chaque recette avec les envies auxquelles elle répond (champ envies) : le foyer s'en sert pour choisir.",
 ].join("\n")
 
-const Semaine = z.string().regex(WEEK, "format AAAA-Wss attendu").optional().describe("semaine ISO AAAA-Wss, par défaut celle que prépare l'application")
 const RecetteEtiquetee = Recette.extend({
   envies: z.array(Envie).max(6).optional().describe(`les envies auxquelles la recette répond vraiment (jamais plus de 3 en pratique), parmi : ${consignesEnvies.join(" ; ")}`),
 })
@@ -56,16 +58,18 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
   const { data, now, weekView, foyerOf } = s
   const { brief, examiner, enregistrer } = redactionServices(s)
   const serveur = new McpServer({ name: "batch-cooking", version: "1.0.0" }, { instructions: INSTRUCTIONS })
-  // sans semaine : la première, à partir de celle que prépare l'application, dont le menu n'est pas encore validé
+  // sans semaine, celle que cible l'application, validée ou non
+  const semaineApp = async (semaine?: string) => semaine ?? semaineCible(now(), ((await foyerOf(m)).reglages.jour_session % 7) + 1)
+  // pour rédiger : la première, à partir de celle-là, dont le menu n'est pas encore validé
   const semaineDe = async (semaine?: string) => {
     if (semaine) return semaine
-    let cible = semaineCible(now(), ((await foyerOf(m)).reglages.jour_session % 7) + 1)
+    let cible = await semaineApp()
     for (let i = 0; i < 8; i++, cible = decalerSemaine(cible, 1)) {
       if (!(await s.db.query("select 1 from semaines where foyer_id = $1 and semaine = $2 and menu is not null", [m.foyer_id, cible])).length) break
     }
     return cible
   }
-  const sauf = async (f: () => Promise<ReturnType<typeof texte>>) => {
+  const sauf = async (f: () => Promise<CallToolResult>): Promise<CallToolResult> => {
     try {
       return await f()
     } catch (e) {
@@ -193,6 +197,8 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
       return texte(compteRendu(langue, r.b.week.semaine, creees.map((c) => c.nom), r.ecartees, choisies, [...ignorees, ...r.problemes]))
     }),
   )
+
+  outilsSemaine(serveur, { s, m, langue, semaineApp, sauf })
 
   serveur.registerPrompt(
     "rediger_semaine",

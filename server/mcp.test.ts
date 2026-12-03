@@ -23,7 +23,7 @@ test("an assistant reads the brief, gets the check's findings, then adds the wee
   await call("PUT", "/moi/preferences", { exclus: ["coriandre"], a_eviter: [], aime: [], notes: "" }, f.jeton)
   await call("PUT", `/membres/${f.membre.id}`, { profil: { sans_porc: true, repas: repas(4) } }, f.jeton)
   const client = await connecter(f.jeton)
-  assert.deepEqual((await client.listTools()).tools.map((t) => t.name).sort(), ["ajouter_recettes", "brief_semaine", "chercher_ingredient", "verifier_recettes"])
+  assert.deepEqual((await client.listTools()).tools.map((t) => t.name).sort(), ["ajouter_recettes", "brief_semaine", "chercher_ingredient", "choisir_recettes", "ecarter_recettes", "planifier_semaine", "verifier_recettes", "voir_semaine"])
 
   const brief = texte(await client.callTool({ name: "brief_semaine", arguments: { semaine: "2026-W43", nombre: 2, consigne: "un curry" } }))
   assert.match(brief, /Semaine 2026-W43 : rédige 2 recettes/)
