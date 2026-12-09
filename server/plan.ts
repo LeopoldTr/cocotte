@@ -26,10 +26,10 @@ const memeSelection = (menu: Menu | null, choix: { id: string; choisies: number 
 // Valider le plan de la semaine : une semaine déjà validée est replanifiée, et ses étapes cochées repartent de zéro, sauf si rien n'a changé
 // Un nouveau plan qui a des erreurs bloquantes est refusé, comme dans l'application : l'assistant passe par ici aussi
 export async function valider(s: Semaines, m: Membre, week: Awaited<ReturnType<Semaines["weekView"]>>, langue: Langue) {
-  const choix = s.selection(week)
+  const ctx = await s.contexte(m, week.semaine)
+  const choix = s.selection(week, ctx.depart)
   if (choix.length === 0) throw new HttpError(409, [http.aucuneRecetteChoisie()])
   // revalider sans rien changer garde le déroulé et ce qui est déjà coché ; un plan d'avant le lot 3 n'a pas de signature et compte comme inchangé
-  const ctx = await s.contexte(m, week.semaine)
   const empreinte = empreinteDe(choix)
   const inchange = memeSelection(week.menu, choix, empreinte, ctx.signature)
   if (!inchange) await enregistrerPlan(s, m, week.id, { ...s.planifie(ctx, week.semaine, choix), signature: ctx.signature, empreinte })

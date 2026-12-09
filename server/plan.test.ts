@@ -183,6 +183,10 @@ test("a stored session, gestures written before the marking, reads with its ingr
 // au ski à dix du dimanche 27 décembre : dîners du dimanche au jeudi, déjeuners du lundi au vendredi (grille du lundi midi au dimanche soir)
 const SKI = Array.from({ length: 14 }, (_, i) => ([13, 1, 3, 5, 7, 0, 2, 4, 6, 8].includes(i) ? "maison" : null))
 const SOIRS = [["Lentilles", "française"], ["Tartes", "italienne"], ["Chili", "mexicaine"], ["Curry", "indienne"], ["Raclette", "savoyarde"]]
+// les soirs du dimanche au jeudi, en jours de la semaine (1 lundi … 7 dimanche)
+const JOURS = [7, 1, 2, 3, 4]
+// la raclette du jeudi a son fromage, qui se garde 14 jours une fois acheté
+const fromage = { ingredients: [...recette("", "").ingredients, { nom: "raclette", qte: 800, unite: "g" }] }
 
 // huit adultes et deux enfants (demi-part), session le samedi : le plan part le dimanche ; cinq recettes qui ne se congèlent pas et tiennent 2 j
 async function chalet() {
@@ -192,7 +196,7 @@ async function chalet() {
   for (const m of autres) await call("POST", "/membres", m, f.jeton)
   await call("PUT", "/foyer/reglages", { jour_session: 6, budget_max: 1000 }, f.jeton)
   const ids: string[] = []
-  for (const [nom, cuisine] of SOIRS) ids.push((await call("POST", "/recettes", recette(nom, cuisine, { frigo_jours: 2, congelable: false }), f.jeton)).body.id)
+  for (const [nom, cuisine] of SOIRS) ids.push((await call("POST", "/recettes", recette(nom, cuisine, { frigo_jours: 2, congelable: false, ...(nom === "Raclette" ? fromage : {}) }), f.jeton)).body.id)
   return { f, ids }
 }
 
@@ -206,11 +210,11 @@ test("a trip where each recipe is cooked on its own evening: served at that dinn
   await choisir(() => ({}))
   const sansJour = (await call("GET", "/semaines/2026-W53", undefined, f.jeton)).body
   assert.deepEqual([sansJour.apercu.couverts.servis, sansJour.apercu.couverts.total], [3, 10])
-  await choisir((k) => ({ jour: k + 1 }))
+  await choisir((k) => ({ jour: JOURS[k] }))
   const week = (await call("GET", "/semaines/2026-W53", undefined, f.jeton)).body
   assert.deepEqual([week.depart, week.debut_plan], [7, "2026-12-27"])
   const noms = SOIRS.map(([nom]) => nom)
-  assert.deepEqual(week.propositions.map((p: any) => [p.recette.nom, p.portions, p.jour]), noms.map((nom, k) => [nom, 18, k + 1]))
+  assert.deepEqual(week.propositions.map((p: any) => [p.recette.nom, p.portions, p.jour]), noms.map((nom, k) => [nom, 18, JOURS[k]]))
   assert.deepEqual(week.apercu.erreurs, [])
   const plan = await call("POST", "/semaines/2026-W53/plan", {}, f.jeton)
   assert.equal(plan.status, 200, JSON.stringify(plan.body))
@@ -222,4 +226,32 @@ test("a trip where each recipe is cooked on its own evening: served at that dinn
   assert.ok(plan.body.rapport.planning.every((j: any) => j.repas.every((r: any) => !r.congele)))
   // l'étiquette de la raclette compte depuis jeudi 31 décembre, pas depuis la session du samedi
   assert.match(plan.body.etiquettes.find((e: any) => e.nom === "Raclette").frigo, /samedi 2 janvier/)
+})
+
+test("on the trip, shopping on 12/12 buys dry goods at once and Thursday's cheese from 17/12, the first day it keeps until it is cooked", async () => {
+  const { f, ids } = await chalet()
+  for (const [k, id] of ids.entries()) await call("PUT", `/semaines/2026-W53/recettes/${id}`, { portions: 18, jour: JOURS[k] }, f.jeton)
+  await call("POST", "/semaines/2026-W53/plan", {}, f.jeton)
+  const week = (await call("PUT", "/semaines/2026-W53/date-courses", { date: "2026-12-12" }, f.jeton)).body
+  const ligne = (nom: string) => week.rapport.courses.find((c: any) => c.nom === nom)
+  const champs = (nom: string) => [ligne(nom).premiere_cuisson, ligne(nom).derniere_cuisson, ligne(nom).se_garde, ligne(nom).acheter_des]
+  assert.deepEqual(champs("raclette"), ["2026-12-31", "2026-12-31", false, "2026-12-17"])
+  // le riz sert du dimanche 27 au jeudi 31 et se garde six mois
+  assert.deepEqual(champs("riz basmati").slice(0, 3), ["2026-12-27", "2026-12-31", true])
+  assert.ok(ligne("riz basmati").acheter_des <= "2026-12-12")
+  // le fromage d'un emballage qui périme le 30 ne tiendrait pas jusqu'au jeudi soir
+  const coche = (await call("PUT", "/semaines/2026-W53/courses/raclette", { coche: true, peremption: "2026-12-30" }, f.jeton)).body
+  assert.equal(coche.peremption_courte, true)
+})
+
+test("a cooking evening is a weekday: changing the session day moves the plan, not the evening", async () => {
+  const { f, ids } = await chalet()
+  await call("PUT", `/semaines/2026-W53/recettes/${ids[1]}`, { portions: 18, jour: 1 }, f.jeton)
+  const lundi = (jours: any) => (jours.menu.plats as any[]).find((p) => p.id === ids[1])
+  assert.deepEqual(lundi((await call("POST", "/semaines/2026-W53/plan", {}, f.jeton)).body).jour_cuisson, 2)
+  // session le dimanche : le plan part le lundi, la recette reste celle du lundi soir, désormais jour 1
+  await call("PUT", "/foyer/reglages", { jour_session: 7 }, f.jeton)
+  const plan = (await call("POST", "/semaines/2026-W53/plan", {}, f.jeton)).body
+  assert.deepEqual([plan.depart, plan.propositions.find((p: any) => p.recette.id === ids[1]).jour], [1, 1])
+  assert.deepEqual([lundi(plan).jour_cuisson, lundi(plan).jours[0], lundi(plan).repas[0]], [1, 1, "soir"])
 })

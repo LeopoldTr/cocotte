@@ -1,4 +1,5 @@
 import type { Context, Hono } from "hono"
+import { jourDeLaSemaine } from "../bc/calendrier.ts"
 import { http } from "../bc/messages/http.ts"
 import { z } from "zod"
 import type { Choix } from "../bc/planning.ts"
@@ -49,7 +50,11 @@ export function routesPlatsPlan(app: Hono<Env>, s: Semaines) {
   }
 
   const portionsDe = (menu: Menu, id: string) => menu.plats.find((p) => p.id === id)?.portions ?? 0
-  const jourDe = (menu: Menu, id: string) => menu.plats.find((p) => p.id === id)?.jour_cuisson ?? null
+  // le soir du plat, en jour de la semaine comme les propositions
+  const jourDe = (menu: Menu, id: string) => {
+    const jour = menu.plats.find((p) => p.id === id)?.jour_cuisson
+    return jour ? jourDeLaSemaine(menu.depart ?? 1, jour) : null
+  }
   const appliquer = (avant: Menu, id: string, choix: Choix | null) => {
     const r = remplacerPlatT(avant, id, choix)
     if (r.erreurs.length) throw new HttpError(409, r.erreurs)
@@ -75,7 +80,7 @@ export function routesPlatsPlan(app: Hono<Env>, s: Semaines) {
     const jour = jourDe(avant, id)
     const ajoutee = choix && { id: choix.id, portions, jour }
     await suivre(week.id, m, { id, portions: 0, jour }, ajoutee)
-    const empreinte = empreinteDe(selection(await weekView(m, week.semaine)))
+    const empreinte = empreinteDe(selection(await weekView(m, week.semaine), avant.depart ?? 1))
     await ecrire(week.id, m, avant, { ...menu, estime, empreinte }, { id, portions, jour }, ajoutee)
     return c.json(await weekResponse(m, await weekView(m, week.semaine), c.get("langue")))
   }

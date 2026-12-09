@@ -62,6 +62,9 @@ export const nomDuJour = (m: Pick<Menu, "depart">, jour: number) => DAYS[((((m.d
 // Le jour du plan d'un jour de la semaine (1 lundi … 7 dimanche) quand le plan commence le jour depart
 export const jourDuPlan = (depart: number, jourSemaine: number) => ((jourSemaine - depart + 7) % 7) + 1
 
+// Le jour de la semaine (1 lundi … 7 dimanche) du jour j d'un plan qui commence le jour depart
+export const jourDeLaSemaine = (depart: number, jour: number) => ((depart + jour - 2) % 7) + 1
+
 const DAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 export const nomDuJourT = (m: Pick<Menu, "depart">, jour: number) => {
   const i = ((((m.depart ?? 1) + jour - 2) % 7) + 7) % 7 + 1

@@ -3,9 +3,8 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js"
 import { z } from "zod"
 import { mcp as msg } from "../bc/messages/mcp.ts"
 import type { Langue } from "../bc/messages.ts"
-import { jourDuPlan, nomDuJourT } from "../bc/calendrier.ts"
+import { nomDuJourT } from "../bc/calendrier.ts"
 import { DAYS, norm } from "../bc/commun.ts"
-import { departDuPlan } from "../bc/semaine.ts"
 import { HttpError } from "./http.ts"
 import type { Membre } from "./http.ts"
 import { valider } from "./plan.ts"
@@ -35,7 +34,7 @@ function resume(r: Reponse, langue: Langue) {
   const a = r.apercu
   return [
     msg.semaineVue(r.semaine, r.menu !== null, r.objectif, r.portions)[langue],
-    ...(r.propositions.length ? lignes(msg.idees()[langue], r.propositions.map((p) => `${etiquette(p)} : ${msg.portions(p.portions)[langue]}${p.jour ? msg.cuisineeLeSoir(nomDuJourT(r, p.jour))[langue] : ""}`)) : [msg.aucuneIdee()[langue]]),
+    ...(r.propositions.length ? lignes(msg.idees()[langue], r.propositions.map((p) => `${etiquette(p)} : ${msg.portions(p.portions)[langue]}${p.jour ? msg.cuisineeLeSoir(nomDuJourT({ depart: 1 }, p.jour))[langue] : ""}`)) : [msg.aucuneIdee()[langue]]),
     a ? msg.apercu(a.cout, r.budget, a.couverts.servis, a.couverts.total)[langue] : msg.aucunApercu()[langue],
     ...lignes(msg.bloquantes()[langue], a?.erreurs.map((e) => e.texte) ?? []),
     ...conservation(r, langue),
@@ -102,8 +101,7 @@ export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sa
     },
     ({ semaine, choix }) => sauf(async () => {
       const week = await ensureWeek(m, await semaineApp(semaine))
-      const depart = departDuPlan(week.menu, (await s.contexte(m, week.semaine)).depart)
-      const jour = (j: string | null | undefined) => (j == null ? j : jourDuPlan(depart, SEMAINE.indexOf(j) + 1))
+      const jour = (j: string | null | undefined) => (j == null ? j : SEMAINE.indexOf(j) + 1)
       // un même nom désigné deux fois : le dernier choix l'emporte
       const portions = new Map(choix.flatMap((c) => parNoms(week, [c.nom]).map((p) => [p.recette.id, c] as const)))
       for (const [id, c] of portions) await fixerPortions(m, week.id, id, c.portions, jour(c.jour))
