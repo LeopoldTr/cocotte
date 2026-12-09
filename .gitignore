@@ -5,3 +5,4 @@ releases/
 scripts/banc/runs/
 /app/core
 .verif/
+app/android/.kotlin/
