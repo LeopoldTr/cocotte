@@ -144,3 +144,13 @@ test("an idea is designated by its identifier with or without brackets, or by th
   }
   await client.close()
 })
+
+test("planifier_semaine refuses a plan with blocking errors, as the app does, and lists them", async () => {
+  const { f, client, outil, get } = await semaine("2026-W50")
+  await call("PUT", "/moi/preferences", { exclus: ["riz basmati"], a_eviter: [], aime: [], notes: "" }, f.jeton)
+  const r = await outil("planifier_semaine")
+  assert.equal(r.isError, true)
+  assert.match(texte(r), /riz basmati/)
+  assert.equal((await get()).menu, null)
+  await client.close()
+})

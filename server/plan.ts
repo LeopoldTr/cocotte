@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto"
 import type { Hono } from "hono"
 import { z } from "zod"
 import { echangerT } from "../bc/echange.ts"
-import { nouvellesBloquantes } from "../bc/semaine.ts"
+import { bloquantes, nouvellesBloquantes } from "../bc/semaine.ts"
 import { annoterSession } from "../bc/mentions.ts"
 import type { Langue } from "../bc/messages.ts"
 import type { Menu } from "../bc/types.ts"
@@ -24,6 +24,7 @@ const memesPlats = (menu: Menu | null, choix: { id: string; choisies: number }[]
 const memeSelection = (menu: Menu | null, choix: { id: string; choisies: number }[], empreinte: string, signature: string) => memesPlats(menu, choix, empreinte) && (menu?.signature ?? signature) === signature
 
 // Valider le plan de la semaine : une semaine déjà validée est replanifiée, et ses étapes cochées repartent de zéro, sauf si rien n'a changé
+// Un nouveau plan qui a des erreurs bloquantes est refusé, comme dans l'application : l'assistant passe par ici aussi
 export async function valider(s: Semaines, m: Membre, week: Awaited<ReturnType<Semaines["weekView"]>>, langue: Langue) {
   const choix = s.selection(week)
   if (choix.length === 0) throw new HttpError(409, [http.aucuneRecetteChoisie()])
@@ -37,6 +38,8 @@ export async function valider(s: Semaines, m: Membre, week: Awaited<ReturnType<S
 
 const enregistrerPlan = async (s: Semaines, m: Membre, semaineId: string, menu: Menu) => {
   const r = await s.verify(m, menu)
+  const erreurs = bloquantes(r.errors)
+  if (erreurs.length) throw new HttpError(409, erreurs.map((e) => e.textes))
   await s.db.query("update semaines set menu = $1::text::jsonb, session_statut = 'prete', session_erreurs = '[]' where id = $2", [JSON.stringify({ ...menu, estime: r.paid }), semaineId])
 }
 
