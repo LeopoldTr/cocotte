@@ -29,7 +29,7 @@ Server entry: `DATABASE_URL=... node server/main.ts`. The server makes no LLM ca
 
 Native Flutter/Dart may be unavailable on a managed machine — run it in Docker (`ghcr.io/cirruslabs/flutter`, repo mounted at `/work`, workdir `/work/app`), `--platform linux/amd64` for `flutter build apk`. The app needs Flutter ≥ 3.47 (`material_ui`); the cirruslabs `stable` tag may lag, in which case build an image that runs `git checkout <version>` in its SDK.
 
-For any UI work, use the `designing-mobile-ui` project skill. CI (`.github/workflows/app.yml`) always runs `scripts/flutter-gate.sh` on PRs, and also builds the debug bundle when the diff touches `app/android/`, `app/pubspec.yaml|lock`, the workflow itself, `scripts/flutter-gate.sh` or `scripts/flutter.Dockerfile`; merging to `main` builds no APK. A release builds, signs and publishes it: `gh workflow run App --ref main`.
+For any UI work, use the `designing-mobile-ui` project skill. CI (`.github/workflows/app.yml`) always runs `scripts/flutter-gate.sh` and the web build on PRs, and also builds the debug bundle when the diff touches `app/android/`, `app/pubspec.yaml|lock`, the workflow itself, `scripts/flutter-gate.sh` or `scripts/flutter.Dockerfile`; merging to `main` builds no APK. A release builds, signs and publishes it, plus the web build the API serves at `/web/` (`releases/web`): `gh workflow run App --ref main`.
 
 - `flutter test test/shots_test.dart --update-goldens` regenerates working screenshots in `test/shots/` from JSON fixtures in `test/shots_fixtures/` (not committed; diffs land in `test/failures/`).
 - The API base URL defaults to prod; override with `--dart-define=API=http://...`.

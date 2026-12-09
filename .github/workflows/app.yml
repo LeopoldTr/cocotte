@@ -61,16 +61,18 @@ jobs:
         run: |
           echo "$KEYSTORE" | base64 -d > android/app/upload-keystore.jks
           printf 'storeFile=upload-keystore.jks\nstorePassword=%s\nkeyPassword=%s\nkeyAlias=upload\n' "$PASSWORD" "$PASSWORD" > android/key.properties
-      # les mêmes commandes que le hook pre-push (scripts/flutter-gate.sh), puis l'APK si le diff le demande ; une PR ne vérifie que la config Android et le bundle : debug, une ABI, sans R8
-      - name: Gate and APK
+      # les mêmes commandes que le hook pre-push (scripts/flutter-gate.sh), puis le web, et l'APK si le diff le demande ; une PR ne vérifie que la config Android et le bundle : debug, une ABI, sans R8
+      - name: Gate, web and APK
         env:
           BUILD_APK: ${{ needs.diff.outputs.android }}
         run: |
           # les builds 1 à 239 sont sortis de l'ancien dépôt : le numéro doit continuer à monter
           n=$((GITHUB_RUN_NUMBER + 300)); echo "BUILD=$n" >> "$GITHUB_ENV"
-          if [ "$RELEASE" = true ]; then build="flutter build apk --release --build-number=$n --dart-define=BUILD=$n && flutter build appbundle --release --build-number=$n --dart-define=PLAY=true"
-          elif [ "$BUILD_APK" = true ]; then build="flutter build appbundle --debug --target-platform android-arm64 --dart-define=PLAY=true"
-          else build=":"; fi
+          # le web est servi par l'API sous /web/ : toujours construit, pour qu'une PR attrape un code qui ne compile pas pour le navigateur
+          web="flutter build web --release --base-href /web/ --no-web-resources-cdn --dart-define=BUILD=$n"
+          if [ "$RELEASE" = true ]; then build="$web && flutter build apk --release --build-number=$n --dart-define=BUILD=$n && flutter build appbundle --release --build-number=$n --dart-define=PLAY=true"
+          elif [ "$BUILD_APK" = true ]; then build="$web && flutter build appbundle --debug --target-platform android-arm64 --dart-define=PLAY=true"
+          else build="$web"; fi
           # le conteneur écrit en root : on rend le dossier au runner, sinon le checkout suivant ne peut pas le nettoyer
           # flock : les runs de PR différentes partagent le volume Gradle, et Gradle ne sait pas se coordonner entre conteneurs
           flock /tmp/batch-cooking-gradle.lock docker run --rm -e CI=true -v "$PWD:/work" -w /work -v batch-cooking-pub:/root/.pub-cache -v batch-cooking-gradle:/root/.gradle "$IMG" \
@@ -83,4 +85,7 @@ jobs:
           cp app/build/app/outputs/flutter-apk/app-release.apk /opt/batch-cooking/releases/batch-cooking.apk
           # le bundle du Play Store (--dart-define=PLAY) : pas servi par l'API, à envoyer dans la Play Console
           cp app/build/app/outputs/bundle/release/app-release.aab /opt/batch-cooking/releases/batch-cooking.aab
+          # le build web remplace l'ancien d'un bloc (copié à côté puis renommé) : aucun fichier d'une version précédente ne traîne
+          rm -rf /opt/batch-cooking/releases/web.new && cp -R app/build/web /opt/batch-cooking/releases/web.new
+          rm -rf /opt/batch-cooking/releases/web && mv /opt/batch-cooking/releases/web.new /opt/batch-cooking/releases/web
           echo "{\"build\": $BUILD}" > /opt/batch-cooking/releases/version.json
