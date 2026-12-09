@@ -17,12 +17,16 @@ mixin AttenteHorsLigne on State<CuisinePage> {
 
   Future<void> chargerAttente() async {
     final prefs = await SharedPreferences.getInstance();
-    final brute = prefs.getString('cuisine-attente');
-    if (mounted) setState(() => _enAttente = brute == null ? [] : List<Json>.from(jsonDecode(brute) as List));
+    if (!mounted) return;
+    final brute = prefs.getString(AppScope.of(context).cle('cuisine-attente'));
+    setState(() => _enAttente = brute == null ? [] : List<Json>.from(jsonDecode(brute) as List));
     unawaited(synchroniser());
   }
 
-  Future<void> _sauverAttente() async => (await SharedPreferences.getInstance()).setString('cuisine-attente', jsonEncode(_enAttente));
+  Future<void> _sauverAttente() async {
+    final cle = AppScope.of(context).cle('cuisine-attente');
+    await (await SharedPreferences.getInstance()).setString(cle, jsonEncode(_enAttente));
+  }
 
   // Rejoue les étapes en attente dans l'ordre, une à la fois, dès qu'une requête aboutit.
   Future<void> synchroniser() async {

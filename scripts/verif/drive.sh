@@ -1,8 +1,8 @@
 #!/bin/sh
 # Rejoue les flows Maestro sur l'AVD jetable, dans l'ordre, et s'arrête au premier échec (chaque flow part de l'écran où le précédent finit).
-# scripts/verif/drive.sh                     parcours complet depuis l'instantané propre : creer-foyer ma-semaine contraintes assistant renommer-foyer courses cuisine supprimer-foyer
+# scripts/verif/drive.sh                     parcours complet depuis l'instantané propre : creer-foyer ma-semaine contraintes assistant renommer-foyer changer-foyer courses cuisine supprimer-foyer
 # scripts/verif/drive.sh courses cuisine     des flows choisis (sans .yaml), sur l'écran où en est l'app
-# scripts/verif/drive.sh --semaine-prete     foyer et semaine validée semés par l'API, puis rejoindre depense assistant renommer-foyer courses cuisine supprimer-foyer
+# scripts/verif/drive.sh --semaine-prete     foyer et semaine validée semés par l'API, puis rejoindre depense assistant renommer-foyer changer-foyer courses cuisine supprimer-foyer
 # scripts/verif/drive.sh --depuis-diff       les flows que touche git diff origin/main (courses, cuisine) après --semaine-prete, sinon le parcours complet
 # scripts/verif/drive.sh --shards 2          réparti sur deux émulateurs (prend les deux places) : voir la répartition plus bas
 . "$(dirname "$0")/commun.sh"
@@ -56,9 +56,9 @@ semer() {
 ENVS=""
 if [ $SEMEE -eq 1 ]; then
   ENVS=$(semer) || exit 1
-  [ -n "$FLOWS" ] || FLOWS="rejoindre depense assistant renommer-foyer courses cuisine supprimer-foyer"
+  [ -n "$FLOWS" ] || FLOWS="rejoindre depense assistant renommer-foyer changer-foyer courses cuisine supprimer-foyer"
 fi
-[ -n "$FLOWS" ] || FLOWS="creer-foyer ma-semaine contraintes assistant renommer-foyer courses cuisine supprimer-foyer"
+[ -n "$FLOWS" ] || FLOWS="creer-foyer ma-semaine contraintes assistant renommer-foyer changer-foyer courses cuisine supprimer-foyer"
 
 RUN="$VERIF/preuves/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$RUN"
@@ -98,9 +98,9 @@ else
   # flows chaînés : chaque émulateur joue une chaîne entière ; seul ce qui suit --semaine-prete se coupe, un foyer semé par chaîne
   ENVS2=$(semer) || exit 1
   if [ $SEMEE -eq 1 ]; then
-    FLOWS="rejoindre depense assistant renommer-foyer courses"; FLOWS2="rejoindre cuisine supprimer-foyer"
+    FLOWS="rejoindre depense assistant renommer-foyer changer-foyer courses"; FLOWS2="rejoindre cuisine supprimer-foyer"
   else
-    FLOWS="creer-foyer ma-semaine contraintes"; FLOWS2="rejoindre depense assistant renommer-foyer courses cuisine supprimer-foyer"
+    FLOWS="creer-foyer ma-semaine contraintes"; FLOWS2="rejoindre depense assistant renommer-foyer changer-foyer courses cuisine supprimer-foyer"
   fi
   dire "émulateur 1 ($SERIAL) : $FLOWS · émulateur 2 ($SERIAL2) : $FLOWS2"
   jouer "$SERIAL2" "@2" "$ENVS2" "$FLOWS2" &

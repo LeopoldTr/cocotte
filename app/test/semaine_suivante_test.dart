@@ -45,7 +45,7 @@ Future<AppState> charge(DateTime today, Map<String, Map<String, Object?>> semain
       _ => json({'erreurs': ['introuvable']}, 404),
     },
   );
-  final s = AppState(Api(client: client, jeton: 'tok'), onLogout: () {}, today: today);
+  final s = AppState(Api(client: client, jeton: 'tok'), espace: 'e1', onLogout: () {}, today: today);
   await s.refresh();
   return s;
 }

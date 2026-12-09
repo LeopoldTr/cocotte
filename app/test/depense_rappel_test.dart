@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/espaces.dart';
 import 'fixtures/foyer.dart';
 import 'fixtures/semaines.dart';
 import 'fixtures/serveur.dart';
@@ -24,7 +25,7 @@ AppState etat(DateTime today, {int? jourCourses, Json? week}) {
   (me['foyer']['reglages'] as Json)
     ..['jour_courses'] = jourCourses
     ..['jours_off'] = [6, 7];
-  return AppState(Api(), onLogout: () {}, today: today)
+  return AppState(Api(), espace: 'e1', onLogout: () {}, today: today)
     ..me = me
     ..semaine = '2026-W40'
     ..week = week ?? validee();
@@ -75,7 +76,7 @@ void main() {
 
     test('programmée pour la semaine cible, annulée quand les rappels sont coupés', () {
       final rappels = FakeRappels();
-      final s = AppState(Api(), onLogout: () {}, rappels: rappels, today: DateTime(2026, 9, 26, 10))
+      final s = AppState(Api(), espace: 'e1', onLogout: () {}, rappels: rappels, today: DateTime(2026, 9, 26, 10))
         ..me = moiFixture()
         ..semaine = '2026-W40'
         ..week = validee();
@@ -122,7 +123,7 @@ void main() {
     await tester.tap(find.text('Plus tard'));
     await tester.pumpAndSettle();
     expect(titre, findsNothing);
-    expect((await SharedPreferences.getInstance()).getString(DepenseAttendue.cle), '2026-9-27');
+    expect((await SharedPreferences.getInstance()).getString(await cleAffichee(DepenseAttendue.cle)), '2026-9-27');
     await ouvrir(tester, DateTime(2026, 9, 27, 22));
     expect(titre, findsNothing);
     await ouvrir(tester, DateTime(2026, 9, 28, 8));

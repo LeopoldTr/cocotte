@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'fixtures/espaces.dart';
 import 'fixtures/foyer.dart';
 import 'fixtures/serveur.dart';
 
@@ -51,7 +52,7 @@ void main() {
 
     await toucher(tester, find.text('Suivant'));
     expect(find.text('Quels repas préparer à l\'avance ?'), findsOneWidget);
-    expect((await SharedPreferences.getInstance()).getInt('questionnaire-etape'), 3);
+    expect((await SharedPreferences.getInstance()).getInt(await cleAffichee('questionnaire-etape')), 3);
     // lundi et dimanche, midi et soir, pour deux personnes
     expect(find.text('jour off'), findsNWidgets(8));
     // 8 repas pour un adulte, 8 demi-portions pour un enfant
@@ -81,7 +82,7 @@ void main() {
     expect(corps.last, reglage({'lieu_courses': 'drive'}));
     await toucher(tester, find.text('Suivant'));
     expect(find.text('Ton équipement'), findsOneWidget);
-    expect((await SharedPreferences.getInstance()).getInt('questionnaire-etape'), 5);
+    expect((await SharedPreferences.getInstance()).getInt(await cleAffichee('questionnaire-etape')), 5);
   });
 
   testWidgets('the equipment step is a grid of illustrated tiles, each tap adding or removing one appliance', (tester) async {
@@ -97,7 +98,7 @@ void main() {
     expect(corps.last, reglage({'equipement': ['airfryer']}));
     await toucher(tester, find.text('Suivant'));
     expect(find.text('Ton organisation'), findsOneWidget);
-    expect((await SharedPreferences.getInstance()).getInt('questionnaire-etape'), 6);
+    expect((await SharedPreferences.getInstance()).getInt(await cleAffichee('questionnaire-etape')), 6);
   });
 
   testWidgets('Foyer → Organisation edits the same settings and its summary line follows', (tester) async {

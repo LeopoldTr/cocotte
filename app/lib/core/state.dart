@@ -7,12 +7,14 @@ import '../l10n/l10n.dart';
 import 'agenda.dart';
 import 'api.dart';
 import 'cache.dart';
+import 'espaces.dart';
 import 'rappels.dart';
 import 'referentiel.dart';
 import 'ui.dart';
 import 'weeks.dart';
 
 export 'agenda.dart';
+export 'espaces.dart';
 export 'referentiel.dart';
 
 part 'avis.dart';
@@ -22,12 +24,16 @@ part 'minuteurs_state.dart';
 const _garderJour = Object();
 
 class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
-  AppState(this.api, {required this.onLogout, this.rappels, this.partager = partagerTexte, this.onEvenement, DateTime? today})
+  AppState(this.api, {required this.espace, required this.onLogout, this.selecteur, this.rappels, this.partager = partagerTexte, this.onEvenement, DateTime? today})
     : _today = today,
       semaine = targetWeek(today ?? DateTime.now());
 
   @override
   final Api api;
+  // l'identifiant local du foyer affiché : ses données enregistrées sur le téléphone en portent le préfixe
+  final String espace;
+  // les autres foyers de ce téléphone ; absent, pas de sélecteur
+  final Selecteur? selecteur;
   final VoidCallback onLogout;
   @override
   final Rappels? rappels;
@@ -53,6 +59,8 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   String? _vue;
   Json? semaineVue;
   bool chargementVue = false;
+
+  String cle(String cle) => '$espace/$cle';
 
   String get affichee => _vue ?? semaine;
 
@@ -206,8 +214,8 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     // un événement « reglages » regroupé garde sa place mais avance sa date : on trie par date
     evenements.sort((a, b) => b.$1.compareTo(a.$1));
     final prefs = await SharedPreferences.getInstance();
-    final vu = DateTime.tryParse(prefs.getString('evenement-vu') ?? '');
-    await prefs.setString('evenement-vu', evenements.first.$1.toIso8601String());
+    final vu = DateTime.tryParse(prefs.getString(cle('evenement-vu')) ?? '');
+    await prefs.setString(cle('evenement-vu'), evenements.first.$1.toIso8601String());
     if (vu == null) return;
     final nouveau = evenements.where((e) => e.$1.isAfter(vu) && e.$2['membre'] != me!['membre']['nom']).firstOrNull;
     if (nouveau != null) onEvenement?.call(nouveau.$2);
@@ -216,14 +224,14 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   // le profil et les semaines changent à chaque coche ; les recettes (~1 Mo) seulement quand on les relit
   Future<void> _sauver({bool avecRecettes = false}) async {
     final prefs = await SharedPreferences.getInstance();
-    if (avecRecettes) await ecrireCache(prefs, 'cache-recettes', recettes);
-    await ecrireCache(prefs, 'cache', {'le': (_donneesDu = DateTime.now()).toIso8601String(), 'me': me, 'week': week, 'semainePassee': semainePassee, 'suivante': suivante});
+    if (avecRecettes) await ecrireCache(prefs, cle('cache-recettes'), recettes);
+    await ecrireCache(prefs, cle('cache'), {'le': (_donneesDu = DateTime.now()).toIso8601String(), 'me': me, 'week': week, 'semainePassee': semainePassee, 'suivante': suivante});
   }
 
   Future<void> _restaurer() async {
     final prefs = await SharedPreferences.getInstance();
-    final c = lireCache(prefs, 'cache') as Json?;
-    final r = lireCache(prefs, 'cache-recettes') as List?;
+    final c = lireCache(prefs, cle('cache')) as Json?;
+    final r = lireCache(prefs, cle('cache-recettes')) as List?;
     if (c == null || r == null) return;
     me = c['me'];
     recettes = List<Json>.from(r);

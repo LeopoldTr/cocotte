@@ -156,7 +156,6 @@
       }
     }
   },
-  "lienAutreFoyer": "Tu es déjà dans un foyer : quitte-le (Foyer › Compte et données) pour rejoindre celui de ce lien.",
   "invitationPartage": "Rejoins notre foyer sur Cocotte : ouvre {web} dans ton navigateur, ou installe l'app Android {lien} puis choisis « Rejoindre un foyer » avec le code {code}",
   "@invitationPartage": {
     "placeholders": {
@@ -2252,5 +2251,38 @@
       }
     }
   },
-  "cuiFaitSuivante": "Fait, suivante"
+  "cuiFaitSuivante": "Fait, suivante",
+  "foyersChanger": "Changer de foyer (actuel : {nom})",
+  "@foyersChanger": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "foyersTitre": "Tes foyers sur ce téléphone",
+  "foyersAffiche": "Affiché",
+  "foyersCreer": "Créer un autre foyer",
+  "foyersRejoindre": "Rejoindre un autre foyer",
+  "foyersRejoindreDetail": "Avec son code ou son lien d'invitation",
+  "foyersOublier": "Oublier {nom} sur ce téléphone",
+  "@foyersOublier": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "foyersOublierTitre": "Oublier « {nom} » sur ce téléphone ?",
+  "@foyersOublierTitre": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "foyersOublierTexte": "Le foyer, ses personnes et ses semaines restent. Pour le retrouver ici, il faudra son code d'invitation.",
+  "foyersOublierAction": "Oublier",
+  "onbNomFoyer": "Nom du foyer (facultatif)",
+  "onbNomFoyerExemple": "Par exemple : Les Arcs"
 }

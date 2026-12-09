@@ -115,14 +115,15 @@ class _DepenseAttendueState extends State<DepenseAttendue> {
       if (!mounted) return;
       setState(() {
         lu = true;
-        repousse = prefs.getString(DepenseAttendue.cle);
+        repousse = prefs.getString(AppScope.of(context).cle(DepenseAttendue.cle));
       });
     });
   }
 
   Future<void> _plusTard(String aujourdhui) async {
+    final cle = AppScope.of(context).cle(DepenseAttendue.cle);
     setState(() => repousse = aujourdhui);
-    await (await SharedPreferences.getInstance()).setString(DepenseAttendue.cle, aujourdhui);
+    await (await SharedPreferences.getInstance()).setString(cle, aujourdhui);
   }
 
   @override

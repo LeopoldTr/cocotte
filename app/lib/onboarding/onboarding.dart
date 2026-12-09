@@ -8,13 +8,16 @@ import '../core/ui.dart';
 import '../l10n/l10n.dart';
 
 // Avant d'avoir un jeton : créer le foyer avec son prénom, ou en rejoindre un avec le code d'invitation.
+// Ouvert depuis le sélecteur de foyer (debut : 'creer' ou 'code'), il ajoute un autre foyer à ce téléphone et se referme au retour.
 class Onboarding extends StatefulWidget {
-  const Onboarding({super.key, required this.api, required this.onReady, this.code});
+  const Onboarding({super.key, required this.api, required this.onReady, this.code, this.debut});
 
   final Api api;
   // le code d'un lien d'invitation : l'écran « Rejoindre un foyer » s'ouvre déjà rempli
   final String? code;
-  final Future<void> Function(String jeton, {bool bienvenue}) onReady;
+  final String? debut;
+  // la réponse de POST /foyers ou /foyers/rejoindre : le jeton et le foyer
+  final Future<void> Function(Json reponse, {bool bienvenue}) onReady;
 
   @override
   State<Onboarding> createState() => _OnboardingState();
@@ -22,11 +25,13 @@ class Onboarding extends StatefulWidget {
 
 class _OnboardingState extends State<Onboarding> {
   // accueil → creer, ou accueil → code → qui → prenom
-  late String etape = widget.code == null ? 'accueil' : 'code';
+  late String etape = widget.debut ?? (widget.code == null ? 'accueil' : 'code');
+  late final String premiere = widget.debut ?? 'accueil';
   // un champ par écran : le prénom tapé pour créer ne devient pas un code
   final prenom = TextEditingController();
   late final code = TextEditingController(text: widget.code);
   final nouveau = TextEditingController();
+  final nomFoyer = TextEditingController();
   // le foyer du code saisi et ses personnes
   Json? foyer;
   String? erreurChamp;
@@ -38,6 +43,7 @@ class _OnboardingState extends State<Onboarding> {
     prenom.dispose();
     code.dispose();
     nouveau.dispose();
+    nomFoyer.dispose();
     super.dispose();
   }
 
@@ -47,11 +53,14 @@ class _OnboardingState extends State<Onboarding> {
     erreurChamp = null;
   });
 
-  void retour() => aller(switch (etape) {
-    'qui' => 'code',
-    'prenom' => 'qui',
-    _ => 'accueil',
-  });
+  void retour() {
+    if (etape == premiere) return Navigator.pop(context);
+    aller(switch (etape) {
+      'qui' => 'code',
+      'prenom' => 'qui',
+      _ => 'accueil',
+    });
+  }
 
   // les erreurs de l'API ou du réseau s'affichent sous le formulaire
   Future<void> envoyer(Future<void> Function() action) async {
@@ -80,7 +89,8 @@ class _OnboardingState extends State<Onboarding> {
 
   Future<void> creer() async {
     if (vide(prenom, context.t.onbIndiqueTonPrenom)) return;
-    await envoyer(() async => widget.onReady((await widget.api.post('/foyers', {'membre': prenom.text.trim()}))['jeton']));
+    final nom = nomFoyer.text.trim();
+    await envoyer(() async => widget.onReady(await widget.api.post('/foyers', {'membre': prenom.text.trim(), if (nom.isNotEmpty) 'nom': nom}) as Json));
   }
 
   Future<void> chercher() async {
@@ -93,7 +103,7 @@ class _OnboardingState extends State<Onboarding> {
 
   Future<void> rejoindre(Json qui) => envoyer(() async {
     final r = await widget.api.post('/foyers/rejoindre', {'code': code.text.trim(), ...qui}) as Json;
-    await widget.onReady(r['jeton'], bienvenue: true);
+    await widget.onReady(r, bienvenue: true);
   });
 
   // reprendre un profil déjà utilisé déconnecte l'autre téléphone : on le dit avant
@@ -109,19 +119,34 @@ class _OnboardingState extends State<Onboarding> {
   Widget build(BuildContext context) {
     // le retour Android remonte d'un écran ; depuis l'accueil, il quitte l'app
     return PopScope(
-      canPop: etape == 'accueil',
+      canPop: etape == premiere,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && !busy) retour();
       },
       child: switch (etape) {
         'accueil' => _accueil(context),
-        'creer' => _ecran(context, context.t.onbCreerFoyer, [
+        'creer' => _ecran(context, widget.debut == null ? context.t.onbCreerFoyer : context.t.foyersCreer, [
           _intro(context, context.t.onbIntroCreer),
+          // un deuxième foyer se distingue du premier par son nom (« Les Arcs ») ; sans nom, « Foyer de <prénom> »
+          if (widget.debut != null) ...[
+            Semantics(
+              identifier: 'champ-nom-nouveau-foyer',
+              child: TextField(
+                controller: nomFoyer,
+                autofocus: true,
+                maxLength: 200,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(labelText: context.t.onbNomFoyer, hintText: context.t.onbNomFoyerExemple),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           Semantics(
             identifier: 'champ-prenom',
             child: TextField(
             controller: prenom,
-            autofocus: true,
+            autofocus: widget.debut == null,
             autofillHints: const [AutofillHints.givenName],
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.done,
@@ -132,7 +157,7 @@ class _OnboardingState extends State<Onboarding> {
           ),
           _bouton(context.t.onbCreerLeFoyer, creer, identifier: 'creer-foyer'),
         ]),
-        'code' => _ecran(context, context.t.onbRejoindreFoyer, [
+        'code' => _ecran(context, widget.debut == null ? context.t.onbRejoindreFoyer : context.t.foyersRejoindre, [
           _intro(context, context.t.onbIntroCode),
           Semantics(
             identifier: 'champ-code',

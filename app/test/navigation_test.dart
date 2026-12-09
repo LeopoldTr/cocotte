@@ -24,7 +24,7 @@ void main() {
 
   test('today, tonight and the reminders come from the validated menu', () {
     // mardi de la semaine 40 ; garde 3 j : le repas du jeudi (jour 4) part au congélateur, calculé par bc.ts dans rapport.planning
-    final s = AppState(Api(), onLogout: () {}, today: DateTime(2026, 9, 29, 10))
+    final s = AppState(Api(), espace: 'e1', onLogout: () {}, today: DateTime(2026, 9, 29, 10))
       ..week = {
         'semaine': '2026-W40',
         'menu': {'plats': []},

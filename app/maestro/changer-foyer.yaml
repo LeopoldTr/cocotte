@@ -1,0 +1,36 @@
+# Crée un second foyer depuis le sélecteur, revient au premier depuis son questionnaire, puis l'oublie sur ce téléphone.
+# Part de Courses, où finit renommer-foyer.yaml (foyer « Chez Lou 42 »), et y finit.
+appId: dev.tripot.batch_cooking
+---
+- tapOn: { id: "onglet-semaine" }
+- tapOn: { id: "changer-foyer" }
+- assertVisible: "Tes foyers sur ce téléphone"
+- tapOn: { id: "creer-autre-foyer" }
+- tapOn: { id: "champ-nom-nouveau-foyer" }
+- inputText: "Les Arcs"
+- tapOn: { id: "champ-prenom" }
+- inputText: "Leo"
+- hideKeyboard
+- tapOn: { id: "creer-foyer" }
+- assertVisible: "Étape 1/8"
+
+# le questionnaire du nouveau foyer n'enferme pas : le premier est à un toucher, avec sa semaine
+- tapOn: { id: "changer-foyer" }
+- assertVisible: "(?s).*Les Arcs.*Affiché.*"
+- tapOn: { id: "foyer-chez-lou-42" }
+- assertVisible: "Semaine du .*"
+- tapOn: { id: "onglet-courses" }
+- assertVisible: "Allergies du foyer : arachides.*"
+
+# oublier Les Arcs demande confirmation, puis le sélecteur ne le montre plus
+- tapOn: { id: "onglet-semaine" }
+- tapOn: { id: "changer-foyer" }
+- tapOn: { id: "oublier-foyer-les-arcs" }
+- assertVisible: "Oublier « Les Arcs ».*"
+- tapOn: { id: "confirmer" }
+- assertVisible: "Semaine du .*"
+- tapOn: { id: "changer-foyer" }
+- assertVisible: { id: "foyer-chez-lou-42" }
+- assertNotVisible: { id: "foyer-les-arcs" }
+- back
+- tapOn: { id: "onglet-courses" }

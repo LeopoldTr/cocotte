@@ -12,6 +12,7 @@ import '../courses/courses.dart';
 import '../courses/depense.dart';
 import '../cuisine/cuisine_page.dart';
 import '../cuisine/minuteurs.dart';
+import '../foyer/changer.dart';
 import '../foyer/foyer.dart';
 import '../l10n/l10n.dart';
 import '../onboarding/questionnaire.dart';
@@ -151,7 +152,11 @@ class _HomeState extends State<Home> {
       // seule Semaine garde une barre, pour choisir la semaine : ailleurs le titre redirait l'onglet actif de la barre du bas
       appBar: tab != 0 ? null : AppBar(
         centerTitle: true,
+        // le foyer affiché, et les autres de ce téléphone au toucher
+        leading: const BoutonFoyers(),
         title: _TitreSemaine(s),
+        // la même largeur à droite qu'à gauche : en grand texte, le titre reste centré
+        actions: const [SizedBox(width: kToolbarHeight)],
         bottom: s.loading && s.me != null ? const PreferredSize(preferredSize: Size.fromHeight(4), child: LinearProgressIndicator()) : null,
       ),
       body: s.loading && s.me == null

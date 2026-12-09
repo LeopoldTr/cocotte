@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'fixtures/espaces.dart';
 import 'fixtures/foyer.dart';
 import 'fixtures/serveur.dart';
 
@@ -48,7 +49,7 @@ void main() {
     expect(corps.first, {
       'POST /foyers': {'membre': 'Alex'},
     });
-    expect(await const FlutterSecureStorage().read(key: 'jeton'), 'tok');
+    expect(await jetonAffiche(), 'tok');
     expect(find.text('Étape 1/8'), findsOneWidget);
     expect(find.text('Qui mange à la maison ?'), findsOneWidget);
   });
@@ -170,7 +171,7 @@ void main() {
     await tester.tap(find.text('Suivant'));
     await tester.pumpAndSettle();
     expect(find.text('Tes courses'), findsOneWidget);
-    expect((await SharedPreferences.getInstance()).getInt('questionnaire-etape'), 4);
+    expect((await SharedPreferences.getInstance()).getInt(await cleAffichee('questionnaire-etape')), 4);
   });
 
   testWidgets('the last steps save the organisation, ask for reminders and invite, and finishing opens the taste deck then the proposed week', (tester) async {
@@ -280,7 +281,7 @@ void main() {
     expect(corps.last, {
       'POST /foyers/rejoindre': {'code': 'abcd efgh', 'membre': 'm1'},
     });
-    expect(await const FlutterSecureStorage().read(key: 'jeton'), 'tok2');
+    expect(await jetonAffiche(), 'tok2');
     expect(find.text('Bienvenue Alex !'), findsOneWidget);
 
     await tester.tap(find.text('Végé'));
@@ -365,7 +366,7 @@ void main() {
     await tester.pumpAndSettle();
     // mon ajout d'Emma est plus récent, mais c'est l'arrivée d'Marie qui est nouvelle pour moi
     expect(find.text('Marie a rejoint le foyer'), findsOneWidget);
-    expect((await SharedPreferences.getInstance()).getString('evenement-vu'), '2026-09-26T09:00:00.000Z');
+    expect((await SharedPreferences.getInstance()).getString(await cleAffichee('evenement-vu')), '2026-09-26T09:00:00.000Z');
   });
 
   testWidgets('a first launch only remembers where the news start', (tester) async {
@@ -373,6 +374,6 @@ void main() {
     await tester.pumpWidget(BatchApp(client: fakeServer([]), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
-    expect((await SharedPreferences.getInstance()).getString('evenement-vu'), '2026-09-26T09:00:00.000Z');
+    expect((await SharedPreferences.getInstance()).getString(await cleAffichee('evenement-vu')), '2026-09-26T09:00:00.000Z');
   });
 }

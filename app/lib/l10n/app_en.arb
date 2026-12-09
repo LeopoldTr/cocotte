@@ -50,7 +50,6 @@
   "depenseCorps": "Log your shopping total for the week of {date} to track your budget.",
   "minuteurTitre": "Timer finished",
   "minuteurCorps": "{nom} is ready.",
-  "lienAutreFoyer": "You're already in a household: leave it (Household › Account and data) to join the one from this link.",
   "invitationPartage": "Join our household on Cocotte: open {web} in your browser, or install the Android app {lien}, then choose “Join a household” with the code {code}",
   "onbCreerFoyer": "Create our household",
   "onbRejoindreFoyer": "Join a household",
@@ -664,5 +663,17 @@
   "cuiPendantCeTemps": "Meanwhile: {nom}",
   "cuiEnCuisson": "Cooking",
   "cuiLancer": "Start {min} min timer",
-  "cuiFaitSuivante": "Done, next"
+  "cuiFaitSuivante": "Done, next",
+  "foyersChanger": "Switch household (current: {nom})",
+  "foyersTitre": "Your households on this phone",
+  "foyersAffiche": "Shown",
+  "foyersCreer": "Create another household",
+  "foyersRejoindre": "Join another household",
+  "foyersRejoindreDetail": "With its invitation code or link",
+  "foyersOublier": "Forget {nom} on this phone",
+  "foyersOublierTitre": "Forget “{nom}” on this phone?",
+  "foyersOublierTexte": "The household, its people and its weeks stay. To find it here again, you'll need its invitation code.",
+  "foyersOublierAction": "Forget",
+  "onbNomFoyer": "Household name (optional)",
+  "onbNomFoyerExemple": "For example: Ski trip"
 }

@@ -87,13 +87,12 @@ class _CoursesPageState extends State<CoursesPage> {
 
   Future<void> _charger() async {
     final prefs = await SharedPreferences.getInstance();
-    final brute = prefs.getString('courses-attente');
-    if (mounted) {
-      setState(() {
-        _enAttente = brute == null ? [] : List<Json>.from(jsonDecode(brute) as List);
-        _vue = prefs.getString('courses-vue') ?? 'rayon';
-      });
-    }
+    if (!mounted) return;
+    final brute = prefs.getString(AppScope.of(context).cle('courses-attente'));
+    setState(() {
+      _enAttente = brute == null ? [] : List<Json>.from(jsonDecode(brute) as List);
+      _vue = prefs.getString('courses-vue') ?? 'rayon';
+    });
     unawaited(_synchroniser());
   }
 
@@ -105,7 +104,10 @@ class _CoursesPageState extends State<CoursesPage> {
     (await SharedPreferences.getInstance()).setString('courses-vue', vue);
   }
 
-  Future<void> _sauverAttente() async => (await SharedPreferences.getInstance()).setString('courses-attente', jsonEncode(_enAttente));
+  Future<void> _sauverAttente() async {
+    final cle = AppScope.of(context).cle('courses-attente');
+    await (await SharedPreferences.getInstance()).setString(cle, jsonEncode(_enAttente));
+  }
 
   // Rejoue les coches en attente dès qu'une requête aboutit, dans l'ordre, une à la fois.
   Future<void> _synchroniser() async {

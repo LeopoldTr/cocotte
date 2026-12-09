@@ -7,6 +7,7 @@ import '../core/api.dart';
 import '../core/pictos.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
+import '../foyer/changer.dart';
 import '../foyer/foyer.dart';
 import '../foyer/habitudes.dart';
 import '../foyer/membres.dart';
@@ -22,7 +23,6 @@ class Questionnaire extends StatefulWidget {
 }
 
 class _QuestionnaireState extends State<Questionnaire> {
-  static const _cle = 'questionnaire-etape';
   static const _etapes = 8;
   int etape = 0;
   // la réponse d'Android à la demande de notifications
@@ -32,13 +32,14 @@ class _QuestionnaireState extends State<Questionnaire> {
   void initState() {
     super.initState();
     SharedPreferences.getInstance().then((prefs) {
-      if (mounted) setState(() => etape = prefs.getInt(_cle) ?? 0);
+      if (mounted) setState(() => etape = prefs.getInt(AppScope.of(context).cle('questionnaire-etape')) ?? 0);
     });
   }
 
   Future<void> aller(int e) async {
+    final cle = AppScope.of(context).cle('questionnaire-etape');
     setState(() => etape = e);
-    await (await SharedPreferences.getInstance()).setInt(_cle, e);
+    await (await SharedPreferences.getInstance()).setInt(cle, e);
   }
 
   Future<void> activerRappels() async {
@@ -53,7 +54,7 @@ class _QuestionnaireState extends State<Questionnaire> {
     await run(context, () async {
       s.premiersGouts = true;
       await s.regler({'pret': true});
-      await (await SharedPreferences.getInstance()).remove(_cle);
+      await (await SharedPreferences.getInstance()).remove(s.cle('questionnaire-etape'));
       await s.refresh();
     });
   }
@@ -113,6 +114,8 @@ class _QuestionnaireState extends State<Questionnaire> {
           automaticallyImplyLeading: false,
           leading: etape == 0 ? null : IconButton(tooltip: context.t.qEtapePrecedente, icon: const Icon(LucideIcons.arrowLeft), onPressed: () => aller(etape - 1)),
           title: Text(context.t.qEtapeSur(etape + 1, _etapes)),
+          // un foyer à moitié décrit n'empêche pas de revenir aux autres
+          actions: const [BoutonFoyers()],
           bottom: PreferredSize(preferredSize: const Size.fromHeight(4), child: LinearProgressIndicator(value: (etape + 1) / _etapes)),
         ),
         body: ListView(

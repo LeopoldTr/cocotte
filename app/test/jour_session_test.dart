@@ -168,7 +168,7 @@ void main() {
   });
 
   test('a tuesday session: reminders the evening before the session, the eve of a frozen meal, and 2 days before the next session', () {
-    final s = AppState(Api(), onLogout: () {}, today: DateTime(2026, 10, 26, 10))
+    final s = AppState(Api(), espace: 'e1', onLogout: () {}, today: DateTime(2026, 10, 26, 10))
       ..me = moiSession(2)
       ..semaine = '2026-W44'
       ..week = mardi;
@@ -220,7 +220,7 @@ void main() {
   });
 
   test('a saturday session: a date reads the plan that contains it, across the two loaded weeks', () {
-    final s = AppState(Api(), onLogout: () {}, today: DateTime(2026, 10, 17, 10))
+    final s = AppState(Api(), espace: 'e1', onLogout: () {}, today: DateTime(2026, 10, 17, 10))
       ..me = moiSession(6)
       ..semaine = '2026-W43'
       ..week = samedi43
