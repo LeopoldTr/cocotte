@@ -27,7 +27,18 @@ function resume(r: Reponse, langue: Langue) {
     ...(r.propositions.length ? lignes(msg.idees()[langue], r.propositions.map((p) => `${etiquette(p)} : ${msg.portions(p.portions)[langue]}`)) : [msg.aucuneIdee()[langue]]),
     a ? msg.apercu(a.cout, r.budget, a.couverts.servis, a.couverts.total)[langue] : msg.aucunApercu()[langue],
     ...lignes(msg.bloquantes()[langue], a?.erreurs.map((e) => e.texte) ?? []),
+    ...conservation(r, langue),
   ].join("\n")
+}
+
+// comme la liste de courses de l'application : ce qui attendra les courses du jour, et les dates d'emballage trop courtes
+function conservation(r: Reponse, langue: Langue) {
+  if (!r.rapport) return []
+  const tard = r.rapport.courses.filter((x) => !x.se_garde)
+  return [
+    ...(tard.length ? lignes(msg.plusTard(r.date_courses)[langue], tard.map((x) => msg.des(x.nom, x.acheter_des ?? "")[langue])) : [msg.toutDAvance(r.date_courses)[langue]]),
+    ...lignes(msg.peremptionCourte()[langue], r.cochees.filter((x) => x.peremption_courte).map((x) => `${x.nom} (${x.peremption})`)),
+  ]
 }
 
 const court = (p: { recette: { id: string } }) => p.recette.id.slice(0, 8).toLowerCase()
@@ -62,7 +73,7 @@ export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sa
     "voir_semaine",
     {
       title: "Voir la semaine",
-      description: "L'état d'une semaine comme l'application l'affiche : idées (nom et identifiant entre crochets, que les autres outils acceptent) et portions choisies, objectif de portions, menu validé ou non, aperçu (coût face au budget, repas couverts, erreurs bloquantes).",
+      description: "L'état d'une semaine comme l'application l'affiche : idées (nom et identifiant entre crochets, que les autres outils acceptent) et portions choisies, objectif de portions, menu validé ou non, aperçu (coût face au budget, repas couverts, erreurs bloquantes) ; menu validé, les articles à acheter plus tard que la date des courses parce qu'ils ne tiendraient pas jusqu'à leur premier repas, et les dates de péremption lues trop courtes.",
       inputSchema: { semaine: SemaineApp },
       annotations: { readOnlyHint: true },
     },
