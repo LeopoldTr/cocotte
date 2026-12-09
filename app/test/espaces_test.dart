@@ -65,6 +65,14 @@ void main() {
     expect((await foyersEnregistres())['liste'], isEmpty);
   });
 
+  test('a household created after a forgotten one never takes back its identifier, even after a restart', () async {
+    FlutterSecureStorage.setMockInitialValues(deuxFoyers());
+    SharedPreferences.setMockInitialValues({});
+    await (await Espaces.lire()).oublier('e2');
+    final e = await (await Espaces.lire()).ajouter('neuf', {'id': 'f3', 'nom': 'Chalet', 'code': 'CHALET33'});
+    expect(e.id, 'e3');
+  });
+
   test('the selector follows the name and code read from /moi', () async {
     FlutterSecureStorage.setMockInitialValues(deuxFoyers());
     final espaces = await Espaces.lire();

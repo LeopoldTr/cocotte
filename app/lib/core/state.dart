@@ -98,6 +98,14 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   Referentiel referentiel = Referentiel.vide;
   bool _referentielFrais = false;
   bool loading = true;
+  // le foyer quitté ou oublié : ses requêtes encore en route ne programment, n'annoncent ni n'enregistrent plus rien
+  @override
+  bool abandonne = false;
+
+  void abandonner() {
+    abandonne = true;
+    api.jeton = null;
+  }
 
   Json get reglages => (me?['foyer']?['reglages'] as Json?) ?? const {};
 
@@ -159,6 +167,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
           if (catalogue.isEmpty) loadCatalogue(),
           if (!_referentielFrais) chargerReferentiel(api).then((r) => (referentiel = r.$1, _referentielFrais = r.$2)),
         ]);
+        if (abandonne) return;
         semaine = targetWeek(maintenant, depart: departDe(jourSession));
         await _loadTrois();
         // le plan visé a déjà commencé et sa session est passée : sans menu (foyer tout neuf, semaine oubliée),
@@ -176,6 +185,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
       // au magasin sans réseau : la liste de courses et la semaine restent lisibles
       await _restaurer();
     }
+    if (abandonne) return;
     loading = false;
     notifyListeners();
     programmerRappels();
@@ -186,6 +196,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
 
   // aussi après une dépense notée ou des réglages changés : la notification des courses suit la semaine
   void programmerRappels() {
+    if (abandonne) return;
     rappels?.programmer(rappelsCoupes ? const [] : rappelsAVenir);
     rappels?.programmerDepense(rappelsCoupes ? null : rappelDepense, semaine, dateSemaine(semaine, debutDe(semaine)));
   }
@@ -211,7 +222,9 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   // le profil et les semaines changent à chaque coche ; les recettes (~1 Mo) seulement quand on les relit
   Future<void> _sauver({bool avecRecettes = false}) async {
     final prefs = await SharedPreferences.getInstance();
+    if (abandonne) return;
     if (avecRecettes) await ecrireCache(prefs, cle('cache-recettes'), recettes);
+    if (abandonne) return;
     await ecrireCache(prefs, cle('cache'), {'le': (_donneesDu = DateTime.now()).toIso8601String(), 'me': me, 'week': week, 'semainePassee': semainePassee, 'suivante': suivante});
   }
 

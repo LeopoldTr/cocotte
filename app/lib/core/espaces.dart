@@ -43,10 +43,12 @@ const _cle = 'espaces';
 
 // Les foyers de ce téléphone et celui affiché, gardés avec leurs jetons dans le stockage sécurisé.
 class Espaces {
-  Espaces._(this.liste, this.actif);
+  Espaces._(this.liste, this.actif, [this._dernier = 0]);
 
   final List<Espace> liste;
   String? actif;
+  // le plus grand numéro jamais donné : un foyer oublié ne prête pas le sien au suivant
+  int _dernier;
 
   Espace? get courant => liste.where((e) => e.id == actif).firstOrNull;
 
@@ -54,7 +56,7 @@ class Espaces {
     final brut = await _stockage.read(key: _cle);
     if (brut != null) {
       final d = jsonDecode(brut) as Json;
-      return Espaces._([for (final e in d['liste'] as List) Espace.lire(e as Json)], d['actif'] as String?);
+      return Espaces._([for (final e in d['liste'] as List) Espace.lire(e as Json)], d['actif'] as String?, d['dernier'] as int? ?? 0);
     }
     final espaces = Espaces._([], null);
     // l'unique jeton d'avant les foyers multiples devient le premier foyer, avec ses données enregistrées
@@ -71,16 +73,17 @@ class Espaces {
     return espaces;
   }
 
+  int get _plusGrand => liste.map((e) => int.tryParse(e.id.substring(1)) ?? 0).fold(_dernier, (a, b) => a > b ? a : b);
+
   Espace _nouveau(String jeton) {
-    // un identifiant repris après un oubli ne retrouve rien : l'oubli a effacé ses données
-    final suivant = liste.map((e) => int.tryParse(e.id.substring(1)) ?? 0).fold(0, (a, b) => a > b ? a : b) + 1;
-    final e = Espace(id: 'e$suivant', jeton: jeton);
+    _dernier = _plusGrand + 1;
+    final e = Espace(id: 'e$_dernier', jeton: jeton);
     liste.add(e);
     actif = e.id;
     return e;
   }
 
-  Future<void> _ecrire() => _stockage.write(key: _cle, value: jsonEncode({'actif': actif, 'liste': [for (final e in liste) e.json]}));
+  Future<void> _ecrire() => _stockage.write(key: _cle, value: jsonEncode({'actif': actif, 'dernier': _dernier, 'liste': [for (final e in liste) e.json]}));
 
   // un foyer déjà sur ce téléphone garde sa place et ses données : seul son jeton change
   Future<Espace> ajouter(String jeton, Json foyer) async {
@@ -113,6 +116,7 @@ class Espaces {
 
   // oublier un foyer efface son jeton et ses données de ce téléphone ; le premier des autres prend la place
   Future<void> oublier(String id) async {
+    _dernier = _plusGrand;
     liste.removeWhere((e) => e.id == id);
     if (actif == id) actif = liste.firstOrNull?.id;
     final prefs = await SharedPreferences.getInstance();

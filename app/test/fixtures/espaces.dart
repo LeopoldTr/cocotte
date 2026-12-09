@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -32,6 +33,12 @@ Map<String, String> deuxFoyers({String actif = 'e1'}) => {
 MockClient parJeton(Map<String, MockClient> serveurs, MockClient anonyme) => MockClient((r) {
   final jeton = r.headers['authorization']?.replaceFirst('Bearer ', '');
   return relayer(jeton == null ? anonyme : serveurs[jeton] ?? MockClient((_) async => json({'erreurs': ['jeton inconnu']}, 401)), r);
+});
+
+// le /moi de [serveur] attend que [porte] s'ouvre : un chargement encore en route
+MockClient moiRetenu(MockClient serveur, Completer<void> porte) => MockClient((r) async {
+  if (r.url.path == '/moi') await porte.future;
+  return relayer(serveur, r);
 });
 
 // le second foyer, tel que /moi le rend : son nom, son code, ses deux personnes

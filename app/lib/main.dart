@@ -91,7 +91,7 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
 
   // l'ancien foyer ne recharge plus rien ; les pages ouvertes par-dessus partent avec lui
   void _quitterCourant() {
-    state?.api.jeton = null;
+    state?.abandonner();
     _navigateur.currentState?.popUntil((route) => route.isFirst);
     _messager.currentState?.clearSnackBars();
   }

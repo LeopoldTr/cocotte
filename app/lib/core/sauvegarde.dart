@@ -9,6 +9,7 @@ extension _Sauvegarde on AppState {
     // un événement « reglages » regroupé garde sa place mais avance sa date : on trie par date
     evenements.sort((a, b) => b.$1.compareTo(a.$1));
     final prefs = await SharedPreferences.getInstance();
+    if (abandonne) return;
     final vu = DateTime.tryParse(prefs.getString(cle('evenement-vu')) ?? '');
     await prefs.setString(cle('evenement-vu'), evenements.first.$1.toIso8601String());
     if (vu == null) return;
