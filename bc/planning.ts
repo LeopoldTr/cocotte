@@ -50,7 +50,8 @@ const prefere = (xs: number[], ok: (k: number) => boolean) => (xs.some(ok) ? xs.
 const ordre = (a: number[], b: number[]) => a.map((x, j) => x - b[j]).find((x) => x !== 0) ?? 0
 
 // Sert les portions choisies créneau par créneau, de debut au jour 7 soir, chacun pour sa part et seulement ce qu'il peut manger.
-// À chaque créneau, d'abord le plat qui ne peut plus attendre, puis celui cuisiné ce soir ou la veille, puis celui qui nourrit le plus de monde ; à égalité, un autre que le précédent, celui qui se garde le moins.
+// À chaque créneau, le plat qui nourrit le plus de monde d'abord, puis celui qui ne peut plus attendre ; avec des soirs de cuisson, celui qui ne peut plus attendre, puis celui cuisiné ce soir ou la veille, puis le plus de monde.
+// À égalité, un autre que le précédent, celui qui se garde le moins.
 // La dernière recette qu'une personne peut manger lui est réservée : un végétarien n'impose pas le dahl à toute la famille, puis n'en manque.
 // Une recette à jour de cuisson n'est servie qu'à partir du dîner de ce jour, d'abord à ce dîner puis au déjeuner du lendemain.
 export function planifier(o: { semaine: string; budget: number; choix: Choix[]; personnes: Mangeur[]; debut: number; depart: number; catalogue: Catalog }): Menu {
@@ -63,6 +64,7 @@ export function planifier(o: { semaine: string; budget: number; choix: Choix[]; 
   // une semaine planifiée en cours de route sert comme si tout était cuisiné à la session : plus prudent que la veille du premier repas (dateDeCuisson)
   const premier = premierRepas(o.debut)
   const servable = (k: number, i: number) => i >= diner(choix[k].jour_cuisson ?? 0) && (choix[k].congelable || ageAuJour(choix[k], creneau(i).jour) <= gardes[k])
+  const soirs = choix.some((c) => c.jour_cuisson)
   const attendu = (k: number, i: number) => !!choix[k].jour_cuisson && i - diner(choix[k].jour_cuisson as number) <= 1
   const services = choix.map(() => [] as { i: number; parts: number; mangeurs: string[] }[])
   const non_couverts: NonNullable<Menu["non_couverts"]> = []
@@ -105,7 +107,9 @@ export function planifier(o: { semaine: string; budget: number; choix: Choix[]; 
           return true
         })
       }
-      const cle = ({ k, qui }: { k: number; qui: number[] }) => [Number(!ici.includes(k)), Number(!urgent[k]), Number(!attendu(k, i)), -qui.length, Number(k === precedent), gardes[k], Number(choix[k].congelable), k]
+      // une semaine sans soir de cuisson garde l'ordre d'avant, à l'identique : nourrir le plus de monde passe devant l'urgence
+      const priorite = (k: number, qui: number[]) => (soirs ? [Number(!urgent[k]), Number(!attendu(k, i)), -qui.length] : [-qui.length, Number(!urgent[k])])
+      const cle = ({ k, qui }: { k: number; qui: number[] }) => [Number(!ici.includes(k)), ...priorite(k, qui), Number(k === precedent), gardes[k], Number(choix[k].congelable), k]
       const [meilleur] = candidats
         .map((k) => ({ k, qui: nourrit(k) }))
         .filter((x) => x.qui.length)
