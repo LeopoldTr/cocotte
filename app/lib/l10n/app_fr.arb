@@ -156,9 +156,12 @@
       }
     }
   },
-  "invitationPartage": "Rejoins notre foyer sur Cocotte : installe l'app {lien} puis choisis « Rejoindre un foyer » avec le code {code}",
+  "invitationPartage": "Rejoins notre foyer sur Cocotte : ouvre {web} dans ton navigateur, ou installe l'app Android {lien} puis choisis « Rejoindre un foyer » avec le code {code}",
   "@invitationPartage": {
     "placeholders": {
+      "web": {
+        "type": "String"
+      },
       "lien": {
         "type": "String"
       },

@@ -9,9 +9,11 @@ import '../l10n/l10n.dart';
 
 // Avant d'avoir un jeton : créer le foyer avec son prénom, ou en rejoindre un avec le code d'invitation.
 class Onboarding extends StatefulWidget {
-  const Onboarding({super.key, required this.api, required this.onReady});
+  const Onboarding({super.key, required this.api, required this.onReady, this.code});
 
   final Api api;
+  // le code d'un lien d'invitation : l'écran « Rejoindre un foyer » s'ouvre déjà rempli
+  final String? code;
   final Future<void> Function(String jeton, {bool bienvenue}) onReady;
 
   @override
@@ -20,10 +22,10 @@ class Onboarding extends StatefulWidget {
 
 class _OnboardingState extends State<Onboarding> {
   // accueil → creer, ou accueil → code → qui → prenom
-  String etape = 'accueil';
+  late String etape = widget.code == null ? 'accueil' : 'code';
   // un champ par écran : le prénom tapé pour créer ne devient pas un code
   final prenom = TextEditingController();
-  final code = TextEditingController();
+  late final code = TextEditingController(text: widget.code);
   final nouveau = TextEditingController();
   // le foyer du code saisi et ses personnes
   Json? foyer;

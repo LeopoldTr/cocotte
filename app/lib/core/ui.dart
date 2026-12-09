@@ -136,3 +136,26 @@ class Alerte extends StatelessWidget {
     );
   }
 }
+
+// Dans le navigateur d'un ordinateur, l'app garde la largeur d'un téléphone, centrée sur la page.
+class LargeurTelephone extends StatelessWidget {
+  const LargeurTelephone({super.key, required this.child});
+
+  final Widget child;
+  static const largeur = 520.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final ecran = MediaQuery.of(context);
+    if (ecran.size.width <= largeur) return child;
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      child: Center(
+        child: SizedBox(
+          width: largeur,
+          child: MediaQuery(data: ecran.copyWith(size: Size(largeur, ecran.size.height)), child: ClipRect(child: child)),
+        ),
+      ),
+    );
+  }
+}

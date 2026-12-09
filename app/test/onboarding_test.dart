@@ -326,6 +326,27 @@ void main() {
     expect(find.text('Bienvenue Sam !'), findsOneWidget);
   });
 
+  testWidgets('an invitation link opens the join screen with its code filled in, and back still leads home', (tester) async {
+    final corps = <Map<String, Object?>>[];
+    await tester.pumpWidget(BatchApp(client: fakeServer([], corps: corps), today: DateTime(2026, 9, 26), codeInvitation: 'ABCDEFGH'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rejoindre un foyer'), findsOneWidget);
+    expect(tester.widget<TextField>(find.widgetWithText(TextField, 'Code d\'invitation')).controller!.text, 'ABCDEFGH');
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+    expect(corps.last, {
+      'POST /foyers/personnes': {'code': 'ABCDEFGH'},
+    });
+    expect(find.text('Je ne suis pas dans la liste'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Code d\'invitation'), findsOneWidget, reason: 'qui → code');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Créer notre foyer'), findsOneWidget);
+  });
+
   testWidgets('without network, joining says so in French under the form', (tester) async {
     await tester.pumpWidget(BatchApp(client: MockClient((_) async => throw http.ClientException('hors ligne')), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();

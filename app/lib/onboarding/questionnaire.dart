@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -99,7 +100,7 @@ class _QuestionnaireState extends State<Questionnaire> {
         const EquipementChoix(),
       ),
       6 => (context.t.qOrganisationTitre, context.t.qOrganisationIntro, null, const Organisation(jour: false)),
-      _ => (context.t.qFinTitre, null, null, _fin(s, theme)),
+      _ => (kIsWeb ? context.t.qInvitation : context.t.qFinTitre, null, null, _fin(s, theme)),
     };
     final derniere = etape == _etapes - 1;
     return PopScope(
@@ -182,27 +183,8 @@ class _QuestionnaireState extends State<Questionnaire> {
   Widget _fin(AppState s, ThemeData theme) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      SousTitre(context.t.foyerRappels),
-      Text(
-        context.t.qRappelsIntro,
-        style: theme.textTheme.bodyLarge,
-      ),
-      const SizedBox(height: 12),
-      Semantics(
-        liveRegion: true,
-        child: switch (rappels) {
-          null => OutlinedButton.icon(icon: const Icon(LucideIcons.bell), label: Text(context.t.qActiverRappels), onPressed: activerRappels),
-          true => Row(
-            children: [
-              Icon(LucideIcons.circleCheck, color: theme.colorScheme.primary),
-              const SizedBox(width: 8),
-              Expanded(child: Text(context.t.qRappelsActives)),
-            ],
-          ),
-          false => Text(context.t.qRappelsRefuses),
-        },
-      ),
-      SousTitre(context.t.qInvitation),
+      // le navigateur n'a pas de notifications programmées : la fin n'y est que l'invitation
+      if (!kIsWeb) ...[..._rappels(theme), SousTitre(context.t.qInvitation)],
       Text(
         context.t.qInvitationTexte('${s.me!['foyer']['code']}'),
         style: theme.textTheme.bodyLarge,
@@ -211,6 +193,29 @@ class _QuestionnaireState extends State<Questionnaire> {
       OutlinedButton.icon(icon: const Icon(LucideIcons.share2), label: Text(context.t.compteInviter), onPressed: () => s.partager(s.invitation)),
     ],
   );
+
+  List<Widget> _rappels(ThemeData theme) => [
+    SousTitre(context.t.foyerRappels),
+    Text(
+      context.t.qRappelsIntro,
+      style: theme.textTheme.bodyLarge,
+    ),
+    const SizedBox(height: 12),
+    Semantics(
+      liveRegion: true,
+      child: switch (rappels) {
+        null => OutlinedButton.icon(icon: const Icon(LucideIcons.bell), label: Text(context.t.qActiverRappels), onPressed: activerRappels),
+        true => Row(
+          children: [
+            Icon(LucideIcons.circleCheck, color: theme.colorScheme.primary),
+            const SizedBox(width: 8),
+            Expanded(child: Text(context.t.qRappelsActives)),
+          ],
+        ),
+        false => Text(context.t.qRappelsRefuses),
+      },
+    ),
+  ];
 }
 
 // Le premier écran de qui vient de rejoindre : son propre profil, avant les menus.

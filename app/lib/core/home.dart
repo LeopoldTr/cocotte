@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -27,7 +28,7 @@ const appBuild = int.fromEnvironment('BUILD');
 
 // Le build publié s'il est plus récent et pas déjà repoussé par « Plus tard » ; null sinon.
 Future<int?> majAProposer(Api api, int build) async {
-  if (build == 0 || surPlay) return null;
+  if (build == 0 || surPlay || kIsWeb) return null;
   try {
     final publie = ((await api.get('/app/version') as Json)['build'] as num).toInt();
     final repousse = (await SharedPreferences.getInstance()).getInt('maj-plus-tard');

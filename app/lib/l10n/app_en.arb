@@ -50,7 +50,7 @@
   "depenseCorps": "Log your shopping total for the week of {date} to track your budget.",
   "minuteurTitre": "Timer finished",
   "minuteurCorps": "{nom} is ready.",
-  "invitationPartage": "Join our household on Cocotte: install the app {lien}, then choose “Join a household” with the code {code}",
+  "invitationPartage": "Join our household on Cocotte: open {web} in your browser, or install the Android app {lien}, then choose “Join a household” with the code {code}",
   "onbCreerFoyer": "Create our household",
   "onbRejoindreFoyer": "Join a household",
   "onbIntroCreer": "You'll add the other people in the household next, even those who don't have the app.",
