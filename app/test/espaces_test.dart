@@ -73,6 +73,18 @@ void main() {
     expect(e.id, 'e3');
   });
 
+  test('an unreadable list of households falls back on the older token, or on no household', () async {
+    for (final brut in ['{pas du json', '[]', '{"liste": 3}']) {
+      FlutterSecureStorage.setMockInitialValues({'espaces': brut, 'jeton': 'tok'});
+      SharedPreferences.setMockInitialValues({});
+      expect((await Espaces.lire()).courant!.jeton, 'tok');
+      expect(await jetonAffiche(), 'tok');
+
+      FlutterSecureStorage.setMockInitialValues({'espaces': brut});
+      expect((await Espaces.lire()).courant, isNull);
+    }
+  });
+
   test('the selector follows the name and code read from /moi', () async {
     FlutterSecureStorage.setMockInitialValues(deuxFoyers());
     final espaces = await Espaces.lire();

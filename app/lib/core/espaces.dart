@@ -53,11 +53,7 @@ class Espaces {
   Espace? get courant => liste.where((e) => e.id == actif).firstOrNull;
 
   static Future<Espaces> lire() async {
-    final brut = await _stockage.read(key: _cle);
-    if (brut != null) {
-      final d = jsonDecode(brut) as Json;
-      return Espaces._([for (final e in d['liste'] as List) Espace.lire(e as Json)], d['actif'] as String?, d['dernier'] as int? ?? 0);
-    }
+    if (_decoder(await _stockage.read(key: _cle)) case final lus?) return lus;
     final espaces = Espaces._([], null);
     // l'unique jeton d'avant les foyers multiples devient le premier foyer, avec ses données enregistrées
     final jeton = await _stockage.read(key: 'jeton');
@@ -71,6 +67,17 @@ class Espaces {
     await espaces._ecrire();
     await _stockage.delete(key: 'jeton');
     return espaces;
+  }
+
+  // illisible (stockage abîmé) : comme absent, l'ancien jeton ou l'accueil prennent le relais
+  static Espaces? _decoder(String? brut) {
+    try {
+      if (brut == null) return null;
+      final d = jsonDecode(brut) as Json;
+      return Espaces._([for (final e in d['liste'] as List) Espace.lire(e as Json)], d['actif'] as String?, d['dernier'] as int? ?? 0);
+    } on Object {
+      return null;
+    }
   }
 
   int get _plusGrand => liste.map((e) => int.tryParse(e.id.substring(1)) ?? 0).fold(_dernier, (a, b) => a > b ? a : b);
