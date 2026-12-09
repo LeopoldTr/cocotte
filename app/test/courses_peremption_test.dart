@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:batch_cooking/core/api.dart';
+import 'package:batch_cooking/courses/conservation.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -123,5 +124,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Date des courses'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  test('the date picker offers exactly the dates the server accepts: a year back, three years ahead', () {
+    // bc/peremption.ts : plageDesDates("2026-12-09") va du 2025-12-09 au 2029-12-08
+    expect(plageDesDates(DateTime(2026, 12, 9, 15)), (DateTime(2025, 12, 9), DateTime(2029, 12, 8)));
   });
 }

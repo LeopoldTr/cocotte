@@ -16,11 +16,15 @@ bool perissable(Json c) => c['perissable'] == true;
 // la date lue face à la limite que donne le serveur (derniere_cuisson, bc/peremption.ts), pour alerter avant même sa réponse
 bool peremptionCourte(String peremption, Json c) => c['derniere_cuisson'] is String && peremption.compareTo(c['derniere_cuisson'] as String) < 0;
 
+// Les dates que le serveur accepte (plageDesDates de bc/peremption.ts) : un an en arrière, trois en avant
+(DateTime, DateTime) plageDesDates(DateTime maintenant) {
+  final jour = DateTime(maintenant.year, maintenant.month, maintenant.day);
+  return (DateTime(jour.year, jour.month, jour.day - 365), DateTime(jour.year, jour.month, jour.day + 3 * 365));
+}
+
 // Le calendrier plante sur une date initiale hors de sa plage : la plage s'élargit pour la contenir
 Future<DateTime?> _calendrier(BuildContext context, {required DateTime initiale, required String aide}) {
-  final maintenant = AppScope.of(context).maintenant;
-  final debut = DateTime(maintenant.year - 1);
-  final fin = DateTime(maintenant.year + 3, 12, 31);
+  final (debut, fin) = plageDesDates(AppScope.of(context).maintenant);
   // sinon, le calendrier fermé, le champ d'ajout reprend le focus et rouvre le clavier
   FocusManager.instance.primaryFocus?.unfocus();
   return showDatePicker(
