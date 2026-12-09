@@ -97,6 +97,7 @@ test("shopping ahead: the week keeps a shopping date, each line says whether it 
   assert.deepEqual([ligne("riz basmati").se_garde, ligne("filet de dinde").se_garde], [true, false])
   const dinde = ligne("filet de dinde")
   assert.equal(dinde.garde_jours, 2)
+  assert.deepEqual([dinde.perissable, ligne("riz basmati").perissable], [true, false])
   assert.equal(dinde.premier_repas, week.debut_plan)
   assert.equal(dinde.acheter_des, veille(dinde.premier_repas, 2))
 

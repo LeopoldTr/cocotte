@@ -51,12 +51,12 @@ test("shopping two weeks ahead: what keeps can be bought now, the rest from its 
     achat: "2026-12-11",
   })
   assert.deepEqual(
-    lignes.map((l) => [l.nom, l.se_garde, l.acheter_des]),
+    lignes.map((l) => [l.nom, l.se_garde, l.acheter_des, l.perissable]),
     [
-      ["lentilles vertes", true, "2026-06-30"],
-      ["bœuf haché 15 %", false, "2026-12-26"],
-      ["pavé de saumon", false, "2026-12-28"],
-      ["inconnu", true, null],
+      ["lentilles vertes", true, "2026-06-30", false],
+      ["bœuf haché 15 %", false, "2026-12-26", true],
+      ["pavé de saumon", false, "2026-12-28", true],
+      ["inconnu", true, null, false],
     ],
   )
   assert.deepEqual(fraicheur("2026-12-26", "2026-12-27", 1), { se_garde: true, acheter_des: "2026-12-26" })

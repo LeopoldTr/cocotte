@@ -38,15 +38,18 @@ export function fraicheur(achat: string, premier: string, garde: number) {
 // La date lue sur l'emballage tombe avant le dernier repas qui utilise l'article
 export const peremptionCourte = (peremption: string, repas: Repas | undefined) => !!repas && peremption < repas.dernier
 
-export type Conservation = { garde_jours: number | null; premier_repas: string | null; dernier_repas: string | null; se_garde: boolean; acheter_des: string | null }
+// au-delà d'un mois de garde, la date de l'emballage ne vaut pas d'être notée
+const PERISSABLE = 30
+
+export type Conservation = { garde_jours: number | null; premier_repas: string | null; dernier_repas: string | null; se_garde: boolean; acheter_des: string | null; perissable: boolean }
 
 // Ce que chaque ligne de courses dit de sa conservation pour des courses faites le jour achat ; une ligne sans repas se garde
 export function conservationDesCourses<L extends { nom: string }>(lignes: L[], o: { repas: Map<string, Repas>; cat: Catalog; ref: Pick<Reference, "garde_achat">; achat: string }): (L & Conservation)[] {
   return lignes.map((l) => {
     const it = o.cat[l.nom]
     const r = o.repas.get(l.nom)
-    if (!it || !r) return { ...l, garde_jours: it ? gardeAchat(it, o.ref) : null, premier_repas: null, dernier_repas: null, se_garde: true, acheter_des: null }
+    if (!it || !r) return { ...l, garde_jours: it ? gardeAchat(it, o.ref) : null, premier_repas: null, dernier_repas: null, se_garde: true, acheter_des: null, perissable: false }
     const garde = gardeAchat(it, o.ref)
-    return { ...l, garde_jours: garde, premier_repas: r.premier, dernier_repas: r.dernier, ...fraicheur(o.achat, r.premier, garde) }
+    return { ...l, garde_jours: garde, premier_repas: r.premier, dernier_repas: r.dernier, ...fraicheur(o.achat, r.premier, garde), perissable: garde <= PERISSABLE }
   })
 }
