@@ -144,7 +144,7 @@ class _CoursesPageState extends State<CoursesPage> {
   Future<void> _noterPeremption(AppState s, Json c, String? actuelle) async {
     final p = await saisirPeremption(context, actuelle: actuelle);
     if (p == null || !mounted) return;
-    if (peremptionCourte(p, c)) ScaffoldMessenger.of(context).showSnackBar(snack(context.t.couPeremptionCourte(dateCourte(p), dateCourte(c['derniere_cuisson'] as String)), dessus: 88));
+    if (peremptionCourte(p, c)) ScaffoldMessenger.of(context).showSnackBar(snack(context.t.couPeremptionCourte(dateCourte(p), dateCourte(c['limite_peremption'] as String)), dessus: 88));
     await _cocher(s, c['nom'] as String, {'coche': true, 'achat': achatDe(c), 'peremption': p});
   }
 
@@ -364,7 +364,8 @@ class _CoursesPageState extends State<CoursesPage> {
                     onChanged: (p, v) => _cocher(s, p['nom'] as String, {'coche': false, 'acheter': v}),
                   ),
                 for (final entry in groupes.entries) groupeSection('${parRecette ? 'recette' : 'rayon'}:${entry.key}', entry.key, entry.value),
-                if (plusTard.isNotEmpty) PlusTardCard(articles: plusTard, ligne: ligneCourse),
+                if (plusTard.any((c) => !cuiteAvant(c))) PlusTardCard(articles: plusTard.where((c) => !cuiteAvant(c)).toList(), ligne: ligneCourse),
+                if (plusTard.any(cuiteAvant)) PlusTardCard(articles: plusTard.where(cuiteAvant).toList(), ligne: ligneCourse, avant: true),
                 if (nbPanier > 0)
                   PanierCard(
                     nbPanier: nbPanier,

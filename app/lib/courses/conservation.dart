@@ -10,17 +10,23 @@ import '../l10n/l10n.dart';
 // Ce que le serveur dit de la conservation d'une ligne (bc/peremption.ts) ; une ancienne semaine sans ces champs se garde
 bool seGarde(Json c) => c['se_garde'] != false;
 
-// À partir de quand acheter une ligne qui ne se garde pas : une date, ou deux quand un seul achat ne tient pas de la première à la dernière cuisson
-String quandAcheter(Json c) => switch (c['deux_achats']) {
-  [final String premier, final String second] => traduction.couEnDeuxFois(dateCourte(premier), dateCourte(second)),
-  _ => traduction.couDes(dateCourte(c['acheter_des'] as String)),
-};
+// une de ses cuissons précède la date des courses (bc/peremption.ts) : elle s'affiche à part
+bool cuiteAvant(Json c) => c['cuisson_avant_courses'] is String;
+
+// Quand acheter une ligne qui ne se garde pas : déjà cuisinée avant ces courses, en plusieurs achats, ou à partir d'une date
+String quandAcheter(Json c) {
+  final achats = List<String>.from(c['achats'] as List? ?? const []);
+  if (cuiteAvant(c)) return traduction.couCuisineAvant(dateCourte(c['cuisson_avant_courses'] as String));
+  if (achats.length < 2) return traduction.couDes(dateCourte(c['acheter_des'] as String));
+  final dates = [for (final (i, d) in achats.indexed) i == 0 ? traduction.couAchatDes(dateCourte(d)) : traduction.couAchatPuisDes(dateCourte(d))];
+  return traduction.couEnPlusieursFois(achats.length, dates.join(', '));
+}
 
 // sa date d'emballage vaut d'être notée (bc/peremption.ts)
 bool perissable(Json c) => c['perissable'] == true;
 
-// la date lue face à la limite que donne le serveur (derniere_cuisson, bc/peremption.ts), pour alerter avant même sa réponse
-bool peremptionCourte(String peremption, Json c) => c['derniere_cuisson'] is String && peremption.compareTo(c['derniere_cuisson'] as String) < 0;
+// la date lue face à la limite que donne le serveur (limite_peremption, bc/peremption.ts), pour alerter avant même sa réponse
+bool peremptionCourte(String peremption, Json c) => c['limite_peremption'] is String && peremption.compareTo(c['limite_peremption'] as String) < 0;
 
 // Les dates que le serveur accepte (plageDesDates de bc/peremption.ts) : un an en arrière, trois en avant
 (DateTime, DateTime) plageDesDates(DateTime maintenant) {
@@ -100,7 +106,7 @@ class PeremptionLigne extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (p != null && peremptionCourte(p, c)) Alerte(t.couPeremptionCourte(dateCourte(p), dateCourte(c['derniere_cuisson'] as String))),
+        if (p != null && peremptionCourte(p, c)) Alerte(t.couPeremptionCourte(dateCourte(p), dateCourte(c['limite_peremption'] as String))),
         Semantics(
           key: ValueKey('peremption-${repere(c['nom'] as String)}'),
           identifier: 'peremption-${repere(c['nom'] as String)}',
@@ -115,12 +121,14 @@ class PeremptionLigne extends StatelessWidget {
   }
 }
 
-// Les articles qui ne tiendraient pas des courses au jour où ils sont cuisinés : à part, avec la date à partir de laquelle les acheter
+// Les articles qui ne tiendraient pas des courses au jour où ils sont cuisinés : à part, avec la date à partir de laquelle les acheter ;
+// avant : ceux dont une cuisson précède déjà la date des courses
 class PlusTardCard extends StatelessWidget {
-  const PlusTardCard({super.key, required this.articles, required this.ligne});
+  const PlusTardCard({super.key, required this.articles, required this.ligne, this.avant = false});
 
   final List<Json> articles;
   final Widget Function(Json c) ligne;
+  final bool avant;
 
   @override
   Widget build(BuildContext context) {
@@ -133,13 +141,13 @@ class PlusTardCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Semantics(
               header: true,
-              identifier: 'plus-tard',
-              child: Text(context.t.couPlusTard, style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
+              identifier: avant ? 'avant-courses' : 'plus-tard',
+              child: Text(avant ? context.t.couAvantCourses : context.t.couPlusTard, style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-            child: Text(context.t.couPlusTardTexte, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: Text(avant ? context.t.couAvantCoursesTexte : context.t.couPlusTardTexte, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ),
           for (final c in articles) ligne(c),
         ],
@@ -148,6 +156,10 @@ class PlusTardCard extends StatelessWidget {
   }
 }
 
-// Le texte partagé de ce qui attend : « - filet de dinde (500 g), dès le sam. 26 déc. »
-String plusTardAPartager(List<Json> articles) =>
-    articles.isEmpty ? '' : '${traduction.couPlusTard}\n${articles.map((c) => '- ${c['nom']} (${c['achat']}), ${quandAcheter(c).toLowerCase()}').join('\n')}';
+// Le texte partagé de ce qui attend : « - filet de dinde (500 g), dès le sam. 26 déc. », puis ce qui est déjà cuisiné avant ces courses
+String plusTardAPartager(List<Json> articles) => [
+  for (final (titre, xs) in [(traduction.couPlusTard, articles.where((c) => !cuiteAvant(c))), (traduction.couAvantCourses, articles.where(cuiteAvant))])
+    if (xs.isNotEmpty) '$titre\n${xs.map((c) => '- ${c['nom']} (${c['achat']}), ${_minuscule(quandAcheter(c))}').join('\n')}',
+].join('\n\n');
+
+String _minuscule(String s) => s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);

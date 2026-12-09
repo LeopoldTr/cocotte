@@ -1921,18 +1921,43 @@
       }
     }
   },
-  "couEnDeuxFois": "À acheter en deux fois : dès le {premier}, puis dès le {second}",
-  "@couEnDeuxFois": {
-    "description": "Un article cuisiné à deux dates plus éloignées que sa garde : un seul achat ne tient pas",
+  "couEnPlusieursFois": "{n, plural, one{À acheter en {n} fois : {dates}} other{À acheter en {n} fois : {dates}}}",
+  "@couEnPlusieursFois": {
     "placeholders": {
-      "premier": {
-        "type": "String"
+      "n": {
+        "type": "int"
       },
-      "second": {
+      "dates": {
         "type": "String"
       }
     }
   },
+  "couAchatDes": "dès le {date}",
+  "@couAchatDes": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "couAchatPuisDes": "puis dès le {date}",
+  "@couAchatPuisDes": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "couCuisineAvant": "Cuisiné le {date} : avant ces courses",
+  "@couCuisineAvant": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "couAvantCourses": "Cuisiné avant ces courses",
+  "couAvantCoursesTexte": "Une de leurs cuissons tombe avant la date des courses : à prendre pour les suivantes, ou avance les courses.",
   "couNoterPeremption": "Noter la date de péremption",
   "couPeremption": "À consommer avant le {date}",
   "@couPeremption": {
