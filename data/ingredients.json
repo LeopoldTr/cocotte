@@ -5,6 +5,7 @@
     "prix": 20.9,
     "vendu_par": 350,
     "rayon": "Boucherie",
+    "garde_achat": 1,
     "animal": [
       "viande"
     ],
@@ -78,6 +79,7 @@
     "prix": 15.9,
     "vendu_par": 350,
     "rayon": "Boucherie",
+    "garde_achat": 1,
     "animal": [
       "viande"
     ],
@@ -95,6 +97,7 @@
     "prix": 17,
     "vendu_par": 350,
     "rayon": "Boucherie",
+    "garde_achat": 1,
     "animal": [
       "viande"
     ],
@@ -126,6 +129,7 @@
     "prix": 9.9,
     "vendu_par": 500,
     "rayon": "Boucherie",
+    "garde_achat": 1,
     "animal": [
       "viande",
       "porc"
@@ -292,6 +296,7 @@
     "prix": 7.9,
     "vendu_par": 500,
     "rayon": "Boucherie",
+    "garde_achat": 1,
     "animal": [
       "viande"
     ],
@@ -326,6 +331,7 @@
     "prix": 12.5,
     "vendu_par": 350,
     "rayon": "Boucherie",
+    "garde_achat": 1,
     "animal": [
       "viande"
     ],
@@ -681,6 +687,7 @@
     "vendu_par": 4,
     "poids_piece": 75,
     "rayon": "Boulangerie",
+    "garde_achat": 5,
     "allergenes": [
       "gluten",
       "oeufs",
@@ -728,6 +735,7 @@
     "vendu_par": 500,
     "poids_piece": 25,
     "rayon": "Boulangerie",
+    "garde_achat": 7,
     "allergenes": [
       "gluten"
     ],
@@ -742,6 +750,7 @@
     "vendu_par": 6,
     "poids_piece": 67,
     "rayon": "Boulangerie",
+    "garde_achat": 5,
     "allergenes": [
       "gluten"
     ],
@@ -755,6 +764,7 @@
     "prix": 9.9,
     "vendu_par": 250,
     "rayon": "Crèmerie",
+    "garde_achat": 30,
     "placard": true,
     "allergenes": [
       "lait"
@@ -773,6 +783,7 @@
     "prix": 9.5,
     "vendu_par": 250,
     "rayon": "Crèmerie",
+    "garde_achat": 30,
     "placard": true,
     "allergenes": [
       "lait"
@@ -794,6 +805,7 @@
     "prix": 13,
     "vendu_par": 180,
     "rayon": "Crèmerie",
+    "garde_achat": 14,
     "allergenes": [
       "lait"
     ],
@@ -814,6 +826,7 @@
     "vendu_par": 125,
     "poids_piece": 125,
     "rayon": "Crèmerie",
+    "garde_achat": 3,
     "allergenes": [
       "lait"
     ],
@@ -831,6 +844,7 @@
     "prix": 12,
     "vendu_par": 200,
     "rayon": "Crèmerie",
+    "garde_achat": 21,
     "allergenes": [
       "lait"
     ],
@@ -847,6 +861,7 @@
     "prix": 13.5,
     "vendu_par": 150,
     "rayon": "Crèmerie",
+    "garde_achat": 7,
     "allergenes": [
       "lait"
     ],
@@ -866,6 +881,7 @@
     "prix": 19.5,
     "vendu_par": 250,
     "rayon": "Crèmerie",
+    "garde_achat": 30,
     "allergenes": [
       "lait"
     ],
@@ -882,6 +898,7 @@
     "prix": 7.9,
     "vendu_par": 200,
     "rayon": "Crèmerie",
+    "garde_achat": 14,
     "allergenes": [
       "lait"
     ],
@@ -902,6 +919,7 @@
     "prix": 6.7,
     "vendu_par": 200,
     "rayon": "Crèmerie",
+    "garde_achat": 14,
     "allergenes": [
       "lait"
     ],
@@ -921,6 +939,7 @@
     "prix": 6.5,
     "vendu_par": 200,
     "rayon": "Crèmerie",
+    "garde_achat": 60,
     "allergenes": [
       "lait"
     ],
@@ -943,6 +962,7 @@
     "prix": 12,
     "vendu_par": 200,
     "rayon": "Crèmerie",
+    "garde_achat": 21,
     "allergenes": [
       "lait"
     ],
@@ -964,6 +984,7 @@
     "prix": 13.05,
     "vendu_par": 200,
     "rayon": "Crèmerie",
+    "garde_achat": 21,
     "allergenes": [
       "lait"
     ],
@@ -1003,6 +1024,7 @@
     "prix": 16,
     "vendu_par": 250,
     "rayon": "Crèmerie",
+    "garde_achat": 30,
     "allergenes": [
       "lait"
     ],
@@ -1024,6 +1046,7 @@
     "prix": 1.05,
     "vendu_par": 1000,
     "rayon": "Crèmerie",
+    "garde_achat": 90,
     "allergenes": [
       "lait"
     ],
@@ -1061,6 +1084,7 @@
     "prix": 5.7,
     "vendu_par": 125,
     "rayon": "Crèmerie",
+    "garde_achat": 7,
     "allergenes": [
       "lait"
     ],
@@ -1080,6 +1104,7 @@
     "prix": 23.9,
     "vendu_par": 250,
     "rayon": "Crèmerie",
+    "garde_achat": 60,
     "allergenes": [
       "lait"
     ],
@@ -1101,6 +1126,7 @@
     "prix": 13,
     "vendu_par": 400,
     "rayon": "Crèmerie",
+    "garde_achat": 14,
     "allergenes": [
       "lait"
     ],
@@ -1120,6 +1146,7 @@
     "prix": 15,
     "vendu_par": 450,
     "rayon": "Crèmerie",
+    "garde_achat": 14,
     "allergenes": [
       "lait"
     ],
@@ -1136,6 +1163,7 @@
     "prix": 9.5,
     "vendu_par": 250,
     "rayon": "Crèmerie",
+    "garde_achat": 7,
     "allergenes": [
       "lait"
     ],
@@ -1155,6 +1183,7 @@
     "vendu_par": 12,
     "poids_piece": 55,
     "rayon": "Crèmerie",
+    "garde_achat": 21,
     "allergenes": [
       "oeufs"
     ],
@@ -1174,6 +1203,7 @@
     "prix": 2.42,
     "vendu_par": 500,
     "rayon": "Crèmerie",
+    "garde_achat": 14,
     "allergenes": [
       "lait"
     ],
@@ -1190,6 +1220,7 @@
     "prix": 4.4,
     "vendu_par": 500,
     "rayon": "Crèmerie",
+    "garde_achat": 14,
     "allergenes": [
       "lait"
     ],
@@ -1208,6 +1239,7 @@
     "vendu_par": 500,
     "poids_piece": 125,
     "rayon": "Crèmerie",
+    "garde_achat": 14,
     "allergenes": [
       "lait"
     ],
@@ -2141,6 +2173,7 @@
     "prix": 12,
     "vendu_par": 190,
     "rayon": "Épicerie",
+    "garde_achat": 60,
     "allergenes": [
       "oeufs",
       "lait",
@@ -3381,6 +3414,7 @@
     "prix": 19.9,
     "vendu_par": 250,
     "rayon": "Frais",
+    "garde_achat": 30,
     "allergenes": [
       "soja",
       "lait"
@@ -3406,6 +3440,7 @@
     "vendu_par": 170,
     "poids_piece": 17,
     "rayon": "Frais",
+    "garde_achat": 14,
     "allergenes": [
       "gluten",
       "soja"
@@ -3424,6 +3459,7 @@
     "prix": 4,
     "vendu_par": 500,
     "rayon": "Frais",
+    "garde_achat": 21,
     "allergenes": [
       "gluten"
     ],
@@ -3438,6 +3474,7 @@
     "vendu_par": 240,
     "poids_piece": 40,
     "rayon": "Frais",
+    "garde_achat": 5,
     "animal": [
       "viande",
       "porc"
@@ -3459,6 +3496,7 @@
     "vendu_par": 120,
     "poids_piece": 15,
     "rayon": "Frais",
+    "garde_achat": 14,
     "animal": [
       "viande",
       "porc"
@@ -3498,6 +3536,7 @@
     "prix": 14.5,
     "vendu_par": 200,
     "rayon": "Frais",
+    "garde_achat": 14,
     "animal": [
       "viande",
       "porc"
@@ -3517,6 +3556,7 @@
     "prix": 14.5,
     "vendu_par": 200,
     "rayon": "Frais",
+    "garde_achat": 14,
     "animal": [
       "viande",
       "porc"
@@ -3582,6 +3622,7 @@
     "vendu_par": 250,
     "poids_piece": 25,
     "rayon": "Frais",
+    "garde_achat": 21,
     "allergenes": [
       "gluten"
     ],
@@ -3600,6 +3641,7 @@
     "vendu_par": 400,
     "poids_piece": 100,
     "rayon": "Frais",
+    "garde_achat": 14,
     "animal": [
       "viande",
       "porc"
@@ -3619,6 +3661,7 @@
     "prix": 17.9,
     "vendu_par": 250,
     "rayon": "Frais",
+    "garde_achat": 14,
     "allergenes": [
       "gluten",
       "soja"
@@ -3633,6 +3676,7 @@
     "prix": 19.9,
     "vendu_par": 200,
     "rayon": "Frais",
+    "garde_achat": 21,
     "allergenes": [
       "soja"
     ],
@@ -3646,6 +3690,7 @@
     "prix": 10.9,
     "vendu_par": 400,
     "rayon": "Frais",
+    "garde_achat": 30,
     "allergenes": [
       "soja"
     ],
@@ -3663,6 +3708,7 @@
     "prix": 15.9,
     "vendu_par": 200,
     "rayon": "Frais",
+    "garde_achat": 30,
     "allergenes": [
       "soja"
     ],
@@ -3676,6 +3722,7 @@
     "prix": 4.5,
     "poids_piece": 45,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "13000",
     "ciqual_nom": "Abricot, dénoyauté, cru",
     "alias": [
@@ -3696,6 +3743,7 @@
     "vendu_par": 250,
     "poids_piece": 5,
     "rayon": "Fruits et légumes",
+    "garde_achat": 60,
     "placard": true,
     "ciqual": "11000",
     "ciqual_nom": "Ail, cru",
@@ -3743,6 +3791,7 @@
     "prix": 60,
     "vendu_par": 20,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "11093",
     "ciqual_nom": "Aneth, frais",
     "icone": "fresh-dill"
@@ -3774,6 +3823,7 @@
     "prix": 9,
     "vendu_par": 500,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "20282",
     "ciqual_nom": "Asperge, blanche ou violette, pelée, crue",
     "alias": [
@@ -3793,6 +3843,7 @@
     "prix": 10,
     "vendu_par": 500,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "20279",
     "ciqual_nom": "Asperge, verte, crue",
     "alias": [
@@ -3830,6 +3881,7 @@
     "prix": 1.1,
     "poids_piece": 200,
     "rayon": "Fruits et légumes",
+    "garde_achat": 4,
     "ciqual": "13004",
     "ciqual_nom": "Avocat, chair sans peau, sans noyau, cru",
     "alias": [
@@ -3858,6 +3910,7 @@
     "prix": 2,
     "poids_piece": 180,
     "rayon": "Fruits et légumes",
+    "garde_achat": 4,
     "ciqual": "13005",
     "ciqual_nom": "Banane, chair sans peau, crue",
     "alias": [
@@ -3886,6 +3939,7 @@
     "prix": 45,
     "vendu_par": 30,
     "rayon": "Fruits et légumes",
+    "garde_achat": 2,
     "ciqual": "11033",
     "ciqual_nom": "Basilic, frais",
     "alias": [
@@ -3899,6 +3953,7 @@
     "prix": 1.2,
     "poids_piece": 300,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "20123",
     "ciqual_nom": "Batavia, crue",
     "co2_ciqual": "20031",
@@ -3923,6 +3978,7 @@
     "vendu_par": 500,
     "poids_piece": 125,
     "rayon": "Fruits et légumes",
+    "garde_achat": 7,
     "ciqual": "20003",
     "ciqual_nom": "Betterave rouge, cuite",
     "alias": [
@@ -3961,6 +4017,7 @@
     "prix": 3.6,
     "poids_piece": 400,
     "rayon": "Fruits et légumes",
+    "garde_achat": 4,
     "ciqual": "20057",
     "ciqual_nom": "Brocoli, cru",
     "alias": [
@@ -3980,6 +4037,7 @@
     "prix": 1.8,
     "poids_piece": 100,
     "rayon": "Fruits et légumes",
+    "garde_achat": 14,
     "ciqual": "20009",
     "ciqual_nom": "Carotte, crue",
     "alias": [
@@ -4004,6 +4062,7 @@
     "vendu_par": 500,
     "poids_piece": 40,
     "rayon": "Fruits et légumes",
+    "garde_achat": 7,
     "allergenes": [
       "celeri"
     ],
@@ -4031,6 +4090,7 @@
     "prix": 3,
     "poids_piece": 800,
     "rayon": "Fruits et légumes",
+    "garde_achat": 14,
     "allergenes": [
       "celeri"
     ],
@@ -4052,6 +4112,7 @@
     "unite": "g",
     "prix": 8.5,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "13008",
     "ciqual_nom": "Ceriser, chair et peau, sans noyau, crue",
     "alias": [
@@ -4070,6 +4131,7 @@
     "vendu_par": 250,
     "poids_piece": 20,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "20056",
     "ciqual_nom": "Champignon de Paris ou champignon de couche, cru",
     "co2_ciqual": "20079",
@@ -4086,6 +4148,7 @@
     "prix": 2,
     "poids_piece": 1200,
     "rayon": "Fruits et légumes",
+    "garde_achat": 14,
     "ciqual": "20116",
     "ciqual_nom": "Chou blanc, cru",
     "comestible": 0.8,
@@ -4125,6 +4188,7 @@
     "prix": 11,
     "vendu_par": 200,
     "rayon": "Fruits et légumes",
+    "garde_achat": 4,
     "ciqual": "20346",
     "ciqual_nom": "Chou kale, cru",
     "co2_ciqual": "20069",
@@ -4147,6 +4211,7 @@
     "prix": 2.2,
     "poids_piece": 1000,
     "rayon": "Fruits et légumes",
+    "garde_achat": 14,
     "ciqual": "20014",
     "ciqual_nom": "Chou rouge, cru",
     "comestible": 0.8,
@@ -4166,6 +4231,7 @@
     "prix": 2.3,
     "poids_piece": 1000,
     "rayon": "Fruits et légumes",
+    "garde_achat": 10,
     "ciqual": "20069",
     "ciqual_nom": "Chou vert, cru",
     "alias": [
@@ -4188,6 +4254,7 @@
     "prix": 2.5,
     "poids_piece": 1000,
     "rayon": "Fruits et légumes",
+    "garde_achat": 5,
     "ciqual": "20016",
     "ciqual_nom": "Chou-fleur, cru",
     "alias": [
@@ -4211,6 +4278,7 @@
     "prix": 60,
     "vendu_par": 20,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "11003",
     "ciqual_nom": "Ciboule ou ciboulette, fraîche",
     "icone": "fresh-chives"
@@ -4220,6 +4288,7 @@
     "unite": "piece",
     "prix": 0.5,
     "rayon": "Fruits et légumes",
+    "garde_achat": 14,
     "ciqual": "13009",
     "ciqual_nom": "Citron, chair sans peau, sans pépins, cru",
     "ciqual_note": "chair et jus ; 100 g brut par citron, 60 % comestible",
@@ -4240,6 +4309,7 @@
     "prix": 0.45,
     "poids_piece": 70,
     "rayon": "Fruits et légumes",
+    "garde_achat": 14,
     "ciqual": "13067",
     "ciqual_nom": "Citron vert ou lime, chair sans peau, sans pépins, cru",
     "ciqual_note": "chair ; 45 g par citron vert (jus et pulpe)",
@@ -4257,6 +4327,7 @@
     "vendu_par": 80,
     "poids_piece": 20,
     "rayon": "Fruits et légumes",
+    "garde_achat": 7,
     "ciqual": "11080",
     "ciqual_nom": "Herbes aromatiques fraîches (aliment moyen)",
     "ciqual_note": "pas de citronnelle dans CIQUAL : herbes aromatiques fraîches (moyenne) ; pièce = une tige",
@@ -4269,6 +4340,7 @@
     "prix": 3.2,
     "poids_piece": 70,
     "rayon": "Fruits et légumes",
+    "garde_achat": 10,
     "ciqual": "13024",
     "ciqual_nom": "Clémentine ou mandarine, chair sans peau, sans pépins, crue",
     "alias": [
@@ -4290,6 +4362,7 @@
     "prix": 4,
     "poids_piece": 300,
     "rayon": "Fruits et légumes",
+    "garde_achat": 14,
     "ciqual": "13010",
     "ciqual_nom": "Coing, cru",
     "alias": [
@@ -4325,6 +4398,7 @@
     "prix": 40,
     "vendu_par": 30,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "11094",
     "ciqual_nom": "Coriandre, fraiche",
     "alias": [
@@ -4338,6 +4412,7 @@
     "prix": 2.3,
     "poids_piece": 1200,
     "rayon": "Fruits et légumes",
+    "garde_achat": 30,
     "ciqual": "20138",
     "ciqual_nom": "Courge butternut (doubeurre), chair sans peau, crue",
     "alias": [
@@ -4360,6 +4435,7 @@
     "prix": 2.6,
     "poids_piece": 1200,
     "rayon": "Fruits et légumes",
+    "garde_achat": 30,
     "ciqual": "20145",
     "ciqual_nom": "Courge spaghetti, chair sans peau, crue",
     "comestible": 0.7,
@@ -4396,6 +4472,7 @@
     "prix": 15,
     "vendu_par": 100,
     "rayon": "Fruits et légumes",
+    "garde_achat": 2,
     "ciqual": "20022",
     "ciqual_nom": "Cresson de fontaine, cru",
     "alias": [
@@ -4423,6 +4500,7 @@
     "prix": 6.5,
     "poids_piece": 30,
     "rayon": "Fruits et légumes",
+    "garde_achat": 30,
     "ciqual": "20097",
     "ciqual_nom": "Échalote, crue",
     "alias": [
@@ -4442,6 +4520,7 @@
     "prix": 3.4,
     "poids_piece": 120,
     "rayon": "Fruits et légumes",
+    "garde_achat": 7,
     "ciqual": "20026",
     "ciqual_nom": "Endive, crue",
     "alias": [
@@ -4466,6 +4545,7 @@
     "vendu_par": 2,
     "poids_piece": 110,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "20049",
     "ciqual_nom": "Maïs doux, en épis, cuit",
     "ciqual_note": "vendu cuit sous vide par 2 ; pièce = grains d'un épi (~110 g)",
@@ -4487,6 +4567,7 @@
     "prix": 6,
     "vendu_par": 400,
     "rayon": "Fruits et légumes",
+    "garde_achat": 2,
     "ciqual": "20059",
     "ciqual_nom": "Épinard, cru",
     "alias": [
@@ -4512,6 +4593,7 @@
     "prix": 70,
     "vendu_par": 20,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "11092",
     "ciqual_nom": "Estragon, frais",
     "icone": "fresh-tarragon"
@@ -4522,6 +4604,7 @@
     "prix": 3.8,
     "poids_piece": 250,
     "rayon": "Fruits et légumes",
+    "garde_achat": 7,
     "ciqual": "20028",
     "ciqual_nom": "Fenouil, cru",
     "comestible": 0.8,
@@ -4542,6 +4625,7 @@
     "prix": 8.5,
     "poids_piece": 50,
     "rayon": "Fruits et légumes",
+    "garde_achat": 2,
     "ciqual": "13012",
     "ciqual_nom": "Figue, crue",
     "alias": [
@@ -4561,6 +4645,7 @@
     "prix": 10,
     "vendu_par": 250,
     "rayon": "Fruits et légumes",
+    "garde_achat": 2,
     "ciqual": "13014",
     "ciqual_nom": "Fraise, crue",
     "alias": [
@@ -4579,6 +4664,7 @@
     "prix": 21,
     "vendu_par": 125,
     "rayon": "Fruits et légumes",
+    "garde_achat": 2,
     "ciqual": "13015",
     "ciqual_nom": "Framboise, crue",
     "alias": [
@@ -4597,6 +4683,7 @@
     "prix": 1.9,
     "poids_piece": 350,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "20012",
     "ciqual_nom": "Salade ou chicorée frisée, crue",
     "alias": [
@@ -4619,6 +4706,7 @@
     "prix": 10,
     "poids_piece": 50,
     "rayon": "Fruits et légumes",
+    "garde_achat": 14,
     "ciqual": "11074",
     "ciqual_nom": "Gingembre, racine fraîche",
     "alias": [
@@ -4632,6 +4720,7 @@
     "prix": 1.5,
     "poids_piece": 300,
     "rayon": "Fruits et légumes",
+    "garde_achat": 14,
     "ciqual": "13018",
     "ciqual_nom": "Grenade, chair sans peau, avec pépins, crue",
     "alias": [
@@ -4671,6 +4760,7 @@
     "prix": 0.4,
     "poids_piece": 80,
     "rayon": "Fruits et légumes",
+    "garde_achat": 10,
     "ciqual": "13021",
     "ciqual_nom": "Kiwi, chair sans peau, avec pépins, cru",
     "alias": [
@@ -4692,6 +4782,7 @@
     "prix": 1.2,
     "poids_piece": 300,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "20031",
     "ciqual_nom": "Laitue, crue",
     "comestible": 0.8,
@@ -4710,6 +4801,7 @@
     "prix": 12.5,
     "vendu_par": 150,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "20099",
     "ciqual_nom": "Mâche, crue",
     "icone": "mache-lambs-lettuce",
@@ -4727,6 +4819,7 @@
     "prix": 1.7,
     "poids_piece": 400,
     "rayon": "Fruits et légumes",
+    "garde_achat": 4,
     "ciqual": "13025",
     "ciqual_nom": "Mangue, chair sans peau, sans noyau, crue",
     "alias": [
@@ -4755,6 +4848,7 @@
     "prix": 2.3,
     "poids_piece": 900,
     "rayon": "Fruits et légumes",
+    "garde_achat": 4,
     "ciqual": "13026",
     "ciqual_nom": "Melon cantaloup (par ex.: Charentais), chair sans peau, sans pépins, cru",
     "alias": [
@@ -4775,6 +4869,7 @@
     "prix": 60,
     "vendu_par": 20,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "11027",
     "ciqual_nom": "Menthe, fraîche",
     "icone": "mint-leaves"
@@ -4785,6 +4880,7 @@
     "prix": 14,
     "vendu_par": 125,
     "rayon": "Fruits et légumes",
+    "garde_achat": 2,
     "ciqual": "20272",
     "ciqual_nom": "Mesclun ou salade, mélange de jeunes pousses",
     "alias": [
@@ -4806,6 +4902,7 @@
     "prix": 22,
     "vendu_par": 125,
     "rayon": "Fruits et légumes",
+    "garde_achat": 2,
     "ciqual": "13029",
     "ciqual_nom": "Mûre (de ronce), crue",
     "alias": [
@@ -4823,6 +4920,7 @@
     "prix": 18,
     "vendu_par": 125,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "13028",
     "ciqual_nom": "Myrtille, crue",
     "alias": [
@@ -4841,6 +4939,7 @@
     "prix": 2.8,
     "poids_piece": 150,
     "rayon": "Fruits et légumes",
+    "garde_achat": 10,
     "ciqual": "20064",
     "ciqual_nom": "Navet, pelé, cru",
     "alias": [
@@ -4865,6 +4964,7 @@
     "prix": 3.6,
     "poids_piece": 150,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "13399",
     "ciqual_nom": "Nectarine ou brugnon, chair et peau, sans noyau, crue (aliment moyen)",
     "co2_ciqual": "13030",
@@ -4885,6 +4985,7 @@
     "prix": 2.52,
     "poids_piece": 150,
     "rayon": "Fruits et légumes",
+    "garde_achat": 30,
     "ciqual": "20239",
     "ciqual_nom": "Oignon jaune, cru",
     "co2_ciqual": "20034",
@@ -4912,6 +5013,7 @@
     "prix": 1.3,
     "poids_piece": 100,
     "rayon": "Fruits et légumes",
+    "garde_achat": 5,
     "ciqual": "20323",
     "ciqual_nom": "Oignon nouveau ou oignon frais ou cébette, sauté/poêlé sans matière grasse",
     "ciqual_note": "seule entrée CIQUAL : sauté sans matière grasse",
@@ -4934,6 +5036,7 @@
     "prix": 3,
     "poids_piece": 150,
     "rayon": "Fruits et légumes",
+    "garde_achat": 30,
     "ciqual": "20238",
     "ciqual_nom": "Oignon rouge, cru",
     "co2_ciqual": "20034",
@@ -4956,6 +5059,7 @@
     "prix": 2.6,
     "poids_piece": 200,
     "rayon": "Fruits et légumes",
+    "garde_achat": 14,
     "ciqual": "13034",
     "ciqual_nom": "Orange, chair sans peau, sans pépins, crue",
     "alias": [
@@ -4975,6 +5079,7 @@
     "prix": 5,
     "poids_piece": 250,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "20340",
     "ciqual_nom": "Chou chinois pak choï ou pak choy (feuilles vertes ressemblant à des blettes), cru",
     "co2_ciqual": "20167",
@@ -4990,6 +5095,7 @@
     "prix": 1,
     "poids_piece": 400,
     "rayon": "Fruits et légumes",
+    "garde_achat": 14,
     "ciqual": "13040",
     "ciqual_nom": "Pomelo (dit Pamplemousse), chair sans peau, sans pépins, cru",
     "alias": [
@@ -5011,6 +5117,7 @@
     "prix": 4,
     "poids_piece": 200,
     "rayon": "Fruits et légumes",
+    "garde_achat": 14,
     "ciqual": "20181",
     "ciqual_nom": "Panais, cru",
     "comestible": 0.85,
@@ -5030,6 +5137,7 @@
     "prix": 3.2,
     "poids_piece": 400,
     "rayon": "Fruits et légumes",
+    "garde_achat": 14,
     "ciqual": "4101",
     "ciqual_nom": "Patate douce, crue",
     "alias": [
@@ -5044,6 +5152,7 @@
     "prix": 3.6,
     "poids_piece": 150,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "13043",
     "ciqual_nom": "Pêche, chair et peau, sans noyau, crue",
     "alias": [
@@ -5064,6 +5173,7 @@
     "prix": 20,
     "vendu_par": 50,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "11014",
     "ciqual_nom": "Persil, frais",
     "icone": "parsley"
@@ -5074,6 +5184,7 @@
     "prix": 22,
     "vendu_par": 50,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "11014",
     "ciqual_nom": "Persil, frais",
     "alias": [
@@ -5086,6 +5197,7 @@
     "unite": "g",
     "prix": 11,
     "rayon": "Fruits et légumes",
+    "garde_achat": 2,
     "ciqual": "20072",
     "ciqual_nom": "Petits pois, crus",
     "ciqual_note": "quantité et prix en pois écossés (~2,5 kg de cosses par kg)",
@@ -5142,6 +5254,7 @@
     "prix": 2.9,
     "poids_piece": 150,
     "rayon": "Fruits et légumes",
+    "garde_achat": 7,
     "ciqual": "20039",
     "ciqual_nom": "Poireau, cru",
     "alias": [
@@ -5166,6 +5279,7 @@
     "prix": 15,
     "vendu_par": 150,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "20173",
     "ciqual_nom": "Pois mange-tout ou pois gourmand, cru",
     "alias": [
@@ -5233,6 +5347,7 @@
     "prix": 2.6,
     "poids_piece": 150,
     "rayon": "Fruits et légumes",
+    "garde_achat": 21,
     "ciqual": "13039",
     "ciqual_nom": "Pomme, chair et peau, crue",
     "alias": [
@@ -5263,6 +5378,7 @@
     "prix": 2.6,
     "poids_piece": 150,
     "rayon": "Fruits et légumes",
+    "garde_achat": 21,
     "ciqual": "13039",
     "ciqual_nom": "Pomme, chair et peau, crue",
     "alias": [
@@ -5292,6 +5408,7 @@
     "prix": 1.8,
     "poids_piece": 150,
     "rayon": "Fruits et légumes",
+    "garde_achat": 30,
     "ciqual": "4008",
     "ciqual_nom": "Pomme de terre, sans peau, crue",
     "alias": [
@@ -5312,6 +5429,7 @@
     "prix": 1.8,
     "poids_piece": 150,
     "rayon": "Fruits et légumes",
+    "garde_achat": 30,
     "ciqual": "4008",
     "ciqual_nom": "Pomme de terre, sans peau, crue",
     "alias": [
@@ -5331,6 +5449,7 @@
     "prix": 2.71,
     "poids_piece": 1200,
     "rayon": "Fruits et légumes",
+    "garde_achat": 30,
     "ciqual": "20132",
     "ciqual_nom": "Potimarron, chair sans peau, cru",
     "comestible": 0.85,
@@ -5348,6 +5467,7 @@
     "unite": "g",
     "prix": 2.1,
     "rayon": "Fruits et légumes",
+    "garde_achat": 14,
     "ciqual": "20044",
     "ciqual_nom": "Potiron, cru",
     "alias": [
@@ -5369,6 +5489,7 @@
     "prix": 6,
     "vendu_par": 250,
     "rayon": "Fruits et légumes",
+    "garde_achat": 2,
     "ciqual": "20183",
     "ciqual_nom": "Graine germée de haricot mungo ou pousse de \"soja\", crue",
     "alias": [
@@ -5383,6 +5504,7 @@
     "prix": 3.8,
     "poids_piece": 40,
     "rayon": "Fruits et légumes",
+    "garde_achat": 4,
     "ciqual": "13100",
     "ciqual_nom": "Prune, sans noyau, crue",
     "alias": [
@@ -5404,6 +5526,7 @@
     "vendu_par": 200,
     "poids_piece": 12,
     "rayon": "Fruits et légumes",
+    "garde_achat": 4,
     "ciqual": "20045",
     "ciqual_nom": "Radis rouge, cru",
     "ciqual_note": "botte ≈ 200 g de radis ; pièce = un radis",
@@ -5420,6 +5543,7 @@
     "unite": "g",
     "prix": 4.2,
     "rayon": "Fruits et légumes",
+    "garde_achat": 5,
     "ciqual": "13395",
     "ciqual_nom": "Raisin cru (aliment moyen)",
     "co2_ciqual": "13112",
@@ -5454,6 +5578,7 @@
     "prix": 1.4,
     "poids_piece": 350,
     "rayon": "Fruits et légumes",
+    "garde_achat": 4,
     "ciqual": "20171",
     "ciqual_nom": "Laitue romaine, crue",
     "alias": [
@@ -5476,6 +5601,7 @@
     "prix": 60,
     "vendu_par": 20,
     "rayon": "Fruits et légumes",
+    "garde_achat": 7,
     "ciqual": "11068",
     "ciqual_nom": "Romarin, frais",
     "alias": [
@@ -5489,6 +5615,7 @@
     "prix": 14,
     "vendu_par": 125,
     "rayon": "Fruits et légumes",
+    "garde_achat": 2,
     "ciqual": "20217",
     "ciqual_nom": "Roquette, crue",
     "icone": "arugula"
@@ -5499,6 +5626,7 @@
     "prix": 70,
     "vendu_par": 20,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "11069",
     "ciqual_nom": "Sauge, fraîche",
     "icone": "fresh-sage-leaves"
@@ -5509,6 +5637,7 @@
     "prix": 20,
     "vendu_par": 150,
     "rayon": "Fruits et légumes",
+    "garde_achat": 3,
     "ciqual": "20010",
     "ciqual_nom": "Champignon, tout type, cru",
     "ciqual_note": "pas de shiitaké cru dans CIQUAL : champignon cru, tout type",
@@ -5525,6 +5654,7 @@
     "vendu_par": 2,
     "poids_piece": 120,
     "rayon": "Fruits et légumes",
+    "garde_achat": 4,
     "ciqual": "20288",
     "ciqual_nom": "Salade sucrine, crue",
     "co2_ciqual": "20031",
@@ -5548,6 +5678,7 @@
     "prix": 60,
     "vendu_par": 20,
     "rayon": "Fruits et légumes",
+    "garde_achat": 7,
     "ciqual": "11070",
     "ciqual_nom": "Thym, frais",
     "icone": "thyme-sprig"
@@ -5579,6 +5710,7 @@
     "vendu_par": 250,
     "poids_piece": 12,
     "rayon": "Fruits et légumes",
+    "garde_achat": 5,
     "ciqual": "20172",
     "ciqual_nom": "Tomate cerise, crue",
     "alias": [
@@ -5617,6 +5749,7 @@
     "prix": 26.9,
     "vendu_par": 200,
     "rayon": "Poissonnerie",
+    "garde_achat": 2,
     "allergenes": [
       "crustaces",
       "sulfites"
@@ -5786,6 +5919,7 @@
     "vendu_par": 120,
     "poids_piece": 30,
     "rayon": "Poissonnerie",
+    "garde_achat": 14,
     "allergenes": [
       "poissons"
     ],
@@ -5802,6 +5936,7 @@
     "prix": 10.5,
     "vendu_par": 250,
     "rayon": "Poissonnerie",
+    "garde_achat": 14,
     "allergenes": [
       "gluten",
       "crustaces",
@@ -6051,6 +6186,7 @@
     "prix": 0.28,
     "poids_piece": 18,
     "rayon": "Crèmerie",
+    "garde_achat": 21,
     "allergenes": [
       "oeufs"
     ],
@@ -6084,6 +6220,7 @@
     "prix": 4,
     "vendu_par": 500,
     "rayon": "Épicerie",
+    "garde_achat": 60,
     "allergenes": [
       "gluten",
       "lait"

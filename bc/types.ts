@@ -21,6 +21,8 @@ export type Item = {
   densite?: number
   comestible?: number
   rayon: string
+  // jours qu'il se garde non entamé depuis l'achat, quand le défaut de son rayon (Reference.garde_achat) est faux
+  garde_achat?: number
   placard?: boolean
   allergenes?: Allergene[]
   animal?: Animal[]
@@ -128,6 +130,8 @@ export type Reference = {
   libres?: string[]
   // jamais achetés ni à vérifier (l'eau du robinet)
   gratuits?: string[]
+  // jours qu'un article du rayon se garde non entamé depuis l'achat, valeurs prudentes
+  garde_achat: Record<string, number>
   nutrition: { kcal_min: number; kcal_max: number; proteines_min: number; lipides_max: number; ags_max: number; sel_max: number; fibres_min: number }
 }
 export type Data = { catalog: Catalog; reference: Reference; foyer: Foyer; history: Menu[]; ciqual: Record<string, CiqualFood> }

@@ -61,5 +61,17 @@
   ],
   "gratuits": [
     "eau"
-  ]
+  ],
+  "garde_achat": {
+    "Fruits et légumes": 5,
+    "Boulangerie": 2,
+    "Boucherie": 2,
+    "Poissonnerie": 1,
+    "Crèmerie": 10,
+    "Frais": 7,
+    "Épicerie": 180,
+    "Épicerie du monde": 180,
+    "Épices": 365,
+    "Surgelés": 90
+  }
 }
