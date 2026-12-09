@@ -12,6 +12,8 @@ const publie = () => {
   writeFileSync(join(releases, "web/index.html"), "<html>cocotte</html>")
   writeFileSync(join(releases, "web/main.dart.js"), "main()")
   writeFileSync(join(releases, "web/assets/logo.webp"), "logo")
+  // au-dessus du seuil de compress() (1 Ko)
+  writeFileSync(join(releases, "web/gros.js"), "main();".repeat(400))
   writeFileSync(join(releases, "version.json"), "{}")
   return createApp({ now: AVANT, db: rawDb, data: loadData(new URL("..", import.meta.url)), releases })
 }
@@ -42,8 +44,23 @@ test("a web file already in the browser is not sent again", async () => {
   assert.equal(await second.text(), "")
 })
 
+test("the weakened etag sent back by a browser after compression still answers 304", async () => {
+  const app = publie()
+  const premier = await app.request("/web/gros.js", { headers: { "accept-encoding": "gzip" } })
+  assert.equal(premier.headers.get("content-encoding"), "gzip")
+  const etag = premier.headers.get("etag")!
+  assert.match(etag, /^W\//)
+  for (const ifNoneMatch of [etag, `"autre", ${etag}`, "*"]) {
+    const second = await app.request("/web/gros.js", { headers: { "accept-encoding": "gzip", "if-none-match": ifNoneMatch } })
+    assert.equal(second.status, 304, ifNoneMatch)
+  }
+  assert.equal((await app.request("/web/gros.js", { headers: { "if-none-match": 'W/"autre"' } })).status, 200)
+})
+
 test("the web route never reads outside its folder", async () => {
   const app = publie()
   for (const chemin of ["/web/../version.json", "/web/%2e%2e/version.json", "/web/..%2fversion.json", "/web/assets/../../version.json"])
     assert.notEqual((await app.request(chemin)).status, 200, chemin)
+  // un octet nul ou un « % » isolé : 404, pas 500
+  for (const chemin of ["/web/%00", "/web/index.html%00.js", "/web/%E0%A4%A"]) assert.equal((await app.request(chemin)).status, 404, chemin)
 })
