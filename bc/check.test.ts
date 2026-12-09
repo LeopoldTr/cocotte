@@ -142,6 +142,18 @@ test("conservation: late days need freezing, prep freshness follows its dishes",
   assert.equal(errs(menu({ plats: [plat({ jours: [5], congelable: true })], preparations: [sauce] }), "[conservation]").length, 1)
 })
 
+test("a dish cooked on its own evening keeps from that day, is never served before, and its steps are not added to the session", () => {
+  const raclette = plat({ jours: [5, 6], repas: ["soir", "midi"], jour_cuisson: 5 })
+  assert.deepEqual(errs(menu({ plats: [raclette] }), "[conservation]"), [])
+  assert.equal(check(menu({ plats: [raclette] }), data()).planning.every((j) => j.repas.every((r) => !r.congele)), true)
+  assert.deepEqual(errs(menu({ plats: [{ ...raclette, jours: [5, 5], repas: ["midi", "soir"] }] }), "[conservation]"), [
+    "[conservation] Dinde au riz : servi vendredi mais cuisiné vendredi soir",
+  ])
+  assert.equal(errs(menu({ plats: [{ ...raclette, jours: [4, 5] }] }), "[conservation]").length, 2)
+  const deux = menu({ params: { portions: 4, plats: 2, budget: 100 }, plats: [plat({ jour_cuisson: 2, jours: [2] }), plat({ id: "b", jours: [1] })] })
+  assert.equal(check({ ...deux, session: [{ texte: "x", min: 200, pour: ["a"] }, { texte: "y", min: 200, pour: ["b"] }] }, data()).session_min, 200)
+})
+
 test("session length and targets", () => {
   assert.equal(errs(menu({ session: [{ texte: "x", min: 250, pour: ["a"] }] }), "[session]").length, 1)
   assert.equal(errs(menu({ session: [{ texte: "x", min: 60, pour: ["zz"] }] }), "[session]").length, 1)

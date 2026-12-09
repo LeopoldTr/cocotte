@@ -36,6 +36,8 @@ export const msgCheck = {
   frigoJours: (plat: string, jours: number, max: number) => t(`${plat} : frigo_jours ${jours} > ${max} pour un plat cuisiné`, `${plat}: frigo_jours ${jours} > ${max} for a cooked dish`),
   serviTropTard: (plat: string, jour: Texte, garde: number) =>
     t(`${plat} : servi ${jour.fr} mais ne tient que ${garde} j et ne se congèle pas`, `${plat}: served ${jour.en} but keeps only ${garde} d and can't be frozen`),
+  serviAvantCuisson: (plat: string, jour: Texte, cuisson: Texte) =>
+    t(`${plat} : servi ${jour.fr} mais cuisiné ${cuisson.fr} soir`, `${plat}: served ${jour.en} but cooked ${cuisson.en} evening`),
   prepTropTard: (prep: string, plat: string, jour: Texte, garde: number) =>
     t(`${prep} : part ${plat} servie ${jour.fr} mais ne tient que ${garde} j`, `${prep}: share for ${plat} served ${jour.en} but keeps only ${garde} ${garde > 1 ? "days" : "day"}`),
   portionsDeTrop: (plat: string, trop: number) => t(`${plat} : ${short(trop)} portion${s(trop)} de trop`, `${plat}: ${point(short(trop))} extra portion${s(trop)}`),

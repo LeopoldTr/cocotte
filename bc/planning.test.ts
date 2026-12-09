@@ -201,3 +201,26 @@ test("portions nobody eats are reported", () => {
   const m = planifie([choix("A", 24)], [mangeur("a"), mangeur("b")])
   assert.ok(warns(m, "[portions]", avec(personne("a"), personne("b"))).includes("[portions] A : 4 portions de trop"))
 })
+
+// au ski à dix, du dimanche au vendredi : dîners du dimanche au jeudi, déjeuners du lundi au vendredi (grille du lundi midi au dimanche soir)
+const SKI = grille((i) => ([13, 1, 3, 5, 7, 0, 2, 4, 6, 8].includes(i) ? "maison" : null))
+
+test("a recipe cooked on its own evening is served at that dinner and the next lunch, never before, and keeps from that day", () => {
+  const groupe = [...Array.from({ length: 8 }, (_, n) => mangeur(`a${n}`, { repas: SKI })), mangeur("e1", { part: 0.5, repas: SKI }), mangeur("e2", { part: 0.5, repas: SKI })]
+  // non congelables : servis le vendredi depuis une session le samedi d'avant, ils seraient refusés
+  const cs = [1, 2, 3, 4, 5].map((j) => choix(`J${j}`, 18, { jour_cuisson: j, congelable: false, etapes: [{ texte: "Cuire", min: 30 }] }))
+  const m = planifie(cs.toReversed(), groupe, { depart: 7 })
+  assert.deepEqual(m.non_couverts, [])
+  for (const j of [1, 2, 3, 4, 5]) assert.deepEqual(services(m, `J${j}`).map((x) => x.split(" ").slice(0, 2).join(" ")), [`${j}soir 9`, `${j + 1}midi 9`])
+  assert.equal(m.plats.find((p) => p.id === "J5")?.jour_cuisson, 5)
+  assert.deepEqual(m.session?.map((st) => st.pour[0]), ["J1", "J2", "J3", "J4", "J5"])
+  assert.deepEqual(check(m, avec()).errors.filter((e) => e.code === "conservation"), [])
+})
+
+test("without a cooking day nothing changes; a session dish and an evening dish share the week", () => {
+  const couple = [mangeur("a"), mangeur("b")]
+  assert.ok(planifie([choix("A", 10), choix("B", 10)], couple).plats.every((p) => !("jour_cuisson" in p)))
+  const m = planifie([choix("A", 10), choix("B", 10, { jour_cuisson: 3 })], couple)
+  assert.deepEqual(services(m, "B").slice(0, 2), ["3soir 2 a+b", "4midi 2 a+b"])
+  assert.ok(m.plats[1].jours.every((j) => j >= 3))
+})

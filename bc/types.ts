@@ -65,6 +65,8 @@ export type Plat = {
   mangeurs?: string[][]
   // se mange froid sans réchauffer (salade, taboulé, wrap…)
   froid?: boolean
+  // jour du plan où il est cuisiné pour le dîner, au lieu de la session ; sa conservation compte depuis ce jour
+  jour_cuisson?: number
 }
 export type Usage = { plat: string; nom: string; qte: number; unite: string; coupe: string }
 export type Step = {

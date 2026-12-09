@@ -1,5 +1,5 @@
 import { EPS, round2 } from "./commun.ts"
-import { garde } from "./conservation.ts"
+import { ageAuJour, garde } from "./conservation.ts"
 import { ecarts } from "./regimes.ts"
 import { structurer } from "./etapes.ts"
 import type { Catalog, Line, Mangeur, Menu, Moment, Plat, Step } from "./types.ts"
@@ -38,7 +38,11 @@ export type Choix = {
   etapes?: { texte: string; min: number }[]
   rangement?: string
   jour_j?: string
+  // jour du plan où la recette est cuisinée pour le dîner, au lieu de la session
+  jour_cuisson?: number
 }
+// le créneau du dîner d'un jour du plan
+const diner = (jour: number) => (jour - 1) * 2 + 1
 // les plats qui conviennent, ou tous s'il n'y en a aucun
 const prefere = (xs: number[], ok: (k: number) => boolean) => (xs.some(ok) ? xs.filter(ok) : xs)
 const ordre = (a: number[], b: number[]) => a.map((x, j) => x - b[j]).find((x) => x !== 0) ?? 0
@@ -46,6 +50,7 @@ const ordre = (a: number[], b: number[]) => a.map((x, j) => x - b[j]).find((x) =
 // Sert les portions choisies créneau par créneau, de debut au jour 7 soir, chacun pour sa part et seulement ce qu'il peut manger.
 // À chaque créneau, le plat qui nourrit le plus de monde d'abord ; à égalité, celui qui ne peut plus attendre, un autre que le précédent, celui qui se garde le moins.
 // La dernière recette qu'une personne peut manger lui est réservée : un végétarien n'impose pas le dahl à toute la famille, puis n'en manque.
+// Une recette à jour de cuisson n'est servie qu'à partir du dîner de ce jour, d'abord à ce dîner puis au déjeuner du lendemain.
 export function planifier(o: { semaine: string; budget: number; choix: Choix[]; personnes: Mangeur[]; debut: number; depart: number; catalogue: Catalog }): Menu {
   const { choix } = o
   const personnes = o.personnes.map((p) => ({ ...p, repas: tourner(p.repas, o.depart) }))
@@ -53,7 +58,8 @@ export function planifier(o: { semaine: string; budget: number; choix: Choix[]; 
   const reste = choix.map((c) => c.choisies)
   const gardes = choix.map((c) => garde(c, o.catalogue))
   const peut = personnes.map((p) => choix.map((c) => !ecarts(c.ingredients, [p], o.catalogue).some((x) => x.type === "exclu")))
-  const servable = (k: number, i: number) => choix[k].congelable || creneau(i).jour <= gardes[k]
+  const servable = (k: number, i: number) => i >= diner(choix[k].jour_cuisson ?? 0) && (choix[k].congelable || ageAuJour(choix[k], creneau(i).jour) <= gardes[k])
+  const attendu = (k: number, i: number) => !!choix[k].jour_cuisson && i - diner(choix[k].jour_cuisson as number) <= 1
   const services = choix.map(() => [] as { i: number; parts: number; mangeurs: string[] }[])
   const non_couverts: NonNullable<Menu["non_couverts"]> = []
   let precedent = -1
@@ -95,7 +101,7 @@ export function planifier(o: { semaine: string; budget: number; choix: Choix[]; 
           return true
         })
       }
-      const cle = ({ k, qui }: { k: number; qui: number[] }) => [ici.includes(k) ? 0 : 1, -qui.length, urgent[k] ? 0 : 1, k === precedent ? 1 : 0, gardes[k], Number(choix[k].congelable), k]
+      const cle = ({ k, qui }: { k: number; qui: number[] }) => [Number(!ici.includes(k)), Number(!attendu(k, i)), -qui.length, Number(!urgent[k]), Number(k === precedent), gardes[k], Number(choix[k].congelable), k]
       const [meilleur] = candidats
         .map((k) => ({ k, qui: nourrit(k) }))
         .filter((x) => x.qui.length)
@@ -130,8 +136,10 @@ export function planifier(o: { semaine: string; budget: number; choix: Choix[]; 
     ingredients: c.ingredients.map((l) => ({ ...l, qte: round2((l.qte * c.choisies) / c.portions) })),
     rangement: c.rangement,
     jour_j: c.jour_j,
+    ...(c.jour_cuisson ? { jour_cuisson: c.jour_cuisson } : {}),
   }))
-  const session: Step[] = choix.flatMap((c) => (c.etapes ?? []).map((e) => ({ texte: e.texte, min: e.min, ...structurer(e.texte), pour: [c.id], fait: false })))
+  // la session d'abord, puis les recettes du soir dans l'ordre de leur jour
+  const session: Step[] = choix.toSorted((a, b) => (a.jour_cuisson ?? 0) - (b.jour_cuisson ?? 0)).flatMap((c) => (c.etapes ?? []).map((e) => ({ texte: e.texte, min: e.min, ...structurer(e.texte), pour: [c.id], fait: false })))
   return {
     semaine: o.semaine,
     params: { portions: choix.reduce((s, c) => s + c.choisies, 0), plats: plats.length, budget: o.budget },

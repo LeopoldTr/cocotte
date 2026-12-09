@@ -17,3 +17,10 @@ test("a plan with depart dates its session the day before jour 1", () => {
   assert.equal(boites(menu({ decalage: 0, depart: 3 }), catalog).session, "mardi 29 septembre")
   assert.equal(boites(menu({ decalage: 0, depart: 3, plats: [plat({ jours: [1] })] }), catalog).plats[0].frigo, "à consommer avant le vendredi 2 octobre au soir")
 })
+
+test("a dish cooked on its own day is labelled from that day (Tuesday), not from the session (Saturday)", () => {
+  const m = menu({ decalage: 0, depart: 7, plats: [plat({ jour_cuisson: 3, jours: [3, 4, 7], congelable: true })] })
+  assert.deepEqual(boites(m, catalog).plats.map((p) => [p.frigo, p.congelateur, p.congeler]), [
+    ["à consommer avant le vendredi 2 octobre au soir", "congelé le mardi 29 septembre, à sortir la veille du jour prévu", 2 / 3],
+  ])
+})

@@ -58,6 +58,7 @@ export function menuErrors(input: unknown): Probleme[] {
       parService("parts", (x) => typeof x === "number" && x > 0 && Number.isInteger(x * 2))
       parService("mangeurs", (x) => Array.isArray(x) && x.every((id) => typeof id === "string"))
       if (p.froid !== undefined) need(typeof p.froid === "boolean", `${at}.froid`, m.booleen())
+      if (p.jour_cuisson !== undefined) int(p.jour_cuisson, `${at}.jour_cuisson`, 1, 7)
       int(p.frigo_jours, `${at}.frigo_jours`, 0)
       need(typeof p.congelable === "boolean", `${at}.congelable`, m.booleen())
       lines(p.ingredients, `${at}.ingredients`)
