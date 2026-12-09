@@ -38,6 +38,8 @@ MockClient fakeServer(
   num facteur = 1,
 }) {
   var choisies = 0;
+  // le soir où r1 est cuisinée : absent de la requête, le serveur garde le sien
+  int? jour;
   // la dépense notée de la semaine, relue avec elle
   num? depense;
   final calibrage = {'facteur': facteur, 'semaines': facteur == 1 ? 0 : 3};
@@ -234,7 +236,7 @@ MockClient fakeServer(
         ...semaineVide('2026-W40'),
         'portions': choisies = body['portions'] as int,
         'propositions': [
-          {'id': 'p1', 'recette': recette, 'portions': choisies},
+          {'id': 'p1', 'recette': recette, 'portions': choisies, 'jour': jour = (body as Map).containsKey('jour') ? body['jour'] as int? : jour},
         ],
         'apercu': choisies == 0 ? null : {'cout': 112.4, 'session_min': 95, 'articles': 3, 'erreurs': <String>[]},
         'calibrage': calibrage,

@@ -22,6 +22,12 @@ extension Agenda on AppState {
     return [for (final srv in planning(w?['rapport'])) if (srv.jour == jour && srv.moment == moment) srv];
   }
 
+  // les recettes cuisinées le soir de ce jour plutôt qu'à la session
+  Set<String> cuisineesLe(DateTime d) {
+    final (w, jour) = _planDu(d) ?? (null, 0);
+    return {for (final p in List<Json>.from(w?['menu']?['plats'] ?? const [])) if (p['jour_cuisson'] == jour) p['id'] as String};
+  }
+
   // les services congelés du lendemain, avec leurs seules portions : on les sort ce soir
   List<Service> aSortir(DateTime soir) {
     final (w, jour) = _planDu(DateTime(soir.year, soir.month, soir.day + 1)) ?? (null, 0);

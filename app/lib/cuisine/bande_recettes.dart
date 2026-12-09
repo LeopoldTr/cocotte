@@ -8,11 +8,13 @@ import 'session.dart';
 
 // Toutes les recettes de la session, toujours sous les yeux : où chacune en est, ce qui cuit, où est l'autre cuisinier ; un toucher change de recette.
 class BandeRecettes extends StatefulWidget {
-  const BandeRecettes({super.key, required this.a, required this.actif, required this.onChoisir});
+  const BandeRecettes({super.key, required this.a, required this.actif, required this.onChoisir, this.quand});
 
   final Avancee a;
   final String actif;
   final void Function(String id) onChoisir;
+  // « mardi soir » pour une recette cuisinée le soir de son jour, null pour la session
+  final String? Function(Json plat)? quand;
 
   @override
   State<BandeRecettes> createState() => _BandeRecettesState();
@@ -54,7 +56,7 @@ class _BandeRecettesState extends State<BandeRecettes> {
               Padding(
                 key: p['id'] == widget.actif ? _actif : null,
                 padding: const EdgeInsets.only(right: 8),
-                child: _Recette(a, p, idx, selectionnee: p['id'] == widget.actif, onTap: () => widget.onChoisir(p['id'] as String)),
+                child: _Recette(a, p, idx, quand: widget.quand?.call(p), selectionnee: p['id'] == widget.actif, onTap: () => widget.onChoisir(p['id'] as String)),
               ),
           ],
         ),
@@ -64,11 +66,12 @@ class _BandeRecettesState extends State<BandeRecettes> {
 }
 
 class _Recette extends StatelessWidget {
-  const _Recette(this.a, this.p, this.idx, {required this.selectionnee, required this.onTap});
+  const _Recette(this.a, this.p, this.idx, {this.quand, required this.selectionnee, required this.onTap});
 
   final Avancee a;
   final Json p;
   final int idx;
+  final String? quand;
   final bool selectionnee;
   final VoidCallback onTap;
 
@@ -86,6 +89,7 @@ class _Recette extends StatelessWidget {
     final t = context.t;
     final label = [
       p['nom'] as String,
+      ?quand,
       finie ? t.cuiBandeTerminee : t.cuiBandeEtapes(faites, etapes.length),
       if (cuit) t.cuiBandeMinuteur,
       if (avec != null) t.cuiBandeAvec(avec),
@@ -122,11 +126,18 @@ class _Recette extends StatelessWidget {
                     ),
                   const SizedBox(width: 8),
                   Flexible(
-                    child: Text(
-                      p['nom'] as String,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: (selectionnee ? theme.textTheme.titleSmall : theme.textTheme.bodyMedium)?.copyWith(color: encre),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          p['nom'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: (selectionnee ? theme.textTheme.titleSmall : theme.textTheme.bodyMedium)?.copyWith(color: encre),
+                        ),
+                        if (quand case final q?) Text(q, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelSmall?.copyWith(color: encre)),
+                      ],
                     ),
                   ),
                   if (cuit) ...[const SizedBox(width: 6), Icon(LucideIcons.timer, size: 18, color: encre)],

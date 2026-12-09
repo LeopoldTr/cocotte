@@ -1020,6 +1020,40 @@
       }
     }
   },
+  "semCuissonSession": "Cuisinée à la session",
+  "semCuissonSoir": "Cuisinée {jour} soir",
+  "@semCuissonSoir": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      }
+    }
+  },
+  "semCuissonQuand": "Quand la cuisiner : {nom}",
+  "@semCuissonQuand": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "semCuissonALaSession": "À la session",
+  "jourSoir": "{jour} soir",
+  "@jourSoir": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      }
+    }
+  },
+  "semCuisinerCeSoir": "{moment} · à cuisiner ce soir",
+  "@semCuisinerCeSoir": {
+    "placeholders": {
+      "moment": {
+        "type": "String"
+      }
+    }
+  },
   "semTotalConditionnements": "Le total suit les conditionnements (une boîte entamée compte entière).",
   "semPlats": "{n, plural, one{{n} plat} other{{n} plats}}",
   "@semPlats": {

@@ -19,6 +19,8 @@ part 'avis.dart';
 part 'edition_foyer.dart';
 part 'minuteurs_state.dart';
 
+const _garderJour = Object();
+
 class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   AppState(this.api, {required this.onLogout, this.rappels, this.partager = partagerTexte, this.onEvenement, DateTime? today})
     : _today = today,
@@ -323,8 +325,9 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     if (me != null) _sauver();
   }
 
-  Future<Json> choisir(String id, String recette, int portions) async {
-    final w = await api.put('/semaines/$id/recettes/$recette', {'portions': portions}) as Json;
+  // jour : le jour du plan où la recette est cuisinée le soir, null pour la session ; absent, le serveur garde le sien
+  Future<Json> choisir(String id, String recette, int portions, {Object? jour = _garderJour}) async {
+    final w = await api.put('/semaines/$id/recettes/$recette', {'portions': portions, if (jour != _garderJour) 'jour': jour}) as Json;
     setWeek(w);
     return w;
   }
