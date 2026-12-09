@@ -239,7 +239,7 @@ class _CoursesPageState extends State<CoursesPage> {
         onReessayer: _synchroniser,
         placard: estPlacard,
         onRepasser: estPlacard ? () => _cocher(s, c['nom'] as String, {'coche': false, 'acheter': false}) : null,
-        pied: !e.coche && !seGarde(c) ? Text(t.couDes(dateCourte(c['acheter_des'] as String)), style: TextStyle(color: theme.colorScheme.tertiary)) : null,
+        pied: !e.coche && !seGarde(c) ? Text(quandAcheter(c), style: TextStyle(color: theme.colorScheme.tertiary)) : null,
         dessous: e.coche && perissable(c) ? PeremptionLigne(c: c, peremption: peremption(c['nom'] as String), onNoter: () => _noterPeremption(s, c, peremption(c['nom'] as String))) : null,
         onChanged: (v) {
           if (v && !e.coche) onCocher?.call();

@@ -80,6 +80,23 @@ void main() {
     expect(partages.single, isNot(contains('poulet (600 g)\n')));
   });
 
+  testWidgets('an item cooked on two days further apart than it keeps says to buy it in two goes, with both dates', (tester) async {
+    final partages = <String>[];
+    final semaine = semaineAvecPeremption();
+    final rapport = semaine['rapport'] as Json;
+    // le poulet cuisiné les 25 et 29 septembre ne se garde qu'un jour : un achat dès le 24, un autre dès le 28
+    final courses = [
+      for (final c in List<Json>.from(rapport['courses'] as List))
+        c['nom'] == 'blanc de poulet' ? {...c, 'premiere_cuisson': '2026-09-25', 'derniere_cuisson': '2026-09-29', 'acheter_des': '2026-09-28', 'deux_achats': ['2026-09-24', '2026-09-28']} : c,
+    ];
+    await ouvrirCourses(tester, {...semaine, 'rapport': {...rapport, 'courses': courses}}, partages: partages);
+    final plusTard = find.ancestor(of: find.text('À acheter plus tard'), matching: find.byType(Card));
+    expect(find.descendant(of: plusTard, matching: find.text('À acheter en deux fois : dès le ${dateCourte('2026-09-24')}, puis dès le ${dateCourte('2026-09-28')}')), findsOneWidget);
+    await tester.tap(find.byTooltip('Partager la liste'));
+    await tester.pumpAndSettle();
+    expect(partages.single, contains('- blanc de poulet (600 g), à acheter en deux fois : dès le '));
+  });
+
   testWidgets('ticking a perishable item offers to note its use-by date, and a date before its last meal raises an alert', (tester) async {
     final puts = <Json>[];
     await ouvrirCourses(tester, semaineAvecPeremption(), puts: puts);

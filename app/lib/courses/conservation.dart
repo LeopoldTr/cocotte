@@ -10,6 +10,12 @@ import '../l10n/l10n.dart';
 // Ce que le serveur dit de la conservation d'une ligne (bc/peremption.ts) ; une ancienne semaine sans ces champs se garde
 bool seGarde(Json c) => c['se_garde'] != false;
 
+// À partir de quand acheter une ligne qui ne se garde pas : une date, ou deux quand un seul achat ne tient pas de la première à la dernière cuisson
+String quandAcheter(Json c) => switch (c['deux_achats']) {
+  [final String premier, final String second] => traduction.couEnDeuxFois(dateCourte(premier), dateCourte(second)),
+  _ => traduction.couDes(dateCourte(c['acheter_des'] as String)),
+};
+
 // sa date d'emballage vaut d'être notée (bc/peremption.ts)
 bool perissable(Json c) => c['perissable'] == true;
 
@@ -144,4 +150,4 @@ class PlusTardCard extends StatelessWidget {
 
 // Le texte partagé de ce qui attend : « - filet de dinde (500 g), dès le sam. 26 déc. »
 String plusTardAPartager(List<Json> articles) =>
-    articles.isEmpty ? '' : '${traduction.couPlusTard}\n${articles.map((c) => '- ${c['nom']} (${c['achat']}), ${traduction.couDes(dateCourte(c['acheter_des'] as String)).toLowerCase()}').join('\n')}';
+    articles.isEmpty ? '' : '${traduction.couPlusTard}\n${articles.map((c) => '- ${c['nom']} (${c['achat']}), ${quandAcheter(c).toLowerCase()}').join('\n')}';

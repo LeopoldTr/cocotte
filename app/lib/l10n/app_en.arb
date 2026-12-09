@@ -593,6 +593,7 @@
   "couPlusTard": "Buy later",
   "couPlusTardTexte": "They would not keep until the day they are cooked: buy them from the date shown.",
   "couDes": "From {date}",
+  "couEnDeuxFois": "Buy in two goes: from {premier}, then from {second}",
   "couNoterPeremption": "Note the use-by date",
   "couPeremption": "Use by {date}",
   "couPeremptionAide": "Date on the pack",

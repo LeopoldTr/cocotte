@@ -1921,6 +1921,18 @@
       }
     }
   },
+  "couEnDeuxFois": "À acheter en deux fois : dès le {premier}, puis dès le {second}",
+  "@couEnDeuxFois": {
+    "description": "Un article cuisiné à deux dates plus éloignées que sa garde : un seul achat ne tient pas",
+    "placeholders": {
+      "premier": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
   "couNoterPeremption": "Noter la date de péremption",
   "couPeremption": "À consommer avant le {date}",
   "@couPeremption": {
