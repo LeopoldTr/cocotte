@@ -70,12 +70,12 @@ String listeAPartager(List<Json> courses, List<Json> placard, List<Json> ajouts)
   return rayons.entries.map((e) => '${e.key}\n${e.value.map((l) => '- $l').join('\n')}').join('\n\n');
 }
 
-// PUT ne renvoie que la ligne modifiée ({nom, coche, acheter, achat, par}) : on la fusionne dans une copie de la semaine.
+// PUT ne renvoie que la ligne modifiée ({nom, coche, acheter, achat, par, peremption…}) : on la fusionne dans une copie de la semaine.
 Json mergerCoche(Json week, Json reponse) {
   final nom = reponse['nom'] as String;
   final cochees = List<Json>.from(week['cochees'] ?? const []).where((c) => c['nom'] != nom).toList();
   if (reponse['coche'] == true) {
-    cochees.add({'nom': nom, 'achat': reponse['achat'], 'par': reponse['par'], 'acheter': reponse['acheter'], 'a_jour': true});
+    cochees.add({'nom': nom, 'achat': reponse['achat'], 'par': reponse['par'], 'acheter': reponse['acheter'], 'a_jour': true, 'peremption': reponse['peremption'], 'peremption_courte': reponse['peremption_courte']});
   }
   final rapport = <String, dynamic>{...?week['rapport'] as Json?};
   if (rapport['placard'] != null) {
