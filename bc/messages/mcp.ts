@@ -1,4 +1,5 @@
 import { t } from "../messages.ts"
+import type { Texte } from "../messages.ts"
 
 const accord = (n: number, fr: string, en: string) => t(`${n} ${fr}${n > 1 ? "s" : ""}`, `${n} ${en}${n === 1 ? "" : "s"}`)
 
@@ -31,6 +32,7 @@ export const mcp = {
   idees: () => t("Idées de la semaine :", "The week's ideas:"),
   aucuneIdee: () => t("Aucune idée dans la semaine : ajoute-en avec ajouter_recettes.", "No idea in the week: add some with ajouter_recettes."),
   portions: (n: number) => t(n ? `${n} portions` : "pas choisie", n ? `${n} portions` : "not chosen"),
+  cuisineeLeSoir: (jour: Texte) => t(`, cuisinée ${jour.fr} soir`, `, cooked ${jour.en} evening`),
   apercu: (cout: number, budget: number, servis: number, total: number) =>
     t(`Aperçu : ${cout} € pour un budget de ${budget} € ; ${servis} repas couverts sur ${total}.`, `Preview: ${cout} € for a budget of ${budget} €; ${servis} meals covered out of ${total}.`),
   aucunApercu: () => t("Aperçu : aucune recette choisie.", "Preview: no recipe chosen."),

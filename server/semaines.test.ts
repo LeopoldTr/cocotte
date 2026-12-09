@@ -245,3 +245,14 @@ test("the preview estimates the organised session and lists the checks to read b
   assert.match(c2.repas.detail, /^7\/10 repas · manque jeudi soir \(Alex, Lina\), vendredi midi/)
   assert.doesNotMatch(c2.equilibre.detail, /légumineuses/)
 })
+
+test("a chosen recipe takes an optional cooking day of the plan: kept when only the portions change, removed with null", async () => {
+  const f = await newFoyer()
+  const r = (await call("POST", "/recettes", recette("Du soir", "levantine"), f.jeton)).body
+  const put = (body: object) => call("PUT", `/semaines/2026-W44/recettes/${r.id}`, body, f.jeton)
+  assert.equal((await put({ portions: 4 })).body.propositions[0].jour, null)
+  assert.equal((await put({ portions: 4, jour: 3 })).body.propositions[0].jour, 3)
+  assert.deepEqual([(await put({ portions: 6 })).body.propositions[0].jour, (await put({ portions: 6 })).body.propositions[0].portions], [3, 6])
+  for (const jour of [0, 8, 2.5, "mardi"]) assert.equal((await put({ portions: 6, jour })).status, 400)
+  assert.equal((await put({ portions: 6, jour: null })).body.propositions[0].jour, null)
+})

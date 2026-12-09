@@ -179,3 +179,47 @@ test("a stored session, gestures written before the marking, reads with its ingr
   assert.deepEqual((await call("GET", "/semaines/2026-W45", undefined, f.jeton)).body.menu.session[0].gestes, marques)
   assert.deepEqual((await call("PATCH", "/semaines/2026-W45/session/1", { fait: true }, f.jeton)).body.session[0].gestes, marques)
 })
+
+// au ski à dix du dimanche 27 décembre : dîners du dimanche au jeudi, déjeuners du lundi au vendredi (grille du lundi midi au dimanche soir)
+const SKI = Array.from({ length: 14 }, (_, i) => ([13, 1, 3, 5, 7, 0, 2, 4, 6, 8].includes(i) ? "maison" : null))
+const SOIRS = [["Lentilles", "française"], ["Tartes", "italienne"], ["Chili", "mexicaine"], ["Curry", "indienne"], ["Raclette", "savoyarde"]]
+
+// huit adultes et deux enfants (demi-part), session le samedi : le plan part le dimanche ; cinq recettes qui ne se congèlent pas et tiennent 2 j
+async function chalet() {
+  const f = await newFoyer("Chalet", "Adulte 1")
+  await call("PUT", `/membres/${f.membre.id}`, { profil: { repas: SKI } }, f.jeton)
+  const autres = [...Array.from({ length: 7 }, (_, n) => ({ nom: `Adulte ${n + 2}`, profil: { repas: SKI } })), ...["Enfant 1", "Enfant 2"].map((nom) => ({ nom, profil: { part: 0.5, repas: SKI } }))]
+  for (const m of autres) await call("POST", "/membres", m, f.jeton)
+  await call("PUT", "/foyer/reglages", { jour_session: 6, budget_max: 1000 }, f.jeton)
+  const ids: string[] = []
+  for (const [nom, cuisine] of SOIRS) ids.push((await call("POST", "/recettes", recette(nom, cuisine, { frigo_jours: 2, congelable: false }), f.jeton)).body.id)
+  return { f, ids }
+}
+
+// chaque soir une recette en double, son reste le lendemain midi
+test("a trip where each recipe is cooked on its own evening: served at that dinner and the next lunch, keeping from that day", async () => {
+  const { f, ids } = await chalet()
+  const choisir = async (jour: (k: number) => object) => {
+    for (const [k, id] of ids.entries()) await call("PUT", `/semaines/2026-W53/recettes/${id}`, { portions: 18, ...jour(k) }, f.jeton)
+  }
+  // tout cuisiné à la session du samedi, rien ne tient jusqu'à jeudi : le planning laisse 7 repas sur 10 sans plat
+  await choisir(() => ({}))
+  const sansJour = (await call("GET", "/semaines/2026-W53", undefined, f.jeton)).body
+  assert.deepEqual([sansJour.apercu.couverts.servis, sansJour.apercu.couverts.total], [3, 10])
+  await choisir((k) => ({ jour: k + 1 }))
+  const week = (await call("GET", "/semaines/2026-W53", undefined, f.jeton)).body
+  assert.deepEqual([week.depart, week.debut_plan], [7, "2026-12-27"])
+  const noms = SOIRS.map(([nom]) => nom)
+  assert.deepEqual(week.propositions.map((p: any) => [p.recette.nom, p.portions, p.jour]), noms.map((nom, k) => [nom, 18, k + 1]))
+  assert.deepEqual(week.apercu.erreurs, [])
+  const plan = await call("POST", "/semaines/2026-W53/plan", {}, f.jeton)
+  assert.equal(plan.status, 200, JSON.stringify(plan.body))
+  assert.deepEqual(
+    plan.body.menu.plats.map((p: any) => [p.nom, p.jour_cuisson, p.jours, p.repas, p.parts, p.mangeurs.map((m: string[]) => m.length)]),
+    noms.map((nom, k) => [nom, k + 1, [k + 1, k + 2], ["soir", "midi"], [9, 9], [10, 10]]),
+  )
+  assert.deepEqual([plan.body.menu.non_couverts, plan.body.rapport.errors.filter((e: any) => e.bloquante)], [[], []])
+  assert.ok(plan.body.rapport.planning.every((j: any) => j.repas.every((r: any) => !r.congele)))
+  // l'étiquette de la raclette compte depuis jeudi 31 décembre, pas depuis la session du samedi
+  assert.match(plan.body.etiquettes.find((e: any) => e.nom === "Raclette").frigo, /samedi 2 janvier/)
+})

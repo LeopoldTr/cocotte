@@ -77,3 +77,15 @@ test("a dish whose recipe was deleted since the plan was validated can still be 
   const retire = await call("DELETE", `/semaines/2026-W45/plan/plats/${ids["Plat A"]}`, undefined, f.jeton)
   assert.deepEqual([retire.status, retire.body.menu.plats.map((p: any) => p.nom)], [200, ["Plat C"]])
 })
+
+test("a dish cooked on its own evening hands its day to the recipe that replaces it, and revalidating keeps the plan", async () => {
+  const f = await newFoyer()
+  const [a, b] = await Promise.all(["Soir A", "Soir B"].map(async (nom, k) => (await call("POST", "/recettes", recette(nom, ["levantine", "turque"][k], { etapes: deux(nom) }), f.jeton)).body.id))
+  await call("PUT", `/semaines/2026-W46/recettes/${a}`, { portions: 4, jour: 2 }, f.jeton)
+  const avant = (await call("POST", "/semaines/2026-W46/plan", {}, f.jeton)).body.menu.plats[0]
+  const r = (await call("PUT", `/semaines/2026-W46/plan/plats/${a}`, { par: b }, f.jeton)).body
+  const apres = r.menu.plats[0]
+  assert.deepEqual([apres.id, apres.jour_cuisson, apres.jours, apres.repas], [b, 2, avant.jours, avant.repas])
+  assert.deepEqual(r.propositions.map((p: any) => [p.portions, p.jour]), [[0, 2], [4, 2]])
+  assert.equal((await call("POST", "/semaines/2026-W46/plan", {}, f.jeton)).body.inchange, true)
+})

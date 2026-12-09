@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { debutDuPlan, isoWeek, mondayOf, nomDuJour, semaineCible, targetWeek } from "./calendrier.ts"
+import { debutDuPlan, isoWeek, jourDuPlan, mondayOf, nomDuJour, semaineCible, targetWeek } from "./calendrier.ts"
 import { DAY } from "./commun.ts"
 
 test("targetWeek jumps to next week on weekends", () => {
@@ -69,4 +69,10 @@ test("debutDuPlan: the plan of week W starts the day after the session, its four
 test("nomDuJour names plan days from the plan's first weekday; an old menu starts on Monday", () => {
   assert.deepEqual([1, 4, 7, 0].map((j) => nomDuJour({}, j)), ["lundi", "jeudi", "dimanche", "dimanche"])
   assert.deepEqual([1, 5, 6, 0].map((j) => nomDuJour({ depart: 3 }, j)), ["mercredi", "dimanche", "lundi", "mardi"])
+})
+
+test("jourDuPlan turns a weekday into a plan day: a plan from Sunday has Sunday as day 1 and Thursday as day 5", () => {
+  assert.deepEqual([7, 1, 4, 6].map((j) => jourDuPlan(7, j)), [1, 2, 5, 7])
+  assert.deepEqual([1, 7].map((j) => jourDuPlan(1, j)), [1, 7])
+  assert.equal(nomDuJour({ depart: 7 }, jourDuPlan(7, 4)), "jeudi")
 })

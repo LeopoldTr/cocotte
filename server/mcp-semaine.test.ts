@@ -145,6 +145,21 @@ test("an idea is designated by its identifier with or without brackets, or by th
   await client.close()
 })
 
+test("choisir_recettes sets the evening a recipe is cooked by weekday, voir_semaine shows it, a missing day keeps it and null puts it back in the session", async () => {
+  const { client, outil, get } = await semaine("2026-W50")
+  const r = await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 4, jour: "mercredi" }] })
+  assert.match(texte(r), /- Dinde A \[\w{8}\] : 4 portions, cuisinée mercredi soir/)
+  // le plan du foyer commence lundi : mercredi est son jour 3
+  assert.equal((await get()).propositions[0].jour, 3)
+  await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 6 }] })
+  assert.deepEqual([(await get()).propositions[0].portions, (await get()).propositions[0].jour], [6, 3])
+  assert.match(texte(await outil("voir_semaine")), /Dinde A \[\w{8}\] : 6 portions, cuisinée mercredi soir/)
+  await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 6, jour: null }] })
+  assert.equal((await get()).propositions[0].jour, null)
+  assert.equal((await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 6, jour: "lundi soir" }] })).isError, true)
+  await client.close()
+})
+
 test("planifier_semaine refuses a plan with blocking errors, as the app does, and lists them", async () => {
   const { f, client, outil, get } = await semaine("2026-W50")
   await call("PUT", "/moi/preferences", { exclus: ["riz basmati"], a_eviter: [], aime: [], notes: "" }, f.jeton)

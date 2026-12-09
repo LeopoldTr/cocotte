@@ -3,7 +3,9 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js"
 import { z } from "zod"
 import { mcp as msg } from "../bc/messages/mcp.ts"
 import type { Langue } from "../bc/messages.ts"
-import { norm } from "../bc/commun.ts"
+import { jourDuPlan, nomDuJourT } from "../bc/calendrier.ts"
+import { DAYS, norm } from "../bc/commun.ts"
+import { departDuPlan } from "../bc/semaine.ts"
 import { HttpError } from "./http.ts"
 import type { Membre } from "./http.ts"
 import { valider } from "./plan.ts"
@@ -11,6 +13,15 @@ import { long, WEEK } from "./schemas.ts"
 import type { Semaines } from "./semaines.ts"
 
 export const Semaine = z.string().regex(WEEK, "format AAAA-Wss attendu").optional().describe("semaine ISO AAAA-Wss, par défaut celle que prépare l'application")
+// lundi … dimanche, dans l'ordre des jours de la semaine (1 … 7)
+const SEMAINE = DAYS.slice(1) as [string, ...string[]]
+const JourCuisson = z
+  .enum(SEMAINE)
+  .nullable()
+  .optional()
+  .describe(
+    "jour où la recette est cuisinée le soir même au lieu de la session de batch cooking (vacances, séjour à plusieurs, on cuisine chaque soir) : servie à ce dîner puis aux repas suivants, jamais avant, sa conservation comptée depuis ce jour. Seulement quand le foyer a dit quel soir il la cuisine ; null la remet dans la session, absent garde le jour actuel",
+  )
 const SemaineApp = z.string().regex(WEEK, "format AAAA-Wss attendu").optional().describe("semaine ISO AAAA-Wss, par défaut la semaine que cible l'application, que son menu soit validé ou non")
 
 type Reponse = Awaited<ReturnType<Semaines["weekResponse"]>>
@@ -24,7 +35,7 @@ function resume(r: Reponse, langue: Langue) {
   const a = r.apercu
   return [
     msg.semaineVue(r.semaine, r.menu !== null, r.objectif, r.portions)[langue],
-    ...(r.propositions.length ? lignes(msg.idees()[langue], r.propositions.map((p) => `${etiquette(p)} : ${msg.portions(p.portions)[langue]}`)) : [msg.aucuneIdee()[langue]]),
+    ...(r.propositions.length ? lignes(msg.idees()[langue], r.propositions.map((p) => `${etiquette(p)} : ${msg.portions(p.portions)[langue]}${p.jour ? msg.cuisineeLeSoir(nomDuJourT(r, p.jour))[langue] : ""}`)) : [msg.aucuneIdee()[langue]]),
     a ? msg.apercu(a.cout, r.budget, a.couverts.servis, a.couverts.total)[langue] : msg.aucunApercu()[langue],
     ...lignes(msg.bloquantes()[langue], a?.erreurs.map((e) => e.texte) ?? []),
   ].join("\n")
@@ -62,7 +73,7 @@ export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sa
     "voir_semaine",
     {
       title: "Voir la semaine",
-      description: "L'état d'une semaine comme l'application l'affiche : idées (nom et identifiant entre crochets, que les autres outils acceptent) et portions choisies, objectif de portions, menu validé ou non, aperçu (coût face au budget, repas couverts, erreurs bloquantes).",
+      description: "L'état d'une semaine comme l'application l'affiche : idées (nom et identifiant entre crochets, que les autres outils acceptent), portions choisies et soir de cuisson s'il y en a un, objectif de portions, menu validé ou non, aperçu (coût face au budget, repas couverts, erreurs bloquantes).",
       inputSchema: { semaine: SemaineApp },
       annotations: { readOnlyHint: true },
     },
@@ -74,15 +85,17 @@ export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sa
     {
       title: "Choisir des recettes",
       description:
-        "Fixe les portions d'idées de la semaine, désignées par leur nom ou leur identifiant (celui que voir_semaine affiche entre crochets) : 0 retire la recette de la sélection sans la retirer des idées. Marche aussi sur une semaine dont le menu est validé (le plan reste à refaire avec planifier_semaine). Renvoie l'aperçu à jour.",
-      inputSchema: { semaine: SemaineApp, choix: z.array(z.object({ nom: z.string().min(1).max(200), portions: z.number().int().min(0).max(40) })).min(1).max(20) },
+        "Fixe les portions d'idées de la semaine, désignées par leur nom ou leur identifiant (celui que voir_semaine affiche entre crochets) : 0 retire la recette de la sélection sans la retirer des idées. jour fixe le soir où le foyer la cuisine quand il ne fait pas tout en une session (séjour où l'on cuisine chaque soir pour le dîner et le déjeuner du lendemain) ; sans jour, elle est préparée à la session comme d'habitude. Marche aussi sur une semaine dont le menu est validé (le plan reste à refaire avec planifier_semaine). Renvoie l'aperçu à jour.",
+      inputSchema: { semaine: SemaineApp, choix: z.array(z.object({ nom: z.string().min(1).max(200), portions: z.number().int().min(0).max(40), jour: JourCuisson })).min(1).max(20) },
       annotations: { idempotentHint: true },
     },
     ({ semaine, choix }) => sauf(async () => {
       const week = await ensureWeek(m, await semaineApp(semaine))
-      // un même nom désigné deux fois : la dernière quantité l'emporte
-      const portions = new Map(choix.flatMap((c) => parNoms(week, [c.nom]).map((p) => [p.recette.id, c.portions] as const)))
-      for (const [id, n] of portions) await fixerPortions(m, week.id, id, n)
+      const depart = departDuPlan(week.menu, (await s.contexte(m, week.semaine)).depart)
+      const jour = (j: string | null | undefined) => (j == null ? j : jourDuPlan(depart, SEMAINE.indexOf(j) + 1))
+      // un même nom désigné deux fois : le dernier choix l'emporte
+      const portions = new Map(choix.flatMap((c) => parNoms(week, [c.nom]).map((p) => [p.recette.id, c] as const)))
+      for (const [id, c] of portions) await fixerPortions(m, week.id, id, c.portions, jour(c.jour))
       return texte(msg.choisiesMaj(portions.size)[langue], resume(await reponse(week.semaine), langue))
     }),
   )
