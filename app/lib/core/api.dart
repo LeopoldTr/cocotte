@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../l10n/l10n.dart';
@@ -8,6 +9,9 @@ import '../l10n/l10n.dart';
 typedef Json = Map<String, dynamic>;
 
 const defaultBase = String.fromEnvironment('API', defaultValue: 'https://batch.tripot.dev');
+
+// dans le navigateur, l'app est servie par l'API elle-même (/web/) : elle lui parle sur la même origine
+final baseParDefaut = kIsWeb && !const bool.hasEnvironment('API') ? Uri.base.origin : defaultBase;
 
 // build publié sur le Play Store (--dart-define=PLAY=true) : le Play Store interdit à une app de se mettre à jour elle-même
 const surPlay = bool.fromEnvironment('PLAY');
@@ -22,7 +26,7 @@ class ApiError implements Exception {
 }
 
 class Api {
-  Api({http.Client? client, this.base = defaultBase, this.jeton}) : _client = client ?? http.Client();
+  Api({http.Client? client, String? base, this.jeton}) : _client = client ?? http.Client(), base = base ?? baseParDefaut;
 
   final http.Client _client;
   final String base;

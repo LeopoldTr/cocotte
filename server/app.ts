@@ -24,6 +24,7 @@ import { routesProposer } from "./proposer.ts"
 import { recetteServices, routesRecettes } from "./recettes.ts"
 import { routesSemaines, semaineServices } from "./semaines.ts"
 import { routesStatiques } from "./statiques.ts"
+import { routesWeb } from "./web.ts"
 
 export function loadData(root: URL): AppData {
   const read = (path: string) => JSON.parse(readFileSync(new URL(path, root), "utf8"))
@@ -62,6 +63,7 @@ export function createApp({ db, data, icons, releases, now = () => new Date() }:
   const s = { ...recettes, ...semaineServices(recettes) }
 
   routesStatiques(app, deps)
+  routesWeb(app, deps)
   routesFoyers(app, foyers)
   routesOAuth(app, db)
   // le MCP accepte aussi les jetons d'assistant : il vérifie lui-même
