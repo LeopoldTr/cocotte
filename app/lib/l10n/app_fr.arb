@@ -248,7 +248,7 @@
   "qRappelsActives": "Rappels activés",
   "qRappelsRefuses": "Rappels refusés : tu peux les activer dans les réglages du téléphone.",
   "qInvitation": "Invitation",
-  "qInvitationTexte": "Les autres adultes du foyer installent l'app et choisissent « Rejoindre un foyer » avec le code {code}.",
+  "qInvitationTexte": "Les autres adultes du foyer ouvrent ton lien d'invitation, ou installent l'app et choisissent « Rejoindre un foyer » avec le code {code}.",
   "@qInvitationTexte": {
     "placeholders": {
       "code": {

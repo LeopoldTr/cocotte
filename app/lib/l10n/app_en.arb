@@ -98,7 +98,7 @@
   "qRappelsActives": "Reminders on",
   "qRappelsRefuses": "Reminders denied: you can turn them on in your phone settings.",
   "qInvitation": "Invitation",
-  "qInvitationTexte": "The other adults in the household install the app and choose “Join a household” with the code {code}.",
+  "qInvitationTexte": "The other adults in the household open your invitation link, or install the app and choose “Join a household” with the code {code}.",
   "qBienvenue": "Welcome {nom}!",
   "qBienvenueTexte": "Tell us what you eat: the household menus will take it into account. You can change everything later in Household and settings.",
   "qTesRepas": "Your meals",
