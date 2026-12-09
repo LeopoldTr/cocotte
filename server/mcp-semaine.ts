@@ -73,7 +73,7 @@ export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sa
     "voir_semaine",
     {
       title: "Voir la semaine",
-      description: "L'état d'une semaine comme l'application l'affiche : idées (nom et identifiant entre crochets, que les autres outils acceptent) et portions choisies, objectif de portions, menu validé ou non, aperçu (coût face au budget, repas couverts, erreurs bloquantes) ; menu validé, les articles à acheter plus tard que la date des courses parce qu'ils ne tiendraient pas jusqu'à leur premier repas, et les dates de péremption lues trop courtes.",
+      description: "L'état d'une semaine comme l'application l'affiche : idées (nom et identifiant entre crochets, que les autres outils acceptent) et portions choisies, objectif de portions, menu validé ou non, aperçu (coût face au budget, repas couverts, erreurs bloquantes) ; menu validé, les articles à acheter plus tard que la date des courses parce qu'ils ne tiendraient pas jusqu'au jour où ils sont cuisinés, et les dates de péremption lues avant ce jour.",
       inputSchema: { semaine: SemaineApp },
       annotations: { readOnlyHint: true },
     },

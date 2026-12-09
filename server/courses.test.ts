@@ -86,36 +86,50 @@ test("a pantry line priced as a whole item can be put on the list and in its tot
 
 const veille = (date: string, jours = 1) => new Date(Date.parse(`${date}T00:00:00Z`) - jours * 86_400_000).toISOString().slice(0, 10)
 
-test("shopping ahead: the week keeps a shopping date, each line says whether it keeps until its first meal and from when to buy it", async () => {
+test("shopping ahead: the week keeps a shopping date, each line says whether it keeps until it is cooked and from when to buy it", async () => {
   const f = await newFoyer()
   const r = (await call("POST", "/recettes", recette("Avance", "levantine", { portions: 2 }), f.jeton)).body
   await call("PUT", `/semaines/2026-W45/recettes/${r.id}`, { portions: 2 }, f.jeton)
   let week = (await call("POST", "/semaines/2026-W45/plan", {}, f.jeton)).body
   const ligne = (nom: string) => week.rapport.courses.find((c: any) => c.nom === nom)
-  // pas de date choisie : le jour même (l'horloge des tests, 1er septembre)
+  // pas de date choisie ni de jour habituel : le jour même (l'horloge des tests, 1er septembre)
   assert.equal(week.date_courses, "2026-09-01")
   assert.deepEqual([ligne("riz basmati").se_garde, ligne("filet de dinde").se_garde], [true, false])
   const dinde = ligne("filet de dinde")
+  const session = veille(week.debut_plan)
   assert.equal(dinde.garde_jours, 2)
   assert.deepEqual([dinde.perissable, ligne("riz basmati").perissable], [true, false])
-  assert.equal(dinde.premier_repas, week.debut_plan)
-  assert.equal(dinde.acheter_des, veille(dinde.premier_repas, 2))
+  // cru, il sert le jour de la session, pas le jour du repas
+  assert.deepEqual([dinde.premiere_cuisson, dinde.derniere_cuisson], [session, session])
+  assert.equal(dinde.acheter_des, veille(session, 2))
 
   week = (await call("PUT", "/semaines/2026-W45/date-courses", { date: dinde.acheter_des }, f.jeton)).body
   assert.deepEqual([week.date_courses, ligne("filet de dinde").se_garde], [dinde.acheter_des, true])
   assert.equal((await call("GET", "/semaines/2026-W45", undefined, f.jeton)).body.date_courses, dinde.acheter_des)
+  assert.equal((await call("PUT", "/semaines/2026-W45/date-courses", { date: session }, f.jeton)).status, 200)
   assert.equal((await call("PUT", "/semaines/2026-W45/date-courses", { date: "11/12/2026" }, f.jeton)).status, 400)
+  // des courses après la session ne la nourrissent plus ; une date hors du calendrier de l'app est refusée
+  const apres = await call("PUT", "/semaines/2026-W45/date-courses", { date: week.debut_plan }, f.jeton)
+  assert.deepEqual([apres.status, apres.body.erreurs], [400, [`courses le ${week.debut_plan} : après la session du ${session}, elles ne serviraient plus à cuisiner cette semaine`]])
+  for (const date of ["0001-01-01", "9999-12-31"]) assert.equal((await call("PUT", "/semaines/2026-W45/date-courses", { date }, f.jeton)).status, 400)
   assert.equal((await call("PUT", "/semaines/2026-W45/date-courses", { date: null }, f.jeton)).body.date_courses, "2026-09-01")
+  // sans date choisie, le jour habituel des courses : le dernier avant la session, ou la session elle-même
+  const jourSession = new Date(`${session}T00:00:00Z`).getUTCDay() || 7
+  await call("PUT", "/foyer/reglages", { jour_courses: jourSession }, f.jeton)
+  assert.equal((await call("GET", "/semaines/2026-W45", undefined, f.jeton)).body.date_courses, session)
+  await call("PUT", "/foyer/reglages", { jour_courses: (jourSession % 7) + 1 }, f.jeton)
+  assert.equal((await call("GET", "/semaines/2026-W45", undefined, f.jeton)).body.date_courses, veille(session, 6))
 
-  // la date lue sur l'emballage : trop courte si elle tombe avant le dernier repas qui utilise l'article
+  // la date lue sur l'emballage : trop courte si elle tombe avant le jour où l'article est cuisiné, même si le plat se mange plus tard
   const put = (body: object) => call("PUT", "/semaines/2026-W45/courses/filet%20de%20dinde", { coche: true, achat: dinde.achat, ...body }, f.jeton)
-  const courte = await put({ peremption: veille(dinde.dernier_repas) })
-  assert.deepEqual([courte.status, courte.body.peremption, courte.body.peremption_courte], [200, veille(dinde.dernier_repas), true])
-  assert.equal((await put({})).body.peremption, veille(dinde.dernier_repas), "cocher sans date garde celle déjà lue")
+  const courte = await put({ peremption: veille(session) })
+  assert.deepEqual([courte.status, courte.body.peremption, courte.body.peremption_courte], [200, veille(session), true])
+  assert.equal((await put({})).body.peremption, veille(session), "cocher sans date garde celle déjà lue")
   week = (await call("GET", "/semaines/2026-W45", undefined, f.jeton)).body
   assert.deepEqual(week.cochees.map((x: any) => [x.nom, x.peremption_courte]), [["filet de dinde", true]])
-  assert.equal((await put({ peremption: dinde.dernier_repas })).body.peremption_courte, false)
+  assert.equal((await put({ peremption: session })).body.peremption_courte, false)
   assert.equal((await put({ peremption: "demain" })).status, 400)
+  assert.equal((await put({ peremption: "9999-12-31" })).status, 400)
   await call("PUT", "/semaines/2026-W45/courses/filet%20de%20dinde", { coche: false }, f.jeton)
   assert.equal((await put({})).body.peremption, null, "décochée, la date est oubliée")
 })

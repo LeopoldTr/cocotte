@@ -60,8 +60,8 @@ test("casesCochees : seulement les cases cochées, a_jour faux si l'achat a chan
   assert.equal(casesCochees(cases, null)[0].a_jour, false)
 })
 
-test("casesCochees : une date de péremption avant le dernier repas de l'article est trop courte", () => {
-  const repas = new Map([["oignon", { premier: "2026-12-27", dernier: "2027-01-01" }]])
+test("casesCochees : une date de péremption avant le dernier jour où l'article est cuisiné est trop courte", () => {
+  const repas = new Map([["oignon", { premiere: "2026-12-27", derniere: "2027-01-01" }]])
   const cases = [ca("oignon", { coche: true, peremption: "2026-12-30" }), ca("cumin", { coche: true, peremption: "2026-12-30" })]
   assert.deepEqual(casesCochees(cases, rapport, repas).map((x) => [x.nom, x.peremption, x.peremption_courte]), [["oignon", "2026-12-30", true], ["cumin", "2026-12-30", false]])
 })

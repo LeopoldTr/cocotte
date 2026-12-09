@@ -2,7 +2,8 @@ import type { Hono } from "hono"
 import { http } from "../bc/messages/http.ts"
 import { z } from "zod"
 import { rayonAjout } from "../bc/ajouts.ts"
-import { repasDesArticles } from "../bc/peremption.ts"
+import { jourParis } from "../bc/calendrier.ts"
+import { cuissonsDesArticles, derniereCuisson, plageDesDates } from "../bc/peremption.ts"
 import { menuErrors } from "../bc/schema.ts"
 import { peremptionDe } from "../bc/semaine.ts"
 import { HttpError, parse } from "./http.ts"
@@ -14,8 +15,23 @@ import type { Semaines } from "./semaines.ts"
 // peremption : la date lue sur l'emballage, gardée tant que la case reste cochée ; absente, celle déjà notée reste
 const Coche = z.object({ coche: z.boolean(), achat: text.optional(), acheter: z.boolean().optional(), peremption: z.iso.date().nullable().optional() })
 
+const valide = (menu: Menu | null): menu is Menu => !!menu && !menuErrors(menu).length
+
 // La dépense réelle et la liste de courses partagée
-export function routesCourses(app: Hono<Env>, { db, data, weekParam, weekView, weekResponse, semaineDuMembre }: Semaines) {
+export function routesCourses(app: Hono<Env>, { db, data, now, weekParam, weekView, weekResponse, semaineDuMembre }: Semaines) {
+  // une date que le calendrier de l'application sait afficher
+  const plausible = (d: string) => {
+    const { min, max } = plageDesDates(jourParis(now()))
+    if (d < min || d > max) throw new HttpError(400, [http.dateHorsPlage(min, max)])
+  }
+
+  // après la session, les courses ne nourrissent plus la semaine : tout « se garderait » à tort
+  const dateDeCourses = (menu: Menu | null, date: string) => {
+    plausible(date)
+    const cuisson = valide(menu) ? derniereCuisson(menu) : null
+    if (cuisson && date > cuisson) throw new HttpError(400, [http.coursesApresCuisson(date, cuisson)])
+  }
+
   app.put("/semaines/:semaine/depense", async (c) => {
     const week = await weekView(c.get("membre"), weekParam(c.req.param("semaine")))
     const body = await parse(c.req, z.object({ montant: z.number().positive() }))
@@ -23,16 +39,17 @@ export function routesCourses(app: Hono<Env>, { db, data, weekParam, weekView, w
     return c.json({ depense_reelle: body.montant })
   })
 
-  // Le jour prévu des courses, dont dépend ce qui peut s'acheter d'avance ; null revient au jour même
+  // Le jour prévu des courses, dont dépend ce qui peut s'acheter d'avance ; null revient au défaut (jour habituel des courses, sinon aujourd'hui)
   app.put("/semaines/:semaine/date-courses", async (c) => {
     const { m, week } = await semaineDuMembre(c)
     const body = await parse(c.req, z.object({ date: z.iso.date().nullable() }))
+    if (body.date) dateDeCourses(week.menu, body.date)
     await db.query("update semaines set date_courses = $1 where id = $2", [body.date, week.id])
     return c.json(await weekResponse(m, await weekView(m, week.semaine), c.get("langue")))
   })
 
-  // une semaine importée sans quantités n'a pas de repas par article
-  const repasDe = (menu: Menu | null, nom: string) => (menu && !menuErrors(menu).length ? repasDesArticles(menu, data.catalog).get(nom) : undefined)
+  // une semaine importée sans quantités n'a pas de cuisson par article
+  const cuissonsDe = (menu: Menu | null, nom: string) => (valide(menu) ? cuissonsDesArticles(menu, data.catalog, data.reference).get(nom) : undefined)
 
   const cocher = (semaineId: string, nom: string, par: string, b: z.infer<typeof Coche>) =>
     db.query<{ nom: string; achat: string | null; coche: boolean; acheter: boolean; peremption: string | null }>(
@@ -48,9 +65,11 @@ export function routesCourses(app: Hono<Env>, { db, data, weekParam, weekView, w
     const { m, week } = await semaineDuMembre(c)
     const nom = text.safeParse(c.req.param("nom"))
     if (!nom.success) throw new HttpError(400, [http.nomTexte()])
-    const [row] = await cocher(week.id, nom.data, m.id, await parse(c.req, Coche))
+    const body = await parse(c.req, Coche)
+    if (body.peremption) plausible(body.peremption)
+    const [row] = await cocher(week.id, nom.data, m.id, body)
     await db.query("delete from courses_cochees where semaine_id = $1 and nom = $2 and not coche and not acheter", [week.id, nom.data])
-    return c.json({ ...row, ...peremptionDe(row.peremption, repasDe(week.menu, nom.data)), par: m.nom })
+    return c.json({ ...row, ...peremptionDe(row.peremption, cuissonsDe(week.menu, nom.data)), par: m.nom })
   })
 
   app.post("/semaines/:semaine/courses/ajouts", async (c) => {

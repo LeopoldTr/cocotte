@@ -4,7 +4,7 @@ import { round2 } from "./commun.ts"
 import { boites } from "./conservation.ts"
 import { controles, dureeBatch } from "./controles.ts"
 import { peremptionCourte } from "./peremption.ts"
-import type { Repas } from "./peremption.ts"
+import type { Cuissons } from "./peremption.ts"
 import type { Choix } from "./planning.ts"
 import { EQUIPEMENTS } from "./referentiel.ts"
 import type { Equipement } from "./referentiel.ts"
@@ -112,14 +112,14 @@ export const totalCourses = (rapport: Rapport, cases: Case[]) => {
 
 const achatsDu = (rapport: Rapport | null) => new Map((rapport ? [...rapport.courses, ...rapport.placard] : []).map((x) => [x.nom, x.achat]))
 
-// a_jour faux : la quantité à acheter a changé depuis la coche (revalidation), la case ne vaut plus ; peremption_courte : la date lue tombe avant le dernier repas
-export function casesCochees(cases: Case[], rapport: Rapport | null, repas: Map<string, Repas> = new Map()) {
+// a_jour faux : la quantité à acheter a changé depuis la coche (revalidation), la case ne vaut plus ; peremption_courte : la date lue tombe avant le dernier jour où l'article est cuisiné
+export function casesCochees(cases: Case[], rapport: Rapport | null, cuissons: Map<string, Cuissons> = new Map()) {
   const achats = achatsDu(rapport)
   const aJour = (x: Case) => x.achat === null || achats.get(x.nom) === x.achat
-  return cases.filter((x) => x.coche).map((x) => ({ nom: x.nom, achat: x.achat, par: x.par, acheter: x.acheter, a_jour: aJour(x), ...peremptionDe(x.peremption, repas.get(x.nom)) }))
+  return cases.filter((x) => x.coche).map((x) => ({ nom: x.nom, achat: x.achat, par: x.par, acheter: x.acheter, a_jour: aJour(x), ...peremptionDe(x.peremption, cuissons.get(x.nom)) }))
 }
 
-export const peremptionDe = (peremption: string | null, repas: Repas | undefined) => ({ peremption, peremption_courte: !!peremption && peremptionCourte(peremption, repas) })
+export const peremptionDe = (peremption: string | null, c: Cuissons | undefined) => ({ peremption, peremption_courte: !!peremption && peremptionCourte(peremption, c) })
 
 // ce qu'on écrit sur chaque boîte en fin de session
 export const etiquettesBoites = (menu: Menu, catalog: Catalog) => boites(menu, catalog).plats.map(({ plat, nom, frigo, congelateur }) => ({ plat, nom, frigo, congelateur }))

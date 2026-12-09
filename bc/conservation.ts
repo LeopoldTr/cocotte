@@ -1,6 +1,6 @@
-import { debutDuPlan, mondayOf } from "./calendrier.ts"
 import { lookup } from "./catalogue.ts"
 import { DAY, EPS } from "./commun.ts"
+import { dateDeCuisson, jourDeSession } from "./jour-de-cuisson.ts"
 import { animal } from "./regimes.ts"
 import type { Catalog, Line, Menu, Plat } from "./types.ts"
 
@@ -22,21 +22,21 @@ const dateFr = (d: Date) => d.toLocaleDateString("fr-FR", { weekday: "long", day
 // Les boîtes de la session : date limite au frigo (session + garde), portions à congeler le jour même, et ce que dit l'étiquette
 export function boites(m: Menu, cat: Catalog) {
   const dec = m.decalage ?? 0
-  // la veille du jour 1 ; un ancien plan commence lundi, decalage jours après la session
-  const session = new Date((m.depart ? debutDuPlan(m.semaine, m.depart).getTime() : mondayOf(m.semaine).getTime() - dec * DAY) - DAY)
+  const session = jourDeSession(m)
   return {
     session: dateFr(session),
     plats: m.plats.map((p) => {
       const g = garde(p, cat)
       const congeler = p.jours.reduce((s, j, k) => s + (j + dec > g ? partDe(p, k) : 0), 0)
-      const avant = dateFr(new Date(session.getTime() + g * DAY))
+      const cuit = dateDeCuisson(m, p)
+      const avant = dateFr(new Date(cuit.getTime() + g * DAY))
       return {
         plat: p.id,
         nom: p.nom,
         consommer_avant: avant,
         congeler,
         frigo: congeler < p.portions - EPS ? `à consommer avant le ${avant} au soir` : null,
-        congelateur: congeler > EPS ? `congelé le ${dateFr(session)}, à sortir la veille du jour prévu` : null,
+        congelateur: congeler > EPS ? `congelé le ${dateFr(cuit)}, à sortir la veille du jour prévu` : null,
       }
     }),
   }
