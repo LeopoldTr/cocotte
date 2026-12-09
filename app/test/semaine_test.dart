@@ -51,6 +51,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(corps.last, {route: {'portions': 6, 'jour': null}});
     expect(find.text('Cuisinée à la session'), findsOneWidget);
+    // un soir où personne ne dîne : l'alerte du serveur s'affiche sous la carte
+    const alerte = 'Dinde tomate : cuisinée dimanche soir, mais personne ne dîne à la maison ce soir-là';
+    expect(find.text(alerte), findsNothing);
+    await tester.tap(find.byTooltip('Quand la cuisiner : Dinde tomate'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dimanche soir'));
+    await tester.pumpAndSettle();
+    expect(corps.last, {route: {'portions': 6, 'jour': 7}});
+    expect(find.text(alerte), findsOneWidget);
   });
 
   testWidgets('choosing a recipe with its portions updates the totals, and validating opens the shopping list', (tester) async {

@@ -238,7 +238,18 @@ MockClient fakeServer(
         'propositions': [
           {'id': 'p1', 'recette': recette, 'portions': choisies, 'jour': jour = (body as Map).containsKey('jour') ? body['jour'] as int? : jour},
         ],
-        'apercu': choisies == 0 ? null : {'cout': 112.4, 'session_min': 95, 'articles': 3, 'erreurs': <String>[]},
+        'apercu': choisies == 0
+            ? null
+            : {
+                'cout': 112.4,
+                'session_min': 95,
+                'articles': 3,
+                'erreurs': <String>[],
+                // le dimanche soir, personne ne dîne au foyer de la fixture
+                'alertes': [
+                  if (jour == 7) {'code': 'soir', 'bloquante': false, 'texte': 'Dinde tomate : cuisinée dimanche soir, mais personne ne dîne à la maison ce soir-là'},
+                ],
+              },
         'calibrage': calibrage,
       }),
       'POST /semaines/2026-W40/plan' => json({

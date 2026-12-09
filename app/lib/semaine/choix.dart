@@ -188,6 +188,8 @@ class _ChoixState extends State<Choix> {
     final idees = propositions.values.where((p) => !idsAimees.contains(p['recette']['id'])).map((p) => s.recette(p['recette']['id']) ?? p['recette'] as Json);
     final total = {...propositions.keys, ...local.keys}.fold<int>(0, (sum, id) => sum + portions(id));
     final erreurs = textes(week['apercu']?['erreurs'], bloquants: true);
+    // un soir de cuisson où personne ne dîne, ou trop tard pour ses portions : sous sa carte, sans bloquer
+    final soirs = textes(week['apercu']?['alertes']);
     // le pas du foyer (besoin le plus fréquent d'un créneau) règle −/+ et l'ajout ; 2 par défaut pour une semaine jamais recalculée
     final pas = (week['pas'] as num?)?.round() ?? 2;
 
@@ -196,8 +198,8 @@ class _ChoixState extends State<Choix> {
       key: _cardKeys.putIfAbsent(r['id'] as String, GlobalKey.new),
       portions: portions(r['id']),
       pas: pas,
-      alertes: List<String>.from(propositions[r['id']]?['alertes'] ?? const []),
-      // ponytail: la recette se reconnaît à son nom dans les erreurs du serveur ; un format qui l'omettrait ne perd que cette phrase
+      // ponytail: la recette se reconnaît à son nom dans les erreurs et les soirs mal choisis du serveur ; un format qui l'omettrait ne perd que cette phrase
+      alertes: [...List<String>.from(propositions[r['id']]?['alertes'] ?? const []), ...soirs.where((e) => e.contains(r['nom']))],
       bloque: portions(r['id']) > 0 && erreurs.any((e) => e.contains(r['nom'])),
       onPortions: (n) => choisir(r['id'], n),
       onRemplacer: choisie(r) ? () => remplacer(context, week['semaine'] as String, r) : null,
