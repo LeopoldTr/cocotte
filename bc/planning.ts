@@ -43,8 +43,8 @@ export type Choix = {
 }
 // le créneau du dîner d'un jour du plan
 const diner = (jour: number) => (jour - 1) * 2 + 1
-// Le premier jour servi d'un plan qui ne part pas du lundi midi
-const premierJour = (debut: number) => (debut > 1 ? { premier_jour: creneau(debut).jour } : {})
+// Le premier repas servi d'un plan qui ne part pas du jour 1 midi
+const premierRepas = (debut: number) => (debut > 0 && debut < 14 ? { premier_repas: creneau(debut) } : {})
 // les plats qui conviennent, ou tous s'il n'y en a aucun
 const prefere = (xs: number[], ok: (k: number) => boolean) => (xs.some(ok) ? xs.filter(ok) : xs)
 const ordre = (a: number[], b: number[]) => a.map((x, j) => x - b[j]).find((x) => x !== 0) ?? 0
@@ -61,7 +61,7 @@ export function planifier(o: { semaine: string; budget: number; choix: Choix[]; 
   const gardes = choix.map((c) => garde(c, o.catalogue))
   const peut = personnes.map((p) => choix.map((c) => !ecarts(c.ingredients, [p], o.catalogue).some((x) => x.type === "exclu")))
   // une semaine planifiée en cours de route sert comme si tout était cuisiné à la session : plus prudent que la veille du premier repas (dateDeCuisson)
-  const premier = premierJour(o.debut)
+  const premier = premierRepas(o.debut)
   const servable = (k: number, i: number) => i >= diner(choix[k].jour_cuisson ?? 0) && (choix[k].congelable || ageAuJour(choix[k], creneau(i).jour) <= gardes[k])
   const attendu = (k: number, i: number) => !!choix[k].jour_cuisson && i - diner(choix[k].jour_cuisson as number) <= 1
   const services = choix.map(() => [] as { i: number; parts: number; mangeurs: string[] }[])

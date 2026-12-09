@@ -102,8 +102,8 @@ export type Menu = {
   decalage?: number
   // jour de la semaine du jour 1 du plan (1 lundi … 7 dimanche) ; absent d'un ancien plan, qui commence lundi
   depart?: number
-  // premier jour servi d'une semaine planifiée en cours de route (session déjà passée) ; absent quand le plan part du jour 1
-  premier_jour?: number
+  // premier repas servi d'une semaine planifiée en cours de route (session déjà passée) ; absent quand le plan part du jour 1 midi
+  premier_repas?: { jour: number; moment: Moment }
   signature?: string
   // recettes et portions au moment du plan : une recette modifiée depuis fait replanifier
   empreinte?: string

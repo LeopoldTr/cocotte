@@ -11,11 +11,15 @@ export const jourDeSession = (m: Calendrier) =>
 // La date du jour j du plan ; un ancien plan sans depart commence lundi
 export const dateDuJourDuPlan = (m: Pick<Menu, "semaine" | "depart">, j: number) => new Date((m.depart ? debutDuPlan(m.semaine, m.depart) : mondayOf(m.semaine)).getTime() + (j - 1) * DAY)
 
-// Le jour où un plat est cuisiné : le soir de son jour de cuisson ; sinon la session, ou la veille du premier repas servi si la session était déjà passée
-export function dateDeCuisson(m: Calendrier & Pick<Menu, "premier_jour">, p: Pick<Plat, "jour_cuisson">): Date {
+// Le jour du plan où une semaine planifiée en cours de route cuisine ses plats de session : celui de son premier repas si c'est un dîner, la veille si c'est un déjeuner
+export const jourDeRattrapage = (m: Pick<Menu, "premier_repas">) => m.premier_repas && m.premier_repas.jour - Number(m.premier_repas.moment === "midi")
+
+// Le jour où un plat est cuisiné : le soir de son jour de cuisson ; sinon la session, ou le rattrapage d'une semaine dont la session était déjà passée
+export function dateDeCuisson(m: Calendrier & Pick<Menu, "premier_repas">, p: Pick<Plat, "jour_cuisson">): Date {
   if (p.jour_cuisson) return dateDuJourDuPlan(m, p.jour_cuisson)
   const session = jourDeSession(m)
-  if (!m.premier_jour) return session
-  const veille = dateDuJourDuPlan(m, m.premier_jour - 1)
-  return veille > session ? veille : session
+  const j = jourDeRattrapage(m)
+  if (j === undefined) return session
+  const rattrapage = dateDuJourDuPlan(m, j)
+  return rattrapage > session ? rattrapage : session
 }

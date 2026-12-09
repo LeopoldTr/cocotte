@@ -150,9 +150,9 @@ test("a learned ingredient gets the shelf life of its shelf on the shopping list
   assert.equal(week.rapport.courses.find((c: any) => c.nom === "yuzu").garde_jours, 5)
 })
 
-test("a week planned once under way takes its shopping date up to the day before its first served meal, not only before the past session", async () => {
-  // mercredi 9 décembre 2026, 15 h à Paris : la semaine 2026-W50 part du lundi 7, sa session (dimanche 6) est passée et le premier repas servi est mercredi soir
-  const appli = createApp({ now: () => new Date("2026-12-09T14:00:00Z"), db: rawDb, data: loadData(new URL("..", import.meta.url)) })
+// mercredi 9 décembre 2026 à Paris : la semaine 2026-W50 part du lundi 7 et sa session (dimanche 6) est passée
+async function enRetard(heureUtc: string) {
+  const appli = createApp({ now: () => new Date(`2026-12-09T${heureUtc}:00Z`), db: rawDb, data: loadData(new URL("..", import.meta.url)) })
   const req = async (method: string, path: string, body: unknown, jeton: string) => {
     const res = await appli.request(path, { method, headers: { "content-type": "application/json", authorization: `Bearer ${jeton}` }, body: JSON.stringify(body) })
     return { status: res.status, body: await res.json() }
@@ -161,9 +161,25 @@ test("a week planned once under way takes its shopping date up to the day before
   const r = (await call("POST", "/recettes", recette("En retard", "levantine", { portions: 2 }), f.jeton)).body
   await req("PUT", `/semaines/2026-W50/recettes/${r.id}`, { portions: 4 }, f.jeton)
   const plan = (await req("POST", "/semaines/2026-W50/plan", {}, f.jeton)).body
-  assert.deepEqual([plan.menu.premier_jour, plan.menu.plats[0].jours[0], plan.menu.plats[0].repas[0]], [3, 3, "soir"])
-  // cuisiné le mardi 8, la veille du premier repas : des courses ce jour-là passent, le lendemain non
-  assert.equal((await req("PUT", "/semaines/2026-W50/date-courses", { date: "2026-12-08" }, f.jeton)).status, 200)
-  assert.equal((await req("PUT", "/semaines/2026-W50/date-courses", { date: "2026-12-09" }, f.jeton)).status, 400)
+  const courses = (date: string) => req("PUT", "/semaines/2026-W50/date-courses", { date }, f.jeton).then((x) => x.status)
+  return { plan, courses, premier: [plan.menu.premier_repas, plan.menu.plats[0].jours[0], plan.menu.plats[0].repas[0]], etiquette: plan.etiquettes[0].frigo }
+}
+
+test("a week planned late whose first served meal is a dinner cooks that day: shopping that day passes, labels count from it", async () => {
+  // 15 h : le déjeuner est passé, le premier repas servi est mercredi soir
+  const { plan, courses, premier, etiquette } = await enRetard("14:00")
+  assert.deepEqual(premier, [{ jour: 3, moment: "soir" }, 3, "soir"])
+  assert.equal(plan.date_courses, "2026-12-09")
+  assert.deepEqual([await courses("2026-12-09"), await courses("2026-12-10")], [200, 400])
+  assert.equal(plan.rapport.courses.find((c: any) => c.nom === "filet de dinde").premiere_cuisson, "2026-12-09")
+  assert.equal(etiquette, "à consommer avant le samedi 12 décembre au soir")
+})
+
+test("a week planned late whose first served meal is a lunch cooks the day before", async () => {
+  // 9 h : le premier repas servi est mercredi midi, cuisiné mardi 8
+  const { plan, courses, premier, etiquette } = await enRetard("08:00")
+  assert.deepEqual(premier, [{ jour: 3, moment: "midi" }, 3, "midi"])
+  assert.deepEqual([await courses("2026-12-08"), await courses("2026-12-09")], [200, 400])
   assert.equal(plan.rapport.courses.find((c: any) => c.nom === "filet de dinde").premiere_cuisson, "2026-12-08")
+  assert.equal(etiquette, "à consommer avant le vendredi 11 décembre au soir")
 })

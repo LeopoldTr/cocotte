@@ -174,8 +174,8 @@ test("a Sunday-session plan is the same as before the free session day", () => {
     ["4midi 1 a", "5midi 1 a", "6midi 1 a", "7midi 1 a"],
   ])
   // servi à partir du mardi soir : la session, déjà passée, n'est plus la date de cuisson
-  assert.equal(m.premier_jour, 2)
-  const sansDepart = JSON.stringify({ ...m, depart: undefined, premier_jour: undefined })
+  assert.deepEqual(m.premier_repas, { jour: 2, moment: "soir" })
+  const sansDepart = JSON.stringify({ ...m, depart: undefined, premier_repas: undefined })
   assert.equal(createHash("sha256").update(sansDepart).digest("hex"), "05978a22e73ca82a0bc6ec3f8edf719edffa09c5a5e85dc0f0e6ff3458c40cbe")
 })
 
