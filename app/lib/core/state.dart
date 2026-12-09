@@ -102,6 +102,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   Json? membre(String id) => membres.where((m) => m['id'] == id).firstOrNull;
 
   String get invitation => traduction.invitationPartage(
+    '${api.base}/web/?code=${me!['foyer']['code']}',
     surPlay ? 'https://play.google.com/store/apps/details?id=dev.tripot.batch_cooking' : '${api.base}/app/batch-cooking.apk',
     '${me!['foyer']['code']}',
   );

@@ -32,6 +32,7 @@ export const reference: Reference = {
   autres: ["fruit", "herbe", "matiere_grasse", "epice"],
   nutrition: { kcal_min: 400, kcal_max: 900, proteines_min: 20, lipides_max: 30, ags_max: 10, sel_max: 2.5, fibres_min: 5 },
   co2: { faible: 0.9, eleve: 2 },
+  garde_achat: { "Fruits et légumes": 5, Boulangerie: 2, Boucherie: 2, Poissonnerie: 1, Crèmerie: 10, Frais: 7, Épicerie: 180, "Épicerie du monde": 180, Épices: 365, Surgelés: 90 },
 }
 
 export const foyer: Foyer = {

@@ -23,6 +23,8 @@ class LigneCourse extends StatelessWidget {
     this.onReessayer,
     this.placard = false,
     this.onRepasser,
+    this.pied,
+    this.dessous,
   });
 
   final Json c;
@@ -37,6 +39,10 @@ class LigneCourse extends StatelessWidget {
   // true pour un article de placard remonté dans la liste parce qu'il est marqué « à acheter »
   final bool placard;
   final VoidCallback? onRepasser;
+  // dans la ligne, sous la quantité : la date à partir de laquelle l'acheter
+  final Widget? pied;
+  // sous la ligne, hors de la zone qui coche : un bouton dans la ligne volerait le tap (la date de péremption)
+  final Widget? dessous;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +70,7 @@ class LigneCourse extends StatelessWidget {
             ],
           ),
         if (verif) Alerte(t.couEtiquette, icone: LucideIcons.triangleAlert, precaution: true),
+        ?pied,
       ],
     );
     final titre = Text(c['nom'], style: coche ? const TextStyle(decoration: TextDecoration.lineThrough) : null);
@@ -93,7 +100,7 @@ class LigneCourse extends StatelessWidget {
         ),
       );
     }
-    return Semantics(
+    final ligne = Semantics(
       key: ValueKey(id),
       identifier: id,
       child: CheckboxListTile(
@@ -104,6 +111,12 @@ class LigneCourse extends StatelessWidget {
         subtitle: sousTitre,
         secondary: FoodIcon(c['nom'], size: 48),
       ),
+    );
+    if (dessous == null) return ligne;
+    // aligné sur le texte de la ligne : marge 16, icône 48, écart 16
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [ligne, Padding(padding: const EdgeInsets.fromLTRB(80, 0, 16, 8), child: dessous)],
     );
   }
 }

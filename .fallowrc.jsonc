@@ -2,6 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/config-schema.json",
   // .fallow/health-baseline.json (passé par `npm run fallow`) ne se régénère que sur un déplacement sans changement de comportement : son diff montre les mêmes fonctions, aux mêmes métriques, à de nouveaux chemins
   // lancés par chemin (node <fichier>), invisibles du graphe d'imports
+  // l'enveloppe du build Flutter web : flutter_bootstrap.js n'existe qu'une fois construit
+  "ignorePatterns": ["app/web/**"],
   "entry": [
     "bc.ts", // CLI : node bc.ts check|catalogue|ciqual
     "server/main.ts", // Dockerfile

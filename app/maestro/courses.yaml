@@ -132,3 +132,42 @@ appId: dev.tripot.batch_cooking
     element: { id: "courses-ajout" }
     direction: UP
 - assertVisible: { id: "article-carotte" }
+
+# péremption : un article frais coché propose de noter la date lue sur l'emballage, relue sous sa ligne dans le panier
+- scrollUntilVisible:
+    element: { id: "courses-ajout" }
+    direction: UP
+- scrollUntilVisible:
+    element: { id: "article-(épinards-frais|tomate|courgette|poivron-rouge|aubergine)" }
+    centerElement: true
+    visibilityPercentage: 100
+- tapOn: { id: "article-(épinards-frais|tomate|courgette|poivron-rouge|aubergine)" }
+- assertVisible: ".*dans le panier : noter sa date de péremption.*"
+- tapOn: "Noter" # texte : action de SnackBar, SnackBarAction ne prend pas d'identifiant
+- tapOn: "OK" # texte : bouton du sélecteur de date de Flutter, sans identifiant
+- scrollUntilVisible:
+    element: { id: "panier" }
+- runFlow:
+    when:
+      visible: "(?s)Dans le panier \\(\\d+\\).*Réduit.*"
+    commands:
+      - tapOn: { id: "panier" }
+- scrollUntilVisible:
+    element: { id: "peremption-.*" }
+    centerElement: true
+    visibilityPercentage: 100
+- assertVisible: "(?s).*À consommer avant le.*"
+
+# la date des courses avancée de trois semaines : le frais ne tiendrait pas, il attend à part avec la date au plus tôt où l'acheter
+- scrollUntilVisible:
+    element: { id: "date-courses" }
+    direction: UP
+- tapOn: { id: "date-courses" }
+- tapOn: "Passer à la saisie" # texte : bouton du sélecteur de date de Flutter, sans identifiant
+- eraseText
+- inputText: "${(function () { var d = new Date(Date.now() - 21 * 86400000); var p = function (n) { return (n < 10 ? '0' : '') + n }; return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() })()}"
+- tapOn: "OK" # texte : bouton du sélecteur de date de Flutter, sans identifiant
+- scrollUntilVisible:
+    element: { id: "plus-tard" }
+    centerElement: true
+- assertVisible: "(?s).*Dès le.*"

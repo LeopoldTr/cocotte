@@ -14,6 +14,7 @@ import '../l10n/l10n.dart';
 import 'achats.dart';
 import 'ajouts.dart';
 import 'choix_liste.dart';
+import 'conservation.dart';
 import 'depense.dart';
 import 'ligne.dart';
 import 'panier.dart';
@@ -139,6 +140,14 @@ class _CoursesPageState extends State<CoursesPage> {
     await _synchroniser();
   }
 
+  // la date lue sur l'emballage, gardée avec la coche ; trop courte, une alerte le dit tout de suite
+  Future<void> _noterPeremption(AppState s, Json c, String? actuelle) async {
+    final p = await saisirPeremption(context, actuelle: actuelle);
+    if (p == null || !mounted) return;
+    if (peremptionCourte(p, c)) ScaffoldMessenger.of(context).showSnackBar(snack(context.t.couPeremptionCourte(dateCourte(p), dateCourte(c['derniere_cuisson'] as String)), dessus: 88));
+    await _cocher(s, c['nom'] as String, {'coche': true, 'achat': achatDe(c), 'peremption': p});
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
@@ -188,6 +197,9 @@ class _CoursesPageState extends State<CoursesPage> {
     final articles = [...courses, ...placardAAcheter];
 
     final restants = articles.where((c) => !etat(c['nom'] as String, achatDe(c)).coche).toList();
+    // ce qui ne tiendrait pas des courses au jour où il est cuisiné attend à part
+    final plusTard = restants.where((c) => !seGarde(c)).toList();
+    String? peremption(String nom) => enAttenteParNom[nom]?['peremption'] as String? ?? cocheesServeur[nom]?['peremption'] as String?;
     final parRecette = _vue == 'recette';
     final ajoutsRestants = ajouts.where((a) => a['coche'] != true).toList();
     final ajoutsCoches = ajouts.where((a) => a['coche'] == true).toList();
@@ -202,7 +214,7 @@ class _CoursesPageState extends State<CoursesPage> {
     final nbTotal = nbPanier + nbRestants;
 
     // un article qui vient d'être coché reste affiché le temps de se replier
-    final groupes = grouper(articles, (c) => _partants.contains(c['nom']) || !etat(c['nom'] as String, achatDe(c)).coche, parRecette: parRecette, rayons: s.referentiel.rayons, ajouts: ajoutsRestants);
+    final groupes = grouper(articles, (c) => seGarde(c) && (_partants.contains(c['nom']) || !etat(c['nom'] as String, achatDe(c)).coche), parRecette: parRecette, rayons: s.referentiel.rayons, ajouts: ajoutsRestants);
     final groupesPanier = grouper(articles, (c) => etat(c['nom'] as String, achatDe(c)).coche, parRecette: parRecette, rayons: s.referentiel.rayons, ajouts: ajoutsCoches);
     // un produit emballé peut contenir des traces des allergies du foyer : elles se disent une fois en haut, chaque produit porte une mention courte
     final allergies = {for (final a in [...courses, ...placard]) ...List<String>.from(a['verifier'] ?? const [])}.map(s.referentiel.allergene).toList();
@@ -227,9 +239,16 @@ class _CoursesPageState extends State<CoursesPage> {
         onReessayer: _synchroniser,
         placard: estPlacard,
         onRepasser: estPlacard ? () => _cocher(s, c['nom'] as String, {'coche': false, 'acheter': false}) : null,
+        pied: !e.coche && !seGarde(c) ? Text(t.couDes(dateCourte(c['acheter_des'] as String)), style: TextStyle(color: theme.colorScheme.tertiary)) : null,
+        dessous: e.coche && perissable(c) ? PeremptionLigne(c: c, peremption: peremption(c['nom'] as String), onNoter: () => _noterPeremption(s, c, peremption(c['nom'] as String))) : null,
         onChanged: (v) {
           if (v && !e.coche) onCocher?.call();
           _cocher(s, c['nom'] as String, {'coche': v, 'achat': achatDe(c)});
+          if (v && perissable(c)) {
+            ScaffoldMessenger.of(context)
+              ..clearSnackBars()
+              ..showSnackBar(snack(t.couDansLePanierDate(c['nom'] as String), action: SnackBarAction(label: t.couNoter, onPressed: () => _noterPeremption(s, c, null)), dessus: 88));
+          }
         },
       );
     }
@@ -276,7 +295,7 @@ class _CoursesPageState extends State<CoursesPage> {
                   IconButton.filledTonal(
                     tooltip: t.couPartager,
                     icon: const Icon(LucideIcons.share2),
-                    onPressed: () => s.partager(listeAPartager(restants, const [], ajoutsRestants)),
+                    onPressed: () => s.partager([listeAPartager(restants.where(seGarde).toList(), const [], ajoutsRestants), plusTardAPartager(plusTard)].where((x) => x.isNotEmpty).join('\n\n')),
                   ),
                 ],
               ),
@@ -323,6 +342,7 @@ class _CoursesPageState extends State<CoursesPage> {
               // 8 en haut : le libellé flottant du champ d'ajout monte au-dessus de sa boîte et serait rogné par la liste
               padding: sousLaBarre(context, const EdgeInsets.fromLTRB(16, 8, 16, 16)),
               children: [
+                DateCourses(s.listeCourses!),
                 ChampAjout(controller: _ajout, onAjouter: () => ajouterAjout(context, s, _ajout)),
                 // la dépense notée avant la fin des courses défile avec la liste : l'en-tête fixe reste court, une main au magasin
                 if (nbRestants > 0 && s.listeCourses!['depense_reelle'] != null) Padding(padding: const EdgeInsets.only(top: 8), child: CarteDepense(s.listeCourses!)),
@@ -344,6 +364,7 @@ class _CoursesPageState extends State<CoursesPage> {
                     onChanged: (p, v) => _cocher(s, p['nom'] as String, {'coche': false, 'acheter': v}),
                   ),
                 for (final entry in groupes.entries) groupeSection('${parRecette ? 'recette' : 'rayon'}:${entry.key}', entry.key, entry.value),
+                if (plusTard.isNotEmpty) PlusTardCard(articles: plusTard, ligne: ligneCourse),
                 if (nbPanier > 0)
                   PanierCard(
                     nbPanier: nbPanier,

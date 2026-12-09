@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { debutDuPlan, isoWeek, jourDuPlan, mondayOf, nomDuJour, semaineCible, targetWeek } from "./calendrier.ts"
+import { debutDuPlan, isoWeek, jourDuPlan, jourParis, mondayOf, nomDuJour, semaineCible, targetWeek } from "./calendrier.ts"
 import { DAY } from "./commun.ts"
 
 test("targetWeek jumps to next week on weekends", () => {
@@ -75,4 +75,9 @@ test("jourDuPlan turns a weekday into a plan day: a plan from Sunday has Sunday 
   assert.deepEqual([7, 1, 4, 6].map((j) => jourDuPlan(7, j)), [1, 2, 5, 7])
   assert.deepEqual([1, 7].map((j) => jourDuPlan(1, j)), [1, 7])
   assert.equal(nomDuJour({ depart: 7 }, jourDuPlan(7, 4)), "jeudi")
+})
+
+test("jourParis is the calendar day in Paris, whatever the server's time zone", () => {
+  assert.equal(jourParis(new Date("2026-12-10T23:30:00Z")), "2026-12-11")
+  assert.equal(jourParis(new Date("2026-12-11T08:00:00Z")), "2026-12-11")
 })

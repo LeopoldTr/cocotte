@@ -3,12 +3,14 @@ import { http } from "../bc/messages/http.ts"
 import { z } from "zod"
 import { rayonAjout } from "../bc/ajouts.ts"
 import { calibrage } from "../bc/calibrage.ts"
+import { jourParis } from "../bc/calendrier.ts"
 import { check } from "../bc/check.ts"
 import { annoterSession } from "../bc/mentions.ts"
 import { alertesT } from "../bc/regimes.ts"
 import { rendre } from "../bc/messages.ts"
 import type { Langue } from "../bc/messages.ts"
 import { vue } from "../bc/problemes.ts"
+import { achatParDefaut, conservationDesCourses, cuissonsDesArticles } from "../bc/peremption.ts"
 import { menuErrors } from "../bc/schema.ts"
 import { apercuSemaine, bloquantes, casesCochees, couverts, departDuPlan, etiquettesBoites, foyerChange, jourUn, moisDeLaSemaine, placardAchete, totalCourses } from "../bc/semaine.ts"
 import type { Foyer, Menu } from "../bc/types.ts"
@@ -51,8 +53,9 @@ export function semaineServices(s: Foyers & Recettes) {
       generation_tour: number | null
       ecartees: { nom: string; raison: string }[]
       minuteurs: Minuteur[]
+      date_courses: string | null
     }>(
-      "select id, semaine, menu, depense_reelle, session_statut, session_erreurs, generation_statut, generation_erreurs, generation_debut, generation_tour, ecartees, minuteurs from semaines where foyer_id = $1 and semaine = $2",
+      "select id, semaine, menu, depense_reelle, date_courses::text as date_courses, session_statut, session_erreurs, generation_statut, generation_erreurs, generation_debut, generation_tour, ecartees, minuteurs from semaines where foyer_id = $1 and semaine = $2",
       [m.foyer_id, semaine],
     )
     if (!w) throw new HttpError(404, [http.semaine()])
@@ -108,8 +111,8 @@ export function semaineServices(s: Foyers & Recettes) {
       contexte(m, w.semaine),
       calibrageDu(m.foyer_id, w.semaine),
       verifier(m, w.semaine),
-      db.query<{ nom: string; achat: string | null; par: string | null; coche: boolean; acheter: boolean }>(
-        "select c.nom, c.achat, b.nom as par, c.coche, c.acheter from courses_cochees c left join membres b on b.id = c.par where c.semaine_id = $1 order by c.le, c.nom",
+      db.query<{ nom: string; achat: string | null; par: string | null; coche: boolean; acheter: boolean; peremption: string | null }>(
+        "select c.nom, c.achat, b.nom as par, c.coche, c.acheter, c.peremption::text as peremption from courses_cochees c left join membres b on b.id = c.par where c.semaine_id = $1 order by c.le, c.nom",
         [id],
       ),
       db.query<{ id: string; nom: string; par: string | null; coche: boolean }>("select a.id, a.nom, b.nom as par, a.coche from courses_ajouts a left join membres b on b.id = a.par where a.semaine_id = $1 order by a.le, a.id", [id]),
@@ -121,6 +124,10 @@ export function semaineServices(s: Foyers & Recettes) {
     const budget = w.menu?.params.budget || ctx.foyer.reglages.budget_max
     const rapport = w.menu && menuErrors(w.menu).length === 0 ? verifiee(w.menu) : null
     const depart = departDuPlan(w.menu, ctx.depart)
+    // sans date choisie, le jour habituel des courses avant la session, sinon aujourd'hui
+    const achat = w.date_courses ?? achatParDefaut(rapport && w.menu, ctx.foyer.reglages.jour_courses, jourParis(now()))
+    const cuissons = rapport && w.menu ? cuissonsDesArticles(w.menu, data.catalog, data.reference) : new Map()
+    const conservation = <L extends { nom: string }>(lignes: L[]) => conservationDesCourses(lignes, { cuissons, cat: data.catalog, ref: data.reference, achat })
     return {
       ...w,
       // les ingrédients des étapes marqués à la lecture : une session déjà en base les gagne sans être replanifiée
@@ -141,8 +148,16 @@ export function semaineServices(s: Foyers & Recettes) {
       depart,
       debut_plan: jourUn(w.semaine, depart),
       apercu: plan && verifie && apercuSemaine({ semaine: w.semaine, plan, verifie, facteur: prix.facteur, choix, couverts: couvre, budget, depart: ctx.depart, reglages: ctx.foyer.reglages, data, langue }),
-      rapport: rapport && { ...rapport, errors: rapport.errors.map((e) => vue(e, langue)), warnings: rapport.warnings.map((e) => vue(e, langue)), placard: placardAchete(rapport, cases) },
-      cochees: casesCochees(cases, rapport),
+      // par ligne, si elle tient des courses à sa première cuisson, le jour à partir duquel l'acheter et sa dernière cuisson (limite de la date d'emballage)
+      rapport: rapport && {
+        ...rapport,
+        errors: rapport.errors.map((e) => vue(e, langue)),
+        warnings: rapport.warnings.map((e) => vue(e, langue)),
+        courses: conservation(rapport.courses),
+        placard: conservation(placardAchete(rapport, cases)),
+      },
+      date_courses: achat,
+      cochees: casesCochees(cases, rapport, cuissons),
       // le rayon d'un ajout à la main se déduit du catalogue à chaque lecture, rien n'est stocké
       ajouts: ajouts.map((a) => ({ ...a, rayon: rayonAjout(a.nom, data.catalog) })),
       total_courses: rapport && totalCourses(rapport, cases),

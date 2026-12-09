@@ -32,9 +32,13 @@ export const http = {
   recetteAbsentePlan: () => t("recette absente du plan validé", "recipe not in the confirmed plan"),
   envie: () => t("envie inconnue", "unknown mood"),
   versionPubliee: () => t("aucune version publiée", "no published version"),
+  pageWeb: () => t("page introuvable", "page not found"),
   icone: () => t("icône introuvable", "icon not found"),
   illustration: () => t("illustration introuvable", "illustration not found"),
   nEntre: () => t("n : entre 1 et 30", "n: between 1 and 30"),
+  dateHorsPlage: (min: string, max: string) => t(`date : entre le ${min} et le ${max}`, `date: between ${min} and ${max}`),
+  coursesApresCuisson: (date: string, cuisson: string) =>
+    t(`courses le ${date} : après la session du ${cuisson}, elles ne serviraient plus à cuisiner cette semaine`, `shopping on ${date}: after the cooking session on ${cuisson}, it would no longer feed this week's cooking`),
   semaineFormat: () => t("semaine : format AAAA-Wss attendu", "semaine: expected format YYYY-Wnn"),
   moisFormat: () => t("mois : format AAAA-MM attendu", "mois: expected format YYYY-MM"),
   ingredientAbsent: (i: number, nom: string) => t(`ingredients.${i}.nom : « ${nom} » absent du catalogue`, `ingredients.${i}.nom: "${nom}" is not in the catalogue`),
