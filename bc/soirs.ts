@@ -1,4 +1,4 @@
-import { nomDuJourT } from "./calendrier.ts"
+import { momentT, nomDuJourT } from "./calendrier.ts"
 import { EPS } from "./commun.ts"
 import { garde } from "./conservation.ts"
 import { msgCheck as msg } from "./messages/check.ts"
@@ -18,6 +18,12 @@ function partsServables(m: Menu, d: Data, p: Plat, mangeurs: Mangeur[], debut: n
   return parts
 }
 
+// un soir avant le premier repas servi d'une semaine planifiée en cours de route est déjà passé
+function soirPasse(m: Menu, p: Plat, j: number): Probleme[] {
+  const premier = m.premier_repas
+  return premier && j < premier.jour ? [alerte("soir", msg.soirPasse(p.nom, nomDuJourT(m, j), nomDuJourT(m, premier.jour), momentT(premier.moment)))] : []
+}
+
 function soirMalChoisi(m: Menu, d: Data, p: Plat, mangeurs: Mangeur[], j: number): Probleme[] {
   const diner = (j - 1) * 2 + 1
   if (!mangeurs.some((x) => mange(m, x, diner))) return [alerte("soir", msg.soirSansDiner(p.nom, nomDuJourT(m, j)))]
@@ -26,10 +32,14 @@ function soirMalChoisi(m: Menu, d: Data, p: Plat, mangeurs: Mangeur[], j: number
   return parts < p.portions - EPS ? [alerte("soir", msg.soirTropPeuDeRepas(p.nom, nomDuJourT(m, j), p.portions, parts, nomDuJourT(m, fin), fin < 7))] : []
 }
 
-// Un soir de cuisson qui ne sert pas : personne n'y dîne, ou ses portions dépassent ce qu'on peut servir de ce dîner jusqu'à la fin de sa garde (la semaine si elle se congèle)
+// Un soir de cuisson qui ne sert pas : déjà passé quand la semaine est planifiée en cours de route, personne n'y dîne, ou ses portions dépassent ce qu'on peut servir de ce dîner jusqu'à la fin de sa garde (la semaine si elle se congèle)
 export function soirsMalChoisis(m: Menu, d: Data): Probleme[] {
   // les repas de chacun ne sont connus que du foyer de l'API, pas du fichier de la CLI
   const mangeurs = (d.foyer.personnes ?? []).filter((p): p is Mangeur => Array.isArray((p as Partial<Mangeur>).repas))
   if (!mangeurs.length) return []
-  return m.plats.flatMap((p) => (p.jour_cuisson ? soirMalChoisi(m, d, p, mangeurs, p.jour_cuisson) : []))
+  const soir = (p: Plat, j: number) => {
+    const passe = soirPasse(m, p, j)
+    return passe.length ? passe : soirMalChoisi(m, d, p, mangeurs, j)
+  }
+  return m.plats.flatMap((p) => (p.jour_cuisson ? soir(p, p.jour_cuisson) : []))
 }

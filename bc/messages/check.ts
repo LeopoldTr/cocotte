@@ -38,6 +38,8 @@ export const msgCheck = {
     t(`${plat} : servi ${jour.fr} mais ne tient que ${garde} j et ne se congèle pas`, `${plat}: served ${jour.en} but keeps only ${garde} d and can't be frozen`),
   soirSansDiner: (plat: string, jour: Texte) =>
     t(`${plat} : cuisinée ${jour.fr} soir, mais personne ne dîne à la maison ce soir-là`, `${plat}: cooked on ${jour.en} evening, but nobody has dinner at home that evening`),
+  soirPasse: (plat: string, jour: Texte, premier: Texte, moment: Texte) =>
+    t(`${plat} : cuisinée ${jour.fr} soir, déjà passé : la semaine ne sert qu'à partir de ${premier.fr} ${moment.fr}`, `${plat}: cooked on ${jour.en} evening, already past: the week is only served from ${premier.en} ${moment.en}`),
   // garde : la fin vient de sa conservation (plat non congelable), pas de la fin de la semaine
   soirTropPeuDeRepas: (plat: string, jour: Texte, portions: number, repas: number, fin: Texte, garde: boolean) =>
     t(

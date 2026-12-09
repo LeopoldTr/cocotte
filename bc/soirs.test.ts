@@ -32,3 +32,10 @@ test("an evening too late for its portions says how many can still be served bef
 test("the household file of the CLI, without anyone's meals, raises nothing", () => {
   assert.deepEqual(warns(menu({ plats: [plat({ portions: 8, jour_cuisson: 5, jours: [5], repas: ["soir"] })] }), "[soir]"), [])
 })
+
+test("an evening before the first meal served of a week planned midway is already past", () => {
+  const seul = [mangeur("a", grille(() => true))]
+  const chili = (jour_cuisson: number) => menu({ premier_repas: { jour: 3, moment: "soir" }, plats: [plat({ portions: 4, jour_cuisson, jours: [3], repas: ["soir"] })] })
+  assert.deepEqual(soirs(chili(1), seul), ["[soir] Dinde au riz : cuisinée lundi soir, déjà passé : la semaine ne sert qu'à partir de mercredi soir"])
+  assert.deepEqual(soirs(chili(3), seul), [])
+})

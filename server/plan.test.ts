@@ -1,6 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { AVANT, call, rawDb, newFoyer, repas, recette } from "./fixtures.ts"
+import { createApp, loadData } from "./app.ts"
 import { structurerExistantes } from "./etapes.ts"
 import { hash } from "./http.ts"
 
@@ -271,4 +272,17 @@ test("a cooking evening is a weekday: changing the session day moves the plan, n
   const plan = (await call("POST", "/semaines/2026-W53/plan", {}, f.jeton)).body
   assert.deepEqual([plan.depart, plan.propositions.find((p: any) => p.recette.id === ids[1]).jour], [1, 1])
   assert.deepEqual([lundi(plan).jour_cuisson, lundi(plan).jours[0], lundi(plan).repas[0]], [1, 1, "soir"])
+})
+
+test("an evening already past when the week is planned midway is flagged under its recipe", async () => {
+  // mercredi 9 décembre à 15 h à Paris : le premier repas servi de la semaine 2026-W50 est mercredi soir
+  const appli = createApp({ now: () => new Date("2026-12-09T14:00:00Z"), db: rawDb, data: loadData(new URL("..", import.meta.url)) })
+  const f = await newFoyer()
+  const req = async (method: string, path: string, body: unknown) =>
+    (await appli.request(path, { method, headers: { "content-type": "application/json", authorization: `Bearer ${f.jeton}` }, body: JSON.stringify(body) })).json()
+  await req("PUT", `/membres/${f.membre.id}`, { profil: { repas: Array(14).fill("maison") } })
+  const r = await req("POST", "/recettes", recette("Chili", "mexicaine", { portions: 4, frigo_jours: 2, congelable: false }))
+  const alertes = async (jour: number) => (await req("PUT", `/semaines/2026-W50/recettes/${r.id}`, { portions: 4, jour })).apercu.alertes.map((a: any) => [a.texte, a.bloquante])
+  assert.deepEqual(await alertes(1), [["Chili : cuisinée lundi soir, déjà passé : la semaine ne sert qu'à partir de mercredi soir", false]])
+  assert.deepEqual(await alertes(3), [])
 })
