@@ -326,7 +326,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     if (me != null) _sauver();
   }
 
-  // jour : le jour du plan où la recette est cuisinée le soir, null pour la session ; absent, le serveur garde le sien
+  // jour : le jour de la semaine (1 lundi … 7 dimanche) où la recette est cuisinée le soir, null pour la session ; absent, le serveur garde le sien
   Future<Json> choisir(String id, String recette, int portions, {Object? jour = _garderJour}) async {
     final w = await api.put('/semaines/$id/recettes/$recette', {'portions': portions, if (jour != _garderJour) 'jour': jour}) as Json;
     setWeek(w);

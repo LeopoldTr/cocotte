@@ -6,13 +6,13 @@ import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
 
-// Quand une recette choisie est cuisinée : à la session, ou le soir d'un jour du plan (séjour où l'on cuisine chaque soir).
+// Quand une recette choisie est cuisinée : à la session, ou le soir d'un jour de la semaine (séjour où l'on cuisine chaque soir).
 class JourCuisson extends StatelessWidget {
   const JourCuisson(this.week, {super.key, required this.nom, required this.jour, required this.onJour});
 
   final Json week;
   final String nom;
-  // le jour du plan (1 à 7), null pour la session
+  // le jour de la semaine (1 lundi … 7 dimanche), null pour la session : il suit le plan quand le jour de session change
   final int? jour;
   final void Function(int? jour) onJour;
 
@@ -37,7 +37,7 @@ class JourCuisson extends StatelessWidget {
           ),
           for (var d = 1; d <= 7; d++)
             PopupMenuItem(
-              value: d,
+              value: dateDuJour(week, d).weekday,
               child: Semantics(
                 key: ValueKey('cuisson-$d'),
                 identifier: 'cuisson-${jourId(week, d)}',
@@ -54,7 +54,7 @@ class JourCuisson extends StatelessWidget {
               children: [
                 Icon(j == null ? LucideIcons.cookingPot : LucideIcons.moon, size: 18, color: encre),
                 const SizedBox(width: 8),
-                Flexible(child: Text(j == null ? t.semCuissonSession : t.semCuissonSoir(jourDe(week, j)), style: theme.textTheme.labelLarge?.copyWith(color: encre))),
+                Flexible(child: Text(j == null ? t.semCuissonSession : t.semCuissonSoir(jours[j - 1]), style: theme.textTheme.labelLarge?.copyWith(color: encre))),
                 Icon(LucideIcons.chevronDown, size: 18, color: encre),
               ],
             ),
