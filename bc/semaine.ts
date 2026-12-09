@@ -70,6 +70,8 @@ export function apercuSemaine(o: {
     articles: apercu.courses.length,
     // seulement ce que l'utilisateur doit corriger avant de valider ; le budget se lit déjà dans le coût
     erreurs: bloquantes(apercu.errors).map((e) => vue(e, langue)),
+    // les soirs de cuisson mal choisis : à lire, jamais bloquant
+    alertes: apercu.warnings.filter((e) => e.code === "soir").map((e) => vue(e, langue)),
     couverts: o.couverts,
     depart: o.depart,
     debut_plan: jourUn(o.semaine, o.depart),

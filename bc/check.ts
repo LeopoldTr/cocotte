@@ -2,6 +2,7 @@ import { mondayOf, nomDuJour, nomDuJourT } from "./calendrier.ts"
 import { effective, grams, groupOf, itemErrors, lookup, toUnit, unitPrice } from "./catalogue.ts"
 import { DAY, EPS, duplicates, has, norm, num, round2, short } from "./commun.ts"
 import { ageAuJour, avantCuisson, garde, partDe } from "./conservation.ts"
+import { soirsMalChoisis } from "./soirs.ts"
 import { EMBALLES, aLaCoupe, achatDe, amount, conseil, cuilleres, dishCost, shopping } from "./courses.ts"
 import { dishNutrition, horsBornes } from "./nutrition.ts"
 import { aVerifier, ecarts } from "./regimes.ts"
@@ -150,6 +151,7 @@ export function check(m: Menu, d: Data): Result {
       }
     }
   }
+  warnings.push(...soirsMalChoisis(m, d))
   const sansPlat = repasSansPlat(m, d)
   errors.push(...sansPlat.errors)
   warnings.push(...sansPlat.warnings)

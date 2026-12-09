@@ -37,6 +37,7 @@ export const mcp = {
     t(`Aperçu : ${cout} € pour un budget de ${budget} € ; ${servis} repas couverts sur ${total}.`, `Preview: ${cout} € for a budget of ${budget} €; ${servis} meals covered out of ${total}.`),
   aucunApercu: () => t("Aperçu : aucune recette choisie.", "Preview: no recipe chosen."),
   bloquantes: () => t("À corriger avant de valider :", "To fix before validating:"),
+  soirs: () => t("Soirs de cuisson à revoir (sans bloquer) :", "Cooking evenings to review (not blocking):"),
   nomInconnu: (noms: string[], idees: string[]) =>
     t(
       `Pas dans les idées de la semaine : ${noms.join(", ")}. Idées disponibles : ${idees.join(", ") || "aucune"}.`,

@@ -165,7 +165,7 @@ test("choisir_recettes sets the evening a recipe is cooked by weekday, voir_sema
   const { client, outil, get } = await semaine("2026-W50")
   const r = await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 4, jour: "mercredi" }] })
   assert.match(texte(r), /- Dinde A \[\w{8}\] : 4 portions, cuisinée mercredi soir/)
-  // le plan du foyer commence lundi : mercredi est son jour 3
+  // gardé en jour de la semaine : mercredi est le 3
   assert.equal((await get()).propositions[0].jour, 3)
   await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 6 }] })
   assert.deepEqual([(await get()).propositions[0].portions, (await get()).propositions[0].jour], [6, 3])
@@ -173,6 +173,15 @@ test("choisir_recettes sets the evening a recipe is cooked by weekday, voir_sema
   await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 6, jour: null }] })
   assert.equal((await get()).propositions[0].jour, null)
   assert.equal((await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 6, jour: "lundi soir" }] })).isError, true)
+  await client.close()
+})
+
+test("voir_semaine and the app's preview name an evening nobody has dinner at home, without blocking", async () => {
+  const { client, outil, get } = await semaine("2026-W50")
+  await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 4, jour: "dimanche" }] })
+  assert.match(texte(await outil("voir_semaine")), /Soirs de cuisson à revoir \(sans bloquer\) :\n- Dinde A : cuisinée dimanche soir, mais personne ne dîne à la maison ce soir-là/)
+  const w = await get()
+  assert.deepEqual([w.apercu.erreurs, w.apercu.alertes.map((e: any) => [e.code, e.bloquante])], [[], [["soir", false]]])
   await client.close()
 })
 

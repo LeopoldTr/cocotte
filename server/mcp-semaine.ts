@@ -29,6 +29,10 @@ type Contexte = { s: Semaines; m: Membre; langue: Langue; semaineApp: (semaine?:
 const texte = (...parties: string[]): CallToolResult => ({ content: [{ type: "text", text: parties.join("\n") }] })
 const lignes = (titre: string, xs: string[]) => (xs.length ? [titre, ...xs.map((x) => `- ${x}`)] : [])
 
+// ce qui bloque la validation, puis les soirs de cuisson mal choisis, qui ne la bloquent pas
+const aRevoir = (a: Reponse["apercu"], langue: Langue) =>
+  a ? [...lignes(msg.bloquantes()[langue], a.erreurs.map((e) => e.texte)), ...lignes(msg.soirs()[langue], a.alertes.map((e) => e.texte))] : []
+
 // la semaine telle que l'application l'affiche : idées et portions, objectif, aperçu du coût et des repas couverts, erreurs bloquantes
 function resume(r: Reponse, langue: Langue) {
   const a = r.apercu
@@ -36,7 +40,7 @@ function resume(r: Reponse, langue: Langue) {
     msg.semaineVue(r.semaine, r.menu !== null, r.objectif, r.portions)[langue],
     ...(r.propositions.length ? lignes(msg.idees()[langue], r.propositions.map((p) => `${etiquette(p)} : ${msg.portions(p.portions)[langue]}${p.jour ? msg.cuisineeLeSoir(nomDuJourT({ depart: 1 }, p.jour))[langue] : ""}`)) : [msg.aucuneIdee()[langue]]),
     a ? msg.apercu(a.cout, r.budget, a.couverts.servis, a.couverts.total)[langue] : msg.aucunApercu()[langue],
-    ...lignes(msg.bloquantes()[langue], a?.erreurs.map((e) => e.texte) ?? []),
+    ...aRevoir(a, langue),
     ...conservation(r, langue),
   ].join("\n")
 }
