@@ -17,7 +17,12 @@ export function garde(p: { frigo_jours: number; ingredients: Line[] }, cat: Cata
 }
 
 // Jours entre la cuisson d'un plat et son service au jour j : depuis son jour de cuisson, sinon depuis la session (veille du jour 1, decalage jours plus tôt)
-export const ageAuJour = (p: Pick<Plat, "jour_cuisson">, j: number, decalage = 0) => (p.jour_cuisson ? j - p.jour_cuisson : j + decalage)
+// une semaine planifiée en cours de route cuisine la veille de son premier jour servi, pas à la session déjà passée (dateDeCuisson)
+export function ageAuJour(p: Pick<Plat, "jour_cuisson">, j: number, m: Pick<Menu, "decalage" | "premier_jour"> = {}) {
+  if (p.jour_cuisson) return j - p.jour_cuisson
+  const session = j + (m.decalage ?? 0)
+  return Math.min(session, j - (m.premier_jour ?? -Infinity) + 1)
+}
 
 // Servi avant d'être cuisiné : un jour avant le sien, ou le midi de ce jour (il est cuisiné pour le dîner)
 export const avantCuisson = (p: Pick<Plat, "jour_cuisson">, j: number, moment?: string) => !!p.jour_cuisson && (j < p.jour_cuisson || (j === p.jour_cuisson && moment === "midi"))
@@ -27,13 +32,12 @@ const dateFr = (d: Date) => d.toLocaleDateString("fr-FR", { weekday: "long", day
 
 // Les boîtes de chaque plat : date limite au frigo (cuisson + garde), portions à congeler le jour même, et ce que dit l'étiquette
 export function boites(m: Menu, cat: Catalog) {
-  const dec = m.decalage ?? 0
   const session = jourDeSession(m)
   return {
     session: dateFr(session),
     plats: m.plats.map((p) => {
       const g = garde(p, cat)
-      const congeler = p.jours.reduce((s, j, k) => s + (ageAuJour(p, j, dec) > g ? partDe(p, k) : 0), 0)
+      const congeler = p.jours.reduce((s, j, k) => s + (ageAuJour(p, j, m) > g ? partDe(p, k) : 0), 0)
       const cuit = dateDeCuisson(m, p)
       const avant = dateFr(new Date(cuit.getTime() + g * DAY))
       return {

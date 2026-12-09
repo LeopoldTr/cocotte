@@ -1,7 +1,6 @@
-import { debutDuPlan, mondayOf } from "./calendrier.ts"
 import { lignesConnues } from "./catalogue.ts"
 import { DAY } from "./commun.ts"
-import { dateDeCuisson, jourDeSession } from "./jour-de-cuisson.ts"
+import { dateDeCuisson, dateDuJourDuPlan, jourDeSession } from "./jour-de-cuisson.ts"
 import { mentionsSession } from "./mentions.ts"
 import type { Catalog, Item, Menu, Plat, Reference } from "./types.ts"
 
@@ -14,8 +13,8 @@ export const gardeAchat = (it: Pick<Item, "rayon" | "garde_achat">, ref: Pick<Re
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10)
 const ajouter = (date: string, jours: number) => iso(Date.parse(`${date}T00:00:00Z`) + jours * DAY)
 
-// La date AAAA-MM-JJ du jour j du plan ; un ancien plan sans depart commence lundi
-const dateDuJour = (m: Pick<Menu, "semaine" | "depart">, j: number) => iso((m.depart ? debutDuPlan(m.semaine, m.depart) : mondayOf(m.semaine)).getTime() + (j - 1) * DAY)
+// La date AAAA-MM-JJ du jour j du plan
+const dateDuJour = (m: Pick<Menu, "semaine" | "depart">, j: number) => iso(dateDuJourDuPlan(m, j).getTime())
 
 const cle = (plat: string, article: string) => `${plat}\u0000${article}`
 

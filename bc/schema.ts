@@ -33,6 +33,7 @@ export function menuErrors(input: unknown): Probleme[] {
     positive(input.params.budget, "params.budget")
   }
   if (input.decalage !== undefined) int(input.decalage, "decalage", 0, 2)
+  if (input.premier_jour !== undefined) int(input.premier_jour, "premier_jour", 2, 7)
   if (input.depart !== undefined) int(input.depart, "depart", 1, 7)
   if (input.signature !== undefined) need(typeof input.signature === "string", "signature", m.texte())
   if (input.non_couverts !== undefined)

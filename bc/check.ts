@@ -121,7 +121,7 @@ export function check(m: Menu, d: Data): Result {
   const jourDuPlanT = (j: number) => nomDuJourT(m, j)
   const freeze: string[] = []
   const dec = m.decalage ?? 0
-  const frais = (p: Plat, j: number) => ageAuJour(p, j, dec) <= garde(p, d.catalog)
+  const frais = (p: Plat, j: number) => ageAuJour(p, j, m) <= garde(p, d.catalog)
   for (const p of m.plats) {
     if (p.frigo_jours > MAX_FRIDGE_DAYS) errors.push(erreur("conservation", msg.frigoJours(p.nom, p.frigo_jours, MAX_FRIDGE_DAYS)))
     // chaque service congelé sort la veille au soir, avec ses seules portions (à consommer dans les 24 h)
