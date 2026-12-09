@@ -226,3 +226,13 @@ test("without a cooking day nothing changes; a session dish and an evening dish 
   assert.deepEqual(services(m, "B").slice(0, 2), ["3soir 2 a+b", "4midi 2 a+b"])
   assert.ok(m.plats[1].jours.every((j) => j >= 3))
 })
+
+test("a session dish about to spoil goes before an evening dish that can wait: nothing is lost", () => {
+  // absent le midi du jour 3 : son soir est le dernier repas où S tient encore
+  const seul = [mangeur("a", { repas: grille((i) => (i === 4 ? null : "maison")) })]
+  const m = planifie([choix("S", 5, { congelable: false }), choix("X", 2, { jour_cuisson: 3 })], seul)
+  // le soir 3, X attendu ce soir-là, congelable, passe au lendemain plutôt que de perdre la dernière portion de S
+  assert.deepEqual(services(m, "S"), ["1midi 1 a", "1soir 1 a", "2midi 1 a", "2soir 1 a", "3soir 1 a"])
+  assert.deepEqual(services(m, "X"), ["4midi 1 a", "4soir 1 a"])
+  assert.equal(servi(m), 7)
+})

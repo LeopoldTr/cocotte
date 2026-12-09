@@ -50,7 +50,7 @@ const prefere = (xs: number[], ok: (k: number) => boolean) => (xs.some(ok) ? xs.
 const ordre = (a: number[], b: number[]) => a.map((x, j) => x - b[j]).find((x) => x !== 0) ?? 0
 
 // Sert les portions choisies créneau par créneau, de debut au jour 7 soir, chacun pour sa part et seulement ce qu'il peut manger.
-// À chaque créneau, le plat qui nourrit le plus de monde d'abord ; à égalité, celui qui ne peut plus attendre, un autre que le précédent, celui qui se garde le moins.
+// À chaque créneau, d'abord le plat qui ne peut plus attendre, puis celui cuisiné ce soir ou la veille, puis celui qui nourrit le plus de monde ; à égalité, un autre que le précédent, celui qui se garde le moins.
 // La dernière recette qu'une personne peut manger lui est réservée : un végétarien n'impose pas le dahl à toute la famille, puis n'en manque.
 // Une recette à jour de cuisson n'est servie qu'à partir du dîner de ce jour, d'abord à ce dîner puis au déjeuner du lendemain.
 export function planifier(o: { semaine: string; budget: number; choix: Choix[]; personnes: Mangeur[]; debut: number; depart: number; catalogue: Catalog }): Menu {
@@ -105,7 +105,7 @@ export function planifier(o: { semaine: string; budget: number; choix: Choix[]; 
           return true
         })
       }
-      const cle = ({ k, qui }: { k: number; qui: number[] }) => [Number(!ici.includes(k)), Number(!attendu(k, i)), -qui.length, Number(!urgent[k]), Number(k === precedent), gardes[k], Number(choix[k].congelable), k]
+      const cle = ({ k, qui }: { k: number; qui: number[] }) => [Number(!ici.includes(k)), Number(!urgent[k]), Number(!attendu(k, i)), -qui.length, Number(k === precedent), gardes[k], Number(choix[k].congelable), k]
       const [meilleur] = candidats
         .map((k) => ({ k, qui: nourrit(k) }))
         .filter((x) => x.qui.length)
