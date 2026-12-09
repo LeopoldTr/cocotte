@@ -13,8 +13,24 @@ bool seGarde(Json c) => c['se_garde'] != false;
 // sa date d'emballage vaut d'être notée (bc/peremption.ts)
 bool perissable(Json c) => c['perissable'] == true;
 
-// comme peremptionCourte de bc/peremption.ts : la date lue tombe avant le dernier repas qui utilise l'article
-bool peremptionCourte(String peremption, Json c) => c['dernier_repas'] is String && peremption.compareTo(c['dernier_repas'] as String) < 0;
+// la date lue face à la limite que donne le serveur (derniere_cuisson, bc/peremption.ts), pour alerter avant même sa réponse
+bool peremptionCourte(String peremption, Json c) => c['derniere_cuisson'] is String && peremption.compareTo(c['derniere_cuisson'] as String) < 0;
+
+// Le calendrier plante sur une date initiale hors de sa plage : la plage s'élargit pour la contenir
+Future<DateTime?> _calendrier(BuildContext context, {required DateTime initiale, required String aide}) {
+  final maintenant = AppScope.of(context).maintenant;
+  final debut = DateTime(maintenant.year - 1);
+  final fin = DateTime(maintenant.year + 3, 12, 31);
+  // sinon, le calendrier fermé, le champ d'ajout reprend le focus et rouvre le clavier
+  FocusManager.instance.primaryFocus?.unfocus();
+  return showDatePicker(
+    context: context,
+    initialDate: initiale,
+    firstDate: initiale.isBefore(debut) ? initiale : debut,
+    lastDate: initiale.isAfter(fin) ? initiale : fin,
+    helpText: aide,
+  );
+}
 
 String _iso(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
 
@@ -30,17 +46,7 @@ class DateCourses extends StatelessWidget {
   Future<void> _changer(BuildContext context) async {
     final s = AppScope.of(context);
     final semaine = week['semaine'] as String;
-    final actuelle = DateTime.parse(week['date_courses'] as String);
-    final maintenant = s.maintenant;
-    // sinon, le calendrier fermé, le champ d'ajout reprend le focus et rouvre le clavier
-    FocusManager.instance.primaryFocus?.unfocus();
-    final choisie = await showDatePicker(
-      context: context,
-      initialDate: actuelle,
-      firstDate: DateTime(maintenant.year - 1),
-      lastDate: DateTime(maintenant.year + 1, 12, 31),
-      helpText: context.t.couDateCoursesAide,
-    );
+    final choisie = await _calendrier(context, initiale: DateTime.parse(week['date_courses'] as String), aide: context.t.couDateCoursesAide);
     if (choisie == null || !context.mounted) return;
     await run(context, () async => s.setWeek(await s.api.put('/semaines/$semaine/date-courses', {'date': _iso(choisie)}) as Json));
   }
@@ -65,19 +71,11 @@ class DateCourses extends StatelessWidget {
 
 // La date lue sur l'emballage, au calendrier : null si on renonce
 Future<String?> saisirPeremption(BuildContext context, {String? actuelle}) async {
-  final maintenant = AppScope.of(context).maintenant;
-  FocusManager.instance.primaryFocus?.unfocus();
-  final d = await showDatePicker(
-    context: context,
-    initialDate: actuelle == null ? maintenant : DateTime.parse(actuelle),
-    firstDate: DateTime(maintenant.year - 1),
-    lastDate: DateTime(maintenant.year + 3),
-    helpText: context.t.couPeremptionAide,
-  );
+  final d = await _calendrier(context, initiale: actuelle == null ? AppScope.of(context).maintenant : DateTime.parse(actuelle), aide: context.t.couPeremptionAide);
   return d == null ? null : _iso(d);
 }
 
-// Sous une ligne cochée périssable : la date notée (en rouge si elle ne tient pas jusqu'au dernier repas), ou de quoi la noter
+// Sous une ligne cochée périssable : la date notée (en rouge si elle tombe avant le jour où il est cuisiné), ou de quoi la noter
 class PeremptionLigne extends StatelessWidget {
   const PeremptionLigne({super.key, required this.c, required this.peremption, required this.onNoter});
 
@@ -92,7 +90,7 @@ class PeremptionLigne extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (p != null && peremptionCourte(p, c)) Alerte(t.couPeremptionCourte(dateCourte(p), dateCourte(c['dernier_repas'] as String))),
+        if (p != null && peremptionCourte(p, c)) Alerte(t.couPeremptionCourte(dateCourte(p), dateCourte(c['derniere_cuisson'] as String))),
         Semantics(
           key: ValueKey('peremption-${repere(c['nom'] as String)}'),
           identifier: 'peremption-${repere(c['nom'] as String)}',
@@ -107,7 +105,7 @@ class PeremptionLigne extends StatelessWidget {
   }
 }
 
-// Les articles qui ne tiendraient pas des courses au premier repas : à part, avec la date à partir de laquelle les acheter
+// Les articles qui ne tiendraient pas des courses au jour où ils sont cuisinés : à part, avec la date à partir de laquelle les acheter
 class PlusTardCard extends StatelessWidget {
   const PlusTardCard({super.key, required this.articles, required this.ligne});
 

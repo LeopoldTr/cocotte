@@ -144,7 +144,7 @@ class _CoursesPageState extends State<CoursesPage> {
   Future<void> _noterPeremption(AppState s, Json c, String? actuelle) async {
     final p = await saisirPeremption(context, actuelle: actuelle);
     if (p == null || !mounted) return;
-    if (peremptionCourte(p, c)) ScaffoldMessenger.of(context).showSnackBar(snack(context.t.couPeremptionCourte(dateCourte(p), dateCourte(c['dernier_repas'] as String)), dessus: 88));
+    if (peremptionCourte(p, c)) ScaffoldMessenger.of(context).showSnackBar(snack(context.t.couPeremptionCourte(dateCourte(p), dateCourte(c['derniere_cuisson'] as String)), dessus: 88));
     await _cocher(s, c['nom'] as String, {'coche': true, 'achat': achatDe(c), 'peremption': p});
   }
 
@@ -197,7 +197,7 @@ class _CoursesPageState extends State<CoursesPage> {
     final articles = [...courses, ...placardAAcheter];
 
     final restants = articles.where((c) => !etat(c['nom'] as String, achatDe(c)).coche).toList();
-    // ce qui ne tiendrait pas des courses au premier repas attend à part
+    // ce qui ne tiendrait pas des courses au jour où il est cuisiné attend à part
     final plusTard = restants.where((c) => !seGarde(c)).toList();
     String? peremption(String nom) => enAttenteParNom[nom]?['peremption'] as String? ?? cocheesServeur[nom]?['peremption'] as String?;
     final parRecette = _vue == 'recette';

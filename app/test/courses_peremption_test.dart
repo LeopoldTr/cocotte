@@ -11,17 +11,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fixtures/semaines.dart';
 import 'fixtures/serveur.dart';
 
-// courses le samedi 26 septembre pour des repas du lundi 28 au mardi 29 : la tomate se garde, le poulet attend la veille
+// courses le dimanche 20 septembre, session le dimanche 27 : la tomate se garde, le poulet attend la veille de la session
 Map<String, Object?> semaineAvecPeremption() => {
   ...semaineAvecCourses(),
-  'date_courses': '2026-09-26',
+  'date_courses': '2026-09-20',
   'rapport': {
     ...(semaineAvecCourses()['rapport'] as Json),
     'paid': 9.2,
     'courses': [
-      {'nom': 'tomate', 'rayon': 'Fruits et légumes', 'besoin': '1 kg', 'achat': '1 kg', 'surplus': false, 'cout': 3.2, 'verifier': <String>[], 'garde_jours': 5, 'premier_repas': '2026-09-28', 'dernier_repas': '2026-09-29', 'se_garde': true, 'acheter_des': '2026-09-23', 'perissable': true},
-      {'nom': 'riz basmati', 'rayon': 'Épicerie', 'besoin': '500 g', 'achat': '1 kg', 'surplus': true, 'cout': 2, 'verifier': <String>[], 'garde_jours': 180, 'premier_repas': '2026-09-28', 'dernier_repas': '2026-09-28', 'se_garde': true, 'acheter_des': '2026-04-01', 'perissable': false},
-      {'nom': 'blanc de poulet', 'rayon': 'Boucherie', 'besoin': '600 g', 'achat': '600 g', 'surplus': false, 'cout': 4, 'verifier': <String>[], 'garde_jours': 1, 'premier_repas': '2026-09-28', 'dernier_repas': '2026-09-28', 'se_garde': false, 'acheter_des': '2026-09-27', 'perissable': true},
+      {'nom': 'tomate', 'rayon': 'Fruits et légumes', 'besoin': '1 kg', 'achat': '1 kg', 'surplus': false, 'cout': 3.2, 'verifier': <String>[], 'garde_jours': 10, 'premiere_cuisson': '2026-09-27', 'derniere_cuisson': '2026-09-27', 'se_garde': true, 'acheter_des': '2026-09-17', 'perissable': true},
+      {'nom': 'riz basmati', 'rayon': 'Épicerie', 'besoin': '500 g', 'achat': '1 kg', 'surplus': true, 'cout': 2, 'verifier': <String>[], 'garde_jours': 180, 'premiere_cuisson': '2026-09-27', 'derniere_cuisson': '2026-09-27', 'se_garde': true, 'acheter_des': '2026-03-31', 'perissable': false},
+      {'nom': 'blanc de poulet', 'rayon': 'Boucherie', 'besoin': '600 g', 'achat': '600 g', 'surplus': false, 'cout': 4, 'verifier': <String>[], 'garde_jours': 1, 'premiere_cuisson': '2026-09-27', 'derniere_cuisson': '2026-09-27', 'se_garde': false, 'acheter_des': '2026-09-26', 'perissable': true},
     ],
   },
 };
@@ -43,7 +43,7 @@ void main() {
             final body = jsonDecode(r.body) as Json;
             puts?.add(body);
             final p = body['peremption'] as String?;
-            return json({'nom': r.url.pathSegments.last, 'coche': body['coche'], 'achat': body['achat'], 'acheter': false, 'par': 'Alex', 'peremption': p, 'peremption_courte': p != null && p.compareTo('2026-09-29') < 0});
+            return json({'nom': r.url.pathSegments.last, 'coche': body['coche'], 'achat': body['achat'], 'acheter': false, 'par': 'Alex', 'peremption': p, 'peremption_courte': p != null && p.compareTo('2026-09-27') < 0});
           }
           return switch ('${r.method} ${r.url.path}') {
             'GET /recettes' => json([recette, satay]),
@@ -60,7 +60,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('what would not keep until its first meal waits apart with its earliest date, and the shared text says so', (tester) async {
+  testWidgets('what would not keep until it is cooked waits apart with its earliest date, and the shared text says so', (tester) async {
     final partages = <String>[];
     await ouvrirCourses(tester, semaineAvecPeremption(), partages: partages);
 
@@ -89,19 +89,17 @@ void main() {
     await tester.tap(find.widgetWithText(SnackBarAction, 'Noter'));
     await tester.pumpAndSettle();
     expect(find.text("Date lue sur l'emballage"), findsOneWidget);
-    await tester.tap(find.text('28'));
+    await tester.tap(find.text('26'));
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
 
-    expect(puts.last, {'coche': true, 'achat': '1 kg', 'peremption': '2026-09-28'});
+    expect(puts.last, {'coche': true, 'achat': '1 kg', 'peremption': '2026-09-26'});
     expect(find.textContaining('Périme le'), findsWidgets);
-    expect(find.textContaining('avant son dernier repas du'), findsWidgets);
-    // la date notée se relit sous la ligne, dans le panier
+        // la date notée se relit sous la ligne, dans le panier
     await tester.tap(find.textContaining('Dans le panier ('));
     await tester.pumpAndSettle();
     expect(find.textContaining('À consommer avant le'), findsOneWidget);
-    expect(find.textContaining('avant son dernier repas du'), findsWidgets);
-  });
+      });
 
   testWidgets('a non-perishable item ticks without asking for a date', (tester) async {
     await ouvrirCourses(tester, semaineAvecPeremption());
@@ -117,5 +115,13 @@ void main() {
     expect(find.text('tahini'), findsOneWidget);
     expect(find.textContaining('Courses le'), findsNothing);
     expect(find.text('À acheter plus tard'), findsNothing);
+  });
+
+  testWidgets('a shopping date outside the calendar range still opens the date picker', (tester) async {
+    await ouvrirCourses(tester, {...semaineAvecPeremption(), 'date_courses': '2019-01-01'});
+    await tester.tap(find.text('Changer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Date des courses'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

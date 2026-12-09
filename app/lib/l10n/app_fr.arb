@@ -1874,7 +1874,7 @@
   },
   "couDateCoursesAide": "Date des courses",
   "couPlusTard": "À acheter plus tard",
-  "couPlusTardTexte": "Ils ne tiendraient pas jusqu'à leur premier repas : à prendre à partir de la date indiquée.",
+  "couPlusTardTexte": "Ils ne tiendraient pas jusqu'au jour où ils sont cuisinés : à prendre à partir de la date indiquée.",
   "couDes": "Dès le {date}",
   "@couDes": {
     "placeholders": {
@@ -1893,13 +1893,13 @@
     }
   },
   "couPeremptionAide": "Date lue sur l'emballage",
-  "couPeremptionCourte": "Périme le {date}, avant son dernier repas du {repas}",
+  "couPeremptionCourte": "Périme le {date}, avant le jour où il est cuisiné ({cuisson})",
   "@couPeremptionCourte": {
     "placeholders": {
       "date": {
         "type": "String"
       },
-      "repas": {
+      "cuisson": {
         "type": "String"
       }
     }
