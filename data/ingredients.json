@@ -844,7 +844,7 @@
     "prix": 12,
     "vendu_par": 200,
     "rayon": "Crèmerie",
-    "garde_achat": 21,
+    "garde_achat": 14,
     "allergenes": [
       "lait"
     ],
@@ -939,7 +939,7 @@
     "prix": 6.5,
     "vendu_par": 200,
     "rayon": "Crèmerie",
-    "garde_achat": 60,
+    "garde_achat": 14,
     "allergenes": [
       "lait"
     ],
@@ -962,7 +962,7 @@
     "prix": 12,
     "vendu_par": 200,
     "rayon": "Crèmerie",
-    "garde_achat": 21,
+    "garde_achat": 14,
     "allergenes": [
       "lait"
     ],
@@ -984,7 +984,7 @@
     "prix": 13.05,
     "vendu_par": 200,
     "rayon": "Crèmerie",
-    "garde_achat": 21,
+    "garde_achat": 14,
     "allergenes": [
       "lait"
     ],
@@ -1046,7 +1046,7 @@
     "prix": 1.05,
     "vendu_par": 1000,
     "rayon": "Crèmerie",
-    "garde_achat": 90,
+    "garde_achat": 30,
     "allergenes": [
       "lait"
     ],
@@ -1183,7 +1183,7 @@
     "vendu_par": 12,
     "poids_piece": 55,
     "rayon": "Crèmerie",
-    "garde_achat": 21,
+    "garde_achat": 10,
     "allergenes": [
       "oeufs"
     ],
@@ -2995,6 +2995,7 @@
     "vendu_par": 8,
     "poids_piece": 40,
     "rayon": "Épicerie du monde",
+    "garde_achat": 45,
     "allergenes": [
       "gluten"
     ],
@@ -3496,7 +3497,7 @@
     "vendu_par": 120,
     "poids_piece": 15,
     "rayon": "Frais",
-    "garde_achat": 14,
+    "garde_achat": 10,
     "animal": [
       "viande",
       "porc"
@@ -3515,6 +3516,7 @@
     "prix": 15.5,
     "vendu_par": 150,
     "rayon": "Frais",
+    "garde_achat": 5,
     "allergenes": [
       "celeri"
     ],
@@ -3536,7 +3538,7 @@
     "prix": 14.5,
     "vendu_par": 200,
     "rayon": "Frais",
-    "garde_achat": 14,
+    "garde_achat": 10,
     "animal": [
       "viande",
       "porc"
@@ -3556,7 +3558,7 @@
     "prix": 14.5,
     "vendu_par": 200,
     "rayon": "Frais",
-    "garde_achat": 14,
+    "garde_achat": 10,
     "animal": [
       "viande",
       "porc"
@@ -3641,7 +3643,7 @@
     "vendu_par": 400,
     "poids_piece": 100,
     "rayon": "Frais",
-    "garde_achat": 14,
+    "garde_achat": 10,
     "animal": [
       "viande",
       "porc"
@@ -5919,7 +5921,7 @@
     "vendu_par": 120,
     "poids_piece": 30,
     "rayon": "Poissonnerie",
-    "garde_achat": 14,
+    "garde_achat": 7,
     "allergenes": [
       "poissons"
     ],
@@ -5936,7 +5938,7 @@
     "prix": 10.5,
     "vendu_par": 250,
     "rayon": "Poissonnerie",
-    "garde_achat": 14,
+    "garde_achat": 7,
     "allergenes": [
       "gluten",
       "crustaces",
@@ -6186,7 +6188,7 @@
     "prix": 0.28,
     "poids_piece": 18,
     "rayon": "Crèmerie",
-    "garde_achat": 21,
+    "garde_achat": 10,
     "allergenes": [
       "oeufs"
     ],

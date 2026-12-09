@@ -16,10 +16,11 @@ test("every catalogue item, a learned one included, resolves a positive shelf li
   assert.equal(gardeAchat({ ...appris, rayon: "Jardinerie" }, ref), 1)
 })
 
-test("dry goods, cans and UHT milk keep for months, eggs and hard cheese for weeks, meat, fish, salad and herbs a few days", () => {
+test("dry goods and cans keep for months, butter and hard cheese for weeks, eggs and dairy of unknown kind prudently less, meat, fish, salad and herbs a few days", () => {
   const jours = (nom: string) => gardeAchat(reel[nom], ref)
-  assert.deepEqual(["lentilles vertes", "pâtes courtes", "tomates pelées en conserve", "lait demi-écrémé", "petits pois surgelés"].filter((nom) => jours(nom) < 60), [])
-  assert.deepEqual(["œuf", "beurre doux", "comté", "crème liquide"].map(jours), [21, 30, 30, 60])
+  assert.deepEqual(["lentilles vertes", "pâtes courtes", "tomates pelées en conserve", "petits pois surgelés"].filter((nom) => jours(nom) < 60), [])
+  assert.deepEqual(["beurre doux", "comté", "lait demi-écrémé", "tortilla de blé"].map(jours), [30, 30, 30, 45])
+  assert.deepEqual(["œuf", "crème liquide", "saumon fumé", "jambon cru", "lardon fumé"].map(jours), [10, 14, 7, 10, 10])
   assert.deepEqual(["bœuf haché 15 %", "blanc de poulet", "pavé de saumon", "laitue", "basilic", "persil plat"].filter((nom) => jours(nom) > 3), [])
 })
 
