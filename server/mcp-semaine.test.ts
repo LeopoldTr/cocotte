@@ -85,13 +85,16 @@ test("planifier_semaine replans a validated week after the choice changed: the s
   await client.close()
 })
 
-test("voir_semaine tells to buy in two goes an ingredient cooked on two evenings further apart than it keeps", async () => {
-  const { client, outil, get } = await semaine("2026-W50")
+test("voir_semaine tells to buy in several goes an ingredient cooked on evenings further apart than it keeps, and sets apart what shopping comes after", async () => {
+  const { client, outil, get, f } = await semaine("2026-W50")
   await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 4, jour: "lundi" }, { nom: "Dinde B", portions: 4, jour: "dimanche" }] })
   assert.equal((await outil("planifier_semaine")).isError, undefined)
   const dinde = (await get()).rapport.courses.find((c: any) => c.nom === "filet de dinde")
-  assert.deepEqual([dinde.premiere_cuisson, dinde.derniere_cuisson, dinde.deux_achats], ["2026-12-07", "2026-12-13", [dinde.deux_achats[0], dinde.acheter_des]])
-  assert.match(texte(await outil("voir_semaine")), new RegExp(`- filet de dinde \\(à acheter en deux fois : dès le ${dinde.deux_achats[0]}, puis dès le ${dinde.acheter_des}\\)`))
+  assert.deepEqual([dinde.premiere_cuisson, dinde.derniere_cuisson, dinde.achats.length, dinde.acheter_des], ["2026-12-07", "2026-12-13", 2, dinde.achats[0]])
+  assert.match(texte(await outil("voir_semaine")), new RegExp(`- filet de dinde \\(à acheter en 2 fois : dès le ${dinde.achats[0]}, puis dès le ${dinde.achats[1]}\\)`))
+  await call("PUT", "/semaines/2026-W50/date-courses", { date: "2026-12-10" }, f.jeton)
+  const apres = texte(await outil("voir_semaine"))
+  assert.match(apres, /Déjà cuisinés avant les courses du 2026-12-10 : à acheter pour leurs cuissons suivantes, ou avancer les courses :\n- filet de dinde \(cuisiné le 2026-12-07 : avant ces courses\)/)
   await client.close()
 })
 

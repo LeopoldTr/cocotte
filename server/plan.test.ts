@@ -242,6 +242,23 @@ test("on the trip, shopping on 12/12 buys dry goods at once and Thursday's chees
   // le fromage d'un emballage qui périme le 30 ne tiendrait pas jusqu'au jeudi soir
   const coche = (await call("PUT", "/semaines/2026-W53/courses/raclette", { coche: true, peremption: "2026-12-30" }, f.jeton)).body
   assert.equal(coche.peremption_courte, true)
+  // la tomate (5 j) des cinq soirs tient en un achat dès le 26 ; la dinde (2 j) en demande deux, pour le 27-29 puis le 30-31
+  assert.deepEqual([ligne("tomate").achats, ligne("filet de dinde").achats, ligne("filet de dinde").se_garde], [["2026-12-26"], ["2026-12-27", "2026-12-29"], false])
+  // un seul emballage ne couvre que le premier achat : périmé le 29, il tient ; le 28, non
+  const dinde = async (peremption: string) => (await call("PUT", "/semaines/2026-W53/courses/filet%20de%20dinde", { coche: true, peremption }, f.jeton)).body.peremption_courte
+  assert.deepEqual([await dinde("2026-12-29"), await dinde("2026-12-28")], [false, true])
+})
+
+test("on the trip, shopping again on 29/12 is accepted, and what was already cooked before it is set apart", async () => {
+  const { f, ids } = await chalet()
+  for (const [k, id] of ids.entries()) await call("PUT", `/semaines/2026-W53/recettes/${id}`, { portions: 18, jour: JOURS[k] }, f.jeton)
+  await call("POST", "/semaines/2026-W53/plan", {}, f.jeton)
+  const courses = await call("PUT", "/semaines/2026-W53/date-courses", { date: "2026-12-29" }, f.jeton)
+  assert.equal(courses.status, 200)
+  const ligne = (nom: string) => courses.body.rapport.courses.find((c: any) => c.nom === nom)
+  assert.deepEqual([ligne("tomate").cuisson_avant_courses, ligne("tomate").se_garde, ligne("raclette").cuisson_avant_courses, ligne("raclette").se_garde], ["2026-12-27", false, null, true])
+  // après le dernier soir du séjour, des courses ne servent plus
+  assert.equal((await call("PUT", "/semaines/2026-W53/date-courses", { date: "2027-01-01" }, f.jeton)).status, 400)
 })
 
 test("a cooking evening is a weekday: changing the session day moves the plan, not the evening", async () => {

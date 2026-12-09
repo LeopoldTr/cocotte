@@ -48,9 +48,12 @@ function resume(r: Reponse, langue: Langue) {
 // comme la liste de courses de l'application : ce qui attendra les courses du jour, et les dates d'emballage trop courtes
 function conservation(r: Reponse, langue: Langue) {
   if (!r.rapport) return []
-  const tard = r.rapport.courses.filter((x) => !x.se_garde)
+  const tard = r.rapport.courses.filter((x) => !x.se_garde && !x.cuisson_avant_courses)
+  const avant = r.rapport.courses.filter((x) => x.cuisson_avant_courses)
+  const quand = (x: (typeof tard)[number]) => (x.achats.length > 1 ? msg.enPlusieursFois(x.nom, x.achats) : msg.des(x.nom, x.acheter_des ?? ""))
   return [
-    ...(tard.length ? lignes(msg.plusTard(r.date_courses)[langue], tard.map((x) => (x.deux_achats ? msg.enDeuxFois(x.nom, x.deux_achats[0], x.deux_achats[1]) : msg.des(x.nom, x.acheter_des ?? ""))[langue])) : [msg.toutDAvance(r.date_courses)[langue]]),
+    ...(tard.length || avant.length ? lignes(msg.plusTard(r.date_courses)[langue], tard.map((x) => quand(x)[langue])) : [msg.toutDAvance(r.date_courses)[langue]]),
+    ...lignes(msg.avantCourses(r.date_courses)[langue], avant.map((x) => msg.cuisineAvant(x.nom, x.cuisson_avant_courses ?? "")[langue])),
     ...lignes(msg.peremptionCourte()[langue], r.cochees.filter((x) => x.peremption_courte).map((x) => `${x.nom} (${x.peremption})`)),
   ]
 }
