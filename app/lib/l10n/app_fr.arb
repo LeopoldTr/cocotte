@@ -1024,6 +1024,40 @@
       }
     }
   },
+  "semCuissonSession": "Cuisinée à la session",
+  "semCuissonSoir": "Cuisinée {jour} soir",
+  "@semCuissonSoir": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      }
+    }
+  },
+  "semCuissonQuand": "Quand la cuisiner : {nom}",
+  "@semCuissonQuand": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "semCuissonALaSession": "À la session",
+  "jourSoir": "{jour} soir",
+  "@jourSoir": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      }
+    }
+  },
+  "semCuisinerCeSoir": "{moment} · à cuisiner ce soir",
+  "@semCuisinerCeSoir": {
+    "placeholders": {
+      "moment": {
+        "type": "String"
+      }
+    }
+  },
   "semTotalConditionnements": "Le total suit les conditionnements (une boîte entamée compte entière).",
   "semPlats": "{n, plural, one{{n} plat} other{{n} plats}}",
   "@semPlats": {
@@ -1887,6 +1921,43 @@
       }
     }
   },
+  "couEnPlusieursFois": "{n, plural, one{À acheter en {n} fois : {dates}} other{À acheter en {n} fois : {dates}}}",
+  "@couEnPlusieursFois": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "couAchatDes": "dès le {date}",
+  "@couAchatDes": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "couAchatPuisDes": "puis dès le {date}",
+  "@couAchatPuisDes": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "couCuisineAvant": "Cuisiné le {date} : avant ces courses",
+  "@couCuisineAvant": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "couAvantCourses": "Cuisiné avant ces courses",
+  "couAvantCoursesTexte": "Une de leurs cuissons tombe avant la date des courses : à prendre pour les suivantes, ou avance les courses.",
   "couNoterPeremption": "Noter la date de péremption",
   "couPeremption": "À consommer avant le {date}",
   "@couPeremption": {

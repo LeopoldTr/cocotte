@@ -69,7 +69,7 @@ export function routesCourses(app: Hono<Env>, { db, data, now, weekParam, weekVi
     if (body.peremption) plausible(body.peremption)
     const [row] = await cocher(week.id, nom.data, m.id, body)
     await db.query("delete from courses_cochees where semaine_id = $1 and nom = $2 and not coche and not acheter", [week.id, nom.data])
-    return c.json({ ...row, ...peremptionDe(row.peremption, cuissonsDe(week.menu, nom.data)), par: m.nom })
+    return c.json({ ...row, ...peremptionDe(row.peremption, cuissonsDe(week.menu, nom.data), week.date_courses), par: m.nom })
   })
 
   app.post("/semaines/:semaine/courses/ajouts", async (c) => {

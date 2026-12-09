@@ -101,7 +101,11 @@ class _RecetteEditorState extends State<RecetteEditor> {
             t.recDansSemaineValidee,
             action: SnackBarAction(
               label: t.recRecalculer,
-              onPressed: () => s.valider(s.semaine).catchError((_) => false),
+              // l'éditeur est déjà fermé : le Navigator porte l'action, et ses erreurs (409 d'un plan bloqué) s'affichent comme sur la bannière de la semaine
+              onPressed: () => run(navigator.context, () async {
+                final inchange = await s.valider(s.semaine);
+                messenger.showSnackBar(snack(inchange ? t.semRienChange : t.semDerouleRecalcule));
+              }),
             ),
           ),
         );

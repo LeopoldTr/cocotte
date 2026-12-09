@@ -36,6 +36,18 @@ export const msgCheck = {
   frigoJours: (plat: string, jours: number, max: number) => t(`${plat} : frigo_jours ${jours} > ${max} pour un plat cuisiné`, `${plat}: frigo_jours ${jours} > ${max} for a cooked dish`),
   serviTropTard: (plat: string, jour: Texte, garde: number) =>
     t(`${plat} : servi ${jour.fr} mais ne tient que ${garde} j et ne se congèle pas`, `${plat}: served ${jour.en} but keeps only ${garde} d and can't be frozen`),
+  soirSansDiner: (plat: string, jour: Texte) =>
+    t(`${plat} : cuisinée ${jour.fr} soir, mais personne ne dîne à la maison ce soir-là`, `${plat}: cooked on ${jour.en} evening, but nobody has dinner at home that evening`),
+  soirPasse: (plat: string, jour: Texte, premier: Texte, moment: Texte) =>
+    t(`${plat} : cuisinée ${jour.fr} soir, déjà passé : la semaine ne sert qu'à partir de ${premier.fr} ${moment.fr}`, `${plat}: cooked on ${jour.en} evening, already past: the week is only served from ${premier.en} ${moment.en}`),
+  // garde : la fin vient de sa conservation (plat non congelable), pas de la fin de la semaine
+  soirTropPeuDeRepas: (plat: string, jour: Texte, portions: number, repas: number, fin: Texte, garde: boolean) =>
+    t(
+      `${plat} : ${short(portions)} portions cuisinées ${jour.fr} soir, mais seulement ${short(repas)} à servir d'ici ${fin.fr} soir${garde ? ", après quoi elle ne se garde plus" : ""}`,
+      `${plat}: ${point(short(portions))} portions cooked on ${jour.en} evening, but only ${point(short(repas))} can be served by ${fin.en} evening${garde ? ", after which it no longer keeps" : ""}`,
+    ),
+  serviAvantCuisson: (plat: string, jour: Texte, cuisson: Texte) =>
+    t(`${plat} : servi ${jour.fr} mais cuisiné ${cuisson.fr} soir`, `${plat}: served ${jour.en} but cooked ${cuisson.en} evening`),
   prepTropTard: (prep: string, plat: string, jour: Texte, garde: number) =>
     t(`${prep} : part ${plat} servie ${jour.fr} mais ne tient que ${garde} j`, `${prep}: share for ${plat} served ${jour.en} but keeps only ${garde} ${garde > 1 ? "days" : "day"}`),
   portionsDeTrop: (plat: string, trop: number) => t(`${plat} : ${short(trop)} portion${s(trop)} de trop`, `${plat}: ${point(short(trop))} extra portion${s(trop)}`),

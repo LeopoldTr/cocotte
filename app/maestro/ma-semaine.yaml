@@ -29,6 +29,13 @@ appId: dev.tripot.batch_cooking
     timeout: 15000
 - tapOn: { id: "alternative-.*", index: 0 }
 - assertVisible: ".* remplacée par .*"
+# une recette choisie se cuisine à la session, ou le soir d'un jour du plan (séjour où l'on cuisine chaque soir) ; le plan part le dimanche
+- scrollUntilVisible:
+    element: { id: "jour-cuisson-.*" }
+- assertVisible: "(?s).*Cuisinée à la session.*"
+- tapOn: { id: "jour-cuisson-.*", index: 0 }
+- tapOn: { id: "cuisson-lundi" }
+- assertVisible: "(?s).*Cuisinée lundi soir.*"
 # une recette aux arachides choisie pour Lina (creer-foyer.yaml) : l'aperçu dit pourquoi, sans [catégorie], et « Valider » reste grisé tant qu'elle y est
 - tapOn: { id: "onglet-recettes" }
 - scrollUntilVisible:

@@ -70,6 +70,8 @@ export function apercuSemaine(o: {
     articles: apercu.courses.length,
     // seulement ce que l'utilisateur doit corriger avant de valider ; le budget se lit déjà dans le coût
     erreurs: bloquantes(apercu.errors).map((e) => vue(e, langue)),
+    // les soirs de cuisson mal choisis : à lire, jamais bloquant
+    alertes: apercu.warnings.filter((e) => e.code === "soir").map((e) => vue(e, langue)),
     couverts: o.couverts,
     depart: o.depart,
     debut_plan: jourUn(o.semaine, o.depart),
@@ -112,14 +114,14 @@ export const totalCourses = (rapport: Rapport, cases: Case[]) => {
 
 const achatsDu = (rapport: Rapport | null) => new Map((rapport ? [...rapport.courses, ...rapport.placard] : []).map((x) => [x.nom, x.achat]))
 
-// a_jour faux : la quantité à acheter a changé depuis la coche (revalidation), la case ne vaut plus ; peremption_courte : la date lue tombe avant le dernier jour où l'article est cuisiné
-export function casesCochees(cases: Case[], rapport: Rapport | null, cuissons: Map<string, Cuissons> = new Map()) {
+// a_jour faux : la quantité à acheter a changé depuis la coche (revalidation), la case ne vaut plus ; peremption_courte : la date lue tombe avant le jour que l'achat de ces courses doit atteindre (limiteDe)
+export function casesCochees(cases: Case[], rapport: Rapport | null, cuissons: Map<string, Cuissons> = new Map(), courses: string | null = null) {
   const achats = achatsDu(rapport)
   const aJour = (x: Case) => x.achat === null || achats.get(x.nom) === x.achat
-  return cases.filter((x) => x.coche).map((x) => ({ nom: x.nom, achat: x.achat, par: x.par, acheter: x.acheter, a_jour: aJour(x), ...peremptionDe(x.peremption, cuissons.get(x.nom)) }))
+  return cases.filter((x) => x.coche).map((x) => ({ nom: x.nom, achat: x.achat, par: x.par, acheter: x.acheter, a_jour: aJour(x), ...peremptionDe(x.peremption, cuissons.get(x.nom), courses) }))
 }
 
-export const peremptionDe = (peremption: string | null, c: Cuissons | undefined) => ({ peremption, peremption_courte: !!peremption && peremptionCourte(peremption, c) })
+export const peremptionDe = (peremption: string | null, c: Cuissons | undefined, courses: string | null = null) => ({ peremption, peremption_courte: !!peremption && peremptionCourte(peremption, c, courses) })
 
 // ce qu'on écrit sur chaque boîte en fin de session
 export const etiquettesBoites = (menu: Menu, catalog: Catalog) => boites(menu, catalog).plats.map(({ plat, nom, frigo, congelateur }) => ({ plat, nom, frigo, congelateur }))

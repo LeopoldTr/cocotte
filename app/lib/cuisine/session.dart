@@ -1,5 +1,12 @@
 import '../core/api.dart';
 
+// la session d'abord, puis les recettes cuisinées le soir dans l'ordre de leur jour
+List<Json> parJourDeCuisson(List<Json> plats) {
+  int jour(Json p) => p['jour_cuisson'] as int? ?? 0;
+  final tries = [...plats.indexed]..sort((a, b) => jour(a.$2) != jour(b.$2) ? jour(a.$2).compareTo(jour(b.$2)) : a.$1.compareTo(b.$1));
+  return [for (final (_, p) in tries) p];
+}
+
 // La session lue pour un téléphone : étapes (avec ce qui attend d'être envoyé hors ligne), recettes, où en est l'autre cuisinier.
 class Avancee {
   Avancee({required this.steps, required this.plats, required this.minuteurs, required this.moi, required this.maintenant, required this._enAttente})

@@ -198,6 +198,15 @@ void main() {
     expect(find.text('Dal de lentilles corail (Karim, Inès)'), findsOneWidget);
   });
 
+  testWidgets('today, the dinner of a recipe cooked on its own evening says it is to cook tonight', (tester) async {
+    final menu = samedi43['menu']! as Map<String, Object?>;
+    final plats = [for (final p in (menu['plats']! as List).cast<Map<String, Object?>>()) {...p, if (p['id'] == 'dal') 'jour_cuisson': 5}];
+    final soir43 = {...samedi43, 'menu': {...menu, 'plats': plats}};
+    await ouvrir(tester, serveur(6, {'2026-W42': samedi42, '2026-W43': soir43}, depart: 7), DateTime(2026, 10, 22, 10));
+    expect(find.text('Dal de lentilles corail (Karim, Inès)'), findsOneWidget);
+    expect(find.text('Soir · à cuisiner ce soir'), findsOneWidget);
+  });
+
   testWidgets('on next week, the today card stays with the active week', (tester) async {
     await ouvrir(tester, serveur(6, {'2026-W42': samedi42, '2026-W43': samedi43}, depart: 7), DateTime(2026, 10, 22, 10));
     await tester.tap(find.byTooltip('Semaine suivante'));

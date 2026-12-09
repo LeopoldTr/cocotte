@@ -1,7 +1,8 @@
 import { mondayOf, nomDuJour, nomDuJourT } from "./calendrier.ts"
 import { effective, grams, groupOf, itemErrors, lookup, toUnit, unitPrice } from "./catalogue.ts"
 import { DAY, EPS, duplicates, has, norm, num, round2, short } from "./commun.ts"
-import { garde, partDe } from "./conservation.ts"
+import { ageAuJour, avantCuisson, garde, partDe } from "./conservation.ts"
+import { soirsMalChoisis } from "./soirs.ts"
 import { EMBALLES, aLaCoupe, achatDe, amount, conseil, cuilleres, dishCost, shopping } from "./courses.ts"
 import { dishNutrition, horsBornes } from "./nutrition.ts"
 import { aVerifier, ecarts } from "./regimes.ts"
@@ -121,12 +122,13 @@ export function check(m: Menu, d: Data): Result {
   const jourDuPlanT = (j: number) => nomDuJourT(m, j)
   const freeze: string[] = []
   const dec = m.decalage ?? 0
-  const frais = (p: Plat, j: number) => j + dec <= garde(p, d.catalog)
+  const frais = (p: Plat, j: number) => ageAuJour(p, j, m) <= garde(p, d.catalog)
   for (const p of m.plats) {
     if (p.frigo_jours > MAX_FRIDGE_DAYS) errors.push(erreur("conservation", msg.frigoJours(p.nom, p.frigo_jours, MAX_FRIDGE_DAYS)))
     // chaque service congelé sort la veille au soir, avec ses seules portions (à consommer dans les 24 h)
     const sorties = new Map<string, number>()
     p.jours.forEach((j, k) => {
+      if (avantCuisson(p, j, p.repas?.[k])) errors.push(erreur("conservation", msg.serviAvantCuisson(p.nom, jourDuPlanT(j), jourDuPlanT(p.jour_cuisson as number))))
       if (frais(p, j)) return
       if (!p.congelable) return errors.push(erreur("conservation", msg.serviTropTard(p.nom, jourDuPlanT(j), garde(p, d.catalog))))
       const cle = `${j}|${p.repas?.[k] ?? ""}`
@@ -149,12 +151,16 @@ export function check(m: Menu, d: Data): Result {
       }
     }
   }
+  warnings.push(...soirsMalChoisis(m, d))
   const sansPlat = repasSansPlat(m, d)
   errors.push(...sansPlat.errors)
   warnings.push(...sansPlat.warnings)
 
   const session = m.session ?? []
-  const minutes = ordonnancer(session, d.foyer.cuisiniers ?? 1).duree
+  // une recette cuisinée le soir de son jour ne s'ajoute pas à la session : la durée est celle du plus long jour en cuisine
+  const cuisson = new Map(m.plats.map((p) => [p.id, p.jour_cuisson ?? 0]))
+  const parJour = Map.groupBy(session, (st) => cuisson.get(st.pour[0]) ?? 0)
+  const minutes = Math.max(0, ...[...parJour.values()].map((xs) => ordonnancer(xs, d.foyer.cuisiniers ?? 1).duree))
   errors.push(...sessionErrors(m, d.catalog))
   if (!(minutes <= d.foyer.session_max_min)) errors.push(erreur("session", msg.dureeSession(minutes, d.foyer.session_max_min)))
   for (const st of session) for (const id of st.pour) if (!recipes.has(id)) errors.push(erreur("session", msg.etapeRecetteInconnue(st.texte.slice(0, 40), id)))

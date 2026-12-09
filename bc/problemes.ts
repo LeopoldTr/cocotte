@@ -22,6 +22,7 @@ const BLOQUANTES = {
   variété: false,
   "à éviter": false,
   étiquette: false,
+  soir: false,
 } as const
 
 export type Code = keyof typeof BLOQUANTES

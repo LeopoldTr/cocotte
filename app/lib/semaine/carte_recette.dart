@@ -16,7 +16,7 @@ import 'idees.dart';
 import 'semaine_page.dart';
 
 class CarteRecette extends StatelessWidget {
-  const CarteRecette(this.r, {super.key, required this.portions, required this.pas, required this.alertes, required this.bloque, required this.onPortions, this.onRemplacer});
+  const CarteRecette(this.r, {super.key, required this.portions, required this.pas, required this.alertes, required this.bloque, required this.onPortions, this.onRemplacer, this.cuisson});
 
   final Json r;
   final int portions;
@@ -29,6 +29,8 @@ class CarteRecette extends StatelessWidget {
   final void Function(int) onPortions;
   // choisie côté serveur : 2 ou 3 recettes qui tiennent à sa place (semaine proposée)
   final VoidCallback? onRemplacer;
+  // choisie : quand elle est cuisinée (JourCuisson)
+  final Widget? cuisson;
 
   @override
   Widget build(BuildContext context) {
@@ -168,19 +170,27 @@ class CarteRecette extends StatelessWidget {
                       ),
                     ],
                   ),
-                if (choisie && onRemplacer != null)
+                // remplacer et le soir de cuisson sur une ligne, tant qu'elle tient
+                if (choisie && (onRemplacer != null || cuisson != null))
                   Padding(
                     padding: const EdgeInsets.only(left: 76),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Semantics(
-                        key: ValueKey('remplacer-${r['id']}'),
-                        identifier: 'remplacer-${repere(r['nom'])}',
-                        child: TextButton.icon(
-                          icon: const Icon(LucideIcons.arrowLeftRight),
-                          label: Text(t.semRemplacer, semanticsLabel: t.semRemplacerNom(r['nom'])),
-                          onPressed: onRemplacer,
-                        ),
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (onRemplacer != null)
+                            Semantics(
+                              key: ValueKey('remplacer-${r['id']}'),
+                              identifier: 'remplacer-${repere(r['nom'])}',
+                              child: TextButton.icon(
+                                icon: const Icon(LucideIcons.arrowLeftRight),
+                                label: Text(t.semRemplacer, semanticsLabel: t.semRemplacerNom(r['nom'])),
+                                onPressed: onRemplacer,
+                              ),
+                            ),
+                          ?cuisson,
+                        ],
                       ),
                     ),
                   ),

@@ -24,9 +24,12 @@ class Aujourdhui extends StatelessWidget {
     final demain = DateTime(now.year, now.month, now.day + 1);
     // l'après-midi, le midi est passé : on regarde jusqu'à demain midi
     final apresMidi = now.hour >= 15;
+    // ce soir, la recette du jour se cuisine avant d'être servie
+    final cuisinees = s.cuisineesLe(now);
+    final soir = s.repas(now, 'soir');
     final repas = [
       if (!apresMidi) (t.semCreneauMidi, Picto.midi, s.repas(now, 'midi')),
-      (t.semCreneauSoir, Picto.soir, s.repas(now, 'soir')),
+      (soir.any((srv) => cuisinees.contains(srv.id)) ? t.semCuisinerCeSoir(t.semCreneauSoir) : t.semCreneauSoir, Picto.soir, soir),
       if (apresMidi) (t.semDemainMidi, Picto.midi, s.repas(demain, 'midi')),
     ];
     final sortir = s.aSortir(now);

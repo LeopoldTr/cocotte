@@ -3,7 +3,7 @@ import { http } from "../bc/messages/http.ts"
 import { z } from "zod"
 import { rayonAjout } from "../bc/ajouts.ts"
 import { calibrage } from "../bc/calibrage.ts"
-import { jourParis } from "../bc/calendrier.ts"
+import { jourDuPlan, jourParis } from "../bc/calendrier.ts"
 import { check } from "../bc/check.ts"
 import { annoterSession } from "../bc/mentions.ts"
 import { alertesT } from "../bc/regimes.ts"
@@ -59,11 +59,11 @@ export function semaineServices(s: Foyers & Recettes) {
       [m.foyer_id, semaine],
     )
     if (!w) throw new HttpError(404, [http.semaine()])
-    const props = await db.query<{ id: string; recette_id: string; contenu: Recette; portions: number }>(
-      "select p.id, p.recette_id, r.contenu, p.portions from propositions p join recettes r on r.id = p.recette_id where p.semaine_id = $1 order by p.cree_le, p.id",
+    const props = await db.query<{ id: string; recette_id: string; contenu: Recette; portions: number; jour_cuisson: number | null }>(
+      "select p.id, p.recette_id, r.contenu, p.portions, p.jour_cuisson from propositions p join recettes r on r.id = p.recette_id where p.semaine_id = $1 order by p.cree_le, p.id",
       [w.id],
     )
-    return { ...w, propositions: props.map((p) => ({ id: p.id, recette: { id: p.recette_id, ...p.contenu, froid: p.contenu.froid ?? false }, portions: p.portions })) }
+    return { ...w, propositions: props.map((p) => ({ id: p.id, recette: { id: p.recette_id, ...p.contenu, froid: p.contenu.froid ?? false }, portions: p.portions, jour: p.jour_cuisson })) }
   }
 
   // Une semaine existe dès qu'on la regarde : il n'y a plus rien à déclarer avant de choisir.
@@ -73,7 +73,10 @@ export function semaineServices(s: Foyers & Recettes) {
     return weekView(m, semaine)
   }
 
-  const selection = (week: Awaited<ReturnType<typeof weekView>>): Choix[] => week.propositions.filter((p) => p.portions > 0).map((p) => ({ ...p.recette, choisies: p.portions }))
+  // le soir de cuisson est gardé en jour de la semaine et devient un jour du plan qui commence le jour depart : changer le jour de session ne le déplace pas
+  // sans jour de cuisson, la clé est absente : l'empreinte des plans déjà validés ne bouge pas
+  const selection = (week: Awaited<ReturnType<typeof weekView>>, depart: number): Choix[] =>
+    week.propositions.filter((p) => p.portions > 0).map((p) => ({ ...p.recette, choisies: p.portions, ...(p.jour ? { jour_cuisson: jourDuPlan(depart, p.jour) } : {}) }))
 
   // Le rapport est recalculé à la lecture : il suit le catalogue, les prix et les préférences du moment.
   // foyer et historique lus une fois, pour vérifier plusieurs menus de la même semaine
@@ -115,7 +118,7 @@ export function semaineServices(s: Foyers & Recettes) {
       ),
       db.query<{ id: string; nom: string; par: string | null; coche: boolean }>("select a.id, a.nom, b.nom as par, a.coche from courses_ajouts a left join membres b on b.id = a.par where a.semaine_id = $1 order by a.le, a.id", [id]),
     ])
-    const choix = selection({ id, ...w })
+    const choix = selection({ id, ...w }, ctx.depart)
     const plan = choix.length ? planifie(ctx, w.semaine, choix) : null
     const verifie = plan && verifiee(plan)
     const couvre = couverts(plan, ctx.creneaux, ctx.convives)
@@ -155,7 +158,7 @@ export function semaineServices(s: Foyers & Recettes) {
         placard: conservation(placardAchete(rapport, cases)),
       },
       date_courses: achat,
-      cochees: casesCochees(cases, rapport, cuissons),
+      cochees: casesCochees(cases, rapport, cuissons, achat),
       // le rayon d'un ajout à la main se déduit du catalogue à chaque lecture, rien n'est stocké
       ajouts: ajouts.map((a) => ({ ...a, rayon: rayonAjout(a.nom, data.catalog) })),
       total_courses: rapport && totalCourses(rapport, cases),
@@ -166,10 +169,12 @@ export function semaineServices(s: Foyers & Recettes) {
     }
   }
 
-  const fixerPortions = (m: Membre, semaineId: string, recetteId: string, portions: number) =>
+  // jour : le jour de la semaine (1 lundi … 7 dimanche) où la recette est cuisinée le soir, null pour la session, absent pour le garder
+  const fixerPortions = (m: Membre, semaineId: string, recetteId: string, portions: number, jour?: number | null) =>
     db.query(
-      "insert into propositions (semaine_id, recette_id, auteur_id, portions) values ($1, $2, $3, $4) on conflict (semaine_id, recette_id) do update set portions = excluded.portions",
-      [semaineId, recetteId, m.id, portions],
+      `insert into propositions (semaine_id, recette_id, auteur_id, portions, jour_cuisson) values ($1, $2, $3, $4, $5)
+       on conflict (semaine_id, recette_id) do update set portions = excluded.portions, jour_cuisson = case when $6 then excluded.jour_cuisson else propositions.jour_cuisson end`,
+      [semaineId, recetteId, m.id, portions, jour ?? null, jour !== undefined],
     )
 
   const ecarterIdee = async (semaineId: string, recette: { id: string; nom: string }, raison: string) => {
@@ -189,12 +194,13 @@ export function routesSemaines(app: Hono<Env>, { visibleRecipe, weekParam, weekV
   })
 
   // Choisir une recette, c'est lui donner des portions ; 0 la retire de la sélection sans la retirer des idées de la semaine.
+  // jour : le jour de la semaine (1 lundi … 7 dimanche) où elle est cuisinée pour le dîner au lieu de la session, null pour revenir à la session
   app.put("/semaines/:semaine/recettes/:id", async (c) => {
     const m = c.get("membre")
     const week = await ensureWeek(m, weekParam(c.req.param("semaine")))
     const row = await visibleRecipe(m, c.req.param("id"))
-    const body = await parse(c.req, z.object({ portions: z.number().int().min(0).max(40) }))
-    await fixerPortions(m, week.id, row.id, body.portions)
+    const body = await parse(c.req, z.object({ portions: z.number().int().min(0).max(40), jour: z.number().int().min(1).max(7).nullable().optional() }))
+    await fixerPortions(m, week.id, row.id, body.portions, body.jour)
     return c.json(await weekResponse(m, await weekView(m, week.semaine), c.get("langue")))
   })
 

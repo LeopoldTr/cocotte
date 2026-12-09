@@ -1,4 +1,5 @@
 import { t } from "../messages.ts"
+import type { Texte } from "../messages.ts"
 
 const accord = (n: number, fr: string, en: string) => t(`${n} ${fr}${n > 1 ? "s" : ""}`, `${n} ${en}${n === 1 ? "" : "s"}`)
 
@@ -31,10 +32,12 @@ export const mcp = {
   idees: () => t("Idées de la semaine :", "The week's ideas:"),
   aucuneIdee: () => t("Aucune idée dans la semaine : ajoute-en avec ajouter_recettes.", "No idea in the week: add some with ajouter_recettes."),
   portions: (n: number) => t(n ? `${n} portions` : "pas choisie", n ? `${n} portions` : "not chosen"),
+  cuisineeLeSoir: (jour: Texte) => t(`, cuisinée ${jour.fr} soir`, `, cooked ${jour.en} evening`),
   apercu: (cout: number, budget: number, servis: number, total: number) =>
     t(`Aperçu : ${cout} € pour un budget de ${budget} € ; ${servis} repas couverts sur ${total}.`, `Preview: ${cout} € for a budget of ${budget} €; ${servis} meals covered out of ${total}.`),
   aucunApercu: () => t("Aperçu : aucune recette choisie.", "Preview: no recipe chosen."),
   bloquantes: () => t("À corriger avant de valider :", "To fix before validating:"),
+  soirs: () => t("Soirs de cuisson à revoir (sans bloquer) :", "Cooking evenings to review (not blocking):"),
   nomInconnu: (noms: string[], idees: string[]) =>
     t(
       `Pas dans les idées de la semaine : ${noms.join(", ")}. Idées disponibles : ${idees.join(", ") || "aucune"}.`,
@@ -46,6 +49,10 @@ export const mcp = {
   ecarteesMaj: (noms: string[]) => t(`Écartées de la semaine : ${noms.join(", ")}.`, `Set aside from the week: ${noms.join(", ")}.`),
   plusTard: (date: string) => t(`Courses prévues le ${date} ; à acheter plus tard, elles ne tiendraient pas jusqu'au jour où elles sont cuisinées :`, `Shopping planned on ${date}; to buy later, they would not keep until the day they are cooked:`),
   des: (nom: string, date: string) => t(`${nom} (dès le ${date})`, `${nom} (from ${date})`),
+  enPlusieursFois: (nom: string, dates: string[]) =>
+    t(`${nom} (à acheter en ${dates.length} fois : ${dates.map((d) => `dès le ${d}`).join(", puis ")})`, `${nom} (to buy in ${dates.length} goes: ${dates.map((d) => `from ${d}`).join(", then ")})`),
+  avantCourses: (date: string) => t(`Déjà cuisinés avant les courses du ${date} : à acheter pour leurs cuissons suivantes, ou avancer les courses :`, `Already cooked before the shopping on ${date}: buy them for their later cookings, or shop earlier:`),
+  cuisineAvant: (nom: string, date: string) => t(`${nom} (cuisiné le ${date} : avant ces courses)`, `${nom} (cooked on ${date}: before this shopping)`),
   toutDAvance: (date: string) => t(`Courses prévues le ${date} : tout se garde jusqu'au jour où il est cuisiné.`, `Shopping planned on ${date}: everything keeps until the day it is cooked.`),
   peremptionCourte: () => t("Date de péremption lue avant le jour où l'article est cuisiné :", "Use-by date read before the day the item is cooked:"),
   planInchange: () => t("Plan inchangé : la sélection est la même, le déroulé et les étapes cochées sont conservés.", "Plan unchanged: same selection, so the schedule and ticked steps are kept."),

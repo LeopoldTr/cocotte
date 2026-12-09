@@ -69,12 +69,20 @@ test("each idea carries the household's alerts, recomputed after a profile chang
     { code: "repas", bloquante: true, texte: "lundi midi : rien pour Alex (régime végétarien)" },
   ])
   assert.equal(w.apercu.erreurs.length, 11)
+  // valider est refusé tant qu'une erreur bloque, avec les erreurs de l'aperçu
+  const refus = await call("POST", "/semaines/2026-W51/plan", {}, f.jeton)
+  assert.deepEqual([refus.status, refus.body.erreurs], [409, w.apercu.erreurs.map((e: { texte: string }) => e.texte)])
+  await call("PUT", `/membres/${f.membre.id}`, { profil: { regime: "omnivore" } }, f.jeton)
+  const nature = (await call("POST", "/recettes", recette("Dinde nature", "levantine"), f.jeton)).body
+  await call("PUT", `/semaines/2026-W51/recettes/${r.id}`, { portions: 0 }, f.jeton)
+  await call("PUT", `/semaines/2026-W51/recettes/${nature.id}`, { portions: 2 }, f.jeton)
   const plan = (await call("POST", "/semaines/2026-W51/plan", {}, f.jeton)).body
   const verifier = (lignes: any[]) => Object.fromEntries(lignes.map((c) => [c.nom, c.verifier]))
-  assert.deepEqual([verifier(plan.rapport.courses), verifier(plan.rapport.placard)], [{ "filet de dinde": [], "riz basmati": ["lait"], tomate: [] }, { "huile d'olive": ["lait"], "beurre doux": [] }])
+  assert.deepEqual([verifier(plan.rapport.courses), verifier(plan.rapport.placard)], [{ "filet de dinde": [], "riz basmati": ["lait"], tomate: [] }, { "huile d'olive": ["lait"] }])
   // sans repas préparé, Inès ne mange rien de la session : ses contraintes ne comptent plus
+  assert.equal((await semaine()).propositions[0].alertes.length, 2)
   await call("PUT", `/membres/${ines.id}`, { profil: { repas: repas(0) } }, f.jeton)
-  assert.deepEqual((await semaine()).propositions[0].alertes, ["Alex ne la mangera pas (régime végétarien) : un autre plat lui sera servi"])
+  assert.deepEqual((await semaine()).propositions[0].alertes, [])
 })
 
 test("a planned week comes back with its structured report", async () => {
@@ -236,4 +244,15 @@ test("the preview estimates the organised session and lists the checks to read b
   assert.equal(c2.repas.ok, false)
   assert.match(c2.repas.detail, /^7\/10 repas · manque jeudi soir \(Alex, Lina\), vendredi midi/)
   assert.doesNotMatch(c2.equilibre.detail, /légumineuses/)
+})
+
+test("a chosen recipe takes an optional cooking day of the plan: kept when only the portions change, removed with null", async () => {
+  const f = await newFoyer()
+  const r = (await call("POST", "/recettes", recette("Du soir", "levantine"), f.jeton)).body
+  const put = (body: object) => call("PUT", `/semaines/2026-W44/recettes/${r.id}`, body, f.jeton)
+  assert.equal((await put({ portions: 4 })).body.propositions[0].jour, null)
+  assert.equal((await put({ portions: 4, jour: 3 })).body.propositions[0].jour, 3)
+  assert.deepEqual([(await put({ portions: 6 })).body.propositions[0].jour, (await put({ portions: 6 })).body.propositions[0].portions], [3, 6])
+  for (const jour of [0, 8, 2.5, "mardi"]) assert.equal((await put({ portions: 6, jour })).status, 400)
+  assert.equal((await put({ portions: 6, jour: null })).body.propositions[0].jour, null)
 })

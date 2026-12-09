@@ -7,6 +7,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../core/api.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
+import '../core/weeks.dart';
 import '../l10n/l10n.dart';
 import 'attente.dart';
 import 'bande_recettes.dart';
@@ -58,7 +59,7 @@ class _CuisinePageState extends State<CuisinePage> with AttenteHorsLigne {
     final menu = s.week?['menu'] as Json? ?? const {};
     final a = Avancee(
       steps: List<Json>.from(menu['session'] ?? const []),
-      plats: List<Json>.from(menu['plats'] ?? const []),
+      plats: parJourDeCuisson(List<Json>.from(menu['plats'] ?? const [])),
       minuteurs: s.minuteurs,
       moi: s.me?['membre']?['nom'] as String?,
       maintenant: s.maintenant,
@@ -116,7 +117,15 @@ class _CuisinePageState extends State<CuisinePage> with AttenteHorsLigne {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (plat != null && !a.terminee) BandeRecettes(a: a, actif: plat['id'] as String, onChoisir: choisir),
+          if (plat != null && !a.terminee) BandeRecettes(
+              a: a,
+              actif: plat['id'] as String,
+              onChoisir: choisir,
+              quand: (p) => switch ((p['jour_cuisson'], s.week)) {
+                (final int j, final Json w) => context.t.jourSoir(jourDe(w, j)),
+                _ => null,
+              },
+            ),
           BandeauMinuteurs(
             onOuvrir: (m) => setState(() {
               if (m['plat'] case final String id) {

@@ -18,6 +18,50 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  testWidgets('a chosen recipe is cooked at the session until an evening of the plan is set, which portion changes keep and the session takes back', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3000);
+    addTearDown(tester.view.reset);
+    FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
+    final corps = <Map<String, Object?>>[];
+    await tester.pumpWidget(BatchApp(client: fakeServer([], corps: corps), today: DateTime(2026, 9, 26)));
+    await tester.pumpAndSettle();
+    await toutesNosRecettes(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dinde tomate'));
+    await tester.pumpAndSettle();
+    ScaffoldMessenger.of(tester.element(find.byType(NavigationBar))).hideCurrentSnackBar();
+    await tester.pumpAndSettle();
+    const route = 'PUT /semaines/2026-W40/recettes/r1';
+    expect(find.text('Cuisinée à la session'), findsOneWidget);
+    expect(tester.getSize(find.byTooltip('Quand la cuisiner : Dinde tomate')).height, greaterThanOrEqualTo(48));
+    await tester.tap(find.byTooltip('Quand la cuisiner : Dinde tomate'));
+    await tester.pumpAndSettle();
+    // le plan de la semaine 40 commence lundi : mardi est son jour 2
+    await tester.tap(find.text('Mardi soir'));
+    await tester.pumpAndSettle();
+    expect(corps.last, {route: {'portions': 4, 'jour': 2}});
+    expect(find.text('Cuisinée mardi soir'), findsOneWidget);
+    await tester.tap(find.byTooltip('Ajouter des portions : Dinde tomate'));
+    await tester.pumpAndSettle();
+    expect(corps.last, {route: {'portions': 6}});
+    expect(find.text('Cuisinée mardi soir'), findsOneWidget);
+    await tester.tap(find.byTooltip('Quand la cuisiner : Dinde tomate'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('À la session'));
+    await tester.pumpAndSettle();
+    expect(corps.last, {route: {'portions': 6, 'jour': null}});
+    expect(find.text('Cuisinée à la session'), findsOneWidget);
+    // un soir où personne ne dîne : l'alerte du serveur s'affiche sous la carte
+    const alerte = 'Dinde tomate : cuisinée dimanche soir, mais personne ne dîne à la maison ce soir-là';
+    expect(find.text(alerte), findsNothing);
+    await tester.tap(find.byTooltip('Quand la cuisiner : Dinde tomate'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dimanche soir'));
+    await tester.pumpAndSettle();
+    expect(corps.last, {route: {'portions': 6, 'jour': 7}});
+    expect(find.text(alerte), findsOneWidget);
+  });
+
   testWidgets('choosing a recipe with its portions updates the totals, and validating opens the shopping list', (tester) async {
     tester.view.physicalSize = const Size(1200, 3000);
     addTearDown(tester.view.reset);
@@ -230,6 +274,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Tofu satay'), findsOneWidget);
+    // la carte choisie au-dessus porte son soir de cuisson : celle-ci passe sous la barre
+    await tester.ensureVisible(find.descendant(of: carte('Tofu satay'), matching: find.byIcon(LucideIcons.ellipsisVertical)));
+    await tester.pumpAndSettle();
     await tester.tap(find.descendant(of: carte('Tofu satay'), matching: find.byIcon(LucideIcons.ellipsisVertical)));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pas pour nous…'));

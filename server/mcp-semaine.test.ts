@@ -85,6 +85,19 @@ test("planifier_semaine replans a validated week after the choice changed: the s
   await client.close()
 })
 
+test("voir_semaine tells to buy in several goes an ingredient cooked on evenings further apart than it keeps, and sets apart what shopping comes after", async () => {
+  const { client, outil, get, f } = await semaine("2026-W50")
+  await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 4, jour: "lundi" }, { nom: "Dinde B", portions: 4, jour: "dimanche" }] })
+  assert.equal((await outil("planifier_semaine")).isError, undefined)
+  const dinde = (await get()).rapport.courses.find((c: any) => c.nom === "filet de dinde")
+  assert.deepEqual([dinde.premiere_cuisson, dinde.derniere_cuisson, dinde.achats.length, dinde.acheter_des], ["2026-12-07", "2026-12-13", 2, dinde.achats[0]])
+  assert.match(texte(await outil("voir_semaine")), new RegExp(`- filet de dinde \\(à acheter en 2 fois : dès le ${dinde.achats[0]}, puis dès le ${dinde.achats[1]}\\)`))
+  await call("PUT", "/semaines/2026-W50/date-courses", { date: "2026-12-10" }, f.jeton)
+  const apres = texte(await outil("voir_semaine"))
+  assert.match(apres, /Déjà cuisinés avant les courses du 2026-12-10 : à acheter pour leurs cuissons suivantes, ou avancer les courses :\n- filet de dinde \(cuisiné le 2026-12-07 : avant ces courses\)/)
+  await client.close()
+})
+
 test("planifier_semaine refuses like the app when no recipe is chosen", async () => {
   const { client, outil } = await semaine("2026-W50")
   await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 0 }] })
@@ -158,5 +171,39 @@ test("an idea is designated by its identifier with or without brackets, or by th
     assert.equal(r.isError, undefined, texte(r))
     assert.equal((await get()).propositions[1].portions, portions)
   }
+  await client.close()
+})
+
+test("choisir_recettes sets the evening a recipe is cooked by weekday, voir_semaine shows it, a missing day keeps it and null puts it back in the session", async () => {
+  const { client, outil, get } = await semaine("2026-W50")
+  const r = await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 4, jour: "mercredi" }] })
+  assert.match(texte(r), /- Dinde A \[\w{8}\] : 4 portions, cuisinée mercredi soir/)
+  // gardé en jour de la semaine : mercredi est le 3
+  assert.equal((await get()).propositions[0].jour, 3)
+  await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 6 }] })
+  assert.deepEqual([(await get()).propositions[0].portions, (await get()).propositions[0].jour], [6, 3])
+  assert.match(texte(await outil("voir_semaine")), /Dinde A \[\w{8}\] : 6 portions, cuisinée mercredi soir/)
+  await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 6, jour: null }] })
+  assert.equal((await get()).propositions[0].jour, null)
+  assert.equal((await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 6, jour: "lundi soir" }] })).isError, true)
+  await client.close()
+})
+
+test("voir_semaine and the app's preview name an evening nobody has dinner at home, without blocking", async () => {
+  const { client, outil, get } = await semaine("2026-W50")
+  await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 4, jour: "dimanche" }] })
+  assert.match(texte(await outil("voir_semaine")), /Soirs de cuisson à revoir \(sans bloquer\) :\n- Dinde A : cuisinée dimanche soir, mais personne ne dîne à la maison ce soir-là/)
+  const w = await get()
+  assert.deepEqual([w.apercu.erreurs, w.apercu.alertes.map((e: any) => [e.code, e.bloquante])], [[], [["soir", false]]])
+  await client.close()
+})
+
+test("planifier_semaine refuses a plan with blocking errors, as the app does, and lists them", async () => {
+  const { f, client, outil, get } = await semaine("2026-W50")
+  await call("PUT", "/moi/preferences", { exclus: ["riz basmati"], a_eviter: [], aime: [], notes: "" }, f.jeton)
+  const r = await outil("planifier_semaine")
+  assert.equal(r.isError, true)
+  assert.match(texte(r), /riz basmati/)
+  assert.equal((await get()).menu, null)
   await client.close()
 })

@@ -67,6 +67,8 @@ export type Plat = {
   mangeurs?: string[][]
   // se mange froid sans réchauffer (salade, taboulé, wrap…)
   froid?: boolean
+  // jour du plan où il est cuisiné pour le dîner, au lieu de la session ; sa conservation compte depuis ce jour
+  jour_cuisson?: number
 }
 export type Usage = { plat: string; nom: string; qte: number; unite: string; coupe: string }
 export type Step = {
@@ -100,6 +102,8 @@ export type Menu = {
   decalage?: number
   // jour de la semaine du jour 1 du plan (1 lundi … 7 dimanche) ; absent d'un ancien plan, qui commence lundi
   depart?: number
+  // premier repas servi d'une semaine planifiée en cours de route (session déjà passée) ; absent quand le plan part du jour 1 midi
+  premier_repas?: { jour: number; moment: Moment }
   signature?: string
   // recettes et portions au moment du plan : une recette modifiée depuis fait replanifier
   empreinte?: string

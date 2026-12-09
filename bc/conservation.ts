@@ -1,6 +1,6 @@
 import { lookup } from "./catalogue.ts"
 import { DAY, EPS } from "./commun.ts"
-import { dateDeCuisson, jourDeSession } from "./jour-de-cuisson.ts"
+import { dateDeCuisson, jourDeRattrapage, jourDeSession } from "./jour-de-cuisson.ts"
 import { animal } from "./regimes.ts"
 import type { Catalog, Line, Menu, Plat } from "./types.ts"
 
@@ -16,18 +16,28 @@ export function garde(p: { frigo_jours: number; ingredients: Line[] }, cat: Cata
   return Math.min(p.frigo_jours, poisson ? 2 : 3)
 }
 
+// Jours entre la cuisson d'un plat et son service au jour j : depuis son jour de cuisson, sinon depuis la session (veille du jour 1, decalage jours plus tôt)
+// une semaine planifiée en cours de route cuisine le jour de son premier dîner servi, ou la veille de son premier déjeuner, pas à la session déjà passée (dateDeCuisson)
+export function ageAuJour(p: Pick<Plat, "jour_cuisson">, j: number, m: Pick<Menu, "decalage" | "premier_repas"> = {}) {
+  if (p.jour_cuisson) return j - p.jour_cuisson
+  const session = j + (m.decalage ?? 0)
+  return Math.min(session, j - (jourDeRattrapage(m) ?? -Infinity))
+}
+
+// Servi avant d'être cuisiné : un jour avant le sien, ou le midi de ce jour (il est cuisiné pour le dîner)
+export const avantCuisson = (p: Pick<Plat, "jour_cuisson">, j: number, moment?: string) => !!p.jour_cuisson && (j < p.jour_cuisson || (j === p.jour_cuisson && moment === "midi"))
+
 // « dimanche 1er novembre »
 const dateFr = (d: Date) => d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).replace(/ 1 /, " 1er ")
 
-// Les boîtes de la session : date limite au frigo (session + garde), portions à congeler le jour même, et ce que dit l'étiquette
+// Les boîtes de chaque plat : date limite au frigo (cuisson + garde), portions à congeler le jour même, et ce que dit l'étiquette
 export function boites(m: Menu, cat: Catalog) {
-  const dec = m.decalage ?? 0
   const session = jourDeSession(m)
   return {
     session: dateFr(session),
     plats: m.plats.map((p) => {
       const g = garde(p, cat)
-      const congeler = p.jours.reduce((s, j, k) => s + (j + dec > g ? partDe(p, k) : 0), 0)
+      const congeler = p.jours.reduce((s, j, k) => s + (ageAuJour(p, j, m) > g ? partDe(p, k) : 0), 0)
       const cuit = dateDeCuisson(m, p)
       const avant = dateFr(new Date(cuit.getTime() + g * DAY))
       return {

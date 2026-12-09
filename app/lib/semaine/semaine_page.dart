@@ -6,6 +6,7 @@ import '../core/home.dart';
 import '../core/pictos.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
+import '../core/weeks.dart';
 import '../l10n/l10n.dart';
 import '../recettes/recette_detail.dart';
 import 'choix.dart';
@@ -30,10 +31,14 @@ class _SemainePageState extends State<SemainePage> {
   // chaque −/+ est déjà enregistré : annuler remet les portions du menu validé
   Future<void> _annuler(Json week) async {
     final s = AppScope.of(context);
-    final menu = {for (final p in List<Json>.from(week['menu']['plats'])) p['id']: p['portions'] as int};
+    final plats = {for (final p in List<Json>.from(week['menu']['plats'])) p['id']: p};
     for (final p in List<Json>.from(week['propositions'])) {
       final id = p['recette']['id'];
-      if (p['portions'] != (menu[id] ?? 0)) await s.choisir(week['semaine'] as String, id, menu[id] ?? 0);
+      final portions = plats[id]?['portions'] as int? ?? 0;
+      // un plat retiré du menu garde le jour de sa proposition ; le menu compte en jours du plan, la proposition en jours de la semaine
+      final soir = plats[id]?['jour_cuisson'] as int?;
+      final jour = plats.containsKey(id) ? (soir == null ? null : dateDuJour(week, soir).weekday) : p['jour'] as int?;
+      if (p['portions'] != portions || p['jour'] != jour) await s.choisir(week['semaine'] as String, id, portions, jour: jour);
     }
     if (mounted) _quitterModification();
   }

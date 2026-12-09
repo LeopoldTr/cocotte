@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:batch_cooking/cuisine/bande_recettes.dart';
 import 'package:batch_cooking/cuisine/minuteurs.dart';
+import 'package:batch_cooking/cuisine/session.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -136,5 +138,41 @@ void main() {
     expect(titre('Dinde tomate'), findsOneWidget);
     expect(find.textContaining('Étape 2 sur 2'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a recipe cooked on its own evening comes after the session ones in the band, with its evening', (tester) async {
+    final handle = tester.ensureSemantics();
+    final plats = parJourDeCuisson([
+      {'id': 'raclette', 'nom': 'Raclette', 'jour_cuisson': 5},
+      {'id': 'dinde', 'nom': 'Dinde tomate'},
+      {'id': 'lentilles', 'nom': 'Lentilles', 'jour_cuisson': 1},
+    ]);
+    expect(plats.map((p) => p['id']), ['dinde', 'lentilles', 'raclette']);
+    final a = Avancee(
+      steps: [
+        for (final id in ['raclette', 'dinde', 'lentilles'])
+          etape([
+            ['Cuire.'],
+          ], pour: [id]),
+      ],
+      plats: plats,
+      minuteurs: const [],
+      moi: null,
+      maintenant: today,
+      enAttente: (_) => const {},
+    );
+    expect(a.proposee(), 'dinde');
+    final soirs = {1: 'dimanche soir', 5: 'jeudi soir'};
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BandeRecettes(a: a, actif: 'dinde', onChoisir: (_) {}, quand: (p) => soirs[p['jour_cuisson']]),
+        ),
+      ),
+    );
+    String label(int n) => tester.getSemantics(find.byKey(ValueKey('cuisine-recette-$n'))).label;
+    expect([label(1), label(3)], ['Dinde tomate, étapes faites : 0 sur 1', 'Raclette, jeudi soir, étapes faites : 0 sur 1']);
+    expect(find.text('dimanche soir'), findsOneWidget);
+    handle.dispose();
   });
 }

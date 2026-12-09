@@ -173,7 +173,9 @@ test("a Sunday-session plan is the same as before the free session day", () => {
     ["2soir 1 b", "3midi 1 b", "3soir 1 b", "4midi 1 b", "4soir 1 b", "5midi 1 b", "5soir 1 b", "6midi 1 b", "6soir 1 b"],
     ["4midi 1 a", "5midi 1 a", "6midi 1 a", "7midi 1 a"],
   ])
-  const sansDepart = JSON.stringify({ ...m, depart: undefined })
+  // servi à partir du mardi soir : la session, déjà passée, n'est plus la date de cuisson
+  assert.deepEqual(m.premier_repas, { jour: 2, moment: "soir" })
+  const sansDepart = JSON.stringify({ ...m, depart: undefined, premier_repas: undefined })
   assert.equal(createHash("sha256").update(sansDepart).digest("hex"), "05978a22e73ca82a0bc6ec3f8edf719edffa09c5a5e85dc0f0e6ff3458c40cbe")
 })
 
@@ -200,4 +202,37 @@ test("meals left without a dish are listed; nothing compatible blocks, too few p
 test("portions nobody eats are reported", () => {
   const m = planifie([choix("A", 24)], [mangeur("a"), mangeur("b")])
   assert.ok(warns(m, "[portions]", avec(personne("a"), personne("b"))).includes("[portions] A : 4 portions de trop"))
+})
+
+// au ski à dix, du dimanche au vendredi : dîners du dimanche au jeudi, déjeuners du lundi au vendredi (grille du lundi midi au dimanche soir)
+const SKI = grille((i) => ([13, 1, 3, 5, 7, 0, 2, 4, 6, 8].includes(i) ? "maison" : null))
+
+test("a recipe cooked on its own evening is served at that dinner and the next lunch, never before, and keeps from that day", () => {
+  const groupe = [...Array.from({ length: 8 }, (_, n) => mangeur(`a${n}`, { repas: SKI })), mangeur("e1", { part: 0.5, repas: SKI }), mangeur("e2", { part: 0.5, repas: SKI })]
+  // non congelables : servis le vendredi depuis une session le samedi d'avant, ils seraient refusés
+  const cs = [1, 2, 3, 4, 5].map((j) => choix(`J${j}`, 18, { jour_cuisson: j, congelable: false, etapes: [{ texte: "Cuire", min: 30 }] }))
+  const m = planifie(cs.toReversed(), groupe, { depart: 7 })
+  assert.deepEqual(m.non_couverts, [])
+  for (const j of [1, 2, 3, 4, 5]) assert.deepEqual(services(m, `J${j}`).map((x) => x.split(" ").slice(0, 2).join(" ")), [`${j}soir 9`, `${j + 1}midi 9`])
+  assert.equal(m.plats.find((p) => p.id === "J5")?.jour_cuisson, 5)
+  assert.deepEqual(m.session?.map((st) => st.pour[0]), ["J1", "J2", "J3", "J4", "J5"])
+  assert.deepEqual(check(m, avec()).errors.filter((e) => e.code === "conservation"), [])
+})
+
+test("without a cooking day nothing changes; a session dish and an evening dish share the week", () => {
+  const couple = [mangeur("a"), mangeur("b")]
+  assert.ok(planifie([choix("A", 10), choix("B", 10)], couple).plats.every((p) => !("jour_cuisson" in p)))
+  const m = planifie([choix("A", 10), choix("B", 10, { jour_cuisson: 3 })], couple)
+  assert.deepEqual(services(m, "B").slice(0, 2), ["3soir 2 a+b", "4midi 2 a+b"])
+  assert.ok(m.plats[1].jours.every((j) => j >= 3))
+})
+
+test("a session dish about to spoil goes before an evening dish that can wait: nothing is lost", () => {
+  // absent le midi du jour 3 : son soir est le dernier repas où S tient encore
+  const seul = [mangeur("a", { repas: grille((i) => (i === 4 ? null : "maison")) })]
+  const m = planifie([choix("S", 5, { congelable: false }), choix("X", 2, { jour_cuisson: 3 })], seul)
+  // le soir 3, X attendu ce soir-là, congelable, passe au lendemain plutôt que de perdre la dernière portion de S
+  assert.deepEqual(services(m, "S"), ["1midi 1 a", "1soir 1 a", "2midi 1 a", "2soir 1 a", "3soir 1 a"])
+  assert.deepEqual(services(m, "X"), ["4midi 1 a", "4soir 1 a"])
+  assert.equal(servi(m), 7)
 })
