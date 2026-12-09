@@ -85,6 +85,16 @@ test("planifier_semaine replans a validated week after the choice changed: the s
   await client.close()
 })
 
+test("voir_semaine tells to buy in two goes an ingredient cooked on two evenings further apart than it keeps", async () => {
+  const { client, outil, get } = await semaine("2026-W50")
+  await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 4, jour: "lundi" }, { nom: "Dinde B", portions: 4, jour: "dimanche" }] })
+  assert.equal((await outil("planifier_semaine")).isError, undefined)
+  const dinde = (await get()).rapport.courses.find((c: any) => c.nom === "filet de dinde")
+  assert.deepEqual([dinde.premiere_cuisson, dinde.derniere_cuisson, dinde.deux_achats], ["2026-12-07", "2026-12-13", [dinde.deux_achats[0], dinde.acheter_des]])
+  assert.match(texte(await outil("voir_semaine")), new RegExp(`- filet de dinde \\(à acheter en deux fois : dès le ${dinde.deux_achats[0]}, puis dès le ${dinde.acheter_des}\\)`))
+  await client.close()
+})
+
 test("planifier_semaine refuses like the app when no recipe is chosen", async () => {
   const { client, outil } = await semaine("2026-W50")
   await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 0 }] })

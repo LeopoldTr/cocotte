@@ -49,6 +49,7 @@ export const mcp = {
   ecarteesMaj: (noms: string[]) => t(`Écartées de la semaine : ${noms.join(", ")}.`, `Set aside from the week: ${noms.join(", ")}.`),
   plusTard: (date: string) => t(`Courses prévues le ${date} ; à acheter plus tard, elles ne tiendraient pas jusqu'au jour où elles sont cuisinées :`, `Shopping planned on ${date}; to buy later, they would not keep until the day they are cooked:`),
   des: (nom: string, date: string) => t(`${nom} (dès le ${date})`, `${nom} (from ${date})`),
+  enDeuxFois: (nom: string, premier: string, second: string) => t(`${nom} (à acheter en deux fois : dès le ${premier}, puis dès le ${second})`, `${nom} (to buy in two goes: from ${premier}, then from ${second})`),
   toutDAvance: (date: string) => t(`Courses prévues le ${date} : tout se garde jusqu'au jour où il est cuisiné.`, `Shopping planned on ${date}: everything keeps until the day it is cooked.`),
   peremptionCourte: () => t("Date de péremption lue avant le jour où l'article est cuisiné :", "Use-by date read before the day the item is cooked:"),
   planInchange: () => t("Plan inchangé : la sélection est la même, le déroulé et les étapes cochées sont conservés.", "Plan unchanged: same selection, so the schedule and ticked steps are kept."),

@@ -50,7 +50,7 @@ function conservation(r: Reponse, langue: Langue) {
   if (!r.rapport) return []
   const tard = r.rapport.courses.filter((x) => !x.se_garde)
   return [
-    ...(tard.length ? lignes(msg.plusTard(r.date_courses)[langue], tard.map((x) => msg.des(x.nom, x.acheter_des ?? "")[langue])) : [msg.toutDAvance(r.date_courses)[langue]]),
+    ...(tard.length ? lignes(msg.plusTard(r.date_courses)[langue], tard.map((x) => (x.deux_achats ? msg.enDeuxFois(x.nom, x.deux_achats[0], x.deux_achats[1]) : msg.des(x.nom, x.acheter_des ?? ""))[langue])) : [msg.toutDAvance(r.date_courses)[langue]]),
     ...lignes(msg.peremptionCourte()[langue], r.cochees.filter((x) => x.peremption_courte).map((x) => `${x.nom} (${x.peremption})`)),
   ]
 }

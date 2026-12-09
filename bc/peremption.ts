@@ -62,10 +62,11 @@ export function achatParDefaut(m: Menu | null, jourCourses: number | null, aujou
 // Une date saisie (courses, emballage) reste dans la plage du calendrier de l'application : un an en arrière, trois en avant
 export const plageDesDates = (aujourdhui: string) => ({ min: ajouter(aujourdhui, -365), max: ajouter(aujourdhui, 3 * 365) })
 
-// Acheté le jour achat, l'article tient-il jusqu'à sa première cuisson, et à partir de quel jour l'acheter
-export function fraicheur(achat: string, premiere: string, garde: number) {
-  const des = ajouter(premiere, -garde)
-  return { se_garde: achat >= des, acheter_des: des }
+// Un seul achat doit tenir jusqu'à la dernière cuisson : à partir de quel jour l'acheter, et s'il tient acheté le jour achat.
+// Quand première et dernière cuisson sont plus loin l'une de l'autre que la garde, il faut deux achats : les deux dates au plus tôt.
+export function fraicheur(achat: string, c: Cuissons, garde: number) {
+  const des = ajouter(c.derniere, -garde)
+  return { se_garde: achat >= des, acheter_des: des, deux_achats: des > c.premiere ? [ajouter(c.premiere, -garde), des] : null }
 }
 
 // La date lue sur l'emballage tombe avant le dernier jour où l'article est cuisiné : cuit puis congelé, il n'a plus à tenir jusqu'au repas
@@ -80,6 +81,8 @@ export type Conservation = {
   derniere_cuisson: string | null
   se_garde: boolean
   acheter_des: string | null
+  // les deux dates au plus tôt d'un article à acheter en deux fois, null s'il suffit d'un achat
+  deux_achats: string[] | null
   perissable: boolean
 }
 
@@ -91,8 +94,8 @@ export function conservationDesCourses<L extends { nom: string }>(
   return lignes.map((l) => {
     const it = o.cat[l.nom]
     const c = o.cuissons.get(l.nom)
-    if (!it || !c) return { ...l, garde_jours: it ? gardeAchat(it, o.ref) : null, premiere_cuisson: null, derniere_cuisson: null, se_garde: true, acheter_des: null, perissable: false }
+    if (!it || !c) return { ...l, garde_jours: it ? gardeAchat(it, o.ref) : null, premiere_cuisson: null, derniere_cuisson: null, se_garde: true, acheter_des: null, deux_achats: null, perissable: false }
     const garde = gardeAchat(it, o.ref)
-    return { ...l, garde_jours: garde, premiere_cuisson: c.premiere, derniere_cuisson: c.derniere, ...fraicheur(o.achat, c.premiere, garde), perissable: garde <= PERISSABLE }
+    return { ...l, garde_jours: garde, premiere_cuisson: c.premiere, derniere_cuisson: c.derniere, ...fraicheur(o.achat, c, garde), perissable: garde <= PERISSABLE }
   })
 }

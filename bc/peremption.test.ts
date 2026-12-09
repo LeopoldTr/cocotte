@@ -75,7 +75,7 @@ test("shopping on 12/12 for a session on 26/12: dry goods and cream now, minced 
       ["inconnu", true, null, false],
     ],
   )
-  assert.deepEqual(fraicheur("2026-12-25", "2026-12-26", 1), { se_garde: true, acheter_des: "2026-12-25" })
+  assert.deepEqual(fraicheur("2026-12-25", { premiere: "2026-12-26", derniere: "2026-12-26" }, 1), { se_garde: true, acheter_des: "2026-12-25", deux_achats: null })
   assert.equal(conservationDesCourses([{ nom: "riz basmati" }], { cuissons: new Map(), cat: catalog, ref: reference, achat: "2026-12-11" })[0].garde_jours, 180)
 })
 
@@ -95,4 +95,11 @@ test("without a chosen date, shopping is on the household's usual day up to the 
   assert.equal(achatParDefaut(fetes, null, "2026-12-09"), "2026-12-09")
   assert.equal(achatParDefaut(null, 3, "2026-12-09"), "2026-12-09")
   assert.deepEqual(plageDesDates("2026-12-09"), { min: "2025-12-09", max: "2029-12-08" })
+})
+
+test("one purchase must keep until the last cooking; cookings further apart than the keeping need two purchases", () => {
+  // la tomate du séjour, 5 j de garde, cuisinée les 27 et 31 décembre : un seul achat, dès le 26
+  assert.deepEqual(fraicheur("2026-12-12", { premiere: "2026-12-27", derniere: "2026-12-31" }, 5), { se_garde: false, acheter_des: "2026-12-26", deux_achats: null })
+  // cuisinée les 21 et 31 : acheté le 26 il manquerait le 21, acheté le 16 il ne tiendrait pas le 31
+  assert.deepEqual(fraicheur("2026-12-12", { premiere: "2026-12-21", derniere: "2026-12-31" }, 5), { se_garde: false, acheter_des: "2026-12-26", deux_achats: ["2026-12-16", "2026-12-26"] })
 })
