@@ -85,7 +85,9 @@ jobs:
           cp app/build/app/outputs/flutter-apk/app-release.apk /opt/batch-cooking/releases/batch-cooking.apk
           # le bundle du Play Store (--dart-define=PLAY) : pas servi par l'API, à envoyer dans la Play Console
           cp app/build/app/outputs/bundle/release/app-release.aab /opt/batch-cooking/releases/batch-cooking.aab
-          # le build web remplace l'ancien d'un bloc (copié à côté puis renommé) : aucun fichier d'une version précédente ne traîne
-          rm -rf /opt/batch-cooking/releases/web.new && cp -R app/build/web /opt/batch-cooking/releases/web.new
-          rm -rf /opt/batch-cooking/releases/web && mv /opt/batch-cooking/releases/web.new /opt/batch-cooking/releases/web
+          # le build web remplace l'ancien par deux renommages (copié à côté d'abord) : /web/ n'est jamais vide, aucun fichier d'une version précédente ne traîne
+          r=/opt/batch-cooking/releases
+          rm -rf "$r/web.nouveau" "$r/web.ancien" && cp -R app/build/web "$r/web.nouveau"
+          if [ -d "$r/web" ]; then mv "$r/web" "$r/web.ancien"; fi
+          mv "$r/web.nouveau" "$r/web" && rm -rf "$r/web.ancien"
           echo "{\"build\": $BUILD}" > /opt/batch-cooking/releases/version.json
