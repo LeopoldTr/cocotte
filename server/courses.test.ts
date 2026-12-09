@@ -110,7 +110,7 @@ test("shopping ahead: the week keeps a shopping date, each line says whether it 
   assert.equal((await call("PUT", "/semaines/2026-W45/date-courses", { date: "11/12/2026" }, f.jeton)).status, 400)
   // des courses après la session ne la nourrissent plus ; une date hors du calendrier de l'app est refusée
   const apres = await call("PUT", "/semaines/2026-W45/date-courses", { date: week.debut_plan }, f.jeton)
-  assert.deepEqual([apres.status, apres.body.erreurs], [400, [`courses le ${week.debut_plan} : après la session du ${session}, elles ne serviraient plus à cuisiner cette semaine`]])
+  assert.deepEqual([apres.status, apres.body.erreurs], [400, [`courses le ${week.debut_plan} : après la dernière cuisson, le ${session}, elles ne serviraient plus à cuisiner cette semaine`]])
   for (const date of ["0001-01-01", "9999-12-31"]) assert.equal((await call("PUT", "/semaines/2026-W45/date-courses", { date }, f.jeton)).status, 400)
   assert.equal((await call("PUT", "/semaines/2026-W45/date-courses", { date: null }, f.jeton)).body.date_courses, "2026-09-01")
   // sans date choisie, le jour habituel des courses : le dernier avant la session, ou la session elle-même
