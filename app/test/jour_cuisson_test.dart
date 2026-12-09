@@ -13,7 +13,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: JourCuisson(const {'semaine': '2026-W40', 'depart': 7}, nom: 'Raclette', jour: 1, onJour: choisis.add),
+          body: JourCuisson(const {'semaine': '2026-W40', 'depart': 7}, nom: 'Raclette', jour: 1, onJour: choisis.add, maintenant: DateTime(2026, 9, 1)),
         ),
       ),
     );
@@ -30,5 +30,28 @@ void main() {
     await tester.tap(find.text('Mardi soir'));
     await tester.pumpAndSettle();
     expect(choisis, [7, 2]);
+  });
+
+  // mercredi 9 décembre 2026, semaine 50 du lundi 7 : lundi et mardi soir sont passés, mercredi soir aussi après 21 h
+  Future<List<bool>> proposables(WidgetTester tester, DateTime maintenant) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: JourCuisson(const {'semaine': '2026-W50', 'depart': 1}, key: ValueKey(maintenant), nom: 'Chili', jour: null, onJour: (_) {}, maintenant: maintenant),
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip('Quand la cuisiner : Chili'));
+    await tester.pumpAndSettle();
+    final etats = [for (var d = 1; d <= 3; d++) tester.widget<PopupMenuItem<int>>(find.ancestor(of: find.byKey(ValueKey('cuisson-$d')), matching: find.byType(PopupMenuItem<int>))).enabled];
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
+    return etats;
+  }
+
+  testWidgets('an evening already past is shown but cannot be chosen', (tester) async {
+    expect(await proposables(tester, DateTime(2026, 12, 9, 15)), [false, false, true]);
+    expect(await proposables(tester, DateTime(2026, 12, 9, 21)), [false, false, false]);
+    expect(await proposables(tester, DateTime(2026, 12, 6, 23)), [true, true, true]);
   });
 }

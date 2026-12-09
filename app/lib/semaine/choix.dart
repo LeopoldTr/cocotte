@@ -208,6 +208,7 @@ class _ChoixState extends State<Choix> {
         nom: r['nom'] as String,
         jour: propositions[r['id']]?['jour'] as int?,
         onJour: (jour) => choisirJour(r['id'] as String, portions(r['id']), jour),
+        maintenant: s.maintenant,
       ),
     );
     Widget titre(String texte, [Widget? action]) => Padding(
