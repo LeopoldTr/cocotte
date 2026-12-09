@@ -29,8 +29,8 @@ function ajoutsDuJour(m: Menu, cat: Catalog, ref: Reference): Set<string> {
 }
 
 // dates : chaque jour où l'article sert, dans l'ordre ; achats : la date au plus tôt de chaque achat (fenetres) ;
-// limite : la date de péremption à atteindre, la fin de la première fenêtre (une coche et une date lue ne décrivent qu'un achat, le premier)
-export type Cuissons = { premiere: string; derniere: string; dates: string[]; achats: string[]; limite: string }
+// fins : le dernier jour de chaque fenêtre, que la péremption de son achat doit atteindre (limiteDe)
+export type Cuissons = { premiere: string; derniere: string; dates: string[]; achats: string[]; fins: string[] }
 
 // Les jours de cuisson regroupés pour qu'un seul achat tienne de la première à la dernière de chaque groupe, du plus tôt au plus tard
 export function fenetres(dates: string[], garde: number): string[][] {
@@ -55,7 +55,7 @@ export function cuissonsDesArticles(m: Menu, cat: Catalog, ref: Reference): Map<
 // Les jours triés d'un article et sa garde : ses achats et la péremption à atteindre
 export function cuissons(dates: string[], garde: number): Cuissons {
   const fs = fenetres(dates, garde)
-  return { premiere: dates[0], derniere: dates.at(-1) as string, dates, achats: fs.map((f) => ajouter(f.at(-1) as string, -garde)), limite: fs[0].at(-1) as string }
+  return { premiere: dates[0], derniere: dates.at(-1) as string, dates, achats: fs.map((f) => ajouter(f.at(-1) as string, -garde)), fins: fs.map((f) => f.at(-1) as string) }
 }
 
 // chaque article du plat et ses jours : la cuisson du plat, ou ses repas pour un ajout du jour J
@@ -87,8 +87,11 @@ export function fraicheur(achat: string, c: Pick<Cuissons, "premiere" | "achats"
   return { se_garde: !avant && c.achats.length === 1 && achat >= c.achats[0], acheter_des: c.achats[0], achats: c.achats, cuisson_avant_courses: avant }
 }
 
-// La date lue sur l'emballage tombe avant la fin de la première fenêtre d'achat : cuit puis congelé, il n'a plus à tenir jusqu'au repas
-export const peremptionCourte = (peremption: string, c: Cuissons | undefined) => !!c && peremption < c.limite
+// Le jour qu'un emballage acheté aux courses doit atteindre : la fin de la première fenêtre que ces courses servent encore, la première sans date
+const limiteDe = (c: Pick<Cuissons, "fins">, courses: string | null) => (courses ? (c.fins.find((f) => f >= courses) ?? c.fins.at(-1)) : c.fins[0]) as string
+
+// La date lue sur l'emballage tombe avant cette limite : cuit puis congelé, il n'a plus à tenir jusqu'au repas
+export const peremptionCourte = (peremption: string, c: Cuissons | undefined, courses: string | null = null) => !!c && peremption < limiteDe(c, courses)
 
 // au-delà d'un mois de garde, la date de l'emballage ne vaut pas d'être notée
 const PERISSABLE = 30
@@ -118,6 +121,6 @@ export function conservationDesCourses<L extends { nom: string }>(
     const c = o.cuissons.get(l.nom)
     if (!it || !c) return { ...l, garde_jours: it ? gardeAchat(it, o.ref) : null, premiere_cuisson: null, derniere_cuisson: null, se_garde: true, acheter_des: null, achats: [], cuisson_avant_courses: null, limite_peremption: null, perissable: false }
     const garde = gardeAchat(it, o.ref)
-    return { ...l, garde_jours: garde, premiere_cuisson: c.premiere, derniere_cuisson: c.derniere, ...fraicheur(o.achat, c), limite_peremption: c.limite, perissable: garde <= PERISSABLE }
+    return { ...l, garde_jours: garde, premiere_cuisson: c.premiere, derniere_cuisson: c.derniere, ...fraicheur(o.achat, c), limite_peremption: limiteDe(c, o.achat), perissable: garde <= PERISSABLE }
   })
 }

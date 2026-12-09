@@ -126,7 +126,18 @@ test("an item added on the day and served over several days of a session week is
   assert.deepEqual([basilic.achats, fraicheur("2026-12-12", basilic).se_garde], [["2026-12-14"], false])
 })
 
-test("with several purchases, a use-by date is too short only before the end of the first purchase's cookings", () => {
+test("with several purchases and no shopping date, a use-by date is too short only before the end of the first purchase's cookings", () => {
   const boeuf = cuissons(["2026-12-27", "2026-12-29", "2026-12-31"], 1)
   assert.deepEqual([peremptionCourte("2026-12-26", boeuf), peremptionCourte("2026-12-27", boeuf), peremptionCourte("2026-12-30", boeuf)], [true, false, false])
+})
+
+test("with several purchases, a use-by date must reach the end of the purchase the shopping date serves", () => {
+  // le bœuf haché (1 j) cuisiné les 7, 9 et 11 décembre : achats les 6, 8 et 10
+  const boeuf = cuissons(["2026-12-07", "2026-12-09", "2026-12-11"], 1)
+  assert.deepEqual([boeuf.achats, boeuf.fins], [["2026-12-06", "2026-12-08", "2026-12-10"], ["2026-12-07", "2026-12-09", "2026-12-11"]])
+  // courses le 8 : ce bœuf sert la cuisson du 9, périmé le 8 il ne tient pas
+  assert.deepEqual([peremptionCourte("2026-12-08", boeuf, "2026-12-08"), peremptionCourte("2026-12-09", boeuf, "2026-12-08")], [true, false])
+  // courses avant la première cuisson : le premier achat seulement, pas de fausse alerte
+  assert.deepEqual([peremptionCourte("2026-12-07", boeuf, "2026-12-05"), peremptionCourte("2026-12-06", boeuf, "2026-12-05")], [false, true])
+  assert.equal(conservationDesCourses([{ nom: "bœuf haché 15 %" }], { cuissons: new Map([["bœuf haché 15 %", boeuf]]), cat: catalog, ref: reference, achat: "2026-12-08" })[0].limite_peremption, "2026-12-09")
 })

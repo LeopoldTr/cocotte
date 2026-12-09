@@ -158,7 +158,7 @@ export function semaineServices(s: Foyers & Recettes) {
         placard: conservation(placardAchete(rapport, cases)),
       },
       date_courses: achat,
-      cochees: casesCochees(cases, rapport, cuissons),
+      cochees: casesCochees(cases, rapport, cuissons, achat),
       // le rayon d'un ajout à la main se déduit du catalogue à chaque lecture, rien n'est stocké
       ajouts: ajouts.map((a) => ({ ...a, rayon: rayonAjout(a.nom, data.catalog) })),
       total_courses: rapport && totalCourses(rapport, cases),
