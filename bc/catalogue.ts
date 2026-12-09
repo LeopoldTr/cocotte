@@ -46,7 +46,7 @@ export function itemErrors(nom: string, it: Item, ref: Reference): Probleme[] {
   if (!group && !ref.autres.includes(it.cat)) e.push(erreur("catalogue", msg.categorieInconnue(nom, it.cat)))
   if (!(RAYONS as readonly string[]).includes(it.rayon)) e.push(erreur("catalogue", msg.rayonInconnu(nom, it.rayon)))
   if (it.comestible !== undefined && !(it.comestible > 0 && it.comestible <= 1)) e.push(erreur("catalogue", msg.champInvalide(nom, "comestible")))
-  for (const k of ["vendu_par", "poids_piece", "densite"] as const) {
+  for (const k of ["vendu_par", "poids_piece", "densite", "garde_achat"] as const) {
     const v = it[k]
     if (v !== undefined && !(v > 0)) e.push(erreur("catalogue", msg.champInvalide(nom, k)))
   }

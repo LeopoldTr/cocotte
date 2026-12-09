@@ -11,6 +11,9 @@ function parisYMD(d: Date): [number, number, number] {
   return [get("year"), get("month"), get("day")]
 }
 
+// La date AAAA-MM-JJ du jour à Paris
+export const jourParis = (d: Date) => parisYMD(d).map((n, i) => String(n).padStart(i ? 2 : 4, "0")).join("-")
+
 function isoWeekOfUTC(t: Date): string {
   t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7))
   const y = t.getUTCFullYear()

@@ -1859,6 +1859,55 @@
       }
     }
   },
+  "couDatePrevue": "Courses le {date}",
+  "@couDatePrevue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "couChanger": "Changer",
+  "couDansLePanierDate": "{nom} dans le panier : noter sa date de péremption ?",
+  "@couDansLePanierDate": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "couDateCoursesAide": "Date des courses",
+  "couPlusTard": "À acheter plus tard",
+  "couPlusTardTexte": "Ils ne tiendraient pas jusqu'au jour où ils sont cuisinés : à prendre à partir de la date indiquée.",
+  "couDes": "Dès le {date}",
+  "@couDes": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "couNoterPeremption": "Noter la date de péremption",
+  "couPeremption": "À consommer avant le {date}",
+  "@couPeremption": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "couPeremptionAide": "Date lue sur l'emballage",
+  "couPeremptionCourte": "Périme le {date}, avant le jour où il est cuisiné ({cuisson})",
+  "@couPeremptionCourte": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "cuisson": {
+        "type": "String"
+      }
+    }
+  },
   "couHorsLigneSync": "Hors ligne, sera synchronisé",
   "couJenAiDeja": "J'en ai déjà, retirer de la liste",
   "couAjoutePar": "Ajouté par {par}",

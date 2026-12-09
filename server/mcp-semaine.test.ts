@@ -94,6 +94,22 @@ test("planifier_semaine refuses like the app when no recipe is chosen", async ()
   await client.close()
 })
 
+test("voir_semaine of a validated week tells what to buy later and the use-by dates read too short, like the shopping list", async () => {
+  const { client, outil, get, f } = await semaine("2026-W50")
+  await outil("planifier_semaine")
+  const vue = texte(await outil("voir_semaine"))
+  const dinde = (await get()).rapport.courses.find((c: any) => c.nom === "filet de dinde")
+  assert.match(vue, /Courses prévues le 2026-09-01 ; à acheter plus tard, elles ne tiendraient pas jusqu'au jour où elles sont cuisinées :/)
+  assert.match(vue, new RegExp(`- filet de dinde \\(dès le ${dinde.acheter_des}\\)`))
+  assert.doesNotMatch(vue, /riz basmati \(dès/)
+  await call("PUT", "/semaines/2026-W50/date-courses", { date: dinde.premiere_cuisson }, f.jeton)
+  await call("PUT", "/semaines/2026-W50/courses/filet%20de%20dinde", { coche: true, peremption: "2026-01-01" }, f.jeton)
+  const apres = texte(await outil("voir_semaine"))
+  assert.match(apres, new RegExp(`Courses prévues le ${dinde.premiere_cuisson} : tout se garde`))
+  assert.match(apres, /Date de péremption lue avant le jour où l'article est cuisiné :\n- filet de dinde \(2026-01-01\)/)
+  await client.close()
+})
+
 test("without a week the four tools target the week the app targets, validated or not", async () => {
   const sem = semaineCible(AVANT(), 1)
   const { client, get } = await semaine(sem)

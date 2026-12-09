@@ -12,7 +12,7 @@ const convives = [
 ]
 const ligne = (nom: string, achat: string, cout: number) => ({ rayon: "Épicerie", nom, achat, cout, verifier: [], recettes: [] })
 const rapport = { paid: 40.5, courses: [{ ...ligne("oignon", "2 pièces", 1), besoin: "2", surplus: false }], placard: [{ ...ligne("cumin", "1 pot", 3.333), quantite: "5 g" }, { ...ligne("riz rond", "1 kg", 2), quantite: "200 g" }] }
-const ca = (nom: string, over: Partial<{ achat: string | null; par: string | null; coche: boolean; acheter: boolean }> = {}) => ({ nom, achat: null, par: null, coche: false, acheter: false, ...over })
+const ca = (nom: string, over: Partial<{ achat: string | null; par: string | null; coche: boolean; acheter: boolean; peremption: string | null }> = {}) => ({ nom, achat: null, par: null, coche: false, acheter: false, peremption: null, ...over })
 
 test("bloquantes : seules les erreurs bloquantes restent", () => {
   const e = erreur("catalogue", t("inconnu", "unknown"))
@@ -53,11 +53,17 @@ test("placardAchete et totalCourses : le placard coché à acheter s'ajoute à l
 test("casesCochees : seulement les cases cochées, a_jour faux si l'achat a changé depuis", () => {
   const cases = [ca("oignon", { coche: true, achat: "2 pièces", par: "Léo" }), ca("cumin", { coche: true, achat: "2 pots" }), ca("sel", { coche: true }), ca("riz rond")]
   assert.deepEqual(casesCochees(cases, rapport), [
-    { nom: "oignon", achat: "2 pièces", par: "Léo", acheter: false, a_jour: true },
-    { nom: "cumin", achat: "2 pots", par: null, acheter: false, a_jour: false },
-    { nom: "sel", achat: null, par: null, acheter: false, a_jour: true },
+    { nom: "oignon", achat: "2 pièces", par: "Léo", acheter: false, a_jour: true, peremption: null, peremption_courte: false },
+    { nom: "cumin", achat: "2 pots", par: null, acheter: false, a_jour: false, peremption: null, peremption_courte: false },
+    { nom: "sel", achat: null, par: null, acheter: false, a_jour: true, peremption: null, peremption_courte: false },
   ])
   assert.equal(casesCochees(cases, null)[0].a_jour, false)
+})
+
+test("casesCochees : une date de péremption avant le dernier jour où l'article est cuisiné est trop courte", () => {
+  const repas = new Map([["oignon", { premiere: "2026-12-27", derniere: "2027-01-01" }]])
+  const cases = [ca("oignon", { coche: true, peremption: "2026-12-30" }), ca("cumin", { coche: true, peremption: "2026-12-30" })]
+  assert.deepEqual(casesCochees(cases, rapport, repas).map((x) => [x.nom, x.peremption, x.peremption_courte]), [["oignon", "2026-12-30", true], ["cumin", "2026-12-30", false]])
 })
 
 test("etiquettesBoites : nom et durées de chaque boîte", () => {
