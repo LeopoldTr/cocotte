@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
@@ -18,14 +19,17 @@ const _tokenKey = 'jeton';
 // la langue forcée du build de vérification (scripts/verif) ; vide : celle du téléphone
 const _langueForcee = String.fromEnvironment('LOCALE');
 
-void main() => runApp(BatchApp(rappels: Rappels()));
+// le navigateur n'a pas de notifications programmées : ni rappels du soir ni sonnerie de minuteur app fermée
+void main() => runApp(BatchApp(rappels: kIsWeb ? null : Rappels(), codeInvitation: kIsWeb ? Uri.base.queryParameters['code'] : null));
 
 class BatchApp extends StatefulWidget {
-  const BatchApp({super.key, this.client, this.today, this.rappels, this.partager});
+  const BatchApp({super.key, this.client, this.today, this.rappels, this.partager, this.codeInvitation});
 
   final http.Client? client;
   final Rappels? rappels;
   final DateTime? today;
+  // le code du lien d'invitation ouvert dans le navigateur (…/web/?code=7TUK9D6T)
+  final String? codeInvitation;
   final Future<void> Function(String texte)? partager;
 
   @override
@@ -43,9 +47,20 @@ class _BatchAppState extends State<BatchApp> {
   void initState() {
     super.initState();
     _storage.read(key: _tokenKey).then((jeton) {
-      if (jeton != null) state = _etat(jeton)..refresh();
+      if (jeton != null) {
+        final s = state = _etat(jeton);
+        s.refresh().then((_) => _signalerAutreFoyer(s));
+      }
       setState(() => ready = true);
     });
+  }
+
+  // un lien d'invitation vers un autre foyer, ouvert déjà connecté : on le dit au lieu de l'ignorer
+  void _signalerAutreFoyer(AppState s) {
+    final code = widget.codeInvitation?.trim().toUpperCase() ?? '';
+    final actuel = '${s.me?['foyer']?['code'] ?? ''}'.toUpperCase();
+    if (code.isEmpty || actuel.isEmpty || code == actuel) return;
+    _messager.currentState?.showSnackBar(snack(traduction.lienAutreFoyer, duration: const Duration(seconds: 8)));
   }
 
   AppState _etat(String jeton) {
@@ -95,11 +110,12 @@ class _BatchAppState extends State<BatchApp> {
       locale: _langueForcee.isEmpty ? null : Locale(_langueForcee),
       supportedLocales: langues,
       localeResolutionCallback: resoudreLangue,
+      builder: kIsWeb ? (context, child) => LargeurTelephone(child: child!) : null,
       localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       home: !ready
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : state == null
-          ? Onboarding(api: api, onReady: login)
+          ? Onboarding(api: api, onReady: login, code: widget.codeInvitation)
           : AppScope(state: state!, child: const Home()),
     );
   }

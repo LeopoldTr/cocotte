@@ -99,7 +99,7 @@ Map<String, dynamic> nouveauFoyer([List<Map<String, dynamic>>? membres]) =>
     moiFixture(pret: false, membres: membres ?? [alex()], evenements: <Map<String, dynamic>>[]);
 
 const invitation =
-    'Rejoins notre foyer sur Cocotte : installe l\'app https://batch.tripot.dev/app/batch-cooking.apk puis choisis « Rejoindre un foyer » avec le code ABCDEFGH';
+    'Rejoins notre foyer sur Cocotte : ouvre https://batch.tripot.dev/web/?code=ABCDEFGH dans ton navigateur, ou installe l\'app Android https://batch.tripot.dev/app/batch-cooking.apk puis choisis « Rejoindre un foyer » avec le code ABCDEFGH';
 
 // une famille : Karim (omnivore), Inès (végétarienne), Yanis (enfant, lunchbox le lundi midi)
 List<Map<String, dynamic>> famille() => [

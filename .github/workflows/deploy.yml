@@ -95,6 +95,15 @@ jobs:
                 - traefik.http.middlewares.batch-rl.ratelimit.period=1m
                 - traefik.http.middlewares.batch-rl.ratelimit.burst=120
                 - traefik.http.routers.batch-cooking.middlewares=batch-rl
+                # l'app web, les icônes et les illustrations : ~30 fichiers au premier chargement, ~75 avec un onglet de plus ; leur propre limite, l'API garde batch-rl
+                - traefik.http.routers.batch-statiques.rule=Host(\`batch.tripot.dev\`) && (PathPrefix(\`/web\`) || PathPrefix(\`/icones/\`) || PathPrefix(\`/illustrations/\`))
+                - traefik.http.routers.batch-statiques.priority=100
+                - traefik.http.routers.batch-statiques.tls.certresolver=le
+                - traefik.http.routers.batch-statiques.service=batch-cooking
+                - traefik.http.routers.batch-statiques.middlewares=batch-statiques-rl
+                - traefik.http.middlewares.batch-statiques-rl.ratelimit.average=300
+                - traefik.http.middlewares.batch-statiques-rl.ratelimit.period=1m
+                - traefik.http.middlewares.batch-statiques-rl.ratelimit.burst=600
               networks:
                 - web
           networks:

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -150,16 +151,18 @@ class FoyerPage extends StatelessWidget {
                     ),
                   ]),
                 ),
-                Semantics(
-                  identifier: 'foyer-rappels',
-                  child: ListTile(
-                  leading: PictoImage(Picto.rappel, estompe: s.rappelsCoupes),
-                  title: Text(context.t.foyerRappels),
-                  subtitle: Text(s.rappelsCoupes ? context.t.foyerRappelsCoupes : context.t.foyerRappelsPrevus(rappels)),
-                  trailing: const Icon(LucideIcons.chevronRight),
-                  onTap: () => ouvrirSousPage(context, context.t.foyerRappels, const [RappelsReglage()]),
-                ),
-                ),
+                // pas de notifications programmées dans le navigateur
+                if (!kIsWeb)
+                  Semantics(
+                    identifier: 'foyer-rappels',
+                    child: ListTile(
+                      leading: PictoImage(Picto.rappel, estompe: s.rappelsCoupes),
+                      title: Text(context.t.foyerRappels),
+                      subtitle: Text(s.rappelsCoupes ? context.t.foyerRappelsCoupes : context.t.foyerRappelsPrevus(rappels)),
+                      trailing: const Icon(LucideIcons.chevronRight),
+                      onTap: () => ouvrirSousPage(context, context.t.foyerRappels, const [RappelsReglage()]),
+                    ),
+                  ),
                 const InvitationTile(),
                 const AssistantTile(),
                 ListTile(

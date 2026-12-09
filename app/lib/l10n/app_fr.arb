@@ -156,9 +156,13 @@
       }
     }
   },
-  "invitationPartage": "Rejoins notre foyer sur Cocotte : installe l'app {lien} puis choisis « Rejoindre un foyer » avec le code {code}",
+  "lienAutreFoyer": "Tu es déjà dans un foyer : quitte-le (Foyer › Compte et données) pour rejoindre celui de ce lien.",
+  "invitationPartage": "Rejoins notre foyer sur Cocotte : ouvre {web} dans ton navigateur, ou installe l'app Android {lien} puis choisis « Rejoindre un foyer » avec le code {code}",
   "@invitationPartage": {
     "placeholders": {
+      "web": {
+        "type": "String"
+      },
       "lien": {
         "type": "String"
       },
@@ -245,7 +249,7 @@
   "qRappelsActives": "Rappels activés",
   "qRappelsRefuses": "Rappels refusés : tu peux les activer dans les réglages du téléphone.",
   "qInvitation": "Invitation",
-  "qInvitationTexte": "Les autres adultes du foyer installent l'app et choisissent « Rejoindre un foyer » avec le code {code}.",
+  "qInvitationTexte": "Les autres adultes du foyer ouvrent ton lien d'invitation, ou installent l'app et choisissent « Rejoindre un foyer » avec le code {code}.",
   "@qInvitationTexte": {
     "placeholders": {
       "code": {
