@@ -156,6 +156,7 @@
       }
     }
   },
+  "lienAutreFoyer": "Tu es déjà dans un foyer : quitte-le (Foyer › Compte et données) pour rejoindre celui de ce lien.",
   "invitationPartage": "Rejoins notre foyer sur Cocotte : ouvre {web} dans ton navigateur, ou installe l'app Android {lien} puis choisis « Rejoindre un foyer » avec le code {code}",
   "@invitationPartage": {
     "placeholders": {

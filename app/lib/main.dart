@@ -47,9 +47,20 @@ class _BatchAppState extends State<BatchApp> {
   void initState() {
     super.initState();
     _storage.read(key: _tokenKey).then((jeton) {
-      if (jeton != null) state = _etat(jeton)..refresh();
+      if (jeton != null) {
+        final s = state = _etat(jeton);
+        s.refresh().then((_) => _signalerAutreFoyer(s));
+      }
       setState(() => ready = true);
     });
+  }
+
+  // un lien d'invitation vers un autre foyer, ouvert déjà connecté : on le dit au lieu de l'ignorer
+  void _signalerAutreFoyer(AppState s) {
+    final code = widget.codeInvitation?.trim().toUpperCase() ?? '';
+    final actuel = '${s.me?['foyer']?['code'] ?? ''}'.toUpperCase();
+    if (code.isEmpty || actuel.isEmpty || code == actuel) return;
+    _messager.currentState?.showSnackBar(snack(traduction.lienAutreFoyer, duration: const Duration(seconds: 8)));
   }
 
   AppState _etat(String jeton) {
