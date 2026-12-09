@@ -32,6 +32,7 @@ export const http = {
   recetteAbsentePlan: () => t("recette absente du plan validé", "recipe not in the confirmed plan"),
   envie: () => t("envie inconnue", "unknown mood"),
   versionPubliee: () => t("aucune version publiée", "no published version"),
+  pageWeb: () => t("page introuvable", "page not found"),
   icone: () => t("icône introuvable", "icon not found"),
   illustration: () => t("illustration introuvable", "illustration not found"),
   nEntre: () => t("n : entre 1 et 30", "n: between 1 and 30"),
