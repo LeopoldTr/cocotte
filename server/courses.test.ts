@@ -1,6 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { call, newFoyer, recette } from "./fixtures.ts"
+import { createApp, loadAdded, loadData } from "./app.ts"
+import { AVANT, call, newFoyer, rawDb, recette } from "./fixtures.ts"
 
 test("shopping ticks are shared by the household, and a tick whose purchase changed since is no longer up to date", async () => {
   const f = await newFoyer()
@@ -9,16 +10,16 @@ test("shopping ticks are shared by the household, and a tick whose purchase chan
   await call("PUT", `/semaines/2026-W45/recettes/${r.id}`, { portions: 2 }, f.jeton)
   const riz = (await call("POST", "/semaines/2026-W45/plan", {}, f.jeton)).body.rapport.courses.find((c: any) => c.nom === "riz basmati")
   const put = await call("PUT", "/semaines/2026-W45/courses/riz%20basmati", { coche: true, achat: riz.achat }, f.jeton)
-  assert.deepEqual([put.status, put.body], [200, { nom: "riz basmati", coche: true, acheter: false, achat: riz.achat, par: "Alex" }])
+  assert.deepEqual([put.status, put.body], [200, { nom: "riz basmati", coche: true, acheter: false, achat: riz.achat, par: "Alex", peremption: null, peremption_courte: false }])
   let week = (await call("GET", "/semaines/2026-W45", undefined, sam.jeton)).body
-  assert.deepEqual(week.cochees, [{ nom: "riz basmati", achat: riz.achat, par: "Alex", acheter: false, a_jour: true }])
+  assert.deepEqual(week.cochees, [{ nom: "riz basmati", achat: riz.achat, par: "Alex", acheter: false, a_jour: true, peremption: null, peremption_courte: false }])
 
   // plus de portions, plus de riz : la coche d'avant ne vaut plus
   await call("PUT", `/semaines/2026-W45/recettes/${r.id}`, { portions: 8 }, f.jeton)
   await call("POST", "/semaines/2026-W45/plan", {}, f.jeton)
   week = (await call("GET", "/semaines/2026-W45", undefined, sam.jeton)).body
   assert.notEqual(week.rapport.courses.find((c: any) => c.nom === "riz basmati").achat, riz.achat)
-  assert.deepEqual(week.cochees, [{ nom: "riz basmati", achat: riz.achat, par: "Alex", acheter: false, a_jour: false }])
+  assert.deepEqual(week.cochees, [{ nom: "riz basmati", achat: riz.achat, par: "Alex", acheter: false, a_jour: false, peremption: null, peremption_courte: false }])
 
   assert.equal((await call("PUT", "/semaines/2026-W45/courses/riz%20basmati", { coche: false }, sam.jeton)).status, 200)
   assert.deepEqual((await call("GET", "/semaines/2026-W45", undefined, f.jeton)).body.cochees, [])
@@ -69,7 +70,7 @@ test("a pantry line priced as a whole item can be put on the list and in its tot
   assert.deepEqual(week.restes, week.rapport.restes)
 
   const put = await call("PUT", "/semaines/2026-W47/courses/huile%20d'olive", { coche: false, acheter: true }, f.jeton)
-  assert.deepEqual(put.body, { nom: "huile d'olive", coche: false, acheter: true, achat: null, par: "Alex" })
+  assert.deepEqual(put.body, { nom: "huile d'olive", coche: false, acheter: true, achat: null, par: "Alex", peremption: null, peremption_courte: false })
   week = (await call("GET", "/semaines/2026-W47", undefined, f.jeton)).body
   assert.equal(week.rapport.placard.find((x: any) => x.nom === "huile d'olive").acheter, true)
   assert.equal(week.total_courses, Math.round((week.rapport.paid + huile.cout) * 100) / 100)
@@ -77,8 +78,59 @@ test("a pantry line priced as a whole item can be put on the list and in its tot
   // achetée : cochée, et toujours à acheter
   await call("PUT", "/semaines/2026-W47/courses/huile%20d'olive", { coche: true, achat: huile.achat }, f.jeton)
   week = (await call("GET", "/semaines/2026-W47", undefined, f.jeton)).body
-  assert.deepEqual(week.cochees, [{ nom: "huile d'olive", achat: huile.achat, par: "Alex", acheter: true, a_jour: true }])
+  assert.deepEqual(week.cochees, [{ nom: "huile d'olive", achat: huile.achat, par: "Alex", acheter: true, a_jour: true, peremption: null, peremption_courte: false }])
   await call("PUT", "/semaines/2026-W47/courses/huile%20d'olive", { coche: false, acheter: false }, f.jeton)
   week = (await call("GET", "/semaines/2026-W47", undefined, f.jeton)).body
   assert.deepEqual([week.cochees, week.rapport.placard.find((x: any) => x.nom === "huile d'olive").acheter, week.total_courses], [[], false, week.rapport.paid])
+})
+
+const veille = (date: string, jours = 1) => new Date(Date.parse(`${date}T00:00:00Z`) - jours * 86_400_000).toISOString().slice(0, 10)
+
+test("shopping ahead: the week keeps a shopping date, each line says whether it keeps until its first meal and from when to buy it", async () => {
+  const f = await newFoyer()
+  const r = (await call("POST", "/recettes", recette("Avance", "levantine", { portions: 2 }), f.jeton)).body
+  await call("PUT", `/semaines/2026-W45/recettes/${r.id}`, { portions: 2 }, f.jeton)
+  let week = (await call("POST", "/semaines/2026-W45/plan", {}, f.jeton)).body
+  const ligne = (nom: string) => week.rapport.courses.find((c: any) => c.nom === nom)
+  // pas de date choisie : le jour même (l'horloge des tests, 1er septembre)
+  assert.equal(week.date_courses, "2026-09-01")
+  assert.deepEqual([ligne("riz basmati").se_garde, ligne("filet de dinde").se_garde], [true, false])
+  const dinde = ligne("filet de dinde")
+  assert.equal(dinde.garde_jours, 2)
+  assert.equal(dinde.premier_repas, week.debut_plan)
+  assert.equal(dinde.acheter_des, veille(dinde.premier_repas, 2))
+
+  week = (await call("PUT", "/semaines/2026-W45/date-courses", { date: dinde.acheter_des }, f.jeton)).body
+  assert.deepEqual([week.date_courses, ligne("filet de dinde").se_garde], [dinde.acheter_des, true])
+  assert.equal((await call("GET", "/semaines/2026-W45", undefined, f.jeton)).body.date_courses, dinde.acheter_des)
+  assert.equal((await call("PUT", "/semaines/2026-W45/date-courses", { date: "11/12/2026" }, f.jeton)).status, 400)
+  assert.equal((await call("PUT", "/semaines/2026-W45/date-courses", { date: null }, f.jeton)).body.date_courses, "2026-09-01")
+
+  // la date lue sur l'emballage : trop courte si elle tombe avant le dernier repas qui utilise l'article
+  const put = (body: object) => call("PUT", "/semaines/2026-W45/courses/filet%20de%20dinde", { coche: true, achat: dinde.achat, ...body }, f.jeton)
+  const courte = await put({ peremption: veille(dinde.dernier_repas) })
+  assert.deepEqual([courte.status, courte.body.peremption, courte.body.peremption_courte], [200, veille(dinde.dernier_repas), true])
+  assert.equal((await put({})).body.peremption, veille(dinde.dernier_repas), "cocher sans date garde celle déjà lue")
+  week = (await call("GET", "/semaines/2026-W45", undefined, f.jeton)).body
+  assert.deepEqual(week.cochees.map((x: any) => [x.nom, x.peremption_courte]), [["filet de dinde", true]])
+  assert.equal((await put({ peremption: dinde.dernier_repas })).body.peremption_courte, false)
+  assert.equal((await put({ peremption: "demain" })).status, 400)
+  await call("PUT", "/semaines/2026-W45/courses/filet%20de%20dinde", { coche: false }, f.jeton)
+  assert.equal((await put({})).body.peremption, null, "décochée, la date est oubliée")
+})
+
+test("a learned ingredient gets the shelf life of its shelf on the shopping list", async () => {
+  const f = await newFoyer()
+  const yuzu = { cat: "fruit", unite: "piece", prix: 1.5, poids_piece: 80, rayon: "Fruits et légumes" }
+  await rawDb.query("insert into ingredients (nom, item, foyer_id) values ('yuzu', $1::text::jsonb, $2)", [JSON.stringify(yuzu), f.foyer.id])
+  const data = loadData(new URL("..", import.meta.url))
+  await loadAdded(rawDb, data.catalog)
+  const appli = createApp({ now: AVANT, db: rawDb, data })
+  const req = async (method: string, path: string, body?: unknown) =>
+    (await appli.request(path, { method, headers: { "content-type": "application/json", authorization: `Bearer ${f.jeton}` }, body: body === undefined ? undefined : JSON.stringify(body) })).json()
+  const ingredients = [...recette("x", "x").ingredients, { nom: "yuzu", qte: 1, unite: "piece" }]
+  const r = await req("POST", "/recettes", recette("Yuzu", "levantine", { portions: 2, ingredients }))
+  await req("PUT", `/semaines/2026-W46/recettes/${r.id}`, { portions: 2 })
+  const week = await req("POST", "/semaines/2026-W46/plan", {})
+  assert.equal(week.rapport.courses.find((c: any) => c.nom === "yuzu").garde_jours, 5)
 })
