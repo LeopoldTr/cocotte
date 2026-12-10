@@ -85,6 +85,26 @@ void main() {
     }
   });
 
+  test('a household created after the list was lost inherits nothing from the households it named', () async {
+    for (final perdue in <Map<String, String>>[{}, {'espaces': '{pas du json'}, {'jeton': 'tok'}]) {
+      FlutterSecureStorage.setMockInitialValues(perdue);
+      SharedPreferences.setMockInitialValues({'e1/cache': 'a', 'e1/courses-attente': '[1]', 'e4/noter-plus-tard-2026-W39': true, 'courses-vue': 'recette'});
+      final espaces = await Espaces.lire();
+      final e = espaces.courant ?? await espaces.ajouter('neuf', {'id': 'f3', 'nom': 'Chalet', 'code': 'CHALET33'});
+      expect(e.id, 'e5');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getKeys(), {'courses-vue'});
+    }
+  });
+
+  test('a secure storage that cannot be read shows the welcome screen, and the next household takes a new identifier', () async {
+    FlutterSecureStorage.setMockInitialValues(StockageAbime());
+    SharedPreferences.setMockInitialValues({'e2/cache': 'b'});
+    final espaces = await Espaces.lire();
+    expect(espaces.courant, isNull);
+    expect((await espaces.ajouter('neuf', {'id': 'f3', 'nom': 'Chalet', 'code': 'CHALET33'})).id, 'e3');
+  });
+
   test('the selector follows the name and code read from /moi', () async {
     FlutterSecureStorage.setMockInitialValues(deuxFoyers());
     final espaces = await Espaces.lire();

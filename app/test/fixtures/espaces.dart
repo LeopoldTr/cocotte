@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -44,3 +45,17 @@ MockClient moiRetenu(MockClient serveur, Completer<void> porte) => MockClient((r
 // le second foyer, tel que /moi le rend : son nom, son code, ses deux personnes
 Map<String, dynamic> lesArcs(Map<String, dynamic> moi) => moi
   ..['foyer'] = {...moi['foyer'] as Map<String, dynamic>, 'id': 'f2', 'nom': 'Les Arcs', 'code': 'ARCS2026'};
+
+// un stockage sécurisé qui lève à chaque lecture, comme un trousseau Android abîmé
+class StockageAbime extends MapBase<String, String> {
+  @override
+  String? operator [](Object? key) => throw StateError('stockage illisible');
+  @override
+  void operator []=(String key, String value) {}
+  @override
+  void clear() {}
+  @override
+  Iterable<String> get keys => const [];
+  @override
+  String? remove(Object? key) => null;
+}

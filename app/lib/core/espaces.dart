@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,6 +37,15 @@ abstract interface class Selecteur {
 // les données enregistrées propres à un foyer ; la vue des courses, les rappels coupés ou la mise à jour repoussée sont du téléphone
 const clesEspace = ['cache', 'cache-recettes', 'evenement-vu', 'questionnaire-etape', 'courses-attente', 'cuisine-attente', 'depense-plus-tard'];
 
+// le numéro du foyer qui préfixe une donnée enregistrée (e3/cache → 3)
+int? _numero(String cle) => switch (RegExp(r'^e(\d+)/').firstMatch(cle)) {
+  final m? => int.parse(m[1]!),
+  null => null,
+};
+
+// le plus grand numéro qui a laissé des données : jamais redonné, même si la liste s'est perdue
+int _numeroVu(SharedPreferences prefs) => prefs.getKeys().map(_numero).nonNulls.fold(0, max);
+
 bool _propreAuFoyer(String cle) => clesEspace.contains(cle) || cle.startsWith('noter-plus-tard-');
 
 const _stockage = FlutterSecureStorage();
@@ -52,14 +62,30 @@ class Espaces {
 
   Espace? get courant => liste.where((e) => e.id == actif).firstOrNull;
 
+  // stockage sécurisé injoignable : l'accueil plutôt qu'une attente sans fin
   static Future<Espaces> lire() async {
-    if (_decoder(await _stockage.read(key: _cle)) case final lus?) return lus;
-    final espaces = Espaces._([], null);
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      return await _lire(prefs);
+    } on Object {
+      return Espaces._([], null, _numeroVu(prefs));
+    }
+  }
+
+  static Future<Espaces> _lire(SharedPreferences prefs) async {
+    final lus = _decoder(await _stockage.read(key: _cle));
+    final espaces = lus ?? Espaces._([], null);
+    espaces._dernier = max(espaces._dernier, _numeroVu(prefs));
+    // les données d'un foyer absent de la liste (perdue, restaurée sans elle) ne passent à aucun autre
+    final ids = {for (final e in espaces.liste) e.id};
+    for (final cle in prefs.getKeys().where((c) => _numero(c) != null && !ids.contains(c.split('/').first)).toList()) {
+      await prefs.remove(cle);
+    }
+    if (lus != null) return lus;
     // l'unique jeton d'avant les foyers multiples devient le premier foyer, avec ses données enregistrées
     final jeton = await _stockage.read(key: 'jeton');
     if (jeton == null) return espaces;
     final e = espaces._nouveau(jeton);
-    final prefs = await SharedPreferences.getInstance();
     for (final cle in prefs.getKeys().where(_propreAuFoyer).toList()) {
       await _copier(prefs, cle, e.cle(cle));
       await prefs.remove(cle);

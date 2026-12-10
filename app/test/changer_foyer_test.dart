@@ -190,4 +190,11 @@ void main() {
     expect(find.byTooltip('Changer de foyer (actuel : Les Arcs)'), findsOneWidget);
     expect(await jetonAffiche(), 'arcs');
   });
+
+  testWidgets('a secure storage that cannot be read opens on the welcome screen, not an endless spinner', (tester) async {
+    FlutterSecureStorage.setMockInitialValues(StockageAbime());
+    await tester.pumpWidget(BatchApp(client: b, today: today));
+    await tester.pumpAndSettle();
+    expect(find.text('Créer notre foyer'), findsOneWidget);
+  });
 }
