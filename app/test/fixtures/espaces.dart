@@ -59,3 +59,25 @@ class StockageAbime extends MapBase<String, String> {
   @override
   String? remove(Object? key) => null;
 }
+
+// un stockage sécurisé dont l'écriture ou la suppression d'une clé échoue, comme une app tuée à cet instant
+class StockageFragile extends MapBase<String, String> {
+  StockageFragile(Map<String, String> initial, {this.ecriture, this.suppression}) : _d = {...initial};
+
+  final Map<String, String> _d;
+  String? ecriture;
+  String? suppression;
+
+  void reparer() => ecriture = suppression = null;
+
+  @override
+  String? operator [](Object? key) => _d[key];
+  @override
+  void operator []=(String key, String value) => key == ecriture ? throw Exception('écriture impossible') : _d[key] = value;
+  @override
+  void clear() => _d.clear();
+  @override
+  Iterable<String> get keys => _d.keys;
+  @override
+  String? remove(Object? key) => key == suppression ? throw Exception('suppression impossible') : _d.remove(key);
+}

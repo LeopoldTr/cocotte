@@ -29,6 +29,34 @@ void main() {
     expect((await Espaces.lire()).courant!.id, e.id);
   });
 
+  test('a migration cut short by a failed write or a killed app is replayed without losing the saved data', () async {
+    for (final panne in [StockageFragile({'jeton': 'tok'}, ecriture: 'espaces'), StockageFragile({'jeton': 'tok'}, suppression: 'jeton')]) {
+      FlutterSecureStorage.setMockInitialValues(panne);
+      SharedPreferences.setMockInitialValues({'cache': 'a', 'courses-attente': '[1]'});
+      await Espaces.lire();
+      panne.reparer();
+      final e = (await Espaces.lire()).courant!;
+      expect(e.id, 'e1');
+      expect(e.jeton, 'tok');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('e1/cache'), 'a');
+      expect(prefs.getString('e1/courses-attente'), '[1]');
+      expect(await const FlutterSecureStorage().read(key: 'jeton'), isNull);
+    }
+  });
+
+  test('a household joined but not saved leaves the list and the shown household as they were', () async {
+    final stockage = StockageFragile(deuxFoyers(), ecriture: 'espaces');
+    FlutterSecureStorage.setMockInitialValues(stockage);
+    SharedPreferences.setMockInitialValues({});
+    final espaces = await Espaces.lire();
+    for (final foyer in [{'id': 'f2', 'nom': 'Les Arcs'}, {'id': 'f3', 'nom': 'Chalet'}]) {
+      await expectLater(espaces.ajouter('neuf', foyer), throwsException);
+      expect(espaces.actif, 'e1');
+      expect([for (final e in espaces.liste) (e.id, e.jeton)], [('e1', 'tok'), ('e2', 'arcs')]);
+    }
+  });
+
   test('a fresh install has no household', () async {
     FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});

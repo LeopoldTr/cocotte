@@ -73,26 +73,27 @@ class Espaces {
   }
 
   static Future<Espaces> _lire(SharedPreferences prefs) async {
-    final lus = _decoder(await _stockage.read(key: _cle));
-    final espaces = lus ?? Espaces._([], null);
+    final espaces = _decoder(await _stockage.read(key: _cle)) ?? Espaces._([], null);
     espaces._dernier = max(espaces._dernier, _numeroVu(prefs));
+    final jeton = await _stockage.read(key: 'jeton');
+    if (jeton != null) await espaces._migrer(prefs, jeton);
     // les données d'un foyer absent de la liste (perdue, restaurée sans elle) ne passent à aucun autre
     final ids = {for (final e in espaces.liste) e.id};
     for (final cle in prefs.getKeys().where((c) => _numero(c) != null && !ids.contains(c.split('/').first)).toList()) {
       await prefs.remove(cle);
     }
-    if (lus != null) return lus;
-    // l'unique jeton d'avant les foyers multiples devient le premier foyer, avec ses données enregistrées
-    final jeton = await _stockage.read(key: 'jeton');
-    if (jeton == null) return espaces;
-    final e = espaces._nouveau(jeton);
+    return espaces;
+  }
+
+  // l'unique jeton d'avant les foyers multiples devient un foyer, enregistré avant d'y déplacer ses données : rejouable si coupée
+  Future<void> _migrer(SharedPreferences prefs, String jeton) async {
+    final e = liste.where((e) => e.jeton == jeton).firstOrNull ?? _nouveau(jeton);
+    await _ecrire();
     for (final cle in prefs.getKeys().where(_propreAuFoyer).toList()) {
       await _copier(prefs, cle, e.cle(cle));
       await prefs.remove(cle);
     }
-    await espaces._ecrire();
     await _stockage.delete(key: 'jeton');
-    return espaces;
   }
 
   // illisible (stockage abîmé) : comme absent, l'ancien jeton ou l'accueil prennent le relais
@@ -106,7 +107,7 @@ class Espaces {
     }
   }
 
-  int get _plusGrand => liste.map((e) => int.tryParse(e.id.substring(1)) ?? 0).fold(_dernier, (a, b) => a > b ? a : b);
+  int get _plusGrand => liste.map((e) => int.tryParse(e.id.substring(1)) ?? 0).fold(_dernier, max);
 
   Espace _nouveau(String jeton) {
     _dernier = _plusGrand + 1;
@@ -116,18 +117,29 @@ class Espaces {
     return e;
   }
 
-  Future<void> _ecrire() => _stockage.write(key: _cle, value: jsonEncode({'actif': actif, 'dernier': _dernier, 'liste': [for (final e in liste) e.json]}));
+  String _json(List<Espace> l, String? a, int d) => jsonEncode({'actif': a, 'dernier': d, 'liste': [for (final e in l) e.json]});
+
+  Future<void> _ecrire() => _stockage.write(key: _cle, value: _json(liste, actif, _dernier));
 
   // un foyer déjà sur ce téléphone garde sa place et ses données : seul son jeton change
   Future<Espace> ajouter(String jeton, Json foyer) async {
-    final e = liste.where((e) => e.foyer != null && e.foyer == foyer['id']).firstOrNull ?? _nouveau(jeton);
-    e
-      ..jeton = jeton
-      ..foyer = foyer['id'] as String?
-      ..nom = foyer['nom'] as String? ?? e.nom
-      ..code = foyer['code'] as String? ?? e.code;
+    final connu = liste.where((e) => e.foyer != null && e.foyer == foyer['id']).firstOrNull;
+    final numero = connu == null ? _plusGrand + 1 : _dernier;
+    final e = Espace(
+      id: connu?.id ?? 'e$numero',
+      jeton: jeton,
+      foyer: foyer['id'] as String?,
+      nom: foyer['nom'] as String? ?? connu?.nom ?? '',
+      code: foyer['code'] as String? ?? connu?.code,
+    );
+    final apres = [for (final x in liste) identical(x, connu) ? e : x, if (connu == null) e];
+    // écrit avant de changer la mémoire : un échec laisse la liste et le foyer affiché tels quels
+    await _stockage.write(key: _cle, value: _json(apres, e.id, numero));
+    liste
+      ..clear()
+      ..addAll(apres);
     actif = e.id;
-    await _ecrire();
+    _dernier = numero;
     return e;
   }
 
