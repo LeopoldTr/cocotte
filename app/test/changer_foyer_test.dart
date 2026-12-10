@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:batch_cooking/core/home.dart';
+import 'package:batch_cooking/core/state.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -196,5 +200,29 @@ void main() {
     await tester.pumpWidget(BatchApp(client: b, today: today));
     await tester.pumpAndSettle();
     expect(find.text('Créer notre foyer'), findsOneWidget);
+  });
+
+  testWidgets('a refused token of the household left while the joined one loads forgets nothing', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
+    final porte = Completer<void>();
+    await tester.pumpWidget(BatchApp(client: parJeton({'tok': a, 'tok2': moiRetenu(b, porte)}, b), today: today));
+    await tester.pumpAndSettle();
+    final quitte = AppScope.of(tester.element(find.byType(Home)));
+
+    await ouvrirSelecteur(tester, 'Foyer Test');
+    await tester.tap(find.text('Rejoindre un autre foyer'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Code d\'invitation'), 'ARCS2026');
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Emma'));
+    await tester.pump();
+    // une requête encore en route de l'ancien foyer revient refusée pendant que le nouveau charge
+    quitte.onLogout();
+    porte.complete();
+    await tester.pumpAndSettle();
+
+    expect([for (final e in (await foyersEnregistres())['liste'] as List) e['nom']], ['Foyer Test', 'Les Arcs']);
+    expect(await jetonAffiche(), 'tok2');
   });
 }

@@ -76,7 +76,7 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
       selecteur: this,
       // un foyer quitté n'a plus de jeton : ses requêtes encore en route n'oublient rien
       onLogout: () {
-        if (identical(state, s)) oublier(e.id);
+        if (identical(state, s) && !s.abandonne) oublier(e.id);
       },
       rappels: widget.rappels,
       partager: widget.partager ?? partagerTexte,
@@ -104,6 +104,8 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
 
   // Le foyer est lu avant de quitter l'embarquement : il décide du premier écran (questionnaire, bienvenue ou semaine).
   Future<void> login(Json reponse, {bool bienvenue = false}) async {
+    // l'ancien foyer est abandonné avant que le nouveau devienne l'actif : un refus qui lui revient entre-temps n'oublie rien
+    state?.abandonner();
     final e = await _espaces.ajouter(reponse['jeton'] as String, reponse['foyer'] as Json);
     final s = _etat(e)..bienvenue = bienvenue;
     await s.refresh();
