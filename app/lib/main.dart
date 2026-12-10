@@ -104,9 +104,9 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
 
   // Le foyer est lu avant de quitter l'embarquement : il décide du premier écran (questionnaire, bienvenue ou semaine).
   Future<void> login(Json reponse, {bool bienvenue = false}) async {
-    // l'ancien foyer est abandonné avant que le nouveau devienne l'actif : un refus qui lui revient entre-temps n'oublie rien
-    state?.abandonner();
     final e = await _espaces.ajouter(reponse['jeton'] as String, reponse['foyer'] as Json);
+    // abandonné dès que le nouveau est l'actif enregistré : un refus qui lui revient pendant le chargement n'oublie rien
+    state?.abandonner();
     final s = _etat(e)..bienvenue = bienvenue;
     await s.refresh();
     _quitterCourant();

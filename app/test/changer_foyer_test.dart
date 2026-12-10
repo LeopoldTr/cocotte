@@ -202,6 +202,29 @@ void main() {
     expect(find.text('Créer notre foyer'), findsOneWidget);
   });
 
+  testWidgets('a joined household that cannot be saved leaves the shown one usable and selected', (tester) async {
+    final stockage = StockageFragile({'jeton': 'tok'});
+    FlutterSecureStorage.setMockInitialValues(stockage);
+    await tester.pumpWidget(BatchApp(client: parJeton({'tok': a, 'tok2': b}, b), today: today));
+    await tester.pumpAndSettle();
+    final affiche = AppScope.of(tester.element(find.byType(Home)));
+    stockage.ecriture = 'espaces';
+
+    await ouvrirSelecteur(tester, 'Foyer Test');
+    await tester.tap(find.text('Rejoindre un autre foyer'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Code d\'invitation'), 'ARCS2026');
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Emma'));
+    await tester.pumpAndSettle();
+
+    expect(affiche.abandonne, isFalse);
+    expect(affiche.api.jeton, 'tok');
+    expect(affiche.selecteur!.actif, 'e1');
+    expect(affiche.selecteur!.espaces.map((e) => e.nom), ['Foyer Test']);
+  });
+
   testWidgets('a refused token of the household left while the joined one loads forgets nothing', (tester) async {
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
     final porte = Completer<void>();
