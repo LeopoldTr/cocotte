@@ -148,7 +148,7 @@ MockClient fakeServer(
         m['telephone'] = true;
         moiId = m['id'];
         return json({
-          'foyer': {'id': 'f1', 'nom': etat['foyer']['nom'], 'code': etat['foyer']['code']},
+          'foyer': {'id': etat['foyer']['id'], 'nom': etat['foyer']['nom'], 'code': etat['foyer']['code']},
           'membre': {'id': m['id'], 'nom': m['nom']},
           'jeton': 'tok2',
         }, 201);

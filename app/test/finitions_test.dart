@@ -149,7 +149,7 @@ void lot7Tests() {
 
   test('reminders: an honest friday message, then the eve of the cooking day once the week is chosen', () {
     // vendredi matin : la semaine cible est déjà la 40, cuisinée le dimanche 27
-    final s = AppState(Api(), onLogout: () {}, today: DateTime(2026, 9, 25, 10))
+    final s = AppState(Api(), espace: 'e1', onLogout: () {}, today: DateTime(2026, 9, 25, 10))
       ..me = moiFixture()
       ..week = {'semaine': '2026-W40', 'menu': null};
     expect(s.rappelsAVenir, [(DateTime(2026, 9, 25, 18), 'Choisis le menu de la semaine prochaine', 'Pars du catalogue ou demande des idées à ton assistant.')]);

@@ -93,12 +93,13 @@ class _NoterState extends State<Noter> {
   void initState() {
     super.initState();
     SharedPreferences.getInstance().then((prefs) {
-      if (mounted) setState(() => plusTard = prefs.getBool('noter-plus-tard-${AppScope.of(context).semaine}') ?? false);
+      if (mounted) setState(() => plusTard = prefs.getBool(AppScope.of(context).cle('noter-plus-tard-${AppScope.of(context).semaine}')) ?? false);
     });
   }
 
   Future<void> _plusTard() async {
-    final cle = 'noter-plus-tard-${AppScope.of(context).semaine}';
+    final s = AppScope.of(context);
+    final cle = s.cle('noter-plus-tard-${s.semaine}');
     setState(() => plusTard = true);
     await (await SharedPreferences.getInstance()).setBool(cle, true);
   }

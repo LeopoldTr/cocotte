@@ -1,8 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/api.dart';
 import 'core/home.dart';
@@ -14,8 +12,6 @@ import 'foyer/foyer.dart';
 import 'l10n/l10n.dart';
 import 'onboarding/onboarding.dart';
 
-const _storage = FlutterSecureStorage();
-const _tokenKey = 'jeton';
 // la langue forcée du build de vérification (scripts/verif) ; vide : celle du téléphone
 const _langueForcee = String.fromEnvironment('LOCALE');
 
@@ -36,65 +32,111 @@ class BatchApp extends StatefulWidget {
   State<BatchApp> createState() => _BatchAppState();
 }
 
-class _BatchAppState extends State<BatchApp> {
+class _BatchAppState extends State<BatchApp> implements Selecteur {
+  // sans jeton : créer un foyer ou en rejoindre un ; chaque foyer a ensuite le sien
   late final Api api = Api(client: widget.client);
   final _navigateur = GlobalKey<NavigatorState>();
   final _messager = GlobalKey<ScaffoldMessengerState>();
+  late Espaces _espaces;
   AppState? state;
   bool ready = false;
 
   @override
+  List<Espace> get espaces => List.unmodifiable(_espaces.liste);
+
+  @override
+  String? get actif => _espaces.actif;
+
+  @override
   void initState() {
     super.initState();
-    _storage.read(key: _tokenKey).then((jeton) {
-      if (jeton != null) {
-        final s = state = _etat(jeton);
-        s.refresh().then((_) => _signalerAutreFoyer(s));
+    Espaces.lire().then((e) {
+      _espaces = e;
+      if (e.courant case final c?) {
+        final s = state = _etat(c);
+        s.refresh().then((_) => _ouvrirLien(s));
       }
       setState(() => ready = true);
     });
   }
 
-  // un lien d'invitation vers un autre foyer, ouvert déjà connecté : on le dit au lieu de l'ignorer
-  void _signalerAutreFoyer(AppState s) {
-    final code = widget.codeInvitation?.trim().toUpperCase() ?? '';
-    final actuel = '${s.me?['foyer']?['code'] ?? ''}'.toUpperCase();
-    if (code.isEmpty || actuel.isEmpty || code == actuel) return;
-    _messager.currentState?.showSnackBar(snack(traduction.lienAutreFoyer, duration: const Duration(seconds: 8)));
+  // un lien d'invitation ouvert déjà connecté : son foyer s'ajoute à côté du courant, ou s'affiche s'il est déjà là
+  void _ouvrirLien(AppState s) {
+    final code = widget.codeInvitation?.toUpperCase().replaceAll(RegExp(r'[\s-]'), '') ?? '';
+    if (code.isEmpty || !mounted || state != s || code == '${s.me?['foyer']?['code'] ?? ''}'.toUpperCase()) return;
+    final connu = _espaces.liste.where((e) => e.code?.toUpperCase() == code).firstOrNull;
+    connu == null ? ajouter(creer: false, code: code) : basculer(connu.id);
   }
 
-  AppState _etat(String jeton) {
-    api.jeton = jeton;
-    return AppState(
-      api,
-      onLogout: logout,
+  AppState _etat(Espace e) {
+    late final AppState s;
+    s = AppState(
+      Api(client: widget.client, jeton: e.jeton),
+      espace: e.id,
+      selecteur: this,
+      // un foyer quitté n'a plus de jeton : ses requêtes encore en route n'oublient rien
+      onLogout: () {
+        if (identical(state, s) && !s.abandonne) oublier(e.id);
+      },
       rappels: widget.rappels,
       partager: widget.partager ?? partagerTexte,
-      onEvenement: (e) => _messager.currentState?.showSnackBar(snack(phrase(e))),
+      onEvenement: (ev) => _messager.currentState?.showSnackBar(snack(phrase(ev))),
       today: widget.today,
     );
+    s.addListener(() {
+      if (s.me?['foyer'] case final Json foyer) _espaces.suivre(e.id, foyer);
+    });
+    return s;
+  }
+
+  // l'ancien foyer ne recharge plus rien ; les pages ouvertes par-dessus partent avec lui
+  void _quitterCourant() {
+    state?.abandonner();
+    _navigateur.currentState?.popUntil((route) => route.isFirst);
+    _messager.currentState?.clearSnackBars();
+  }
+
+  Future<void> _afficher(Espace e) async {
+    final s = _etat(e);
+    setState(() => state = s);
+    await s.refresh();
   }
 
   // Le foyer est lu avant de quitter l'embarquement : il décide du premier écran (questionnaire, bienvenue ou semaine).
-  Future<void> login(String jeton, {bool bienvenue = false}) async {
-    await _storage.write(key: _tokenKey, value: jeton);
-    final s = _etat(jeton)..bienvenue = bienvenue;
+  Future<void> login(Json reponse, {bool bienvenue = false}) async {
+    final e = await _espaces.ajouter(reponse['jeton'] as String, reponse['foyer'] as Json);
+    // abandonné dès que le nouveau est l'actif enregistré : un refus qui lui revient pendant le chargement n'oublie rien
+    state?.abandonner();
+    final s = _etat(e)..bienvenue = bienvenue;
     await s.refresh();
+    _quitterCourant();
     setState(() => state = s);
   }
 
-  Future<void> logout() async {
-    // d'abord le jeton : la session fermée ne recharge plus rien, même depuis une page qui se referme
-    api.jeton = null;
-    // la page Foyer ou un profil ouverts par-dessus partent avec la session
-    _navigateur.currentState?.popUntil((route) => route.isFirst);
-    await _storage.delete(key: _tokenKey);
-    final prefs = await SharedPreferences.getInstance();
-    for (final cle in ['cache', 'cache-recettes', 'evenement-vu', 'questionnaire-etape']) {
-      await prefs.remove(cle);
-    }
-    setState(() => state = null);
+  @override
+  Future<void> basculer(String id) async {
+    if (id == _espaces.actif) return;
+    _quitterCourant();
+    await _espaces.activer(id);
+    await _afficher(_espaces.courant!);
   }
+
+  // un jeton refusé, une déconnexion ou un foyer quitté l'oublient aussi : le foyer suivant s'affiche, sinon l'accueil
+  @override
+  Future<void> oublier(String id) async {
+    final courant = id == _espaces.actif;
+    if (courant) _quitterCourant();
+    await _espaces.oublier(id);
+    if (!courant) return setState(() {});
+    final suivant = _espaces.courant;
+    if (suivant == null) return setState(() => state = null);
+    await _afficher(suivant);
+  }
+
+  @override
+  void ajouter({required bool creer, String? code}) => _navigateur.currentState?.push(
+    MaterialPageRoute<void>(builder: (_) => Onboarding(api: api, onReady: login, code: code, debut: creer ? 'creer' : 'code')),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +158,8 @@ class _BatchAppState extends State<BatchApp> {
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : state == null
           ? Onboarding(api: api, onReady: login, code: widget.codeInvitation)
-          : AppScope(state: state!, child: const Home()),
+          // chaque foyer repart de zéro : onglet, coches en attente et pages ouvertes ne passent pas de l'un à l'autre
+          : AppScope(state: state!, child: Home(key: ValueKey(state!.espace))),
     );
   }
 }

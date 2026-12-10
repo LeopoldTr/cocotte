@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'fixtures/espaces.dart';
 import 'fixtures/foyer.dart';
 import 'fixtures/serveur.dart';
 
@@ -207,7 +208,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Se déconnecter'));
     await tester.pumpAndSettle();
     expect(calls, contains('POST /moi/deconnexion'));
-    expect(await const FlutterSecureStorage().read(key: 'jeton'), isNull);
+    expect(await jetonAffiche(), isNull);
     expect(find.text('Créer notre foyer'), findsOneWidget);
   });
 
@@ -227,7 +228,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Quitter'));
     await tester.pumpAndSettle();
     expect(calls, contains('DELETE /membres/m1'));
-    expect(await const FlutterSecureStorage().read(key: 'jeton'), isNull);
+    expect(await jetonAffiche(), isNull);
     expect(find.text('Créer notre foyer'), findsOneWidget);
   });
 
@@ -252,7 +253,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Supprimer'));
     await tester.pumpAndSettle();
     expect(calls, contains('DELETE /foyer'));
-    expect(await const FlutterSecureStorage().read(key: 'jeton'), isNull);
+    expect(await jetonAffiche(), isNull);
     expect(find.text('Créer notre foyer'), findsOneWidget);
     expect(find.text('Foyer supprimé, avec toutes ses données.'), findsOneWidget);
   });

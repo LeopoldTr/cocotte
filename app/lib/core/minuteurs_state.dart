@@ -6,6 +6,7 @@ mixin _Minuteurs on ChangeNotifier {
   String get semaine;
   Json? get week;
   Rappels? get rappels;
+  bool get abandonne;
   void setWeek(Json w);
 
   List<Json> get minuteurs => List<Json>.from(week?['minuteurs'] ?? const []);
@@ -18,7 +19,7 @@ mixin _Minuteurs on ChangeNotifier {
 
   void _synchroniserAlarmes(DateTime maintenant) {
     final r = rappels;
-    if (r == null) return;
+    if (r == null || abandonne) return;
     final vus = {for (final m in minuteurs) m['id'] as String: m};
     for (final m in vus.values) {
       final fin = DateTime.parse(m['fin'] as String);
