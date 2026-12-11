@@ -1,4 +1,4 @@
-# Crée un second foyer depuis le sélecteur, revient au premier depuis son questionnaire, puis l'oublie sur ce téléphone.
+# Crée un second foyer depuis le sélecteur (rattaché à la même personne), revient au premier depuis son questionnaire, puis l'oublie sur ce téléphone.
 # Part de Courses, où finit renommer-foyer.yaml (foyer « Chez Lou 42 »), et y finit.
 appId: dev.tripot.batch_cooking
 ---
@@ -22,7 +22,7 @@ appId: dev.tripot.batch_cooking
 - tapOn: { id: "onglet-courses" }
 - assertVisible: "Allergies du foyer : arachides.*"
 
-# oublier Les Arcs demande confirmation, puis le sélecteur ne le montre plus
+# oublier Les Arcs demande confirmation, puis le sélecteur ne le montre plus, même après sa synchronisation avec le compte
 - tapOn: { id: "onglet-semaine" }
 - tapOn: { id: "changer-foyer" }
 - tapOn: { id: "oublier-foyer-les-arcs" }

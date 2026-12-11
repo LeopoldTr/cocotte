@@ -10,9 +10,11 @@ import '../l10n/l10n.dart';
 // Avant d'avoir un jeton : créer le foyer avec son prénom, ou en rejoindre un avec le code d'invitation.
 // Ouvert depuis le sélecteur de foyer (debut : 'creer' ou 'code'), il ajoute un autre foyer à ce téléphone et se referme au retour.
 class Onboarding extends StatefulWidget {
-  const Onboarding({super.key, required this.api, required this.onReady, this.code, this.debut});
+  const Onboarding({super.key, required this.api, required this.onReady, this.code, this.debut, this.creerAvec});
 
   final Api api;
+  // l'API du foyer affiché : le foyer créé (POST /moi/espaces) appartient à la même personne
+  final Api? creerAvec;
   // le code d'un lien d'invitation : l'écran « Rejoindre un foyer » s'ouvre déjà rempli
   final String? code;
   final String? debut;
@@ -90,7 +92,9 @@ class _OnboardingState extends State<Onboarding> {
   Future<void> creer() async {
     if (vide(prenom, context.t.onbIndiqueTonPrenom)) return;
     final nom = nomFoyer.text.trim();
-    await envoyer(() async => widget.onReady(await widget.api.post('/foyers', {'membre': prenom.text.trim(), if (nom.isNotEmpty) 'nom': nom}) as Json));
+    final corps = {'membre': prenom.text.trim(), if (nom.isNotEmpty) 'nom': nom};
+    final avec = widget.creerAvec;
+    await envoyer(() async => widget.onReady(await (avec == null ? widget.api.post('/foyers', corps) : avec.post('/moi/espaces', corps)) as Json));
   }
 
   Future<void> chercher() async {

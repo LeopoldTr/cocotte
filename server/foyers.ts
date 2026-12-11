@@ -16,15 +16,21 @@ const newCode = () => Array.from({ length: 8 }, () => CODE_CHARS[randomInt(CODE_
 const Code = text.transform((s) => s.toUpperCase().replace(/[\s-]/g, ""))
 
 // Créer un foyer ou le rejoindre : avant le contrôle du jeton
-export function routesFoyers(app: Hono<Env>, { db, addMember, evenement, foyerParCode }: Foyers) {
+// Un foyer tout neuf et sa première fiche ; compte : celui de la personne qui le crée depuis un autre foyer
+export async function creerFoyer({ db, addMember }: Foyers, membre: string, nom = `Foyer de ${membre}`, compte: string | null = null) {
+  const [foyer] = await db.query<{ id: string; nom: string; code: string }>("insert into foyers (nom, code, reglages) values ($1, $2, $3::text::jsonb) returning id, nom, code", [
+    nom,
+    newCode(),
+    JSON.stringify(DEFAULT_REGLAGES),
+  ])
+  return { foyer, ...(await addMember(foyer.id, membre, compte)) }
+}
+
+export function routesFoyers(app: Hono<Env>, foyers: Foyers) {
+  const { db, addMember, evenement, foyerParCode } = foyers
   app.post("/foyers", async (c) => {
     const body = await parse(c.req, z.object({ nom: text.optional(), membre: text }))
-    const [foyer] = await db.query("insert into foyers (nom, code, reglages) values ($1, $2, $3::text::jsonb) returning id, nom, code", [
-      body.nom ?? `Foyer de ${body.membre}`,
-      newCode(),
-      JSON.stringify(DEFAULT_REGLAGES),
-    ])
-    return c.json({ foyer, ...(await addMember(foyer.id, body.membre)) }, 201)
+    return c.json(await creerFoyer(foyers, body.membre, body.nom), 201)
   })
 
   // Avant de rejoindre, on dit qui on est : une personne déjà déclarée, ou une nouvelle.
@@ -35,12 +41,13 @@ export function routesFoyers(app: Hono<Env>, { db, addMember, evenement, foyerPa
   })
 
   // Réclamer une personne lui donne un nouveau jeton : son ancien téléphone est déconnecté, et revenir ne crée pas de doublon.
+  // La fiche réclamée quitte son compte : le code d'un foyer n'ouvre jamais les autres foyers de la personne.
   app.post("/foyers/rejoindre", async (c) => {
     const body = await parse(c.req, z.object({ code: Code, nom: text.optional(), membre: z.uuid().optional() }))
     const foyer = await foyerParCode(body.code)
     if (body.membre) {
       const jeton = newJeton()
-      const [membre] = await db.query<{ id: string; nom: string }>("update membres set jeton_hash = $1 where id = $2 and foyer_id = $3 returning id, nom", [hash(jeton), body.membre, foyer.id])
+      const [membre] = await db.query<{ id: string; nom: string }>("update membres set jeton_hash = $1, compte = null where id = $2 and foyer_id = $3 returning id, nom", [hash(jeton), body.membre, foyer.id])
       if (!membre) throw new HttpError(404, [http.membre()])
       await evenement(foyer.id, membre.nom, "reclame")
       return c.json({ foyer, membre, jeton }, 201)

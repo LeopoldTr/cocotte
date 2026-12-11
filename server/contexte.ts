@@ -27,9 +27,10 @@ export type Dependances = Options & { now: () => Date }
 // Ce que les routes partagent sur le foyer : membres, convives et contexte du plan d'une semaine
 export function foyerServices(deps: Dependances) {
   const { db, data, now } = deps
-  const addMember = async (foyerId: string, nom: string) => {
+  // compte : la personne qui a déjà une fiche ailleurs (server/comptes.ts)
+  const addMember = async (foyerId: string, nom: string, compte: string | null = null) => {
     const jeton = newJeton()
-    const [m] = await db.query<{ id: string; nom: string }>("insert into membres (foyer_id, nom, jeton_hash) values ($1, $2, $3) returning id, nom", [foyerId, nom, hash(jeton)])
+    const [m] = await db.query<{ id: string; nom: string }>("insert into membres (foyer_id, nom, jeton_hash, compte) values ($1, $2, $3, $4) returning id, nom", [foyerId, nom, hash(jeton), compte])
     return { membre: m, jeton }
   }
 

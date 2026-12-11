@@ -153,6 +153,7 @@ MockClient fakeServer(
           'jeton': 'tok2',
         }, 201);
       }(),
+      'GET /moi/espaces' => json({'espaces': <Object>[]}),
       'GET /moi' => json({
         ...etat,
         'membre': {for (final k in ['id', 'nom', 'preferences', 'profil', 'telephone']) k: membre(moiId)![k]},

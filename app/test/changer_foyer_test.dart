@@ -109,7 +109,9 @@ void main() {
   testWidgets('creating another household names it, describes it, and the first one stays one tap away', (tester) async {
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
     final corps = <Map<String, Object?>>[];
-    final creation = MockClient((r) async {
+    // le foyer est créé avec le jeton du foyer affiché : il appartient à la même personne
+    final avecCreation = MockClient((r) async {
+      if ('${r.method} ${r.url.path}' != 'POST /moi/espaces') return relayer(a, r);
       corps.add({'${r.method} ${r.url.path}': r.body});
       return json({
         'foyer': {'id': 'f2', 'nom': 'Les Arcs', 'code': 'ARCS2026'},
@@ -118,7 +120,7 @@ void main() {
       }, 201);
     });
     b = fakeServer(callsB, moi: lesArcs(nouveauFoyer()));
-    await tester.pumpWidget(BatchApp(client: parJeton({'tok': a, 'arcs': b}, creation), today: today));
+    await tester.pumpWidget(BatchApp(client: parJeton({'tok': avecCreation, 'arcs': b}, b), today: today));
     await tester.pumpAndSettle();
 
     await ouvrirSelecteur(tester, 'Foyer Test');
@@ -128,7 +130,7 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Ton prénom'), 'Léo');
     await tester.tap(find.text('Créer le foyer'));
     await tester.pumpAndSettle();
-    expect(corps.single, {'POST /foyers': '{"membre":"Léo","nom":"Les Arcs"}'});
+    expect(corps.single, {'POST /moi/espaces': '{"membre":"Léo","nom":"Les Arcs"}'});
     expect(find.text('Étape 1/8'), findsOneWidget);
 
     // le questionnaire du nouveau foyer n'enferme pas : on revient au premier, puis au nouveau, à la même étape
@@ -141,6 +143,42 @@ void main() {
     await tester.tap(find.text('Les Arcs'));
     await tester.pumpAndSettle();
     expect(find.text('Étape 1/8'), findsOneWidget);
+  });
+
+  testWidgets('a household created for the person shows up at start and in the selector, without a code or leaving the shown one', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
+    final autres = <Map<String, dynamic>>[];
+    final emis = <String>[];
+    await tester.pumpWidget(BatchApp(client: parJeton({'tok': avecAutres(a, autres, emis: emis), 'jeton-f2': b}, b), today: today));
+    await tester.pumpAndSettle();
+    expect((await foyersEnregistres())['liste'], hasLength(1));
+
+    // créé côté serveur pendant que l'app tourne : il apparaît à l'ouverture du sélecteur
+    autres.add({'id': 'f2', 'nom': 'Les Arcs', 'code': 'ARCS2026'});
+    await ouvrirSelecteur(tester, 'Foyer Test');
+    expect(find.text('Les Arcs'), findsOneWidget);
+    expect(find.text('Affiché'), findsOneWidget);
+    expect(await jetonAffiche(), 'tok');
+    Navigator.pop(tester.element(find.text('Les Arcs')));
+    await tester.pumpAndSettle();
+    await ouvrirSelecteur(tester, 'Foyer Test');
+    expect(find.text('Les Arcs'), findsOneWidget);
+    expect(emis, ['f2']);
+
+    await tester.tap(find.text('Les Arcs'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Changer de foyer (actuel : Les Arcs)'), findsOneWidget);
+    expect(callsB, contains('GET /moi'));
+
+    // oublié ici, il ne revient plus à chaque ouverture
+    await ouvrirSelecteur(tester, 'Les Arcs');
+    await tester.tap(find.byTooltip('Oublier Les Arcs sur ce téléphone'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Oublier'));
+    await tester.pumpAndSettle();
+    await ouvrirSelecteur(tester, 'Foyer Test');
+    expect(find.text('Les Arcs'), findsNothing);
+    expect(emis, ['f2']);
   });
 
   testWidgets('forgetting a household asks first, then keeps only the other one on the phone', (tester) async {

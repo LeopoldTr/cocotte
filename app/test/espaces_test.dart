@@ -1,9 +1,12 @@
+import 'package:batch_cooking/core/api.dart';
 import 'package:batch_cooking/core/espaces.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/espaces.dart';
+import 'fixtures/serveur.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -140,5 +143,51 @@ void main() {
     final relus = await Espaces.lire();
     expect(relus.courant!.nom, 'Ma famille');
     expect(relus.courant!.code, 'NOUVEAU1');
+  });
+
+  test('the other households of the person join the list with their token, without changing the shown one or doubling', () async {
+    FlutterSecureStorage.setMockInitialValues(deuxFoyers());
+    SharedPreferences.setMockInitialValues({});
+    final emis = <String>[];
+    final autres = [
+      {'id': 'f2', 'nom': 'Les Arcs', 'code': 'ARCS2026'},
+      {'id': 'f3', 'nom': 'Chalet', 'code': 'CHALET33'},
+    ];
+    final api = Api(client: avecAutres(fakeServer([]), autres, emis: emis), jeton: 'tok');
+    final espaces = await Espaces.lire();
+    expect(await espaces.synchroniser(api), isTrue);
+    // Les Arcs est déjà là avec son jeton : seul le chalet en demande un
+    expect(emis, ['f3']);
+    expect(espaces.actif, 'e1');
+    expect([for (final e in espaces.liste) (e.id, e.nom, e.jeton)], [('e1', 'Foyer Test', 'tok'), ('e2', 'Les Arcs', 'arcs'), ('e3', 'Chalet', 'jeton-f3')]);
+    expect(await espaces.synchroniser(api), isFalse);
+    expect(emis, ['f3']);
+    expect((await Espaces.lire()).liste.map((e) => e.nom), ['Foyer Test', 'Les Arcs', 'Chalet']);
+  });
+
+  test('a household forgotten on this phone never comes back by itself, but joining it again brings it back', () async {
+    FlutterSecureStorage.setMockInitialValues(deuxFoyers());
+    SharedPreferences.setMockInitialValues({});
+    final emis = <String>[];
+    final api = Api(client: avecAutres(fakeServer([]), [{'id': 'f2', 'nom': 'Les Arcs', 'code': 'ARCS2026'}], emis: emis), jeton: 'tok');
+    await (await Espaces.lire()).oublier('e2');
+    final relus = await Espaces.lire();
+    expect(await relus.synchroniser(api), isFalse);
+    expect(emis, isEmpty);
+    expect(relus.liste.map((e) => e.nom), ['Foyer Test']);
+
+    await relus.ajouter('neuf', {'id': 'f2', 'nom': 'Les Arcs', 'code': 'ARCS2026'});
+    await relus.oublier(relus.actif!);
+    expect(relus.ecartes, {'f2'});
+    await relus.ajouter('encore', {'id': 'f2', 'nom': 'Les Arcs', 'code': 'ARCS2026'});
+    expect((await Espaces.lire()).ecartes, isEmpty);
+  });
+
+  test('a server without accounts or no network leaves the list as it was', () async {
+    FlutterSecureStorage.setMockInitialValues(deuxFoyers());
+    final espaces = await Espaces.lire();
+    final ancien = Api(client: MockClient((_) async => json({'erreurs': ['introuvable']}, 404)), jeton: 'tok');
+    await expectLater(espaces.synchroniser(ancien), throwsA(isA<ApiError>()));
+    expect(espaces.liste, hasLength(2));
   });
 }

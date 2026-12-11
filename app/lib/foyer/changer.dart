@@ -52,10 +52,26 @@ Future<void> ouvrirFoyers(BuildContext context) {
   );
 }
 
-class _Foyers extends StatelessWidget {
+// À l'ouverture, les autres foyers de la personne rejoignent la liste.
+class _Foyers extends StatefulWidget {
   const _Foyers(this.selecteur);
 
   final Selecteur selecteur;
+
+  @override
+  State<_Foyers> createState() => _FoyersState();
+}
+
+class _FoyersState extends State<_Foyers> {
+  Selecteur get selecteur => widget.selecteur;
+
+  @override
+  void initState() {
+    super.initState();
+    selecteur.synchroniser().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
 
   // la feuille se ferme avant l'action : le foyer suivant s'affiche dessous
   void _puis(BuildContext context, VoidCallback action) {

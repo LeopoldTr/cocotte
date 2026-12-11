@@ -17,6 +17,7 @@ export const http = {
   semaine: () => t("semaine introuvable", "week not found"),
   article: () => t("article introuvable", "item not found"),
   membre: () => t("membre introuvable", "member not found"),
+  foyer: () => t("foyer introuvable", "household not found"),
   profilPropre: () => t("tu ne peux modifier que ton profil et ceux des personnes sans téléphone", "you can only edit your own profile and those of people without a phone"),
   aucuneRecetteChoisie: () => t("aucune recette choisie pour cette semaine", "no recipe chosen for this week"),
   aucunPlan: () => t("aucun plan validé pour cette semaine", "no confirmed plan for this week"),
