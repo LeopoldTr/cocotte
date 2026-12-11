@@ -10,6 +10,7 @@
     "scripts/commit-msg.ts", // lefthook commit-msg
     "scripts/ciqual.ts", // génère data/ciqual.json
     "scripts/ademe.ts", // génère data/co2.json et la saison des articles frais
+    "scripts/relier-fiches.ts", // administration : relie les fiches d'une même personne
     "scripts/verif/api.ts", // skill verifier-app : launch.sh
     "scripts/verif/etat.ts", // skill verifier-app : evidence.sh
     "scripts/verif/semaine-prete.ts", // skill verifier-app : drive.sh --semaine-prete

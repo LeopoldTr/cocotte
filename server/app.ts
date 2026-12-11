@@ -6,6 +6,7 @@ import { http } from "../bc/messages/http.ts"
 import { langueDe, rendre } from "../bc/messages.ts"
 import type { Catalog, Item } from "../bc/types.ts"
 import { routesCatalogue } from "./catalogue.ts"
+import { routesComptes } from "./comptes.ts"
 import { foyerServices } from "./contexte.ts"
 import type { AppData, Options } from "./contexte.ts"
 import { routesCourses } from "./courses.ts"
@@ -79,6 +80,7 @@ export function createApp({ db, data, icons, releases, now = () => new Date() }:
   })
 
   routesMembres(app, foyers)
+  routesComptes(app, foyers)
   routesRecettes(app, recettes)
   routesEnvies(app, db)
   routesCatalogue(app, deps)
