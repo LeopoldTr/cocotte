@@ -25,10 +25,11 @@ class Espace {
   String cle(String cle) => '$id/$cle';
 }
 
-// Ce que le sélecteur de foyer demande à l'app : la liste vient du téléphone, pas du serveur.
+// Ce que le sélecteur de foyer demande à l'app : la liste du téléphone, complétée par les autres foyers de la personne.
 abstract interface class Selecteur {
   List<Espace> get espaces;
   String? get actif;
+  Future<void> synchroniser();
   Future<void> basculer(String id);
   Future<void> oublier(String id);
   void ajouter({required bool creer, String? code});
@@ -53,12 +54,14 @@ const _cle = 'espaces';
 
 // Les foyers de ce téléphone et celui affiché, gardés avec leurs jetons dans le stockage sécurisé.
 class Espaces {
-  Espaces._(this.liste, this.actif, [this._dernier = 0]);
+  Espaces._(this.liste, this.actif, [this._dernier = 0, Set<String>? ecartes]) : ecartes = ecartes ?? {};
 
   final List<Espace> liste;
   String? actif;
   // le plus grand numéro jamais donné : un foyer oublié ne prête pas le sien au suivant
   int _dernier;
+  // les foyers (id serveur) oubliés ici : la synchronisation ne les ramène plus, seuls les rejoindre ou les créer le font
+  final Set<String> ecartes;
 
   Espace? get courant => liste.where((e) => e.id == actif).firstOrNull;
 
@@ -101,7 +104,12 @@ class Espaces {
     try {
       if (brut == null) return null;
       final d = jsonDecode(brut) as Json;
-      return Espaces._([for (final e in d['liste'] as List) Espace.lire(e as Json)], d['actif'] as String?, d['dernier'] as int? ?? 0);
+      return Espaces._(
+        [for (final e in d['liste'] as List) Espace.lire(e as Json)],
+        d['actif'] as String?,
+        d['dernier'] as int? ?? 0,
+        {...(d['ecartes'] as List? ?? const []).cast<String>()},
+      );
     } on Object {
       return null;
     }
@@ -117,12 +125,12 @@ class Espaces {
     return e;
   }
 
-  String _json(List<Espace> l, String? a, int d) => jsonEncode({'actif': a, 'dernier': d, 'liste': [for (final e in l) e.json]});
+  String _json(List<Espace> l, String? a, int d, Set<String> x) => jsonEncode({'actif': a, 'dernier': d, 'ecartes': [...x], 'liste': [for (final e in l) e.json]});
 
-  Future<void> _ecrire() => _stockage.write(key: _cle, value: _json(liste, actif, _dernier));
+  Future<void> _ecrire() => _stockage.write(key: _cle, value: _json(liste, actif, _dernier, ecartes));
 
-  // un foyer déjà sur ce téléphone garde sa place et ses données : seul son jeton change
-  Future<Espace> ajouter(String jeton, Json foyer) async {
+  // un foyer déjà sur ce téléphone garde sa place et ses données : seul son jeton change ; afficher : false le range sans quitter l'affiché
+  Future<Espace> ajouter(String jeton, Json foyer, {bool afficher = true}) async {
     final connu = liste.where((e) => e.foyer != null && e.foyer == foyer['id']).firstOrNull;
     final numero = connu == null ? _plusGrand + 1 : _dernier;
     final e = Espace(
@@ -133,14 +141,39 @@ class Espaces {
       code: foyer['code'] as String? ?? connu?.code,
     );
     final apres = [for (final x in liste) identical(x, connu) ? e : x, if (connu == null) e];
+    final affiche = afficher ? e.id : actif;
+    final ecartesApres = {...ecartes}..remove(foyer['id']);
     // écrit avant de changer la mémoire : un échec laisse la liste et le foyer affiché tels quels
-    await _stockage.write(key: _cle, value: _json(apres, e.id, numero));
+    await _stockage.write(key: _cle, value: _json(apres, affiche, numero, ecartesApres));
     liste
       ..clear()
       ..addAll(apres);
-    actif = e.id;
+    actif = affiche;
     _dernier = numero;
+    ecartes
+      ..clear()
+      ..addAll(ecartesApres);
     return e;
+  }
+
+  bool _connu(Object? foyer) => ecartes.contains(foyer) || liste.any((e) => e.foyer == foyer);
+
+  Future<bool>? _synchro;
+
+  // Les autres foyers de la personne s'ajoutent avec un jeton pour ce téléphone ; rend true si la liste a grandi.
+  Future<bool> synchroniser(Api api) => _synchro ??= _synchroniser(api).whenComplete(() => _synchro = null);
+
+  Future<bool> _synchroniser(Api api) async {
+    var ajoute = false;
+    for (final f in ((await api.get('/moi/espaces') as Json)['espaces'] as List).cast<Json>()) {
+      if (_connu(f['id'])) continue;
+      final r = await api.post('/moi/espaces/${f['id']}') as Json;
+      // rejoint ou oublié pendant la demande : la liste du téléphone a déjà tranché
+      if (_connu(f['id'])) continue;
+      await ajouter(r['jeton'] as String, r['foyer'] as Json, afficher: false);
+      ajoute = true;
+    }
+    return ajoute;
   }
 
   Future<void> activer(String id) async {
@@ -162,6 +195,7 @@ class Espaces {
   // oublier un foyer efface son jeton et ses données de ce téléphone ; le premier des autres prend la place
   Future<void> oublier(String id) async {
     _dernier = _plusGrand;
+    if (liste.where((e) => e.id == id).firstOrNull?.foyer case final foyer?) ecartes.add(foyer);
     liste.removeWhere((e) => e.id == id);
     if (actif == id) actif = liste.firstOrNull?.id;
     final prefs = await SharedPreferences.getInstance();

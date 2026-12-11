@@ -54,7 +54,10 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
       _espaces = e;
       if (e.courant case final c?) {
         final s = state = _etat(c);
-        s.refresh().then((_) => _ouvrirLien(s));
+        s.refresh().then((_) {
+          _ouvrirLien(s);
+          synchroniser();
+        });
       }
       setState(() => ready = true);
     });
@@ -133,9 +136,22 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
     await _afficher(suivant);
   }
 
+  // les autres foyers de la personne, avec le jeton du foyer affiché ; hors ligne ou refusé, la liste reste celle du téléphone
+  @override
+  Future<void> synchroniser() async {
+    final s = state;
+    if (s == null || s.abandonne) return;
+    try {
+      if (await _espaces.synchroniser(s.api) && mounted) setState(() {});
+    } on Exception {
+      return;
+    }
+  }
+
+  // un foyer créé depuis le sélecteur est rattaché à la personne du foyer affiché
   @override
   void ajouter({required bool creer, String? code}) => _navigateur.currentState?.push(
-    MaterialPageRoute<void>(builder: (_) => Onboarding(api: api, onReady: login, code: code, debut: creer ? 'creer' : 'code')),
+    MaterialPageRoute<void>(builder: (_) => Onboarding(api: api, creerAvec: creer ? state?.api : null, onReady: login, code: code, debut: creer ? 'creer' : 'code')),
   );
 
   @override

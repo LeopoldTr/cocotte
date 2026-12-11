@@ -36,6 +36,15 @@ MockClient parJeton(Map<String, MockClient> serveurs, MockClient anonyme) => Moc
   return relayer(jeton == null ? anonyme : serveurs[jeton] ?? MockClient((_) async => json({'erreurs': ['jeton inconnu']}, 401)), r);
 });
 
+// le serveur du foyer affiché qui connaît [autres], les autres foyers de la personne ; [emis] reçoit chaque foyer dont un jeton a été demandé
+MockClient avecAutres(MockClient serveur, List<Map<String, dynamic>> autres, {List<String>? emis}) => MockClient((r) async {
+  final id = RegExp(r'^/moi/espaces/([^/]+)$').firstMatch(r.url.path)?[1];
+  if (r.method == 'GET' && r.url.path == '/moi/espaces') return json({'espaces': autres});
+  if (r.method != 'POST' || id == null) return relayer(serveur, r);
+  emis?.add(id);
+  return json({'foyer': autres.firstWhere((f) => f['id'] == id), 'membre': {'id': 'm9', 'nom': 'Léo'}, 'jeton': 'jeton-$id'});
+});
+
 // le /moi de [serveur] attend que [porte] s'ouvre : un chargement encore en route
 MockClient moiRetenu(MockClient serveur, Completer<void> porte) => MockClient((r) async {
   if (r.url.path == '/moi') await porte.future;
