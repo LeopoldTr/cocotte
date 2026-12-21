@@ -7,7 +7,7 @@ description: Use when designing, building, or reviewing any screen, widget, flow
 
 ## Overview
 
-The app is an Android-first Flutter client built with `material_ui` (Material 3), in French, for a household that plans meals together and then cooks from the phone. Design decisions come from six sources, applied in this order when they conflict:
+The app is an Android-first Flutter client built with `material_ui` (Material 3), in French and English, for a household that plans meals together and then cooks from the phone. Design decisions come from six sources, applied in this order when they conflict:
 
 | Rank | Source | Role | Reference |
 |---|---|---|---|
@@ -22,9 +22,9 @@ Read only the reference(s) you need for the decision in front of you.
 
 ## Usage context of this app
 
-- **Cuisine tab**: wet or busy hands, phone propped up 50 cm away, several cooks, timers running, screen kept on (`wakelock_plus`). Needs large text, large targets, one step at a time, state readable at a glance.
+- **Cuisine** (full screen, opened from the session card of Semaine, not a tab): wet or busy hands, phone propped up 50 cm away, several cooks, timers running, screen kept on (`wakelock_plus`). Needs large text, large targets, one step at a time, state readable at a glance.
 - **Semaine / Recettes / Courses / Foyer tabs**: shared household planning, often on the couch or in the shop. Courses is used one-handed while walking, so check-off actions go in the thumb zone and are reversible.
-- UI text is in French: labels are often 30% longer than in English, so check that buttons and chips don't truncate.
+- UI text follows the phone language: every string is a key in both `app/lib/l10n/app_fr.arb` (source) and `app_en.arb`, read through `context.t`. French labels are often 30% longer than English ones, so check in French that buttons and chips don't truncate.
 
 ## Workflow for a screen
 
@@ -45,7 +45,7 @@ Read only the reference(s) you need for the decision in front of you.
 | Cuisine text (read at ~50 cm) | step text ≥ 22 sp: `titleLarge`, or a larger `bodyLarge` defined once in a `Theme` around the Cuisine screen. Never an inline `fontSize` |
 | Contrast | text 4.5:1, large text and icons/borders 3:1 |
 | Primary action | one `FilledButton` or FAB per screen region |
-| Navigation | `NavigationBar` 3–5 destinations (current: 5 tabs, max) |
+| Navigation | `NavigationBar` 3–5 destinations (current: 4 tabs) |
 | Feedback | < 100 ms visual response; > 1 s shows progress |
 | Destructive | prefer undo (SnackBar action) over a confirm dialog |
 | Colors | always `Theme.of(context).colorScheme` roles, never hex literals |
