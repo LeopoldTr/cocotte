@@ -91,3 +91,7 @@ jobs:
           if [ -d "$r/web" ]; then mv "$r/web" "$r/web.ancien"; fi
           mv "$r/web.nouveau" "$r/web" && rm -rf "$r/web.ancien"
           echo "{\"build\": $BUILD}" > /opt/batch-cooking/releases/version.json
+      # le dossier du runner reste sur le serveur d'un job à l'autre : la clé n'y survit pas à la release, même ratée ou annulée
+      - name: Erase signing key
+        if: always()
+        run: rm -f app/android/app/upload-keystore.jks app/android/key.properties

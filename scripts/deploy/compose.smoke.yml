@@ -1,0 +1,16 @@
+# La pile jetable de rollback-smoke.sh : même rendu que compose.prod.yml, sans Traefik, sur un port local.
+services:
+  app:
+    image: @IMAGE@
+    container_name: ${CONTAINER}
+    restart: unless-stopped
+    init: true
+    pull_policy: never
+    environment:
+      DATABASE_URL: postgres://postgres:pw@${CONTAINER}-db:5432/postgres
+    ports: ["127.0.0.1:${SMOKE_PORT}:3000"]
+    networks: [smoke]
+networks:
+  smoke:
+    name: ${CONTAINER}
+    external: true

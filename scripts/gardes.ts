@@ -215,6 +215,14 @@ if (baselineMain !== null && constats(lire(BASELINE)) > constats(baselineMain)) 
   erreurs.push(`${BASELINE} [baseline] ${constats(lire(BASELINE))} constats > ${constats(baselineMain)} sur origin/main : corrige la complexité introduite au lieu de l'ajouter à la baseline`)
 }
 
+// migrate() applique les fichiers dans l'ordre des noms : deux mêmes numéros, l'ordre dépend du nom choisi
+const MIGRATIONS_DOUBLES_APPLIQUEES = "018_catalogue_avis.sql 018_pays.sql" // déjà en prod : les renommer les rejouerait
+const migrations = Object.groupBy(fichiers.filter((f) => /^server\/migrations\/.*\.sql$/.test(f) && existe(f)).map((f) => f.split("/")[2]), (f) => String(parseInt(f, 10)))
+for (const [numero, noms = []] of Object.entries(migrations)) {
+  if (noms.length < 2 || noms.sort().join(" ") === MIGRATIONS_DOUBLES_APPLIQUEES) continue
+  erreurs.push(`server/migrations [migration-double] numéro ${numero} pris par ${noms.join(" et ")} : renumérote la nouvelle après la dernière`)
+}
+
 function verifierTextes(f: string, src: string) {
   for (const { ligne, texte } of textesEnDur(src)) {
     erreurs.push(

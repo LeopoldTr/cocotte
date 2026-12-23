@@ -6,6 +6,17 @@ import assert from "node:assert/strict"
 import { createApp, loadData } from "./app.ts"
 import { AVANT, call, newFoyer, rawDb, recette } from "./fixtures.ts"
 
+test("health follows the database, without leaking why it fails", async () => {
+  assert.deepEqual((await call("GET", "/sante")).body, { ok: true })
+  const pannes = [() => Promise.reject(new Error("password authentication failed")), () => new Promise<never>(() => {})]
+  for (const query of pannes) {
+    const app = createApp({ db: { query, exec: rawDb.exec }, data: loadData(new URL("..", import.meta.url)) })
+    const r = await app.request("/sante")
+    assert.equal(r.status, 503)
+    assert.deepEqual(await r.json(), { ok: false })
+  }
+})
+
 test("the latest app release is public", async () => {
   assert.equal((await call("GET", "/app/version")).status, 404)
   const releases = mkdtempSync(join(tmpdir(), "releases-"))
