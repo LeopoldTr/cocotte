@@ -4,6 +4,8 @@ on: pull_request
 
 jobs:
   test:
+    # dépôt public, runners sur le serveur de prod : la PR d'un fork n'y lance rien (exigé par scripts/gardes.ts)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, homeserver1]
     services:
       postgres:
