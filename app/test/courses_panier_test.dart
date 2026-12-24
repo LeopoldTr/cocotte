@@ -2,13 +2,11 @@ import 'package:batch_cooking/core/api.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/courses.dart';
 import 'fixtures/semaines.dart';
-import 'fixtures/serveur.dart';
 
 void main() {
   setUp(() {
@@ -17,7 +15,7 @@ void main() {
   });
 
   // tout est coché : les en-têtes visibles sont donc ceux du panier ; tomate sert deux recettes
-  Map<String, Object?> semaineToutCochee() {
+  Json semaineToutCochee() {
     final base = semaineAvecCourses();
     final rapport = base['rapport'] as Json;
     final courses = rapport['courses'] as List;
@@ -50,19 +48,7 @@ void main() {
     addTearDown(tester.view.reset);
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
     SharedPreferences.setMockInitialValues({'courses-vue': vue});
-    final serveur = fakeServer([]);
-    await tester.pumpWidget(
-      BatchApp(
-        client: MockClient(
-          (r) async => switch ('${r.method} ${r.url.path}') {
-            'GET /recettes' => json([recette, satay]),
-            'GET /semaines/2026-W40' => json(semaineToutCochee()),
-            _ => relayer(serveur, r),
-          },
-        ),
-        today: DateTime(2026, 9, 26),
-      ),
-    );
+    await tester.pumpWidget(BatchApp(client: serveurCourses(semaineToutCochee()), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();

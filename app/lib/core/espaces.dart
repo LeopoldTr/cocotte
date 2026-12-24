@@ -61,7 +61,7 @@ abstract interface class Selecteur {
 }
 
 // les données enregistrées propres à un foyer ; la vue des courses, les rappels coupés ou la mise à jour repoussée sont du téléphone
-const clesEspace = ['cache', 'cache-recettes', 'evenement-vu', 'questionnaire-etape', 'courses-attente', 'cuisine-attente', 'depense-plus-tard'];
+const clesEspace = ['cache', 'cache-recettes', 'cache-icones', 'evenement-vu', 'questionnaire-etape', 'courses-attente', 'cuisine-attente', 'depense-plus-tard'];
 
 // le numéro du foyer qui préfixe une donnée enregistrée (e3/cache → 3)
 int? _numero(String cle) => switch (RegExp(r'^e(\d+)/').firstMatch(cle)) {

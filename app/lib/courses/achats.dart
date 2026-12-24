@@ -31,30 +31,12 @@ String diffAchat(String achat, String cocheAchat) {
 // L'achat affiché d'un article, vide pour un article de placard d'une vieille semaine qui n'en avait pas encore un
 String achatDe(Json c) => (c['achat'] as String?) ?? '';
 
-// Les lignes qui comptent dans le compteur et le badge : la liste de courses, et le placard marqué « à acheter »
-// (devenu une ligne cochable comme les autres, pas seulement une case du placard).
-List<Json> articlesACompter(Json? rapport) => [
-  ...List<Json>.from(rapport?['courses'] ?? const []),
-  ...List<Json>.from(rapport?['placard'] ?? const []).where((p) => p['acheter'] == true),
-];
-
 // Panier/restant pour un ensemble d'articles + ajouts perso : seule source de vérité pour le badge (home.dart)
 // et le décompte de la liste (courses.dart), avec leur propre notion de « coché » (optimiste ou non).
 ({int panier, int restant}) comptageArticles(List<Json> articles, bool Function(Json) coche, List<Json> ajouts) {
   final panierArticles = articles.where(coche).length;
   final panierAjouts = ajouts.where((a) => a['coche'] == true).length;
   return (panier: panierArticles + panierAjouts, restant: articles.length - panierArticles + ajouts.length - panierAjouts);
-}
-
-// Nb d'articles encore à acheter (liste + placard « à acheter » + ajouts perso), pour le badge de l'onglet Courses.
-int articlesRestants(Json? week) {
-  final rapport = week?['rapport'] as Json?;
-  if (rapport == null) return 0;
-  final cochees = {for (final c in List<Json>.from(week?['cochees'] ?? const [])) c['nom'] as String: c};
-  // un article coché dont l'achat a changé depuis (a_jour: false) redevient à acheter
-  bool coche(Json item) => cochees[item['nom']]?['a_jour'] != false && cochees.containsKey(item['nom']);
-  final ajouts = List<Json>.from(week?['ajouts'] ?? const []);
-  return comptageArticles(articlesACompter(rapport), coche, ajouts).restant;
 }
 
 // Le texte envoyé par « Partager la liste » : ce qui reste à acheter, par rayon

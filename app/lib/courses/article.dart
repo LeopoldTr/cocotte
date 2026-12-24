@@ -49,6 +49,13 @@ class ListeCourses {
   }
 }
 
+// Nb d'articles encore à acheter (liste + placard « à acheter » + ajouts perso), pour le nombre de l'onglet Courses ; une coche pas encore envoyée compte.
+int articlesRestants(Json? week, Map<String, Json> enAttente) {
+  if (week?['rapport'] == null) return 0;
+  final liste = ListeCourses(week: week!, enAttente: enAttente, horsLigne: false, moi: null);
+  return comptageArticles(liste.articles, (c) => liste.etat(c).coche, liste.ajouts).restant;
+}
+
 // Un article du rapport : quantité de rayon (agrégée) par défaut, ou celle d'une seule recette.
 class LigneCourse extends StatelessWidget {
   const LigneCourse(this.c, {super.key, required this.etat, this.quantite, required this.moi, required this.onTap, this.hauteur, required this.onRepasser, required this.onNoter});

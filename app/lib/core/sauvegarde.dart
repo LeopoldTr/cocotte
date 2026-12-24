@@ -23,14 +23,19 @@ extension _Sauvegarde on AppState {
     final r = lireCache(prefs, cle('cache-recettes')) as List?;
     if (c == null || r == null) return;
     me = c['me'];
+    // les dessins des ingrédients viennent du catalogue, qui n'est pas gardé : seuls leurs noms le sont
+    if (icones.isEmpty) icones = Map<String, String>.from(lireCache(prefs, cle('cache-icones')) as Map? ?? const {});
     recettes = List<Json>.from(r);
-    // la semaine enregistrée a pu devenir la précédente (vendredi) : elle sert alors à « Aujourd'hui »
-    final w = c['week'] as Json?;
+    // les dates d'un séjour viennent du foyer, lu à l'instant ; les jours ont pu passer depuis l'enregistrement : chaque semaine se retrouve par son numéro
+    semaine = _aPreparer;
+    final gardees = [c['week'], c['semainePassee'], c['suivante']];
+    Json? gardee(String id) => gardees.where((w) => w?['semaine'] == id).firstOrNull as Json?;
     // la suivante avait pris le relais tôt : on la garde active
-    if (w?['semaine'] == prochaine) semaine = prochaine;
-    week = w?['semaine'] == semaine ? w : null;
-    semainePassee = w?['semaine'] == shiftWeek(semaine, -1) ? w : c['semainePassee'];
-    suivante = (c['suivante'] as Json?)?['semaine'] == prochaine ? c['suivante'] : null;
+    if (c['week']?['semaine'] == prochaine) semaine = prochaine;
+    week = gardee(semaine);
+    semainePassee = gardee(shiftWeek(semaine, -1));
+    suivante = gardee(prochaine);
+    if (_prendreLaSuivante()) suivante = null;
     horsLigne = _donneesDu = DateTime.parse(c['le']);
   }
 }

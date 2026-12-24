@@ -98,11 +98,11 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
     _bandeau = false;
   }
 
-  // ce qui attend part d'abord ; sans rien en attente, on relit la liste
+  // ce qui attend part d'abord ; sans rien en attente, ou lancée sans réseau, on relit la liste et le catalogue
   Future<void> _reessayer() async {
     final s = AppScope.of(context);
     await synchroniser();
-    if (mounted && !horsLigne && s.horsLigne != null) await s.refresh();
+    if (mounted && !horsLigne && (s.horsLigne != null || s.catalogue.isEmpty)) await s.refresh();
   }
 
   @override
@@ -192,7 +192,7 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
       );
     }
 
-    final liste = ListeCourses(week: s.listeCourses!, enAttente: enAttente(s.semaineCourses), horsLigne: horsLigne, moi: s.me?['membre']?['nom'] as String?);
+    final liste = ListeCourses(week: s.listeCourses!, enAttente: s.cochesDe(s.semaineCourses), horsLigne: horsLigne, moi: s.me?['membre']?['nom'] as String?);
     final parRecette = _vue == 'recette';
     final articles = liste.articles;
     final restants = articles.where((c) => !liste.etat(c).coche).toList();

@@ -17,11 +17,13 @@ final baseParDefaut = kIsWeb && !const bool.hasEnvironment('API') ? Uri.base.ori
 const surPlay = bool.fromEnvironment('PLAY');
 
 class ApiError implements Exception {
-  ApiError(this.status, this.erreurs, {this.raison});
+  ApiError(this.status, this.erreurs, {this.raison, this.parApi = true});
   final int status;
   final List<String> erreurs;
   // pourquoi, sans phrase autour, quand l'écran écrit la sienne (aucune semaine ne tient : « le budget… »)
   final String? raison;
+  // false : la page d'erreur d'un intermédiaire (Traefik répond 404 quand le conteneur est arrêté), l'API n'a rien refusé
+  final bool parApi;
 
   @override
   String toString() => erreurs.join('\n');
@@ -44,10 +46,9 @@ class Api {
     final response = await http.Response.fromStream(await (method == 'GET' ? envoi.timeout(const Duration(seconds: 10)) : envoi));
     if (response.statusCode >= 400) {
       final data = _json(response.bodyBytes);
-      final erreurs = data is Map && data['erreurs'] is List
-          ? List<String>.from(data['erreurs'])
-          : [traduction.erreurServeur(response.statusCode)];
-      throw ApiError(response.statusCode, erreurs, raison: data is Map ? data['raison'] as String? : null);
+      final parApi = data is Map && data['erreurs'] is List;
+      final erreurs = parApi ? List<String>.from(data['erreurs']) : [traduction.erreurServeur(response.statusCode)];
+      throw ApiError(response.statusCode, erreurs, raison: data is Map ? data['raison'] as String? : null, parApi: parApi);
     }
     return response.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(response.bodyBytes));
   }

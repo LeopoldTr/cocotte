@@ -94,6 +94,19 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     _courses = id;
     notifyListeners();
   }
+  // Les coches de Courses qui attendent leur envoi, dans l'ordre : la liste et le nombre de l'onglet les comptent déjà
+  List<Json> coches = const [];
+
+  void attendre(List<Json> ops) {
+    coches = ops;
+    notifyListeners();
+  }
+
+  Map<String, Json> cochesDe(String semaine) => {
+    for (final o in coches)
+      if (o['semaine'] == semaine) o['nom'] as String: o['body'] as Json,
+  };
+
   // une proposition automatique par semaine et par lancement : l'utilisateur relance lui-même ensuite
   final Set<String> proposees = {};
   @override
@@ -162,6 +175,8 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
           for (final n in [c['nom'], ...List<String>.from(c['alias'])]) n as String: c['icone'] as String,
     };
     notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    if (!abandonne) await ecrireCache(prefs, cle('cache-icones'), icones);
   }
 
   Future<void> refresh() async {
@@ -229,7 +244,14 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     if (abandonne) return;
     if (avecRecettes) await ecrireCache(prefs, cle('cache-recettes'), recettes);
     if (abandonne) return;
-    await ecrireCache(prefs, cle('cache'), {'le': (_donneesDu = DateTime.now()).toIso8601String(), 'me': me, 'week': week, 'semainePassee': semainePassee, 'suivante': suivante});
+    // une voisine pas encore relue garde sa copie enregistrée, où qu'elle soit : le vendredi, l'active d'hier devient la précédente
+    Json? voisine(Json? w, String id) {
+      if (w?['semaine'] == id) return w;
+      final avant = lireCache(prefs, cle('cache')) as Json?;
+      return [avant?['week'], avant?['semainePassee'], avant?['suivante']].where((s) => s?['semaine'] == id).firstOrNull as Json?;
+    }
+
+    await ecrireCache(prefs, cle('cache'), {'le': (_donneesDu = DateTime.now()).toIso8601String(), 'me': me, 'week': week, 'semainePassee': voisine(semainePassee, shiftWeek(semaine, -1)), 'suivante': voisine(suivante, prochaine)});
   }
 
   // relue toutes les 8 s en cuisine : c'est souvent elle qui découvre la première que le réseau manque, ou qu'il est revenu
