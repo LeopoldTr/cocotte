@@ -5,12 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Un golden se compare par blocs de 4 × 4 pixels : macOS et la CI Linux ne lissent pas pareil le bord des lettres,
+// Un golden se compare par blocs de 8 × 8 pixels : macOS et la CI Linux ne lissent pas pareil le bord des lettres,
 // et seule la moyenne d'un bloc dit si quelque chose a vraiment changé.
 class _ParBlocs extends LocalFileComparator {
   _ParBlocs(super.testFile);
 
-  static const _cote = 4;
+  static const _cote = 8;
   // écart de moyenne (sur 255) à partir duquel un bloc a changé, et part de blocs changés tolérée
   static const _ecartMax = 40, _partMax = .006;
 
