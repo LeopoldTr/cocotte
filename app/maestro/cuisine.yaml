@@ -4,7 +4,7 @@ appId: dev.tripot.batch_cooking
 ---
 - tapOn: { id: "onglet-semaine" }
 - tapOn: { id: "lancer-session" }
-- assertVisible: "Étape 1 sur .*"
+- assertVisible: "(?s).*Étape 1 sur .*"
 # l'en-tête : le nom de la recette et « Ingrédients », plus de liste des étapes ni de lien vers la fiche
 - assertNotVisible: "Toutes les étapes"
 - assertNotVisible: "Voir la recette"
@@ -14,26 +14,26 @@ appId: dev.tripot.batch_cooking
 # glisser change d'étape comme les flèches et les points, sans la cocher
 - swipe:
     direction: LEFT
-- assertVisible: "Étape 2 sur .*"
+- assertVisible: "(?s).*Étape 2 sur .*"
 - tapOn: { id: "etape-point-1" }
-- assertVisible: "Étape 1 sur .*"
+- assertVisible: "(?s).*Étape 1 sur .*"
 # la mise en place : tous les ingrédients de la recette, aux quantités cuisinées
 - tapOn: { id: "cuisine-ingredients" }
 - assertVisible: "Ingrédients pour .*"
 - back
 - tapOn: { id: "etape-terminee" }
-- assertVisible: "Étape 2 sur .*"
+- assertVisible: "(?s).*Étape 2 sur .*"
 # les flèches reviennent sur l'étape déjà cochée, puis on repart en avant
 - tapOn: { id: "etape-precedente" }
 - assertVisible: "Faite"
 - assertVisible: { id: "etape-point-1", text: "Étape 1, faite" }
 - tapOn: { id: "etape-suivante" }
-- assertVisible: "Étape 2 sur .*"
+- assertVisible: "(?s).*Étape 2 sur .*"
 # l'étape 2 des recettes factices finit par « 20 min » : pas de puce en double, le minuteur part du bas et une autre recette prend la place, annoncée
 - assertNotVisible: { id: "minuteur-20" }
 - tapOn: { id: "etape-lancer" }
 - assertVisible: "Tu passes à .*"
-- assertVisible: "Étape 1 sur .*"
+- assertVisible: "(?s).*Étape 1 sur .*"
 # la cocotte de la première recette porte son compte à rebours, et y revenir propose d'avancer ailleurs pendant ce temps
 - assertVisible: { id: "cuisine-recette-1", text: ".*minuteur en cours.*" }
 - tapOn: { id: "cuisine-recette-1" }
