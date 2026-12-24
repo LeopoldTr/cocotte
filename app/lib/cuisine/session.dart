@@ -9,7 +9,7 @@ List<Json> parJourDeCuisson(List<Json> plats) {
 
 // La session lue pour un téléphone : étapes (avec ce qui attend d'être envoyé hors ligne), recettes, où en est l'autre cuisinier.
 class Avancee {
-  Avancee({required this.steps, required this.plats, required this.minuteurs, required this.moi, required this.maintenant, required this._enAttente})
+  Avancee({required this.steps, required this.plats, required this.minuteurs, required this.moi, required this._horloge, required this._enAttente})
     : globauxParPlat = {
         for (final p in plats) p['id'] as String: [for (final (i, e) in steps.indexed) if (List<String>.from(e['pour'] ?? const []).contains(p['id'])) i],
       };
@@ -18,7 +18,9 @@ class Avancee {
   final List<Json> plats;
   final List<Json> minuteurs;
   final String? moi;
-  final DateTime maintenant;
+  // relue à chaque seconde par les comptes à rebours
+  final DateTime Function() _horloge;
+  DateTime get maintenant => _horloge();
   final Json Function(int n) _enAttente;
   // index globaux dans menu.session, par recette, dans l'ordre de la recette
   final Map<String, List<int>> globauxParPlat;
@@ -48,6 +50,17 @@ class Avancee {
 
   // le minuteur lancé pour l'étape i, qu'il tourne encore ou qu'il ait sonné sans être arrêté
   Json? minuteurLie(int i) => minuteurs.where((m) => m['etape'] == i + 1).firstOrNull;
+
+  // le compte à rebours qui se lit sur la cocotte d'une recette : le premier à sonner
+  Json? minuteurDe(String plat) {
+    Json? premier;
+    for (final m in minuteurs) {
+      final fin = DateTime.parse(m['fin'] as String);
+      if (m['plat'] != plat || !fin.isAfter(maintenant)) continue;
+      if (premier == null || fin.isBefore(DateTime.parse(premier['fin'] as String))) premier = m;
+    }
+    return premier;
+  }
 
   // le minuteur qui surveille la cuisson de l'étape i, tant qu'il n'a pas sonné
   Json? cuisson(int i) =>

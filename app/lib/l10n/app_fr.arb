@@ -2291,8 +2291,7 @@
       }
     }
   },
-  "cuiEtiquettes": "Étiquettes",
-  "cuiSessionTerminee": "Session terminée",
+  "cuiSessionTerminee": "Tout est\ncuisiné",
   "cuiRangerTexte": "Il reste à ranger chaque plat au frigo ou au congélateur, étiqueté.",
   "cuiEtapesIci": "Les étapes apparaissent ici une fois la semaine validée.",
   "cuiVoirRepas": "Voir les repas de la semaine",
@@ -2378,6 +2377,39 @@
     }
   },
   "cuiFaitSuivante": "Fait, suivante",
+  "cuiMin": "min",
+  "cuiIci": "ici",
+  "cuiEnsuite": "ensuite",
+  "cuiFinie": "finie",
+  "cuiSonne": "ça sonne",
+  "cuiSurN": "{a} sur {b}",
+  "@cuiSurN": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "cuiRienTitre": "Rien à cuisiner\npour l'instant",
+  "cuiResteCuisson": "Encore {reste} de cuisson",
+  "@cuiResteCuisson": {
+    "placeholders": {
+      "reste": {
+        "type": "String"
+      }
+    }
+  },
+  "cuiMinuteurAvant": "{min} min de cuisson",
+  "@cuiMinuteurAvant": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
   "foyersChanger": "Changer de foyer (actuel : {nom})",
   "@foyersChanger": {
     "placeholders": {

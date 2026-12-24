@@ -8,7 +8,7 @@ appId: dev.tripot.batch_cooking
 # l'en-tête : le nom de la recette et « Ingrédients », plus de liste des étapes ni de lien vers la fiche
 - assertNotVisible: "Toutes les étapes"
 - assertNotVisible: "Voir la recette"
-# la bande des recettes, toujours visible : la recette en cours y est sélectionnée
+# une cocotte par recette, toujours visibles : la recette en cours y est sélectionnée
 - assertVisible: { id: "cuisine-recettes" }
 - assertVisible: { id: "cuisine-recette-1", selected: true }
 # glisser change d'étape comme les flèches et les points, sans la cocher
@@ -33,16 +33,16 @@ appId: dev.tripot.batch_cooking
 - assertNotVisible: { id: "minuteur-20" }
 - tapOn: { id: "etape-lancer" }
 - assertVisible: "Tu passes à .*"
-# le compte à rebours suit l'horloge du serveur, que celle de l'émulateur restauré peut précéder de quelques minutes
-- assertVisible: ".* étape 2 : \\d+:\\d\\d"
 - assertVisible: "Étape 1 sur .*"
-# la bande : la première recette attend son minuteur, et y revenir propose d'avancer ailleurs pendant ce temps
+# la cocotte de la première recette porte son compte à rebours, et y revenir propose d'avancer ailleurs pendant ce temps
 - assertVisible: { id: "cuisine-recette-1", text: ".*minuteur en cours.*" }
 - tapOn: { id: "cuisine-recette-1" }
 - assertVisible: { id: "pendant-ce-temps" }
+- assertVisible: "Encore \\d+:\\d\\d de cuisson"
 # le retour Android ramène à Semaine, où la session et son minuteur restent visibles
 - back
 - assertVisible: "(?s).*Session en cours.*"
+# le compte à rebours suit l'horloge du serveur, que celle de l'émulateur restauré peut précéder de quelques minutes
 - assertVisible: ".* étape 2 : \\d+:\\d\\d"
 - scrollUntilVisible:
     element: { id: "modifier-selection" }
