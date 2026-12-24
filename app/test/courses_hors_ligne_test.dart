@@ -1,5 +1,6 @@
 // Sans réseau, puis au retour : la liste de courses ne bouge pas sous le doigt, un toucher ne coche jamais la ligne voisine.
 import 'package:batch_cooking/core/bandeaux.dart';
+import 'package:batch_cooking/core/state.dart';
 import 'package:batch_cooking/courses/ligne.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -103,6 +104,25 @@ void main() {
     await tester.tap(ligneDe('épinards frais'));
     await tester.pumpAndSettle();
     expect(nombre('9'), findsWidgets);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('an app started without a network keeps the drawings, and reads the catalogue again once back', (tester) async {
+    var coupe = false;
+    final serveur = serveurCourses(coursesPleines(pris: const []));
+    final client = MockClient((r) async => coupe ? throw http.ClientException('hors ligne') : relayer(serveur, r));
+    AppState etat() => AppScope.of(tester.element(find.byType(LigneArticle).first));
+    await ouvrir(tester, client);
+    coupe = true;
+    await tester.pumpWidget(const SizedBox());
+    await ouvrir(tester, client);
+    expect((etat().catalogue.isEmpty, etat().icones['carotte']), (true, 'carrot'));
+    await tester.tap(ligneDe('carotte'));
+    await tester.pumpAndSettle();
+    coupe = false;
+    await tester.tap(find.bySemanticsIdentifier('courses-reessayer').hitTestable());
+    await tester.pumpAndSettle();
+    expect(etat().catalogue, isNotEmpty);
     await tester.pump(const Duration(seconds: 1));
   });
 
