@@ -14,7 +14,17 @@ const _plats = {
   'patate': ('Patate douce rôtie au chou kale', ['patate douce', 'chou kale', 'pois chiche']),
 };
 
+// à choisir seulement : le plat aux cacahuètes que l'allergie de Marie bloque
+const _autres = {
+  'nouilles': ('Nouilles sautées au poulet', ['cacahuète', 'poulet', 'poivron']),
+  'ratatouille': ('Ratatouille et quinoa', ['courgette', 'aubergine', 'tomate']),
+};
+
 const _icones = {
+  'cacahuète': 'raw-peanuts',
+  'poivron': 'red-bell-pepper',
+  'courgette': 'zucchini',
+  'aubergine': 'eggplant',
   'lentille': 'brown-lentils',
   'épinard': 'spinach',
   'tomate': 'tomato',
@@ -80,18 +90,77 @@ Map<String, Object?> semainePleine() => {
   },
 };
 
+// La même semaine avant validation : des plats choisis ou pas, l'allergie de Marie aux arachides, tous les contrôles.
+Map<String, Object?> semaineAChoisir({Set<String> choisis = const {'dahl', 'chili', 'tajine', 'patate'}}) {
+  final bloque = choisis.contains('nouilles');
+  final servis = choisis.length * 5 ~/ 2;
+  Map<String, Object?> controle(String cle, String titre, String detail, {bool ok = true}) => {'cle': cle, 'ok': ok, 'titre': titre, 'detail': detail};
+  return {
+    ...semaineVide('2026-W40'),
+    'objectif': 24,
+    'pas': 3,
+    'portions': choisis.length * 6,
+    'envies': [
+      for (final (id, libelle) in [('reconfortant', 'réconfortant'), ('frais_leger', 'frais et léger'), ('rapide', 'vite fait'), ('epice', 'épicé')]) {'id': id, 'libelle': libelle},
+    ],
+    'propositions': [
+      for (final MapEntry(key: id, value: (nom, _)) in {..._plats, ..._autres}.entries)
+        {
+          'id': 'p-$id',
+          'recette': {...recette, 'id': id, 'nom': nom},
+          'portions': choisis.contains(id) ? 6 : 0,
+          'jour': id == 'patate' ? 5 : null,
+          'alertes': [if (id == 'nouilles') 'allergie de Marie : arachides (cacahuète)'],
+        },
+    ],
+    'apercu': choisis.isEmpty
+        ? null
+        : {
+            'cout': 59.95,
+            'session_min': 280,
+            'duree_batch': 170,
+            'articles': 24,
+            'erreurs': [
+              if (bloque) {'code': 'allergene', 'bloquante': true, 'texte': 'arachides : cacahuète (Nouilles sautées au poulet), Marie'},
+            ],
+            'alertes': <Object>[],
+            'allergies': [
+              {
+                'ok': !bloque,
+                'plat': bloque ? 'nouilles' : null,
+                'titre': 'Marie est allergique aux arachides',
+                'detail': bloque ? '« Nouilles sautées au poulet » contient : cacahuète.' : 'Aucune arachide dans les ingrédients.',
+              },
+            ],
+            'etiquettes': 9,
+            'couverts': {'servis': servis, 'total': 10, 'manquants': <Object>[]},
+            'co2_portion': 0.8,
+            'controles': [
+              controle('repas', 'Repas couverts', '$servis/10 repas'),
+              controle('budget', 'Budget', '59,95 € / 100,00 €'),
+              controle('duree', 'Durée de la session', '≈ 2 h 50 en batch / 4 h max'),
+              controle('congelateur', 'Congélateur', '10 portions à congeler (place du congélateur à renseigner dans Foyer)', ok: false),
+              controle('materiel', 'Matériel', 'four, cocotte 8 L, plaque'),
+              controle('allergenes', 'Allergènes', 'aucun repéré dans les recettes', ok: !bloque),
+              controle('equilibre', 'Équilibre', 'pas de poisson', ok: false),
+            ],
+          },
+  };
+}
+
 // [semaine] : ce que lit GET /semaines/2026-W40
-MockClient serveurPlan([Map<String, Object?>? semaine]) {
+MockClient serveurPlan([Map<String, Object?>? semaine, Map<String, Object? Function()> routes = const {}]) {
   final reste = fakeServer([]);
   return MockClient(
     (r) async => switch ('${r.method} ${r.url.path}') {
+      final x when routes.containsKey(x) => json(routes[x]!()!),
       'GET /moi' => json(moiFixture()),
       'GET /semaines/2026-W40' => json(semaine ?? semainePleine()),
       'GET /catalogue' => json([
         for (final MapEntry(key: nom, value: icone) in _icones.entries) {'nom': nom, 'alias': <String>[], 'unite': 'g', 'cat': 'legume', 'prix': 3, 'rayon': 'Fruits et légumes', 'placard': false, 'icone': icone},
       ]),
       'GET /recettes' => json([
-        for (final MapEntry(key: id, value: (nom, ingredients)) in _plats.entries)
+        for (final MapEntry(key: id, value: (nom, ingredients)) in {..._plats, ..._autres}.entries)
           {
             ...recette,
             'id': id,

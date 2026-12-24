@@ -5,7 +5,7 @@ appId: dev.tripot.batch_cooking
 - scrollUntilVisible:
     element: { id: "valider" }
 - tapOn: { id: "valider" }
-- assertVisible: "Avant de valider"
+- assertVisible: ".* au feu"
 - tapOn: { id: "valider-semaine" }
 - tapOn: { id: "onglet-courses" }
 - assertVisible: "Allergies du foyer : arachides.*"

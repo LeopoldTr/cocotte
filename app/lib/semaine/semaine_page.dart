@@ -131,18 +131,7 @@ String? grille(Json membre, int weekday, String moment) {
 Future<bool> confirmerRecalcul(BuildContext context, Json? menu) async {
   final faites = List<Json>.from(menu?['session'] ?? const []).where((e) => e['fait'] == true).length;
   if (faites == 0) return true;
-  return await showDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: Text(dialog.t.semRecalculerTitre),
-          content: Text(dialog.t.semRecalculerTexte(faites)),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(dialog.t.annuler)),
-            FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(dialog.t.semRecalculer)),
-          ],
-        ),
-      ) ??
-      false;
+  return confirmer(context, titre: context.t.semRecalculerTitre, texte: context.t.semRecalculerTexte(faites), action: context.t.semRecalculer);
 }
 
 void ouvrirRecette(BuildContext context, String id, {num? portions, void Function(int)? onPortions, int pas = 2}) {

@@ -1,10 +1,10 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/cocotte.dart';
 import '../core/api.dart';
+import '../core/mots.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
@@ -12,7 +12,7 @@ import '../core/weeks.dart';
 import '../l10n/l10n.dart';
 import 'semaine_page.dart';
 
-// Une semaine passée se relit comme la liste de ses plats et de mon avis : noté, il s'affiche ; sinon un pouce suffit, ça nourrit les idées suivantes.
+// Une semaine passée se relit comme la liste de ses plats et de mon avis : noté, il s'affiche ; sinon un mot suffit, ça nourrit les idées suivantes.
 class PlatsDeLaSemaine extends StatelessWidget {
   const PlatsDeLaSemaine(this.semaine, this.plats, {super.key});
 
@@ -31,6 +31,7 @@ class PlatsDeLaSemaine extends StatelessWidget {
       await s.api.put('/recettes/${r['id']}/note', {'semaine': semaine, 'note': note});
       await s.loadRecettes();
     });
+    final teintes = teintesVoisines([for (final r in recettes) r['id'] as String]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -38,58 +39,63 @@ class PlatsDeLaSemaine extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: Semantics(header: true, child: Text(t.semNosPlats, textScaler: echelleTitre(context), style: theme.textTheme.displaySmall)),
         ),
-        for (final r in recettes)
-          Material(
-            color: couleursDe(r['id'] as String).fond.de(context),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    child: InkWell(
-                      onTap: () => ouvrirRecette(context, r['id']),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
-                        child: Row(
-                          spacing: 12,
-                          children: [
-                            CocotteRecette(r['id'] as String, largeur: 96),
-                            Expanded(child: Text(r['nom'], style: theme.textTheme.titleMedium)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                _Pouce(t.semPasAime(r['nom']), LucideIcons.thumbsDown, choisi: avis(r) == 'bof', onPressed: () => noter(r, 'bof')),
-                _Pouce(t.semAime(r['nom']), LucideIcons.thumbsUp, choisi: avis(r) == 'top', onPressed: () => noter(r, 'top')),
-                const SizedBox(width: 6),
-              ],
-            ),
-          ),
+        for (final (i, r) in recettes.indexed) BandeAvis(r, teintes[i], avis: avis(r), onNoter: (note) => noter(r, note), ferme: true),
       ],
     );
   }
 }
 
-// Mon avis donné : le pouce passe sur fond d'encre, pas seulement en couleur.
-class _Pouce extends StatelessWidget {
-  const _Pouce(this.nom, this.icone, {required this.choisi, required this.onPressed});
+// Un plat déjà mangé et mon avis : deux mots à choisir ; le nom ouvre la recette.
+class BandeAvis extends StatelessWidget {
+  const BandeAvis(this.r, this.teinte, {super.key, required this.avis, required this.onNoter, this.ferme = false});
 
-  final String nom;
-  final IconData icone;
-  final bool choisi;
-  final VoidCallback onPressed;
+  final Json r;
+  final Teinte teinte;
+  final String? avis;
+  final ValueChanged<String> onNoter;
+  // une semaine passée : le couvercle est posé
+  final bool ferme;
 
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    return IconButton(
-      tooltip: nom,
-      isSelected: choisi,
-      style: IconButton.styleFrom(foregroundColor: choisi ? c.surface : c.onSurface, backgroundColor: choisi ? c.onSurface : null),
-      icon: Icon(icone),
-      onPressed: onPressed,
+    final t = context.t;
+    final nom = r['nom'] as String;
+    return Material(
+      color: teinte.de(context),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 4, 20, 4),
+        child: Row(
+          spacing: 12,
+          children: [
+            CocotteRecette(r['id'] as String, largeur: 104, fermee: ferme),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    button: true,
+                    child: InkWell(
+                      onTap: () => ouvrirRecette(context, r['id'] as String),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Align(alignment: Alignment.centerLeft, widthFactor: 1, heightFactor: 1, child: Text(nom, style: Theme.of(context).textTheme.titleMedium)),
+                      ),
+                    ),
+                  ),
+                  ChoixMots(
+                    [
+                      (valeur: 'top', texte: t.semAime, id: 'aime-${r['id']}', lu: t.semAimeNom(nom)),
+                      (valeur: 'bof', texte: t.semPasAime, id: 'pas-aime-${r['id']}', lu: t.semPasAimeNom(nom)),
+                    ],
+                    choisis: {avis},
+                    onChoisir: (note) => onNoter(note!),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -136,31 +142,23 @@ class _NoterState extends State<Noter> {
       await s.api.put('/recettes/${r['id']}/note', {'semaine': passee, 'note': note});
       await s.loadRecettes();
     });
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 4, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final teintes = teintesVoisines([for (final r in plats) r['id'] as String]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 10, 4),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Semantics(header: true, child: Text(t.semEtLaSemaineDerniere, style: theme.textTheme.titleMedium)),
-              for (final r in plats)
-                Row(
-                  children: [
-                    Expanded(child: Text(r['nom'])),
-                    IconButton(tooltip: t.semPasAime(r['nom']), icon: const Icon(LucideIcons.thumbsDown), onPressed: () => noter(r, 'bof')),
-                    IconButton(tooltip: t.semAime(r['nom']), icon: const Icon(LucideIcons.thumbsUp), onPressed: () => noter(r, 'top')),
-                  ],
-                ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(onPressed: _plusTard, child: Text(t.plusTard)),
-              ),
+              Semantics(header: true, child: Text(t.semEtLaSemaineDerniere, textScaler: echelleTitre(context), style: theme.textTheme.titleLarge)),
+              Semantics(identifier: 'noter-plus-tard', child: TextButton(onPressed: _plusTard, child: Text(t.plusTard))),
             ],
           ),
         ),
-      ),
+        for (final (i, r) in plats.indexed) BandeAvis(r, teintes[i], avis: null, onNoter: (note) => noter(r, note)),
+      ],
     );
   }
 }
