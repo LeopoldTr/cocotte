@@ -20,10 +20,11 @@ up() { # up <modèle> <image>
   (cd "$DIR" && docker compose up -d --force-recreate --wait --wait-timeout "${WAIT:-90}")
 }
 
-probe() { # rien si l'API sert, sinon la dernière réponse
+probe() { # rien si l'API sert, sinon la dernière réponse ; `probe ancienne` accepte une image d'avant /pret (401 ou 404), si /sante répond
   local answer= _
   for _ in $(seq "${TRIES:-20}"); do
     answer=$(curl -sS --max-time 5 -w ' HTTP %{http_code}' "$HEALTH_URL" 2>&1) && [ "$answer" = '{"ok":true} HTTP 200' ] && return 0
+    [[ ${1:-} = ancienne && $answer =~ HTTP\ 40[14]$ ]] && curl -fsS -o /dev/null --max-time 5 "${HEALTH_URL%/pret}/sante" 2>/dev/null && return 0
     sleep 3
   done
   echo "$HEALTH_URL répond : ${answer:0:200}"
@@ -63,7 +64,7 @@ fi
 [ -f "$deployed" ] || cp "$template" "$deployed"
 if ! up "$deployed" "$previous"; then
   echo "::error title=Rollback failed::l'image précédente ne démarre pas non plus ; le déploiement avait échoué : $why"
-elif ! again=$(probe); then
+elif ! again=$(probe ancienne); then
   echo "::error title=Rollback failed::l'image précédente est revenue mais ne sert pas ($again) ; le déploiement avait échoué : $why"
 else
   echo "::error title=Rolled back::l'image précédente est revenue et sert ; le déploiement a échoué : $why"
