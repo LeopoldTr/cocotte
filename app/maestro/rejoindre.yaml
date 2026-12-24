@@ -4,6 +4,10 @@ appId: dev.tripot.batch_cooking
 ---
 - launchApp:
     clearState: true
+# le premier lancement après l'instantané peut dépasser le délai par défaut sur un Mac chargé
+- extendedWaitUntil:
+    visible: { id: "accueil-rejoindre" }
+    timeout: 60000
 - tapOn: { id: "accueil-rejoindre" }
 - tapOn: { id: "champ-code" }
 - inputText: ${CODE}
