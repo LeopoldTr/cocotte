@@ -38,11 +38,20 @@ enum Email {
 const creme = Color(0xFFFFF7E4);
 const boutonCouvercle = Color(0xFFFFF1D0);
 const reflet = Color(0xFFFFFFFF);
+// une assiette : son aile et son creux, les mêmes en clair et en sombre
+const porcelaine = Color(0xFFFFFCF4);
+const creuxAssiette = Color(0xFFF1E6D2);
 
 // Une date limite (« à finir mercredi soir ») : la seule bande jaune de l'app, la même en clair et en sombre
 abstract final class Limite {
   static const fond = Color(0xFFFFBE1A);
   static const texte = encre;
+}
+
+// Le congélateur : un bleu de nuit, le même en clair et en sombre
+abstract final class Froid {
+  static const fond = Color(0xFF17345F);
+  static const texte = _clair;
 }
 
 // Une bande d'encre : le fond le plus fort de l'app ; sur la nuit, un ton plus clair que l'écran pour s'en détacher
@@ -73,6 +82,20 @@ const _couples = <CouleursRecette>[
 
 // String.hashCode change d'une version de Dart à l'autre : une somme pondérée, exacte aussi dans le navigateur
 CouleursRecette couleursDe(String id) => _couples[id.codeUnits.fold(7, (h, c) => (h * 31 + c) % 1000003) % _couples.length];
+
+// Les fonds de recettes posées côte à côte (colonnes) ou l'une sous l'autre : deux voisines ne se confondent pas, la seconde prend la teinte suivante ; aucune ne se fond dans la [page] ; l'émail ne change jamais.
+List<Teinte> teintesVoisines(List<String> ids, {int colonnes = 1, Teinte? page}) {
+  final teintes = <Teinte>[];
+  for (final (i, id) in ids.indexed) {
+    final prises = {?page, if (i % colonnes > 0) teintes[i - 1], if (i >= colonnes) teintes[i - colonnes]};
+    var t = couleursDe(id).fond;
+    while (prises.contains(t)) {
+      t = Teinte.values[(t.index + 1) % Teinte.values.length];
+    }
+    teintes.add(t);
+  }
+  return teintes;
+}
 
 ColorScheme couleurs(Brightness b) => b == Brightness.dark
     ? const ColorScheme(

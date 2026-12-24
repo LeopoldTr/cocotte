@@ -115,17 +115,17 @@ void main() {
     expect(find.textContaining('Ce\u00a0'), findsNothing);
     await ouvrirLeJour(tester, 'mercredi');
     expect(find.text('28\u00a0oct.'), findsOneWidget);
-    expect(find.text('1 portion · Karim'), findsOneWidget);
+    expect(find.text('1 portion, Karim'), findsOneWidget);
     expect(find.text('À sortir du congélateur le soir'), findsOneWidget);
-    expect(find.byTooltip('Options : Poulet rôti et légumes, mercredi midi'), findsOneWidget);
+    expect(find.bySemanticsLabel('Options : Poulet rôti et légumes, mercredi midi'), findsOneWidget);
     // la lunchbox de Yanis est celle du vrai lundi (jour 6), pas du jour 1
     expect(find.textContaining('À emporter'), findsNothing);
     await ouvrirLeJour(tester, 'lundi');
     expect(find.text('2\u00a0nov.'), findsOneWidget);
-    expect(find.text('1 portion · Yanis'), findsOneWidget);
+    expect(find.text('1 portion, Yanis'), findsOneWidget);
     expect(find.text('À emporter : Yanis'), findsOneWidget);
     // l'échange nomme les jours réels
-    await tester.tap(find.byTooltip('Options : Poulet rôti et légumes, lundi midi'));
+    await tester.tap(find.bySemanticsLabel('Options : Poulet rôti et légumes, lundi midi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Échanger avec un autre repas'));
     await tester.pumpAndSettle();
@@ -137,17 +137,17 @@ void main() {
     final appels = <String>[];
     await ouvrir(tester, serveur(2, {'2026-W44': mardi}, depart: 3, appels: appels), DateTime(2026, 10, 26, 10));
     await ouvrirLeJour(tester, 'mercredi');
-    // le poulet a une étape cochée : grisé, avec la raison écrite
-    await tester.tap(find.byTooltip('Options : Poulet rôti et légumes, mercredi midi'));
+    // le poulet a une étape cochée : ni remplacer ni retirer, avec la raison écrite
+    await tester.tap(find.bySemanticsLabel('Options : Poulet rôti et légumes, mercredi midi'));
     await tester.pumpAndSettle();
-    expect(find.text('Déjà commencé en cuisine'), findsNWidgets(2));
-    expect(tester.widget<ListTile>(find.ancestor(of: find.text('Remplacer ce plat'), matching: find.byType(ListTile))).enabled, isFalse);
+    expect(find.text('Il est déjà commencé en cuisine : on ne peut plus le remplacer ni le retirer.'), findsOneWidget);
+    expect(find.text('Remplacer ce plat'), findsNothing);
+    expect(find.text('Retirer de la semaine'), findsNothing);
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     // le dal pas commencé : remplacé par une alternative, dans le plan validé
-    await tester.tap(find.byTooltip('Options : Dal de lentilles corail, mercredi soir'));
+    await tester.tap(find.bySemanticsLabel('Options : Dal de lentilles corail, mercredi soir'));
     await tester.pumpAndSettle();
-    expect(find.text('Pas encore commencé en cuisine'), findsOneWidget);
     await tester.tap(find.text('Remplacer ce plat'));
     await tester.pumpAndSettle();
     expect(find.text('Remplacer Dal de lentilles corail'), findsOneWidget);
@@ -156,7 +156,7 @@ void main() {
     expect(appels, ['PUT /semaines/2026-W44/plan/plats/dal {"par":"curry"}']);
     expect(find.text('Dal de lentilles corail remplacée par Curry de pois chiches'), findsOneWidget);
     // retirer dit la conséquence avant, puis appelle l'API
-    await tester.tap(find.byTooltip('Options : Dal de lentilles corail, mercredi soir'));
+    await tester.tap(find.bySemanticsLabel('Options : Dal de lentilles corail, mercredi soir'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Retirer de la semaine'));
     await tester.pumpAndSettle();

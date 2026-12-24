@@ -1,25 +1,29 @@
 import 'dart:math';
 
-
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
+import '../core/feuille.dart';
+import '../core/mots.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../foyer/assistant.dart';
 import '../l10n/l10n.dart';
+import 'avant_de_valider.dart';
 import 'bande_aujourdhui.dart';
+import 'bande_blocage.dart';
 import 'barre_choix.dart';
-import 'carte_recette.dart';
-import 'envies.dart';
+import 'composition.dart';
+import 'feuille_plat.dart';
 import 'idees.dart';
-import 'jour_cuisson.dart';
 import 'noter.dart';
-import 'proposition.dart';
+import 'remplacer.dart';
+import 'selection.dart';
 import 'semaine_page.dart';
+import 'tuile_plat.dart';
 
 class Choix extends StatefulWidget {
   const Choix(this.week, {super.key, required this.onValide, required this.onCourses, this.onAnnuler});
@@ -43,13 +47,13 @@ class _ChoixState extends State<Choix> {
   bool proposition = false;
   String? erreurProposition;
   bool rienNeTient = false;
+  // le serveur a nommé le réglage qui bloque
+  bool reglageEnCause = false;
   // la proposition est arrivée : une semaine relue vide ensuite est une lecture partie avant elle
   bool _proposee = false;
   bool validation = false;
   // l'envie d'un toucher qui a composé la semaine proposée en cours
   String? envie;
-  // une carte par idée, gardée d'un affichage à l'autre
-  final Map<String, GlobalKey> _cardKeys = {};
 
   @override
   void initState() {
@@ -96,8 +100,9 @@ class _ChoixState extends State<Choix> {
     } on ApiError catch (e) {
       if (mounted) {
         setState(() {
-          erreurProposition = e.toString();
+          erreurProposition = e.raison ?? e.toString();
           rienNeTient = e.status == 422;
+          reglageEnCause = e.raison != null;
         });
       }
     } on Exception {
@@ -175,53 +180,60 @@ class _ChoixState extends State<Choix> {
     final s = AppScope.of(context);
     final theme = Theme.of(context);
     final week = widget.week;
-    final propositions = {for (final p in List<Json>.from(week['propositions'])) p['recette']['id'] as String: p};
-    int portions(String id) => local[id] ?? (propositions[id]?['portions'] as int? ?? 0);
+    if (proposition) return CompositionEnCours(budget: week['budget'] as num);
+    if (erreurProposition case final raison?) {
+      return Column(
+        children: [
+          // le repas du jour reste lisible pendant qu'on prépare la semaine d'après
+          const AujourdhuiAilleurs(),
+          Expanded(child: CompositionImpossible(raison: raison, rienNeTient: rienNeTient, reglage: reglageEnCause, onAssistant: ideesDeLAssistant, onReessayer: proposer, onChoisir: () => setState(() => erreurProposition = null))),
+        ],
+      );
+    }
+    final semaine = week['semaine'] as String;
+    final choix = SelectionSemaine(s, week, local);
     // aimé par quelqu'un, pas recalé par un autre, et pas déjà mangé la semaine dernière
-    final recents = {for (final p in List<Json>.from(s.semaineDe(shiftWeek(week['semaine'] as String, -1))?['menu']?['plats'] ?? const [])) p['id']};
-    bool choisie(Json r) => (propositions[r['id']]?['portions'] as int? ?? 0) > 0;
+    final recents = {for (final p in List<Json>.from(s.semaineDe(shiftWeek(semaine, -1))?['menu']?['plats'] ?? const [])) p['id']};
     // les aimées déjà choisies d'abord, toutes ; puis d'autres jusqu'à 5
     final lesAimees = s.recettes.where((r) => !recents.contains(r['id'])).where(aimeeDuFoyer).toList();
-    final aimeesChoisies = lesAimees.where(choisie).toList();
-    final aimees = [...aimeesChoisies, ...lesAimees.where((r) => !choisie(r)).take(max(0, 5 - aimeesChoisies.length))];
+    final aimeesChoisies = lesAimees.where(choix.enregistree).toList();
+    final aimees = [...aimeesChoisies, ...lesAimees.where((r) => !choix.enregistree(r)).take(max(0, 5 - aimeesChoisies.length))];
     final idsAimees = aimees.map((r) => r['id']).toSet();
-    final idees = propositions.values.where((p) => !idsAimees.contains(p['recette']['id'])).map((p) => s.recette(p['recette']['id']) ?? p['recette'] as Json);
-    final total = {...propositions.keys, ...local.keys}.fold<int>(0, (sum, id) => sum + portions(id));
-    final erreurs = textes(week['apercu']?['erreurs'], bloquants: true);
-    // un soir de cuisson où personne ne dîne, ou trop tard pour ses portions : sous sa carte, sans bloquer
-    final soirs = textes(week['apercu']?['alertes']);
+    // une seule grille : les aimées d'abord, puis les idées de la semaine
+    final plats = [...aimees, for (final p in choix.propositions.values) if (!idsAimees.contains(p['recette']['id'])) s.recette(p['recette']['id']) ?? p['recette'] as Json];
     // le pas du foyer (besoin le plus fréquent d'un créneau) règle −/+ et l'ajout ; 2 par défaut pour une semaine jamais recalculée
     final pas = (week['pas'] as num?)?.round() ?? 2;
 
-    Widget carte(Json r) => CarteRecette(
-      r,
-      key: _cardKeys.putIfAbsent(r['id'] as String, GlobalKey.new),
-      portions: portions(r['id']),
-      pas: pas,
-      // ponytail: la recette se reconnaît à son nom dans les erreurs et les soirs mal choisis du serveur ; un format qui l'omettrait ne perd que cette phrase
-      alertes: [...List<String>.from(propositions[r['id']]?['alertes'] ?? const []), ...soirs.where((e) => e.contains(r['nom']))],
-      bloque: portions(r['id']) > 0 && erreurs.any((e) => e.contains(r['nom'])),
-      onPortions: (n) => choisir(r['id'], n),
-      onRemplacer: choisie(r) ? () => remplacer(context, week['semaine'] as String, r) : null,
-      cuisson: JourCuisson(
-        week,
-        nom: r['nom'] as String,
-        jour: propositions[r['id']]?['jour'] as int?,
-        onJour: (jour) => choisirJour(r['id'] as String, portions(r['id']), jour),
-        maintenant: s.maintenant,
-      ),
-    );
-    Widget titre(String texte, [Widget? action]) => Padding(
-      padding: const EdgeInsets.fromLTRB(4, 16, 0, 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(header: true, child: Text(texte, style: theme.textTheme.titleLarge)),
-          ),
-          ?action,
-        ],
-      ),
-    );
+    Widget tuile(Json r, Teinte teinte) {
+      final id = r['id'] as String;
+      final jour = choix.propositions[id]?['jour'] as int?;
+      return TuilePlat(
+        r,
+        key: ValueKey(id),
+        teinte: teinte,
+        portions: choix.portions(id),
+        pas: pas,
+        alertes: choix.alertes(r),
+        aimee: idsAimees.contains(id),
+        soir: choix.portions(id) > 0 && jour != null ? t.semCuissonSoir(jours[jour - 1]) : null,
+        onPortions: (n) => n == 0 ? retirerAvecAnnuler(context, r['nom'] as String, choix.portions(id), (n) => choisir(id, n)) : choisir(id, n),
+        onOuvrir: () => ouvrirPlat(
+          context,
+          semaine: semaine,
+          id: id,
+          teinte: teinte,
+          pas: pas,
+          portions: () => SelectionSemaine(s, s.semaineDe(semaine)!, local).portions(id),
+          alertes: () => SelectionSemaine(s, s.semaineDe(semaine)!, local).alertes(r),
+          onPortions: (n) => choisir(id, n),
+          onJour: (jour) => choisirJour(id, SelectionSemaine(s, s.semaineDe(semaine)!, local).portions(id), jour),
+        ),
+      );
+    }
+
+    final envies = List<Json>.from(week['envies'] ?? const []);
+    final blocages = choix.blocages(t);
+    final allergies = [for (final a in List<Json>.from(week['apercu']?['allergies'] ?? const [])) if (a['ok'] == true) a];
 
     return Column(
       children: [
@@ -229,45 +241,62 @@ class _ChoixState extends State<Choix> {
           child: RefreshIndicator(
             onRefresh: s.refresh,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: const EdgeInsets.only(bottom: 8),
               children: [
-                ClipRRect(borderRadius: Arrondi.grand, child: const AujourdhuiAilleurs()),
-                // noter la semaine passée : depuis l'active seulement
-                if (week['semaine'] == s.semaine) const Noter(),
-                if (aimees.isNotEmpty) ...[titre(t.semTuAsAime), for (final r in aimees) carte(r)],
-                titre(t.semNouvellesIdees),
-                PucesEnvie(
-                  envies: List<Json>.from(week['envies'] ?? const []),
-                  choisie: envie,
-                  actif: !proposition,
-                  onEnvie: proposer,
+                for (final b in blocages)
+                  BandeBlocage(
+                    titre: b.titre,
+                    details: b.details,
+                    plat: b.plat,
+                    onRetirer: b.plat == null ? null : () => choisir(b.plat!, 0),
+                    onRemplacer: b.plat == null ? null : () => remplacer(context, semaine, choix.propositions[b.plat]!['recette'] as Json),
+                  ),
+                const AujourdhuiAilleurs(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 6,
+                    children: [
+                      Semantics(header: true, child: Text(t.semOnCuisineQuoi(jours[dateDuJour(week, 0).weekday - 1]), textScaler: echelleTitre(context), style: theme.textTheme.displaySmall)),
+                      for (final a in allergies) Text(t.semAllergiePlatsChoisis(a['titre'] as String, (a['detail'] as String).replaceFirst(RegExp(r'\.$'), '')), style: theme.textTheme.bodyLarge),
+                    ],
+                  ),
                 ),
-                if (!rienNeTient)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Semantics(
-                      identifier: 'idees-assistant',
-                      child: TextButton.icon(icon: const Icon(LucideIcons.sparkles), label: Text(t.semIdeesAssistant), onPressed: ideesDeLAssistant),
+                // une ligne qui défile : les plats restent visibles dessous
+                if (envies.isNotEmpty)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    child: Row(
+                      spacing: 16,
+                      children: [
+                        Text(t.semEnvieDe, style: theme.textTheme.titleMedium),
+                        ChoixMots([for (final e in envies) (valeur: e['id'] as String, texte: e['libelle'] as String, id: 'envie-${e['id']}', lu: null)], choisis: {?envie}, onChoisir: proposer),
+                      ],
                     ),
                   ),
-                // à la place de l'état vide : la proposition qui arrive, ou pourquoi elle n'a pas pu se faire
-                if (proposition || erreurProposition != null)
-                  CarteProposition(enCours: proposition, erreur: erreurProposition, rienNeTient: rienNeTient, onAssistant: ideesDeLAssistant, onReessayer: proposer),
-                for (final r in idees) carte(r),
-                if (idees.isEmpty && !proposition && erreurProposition == null) EmptyCard(t.semPasIdees),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    icon: const Icon(LucideIcons.bookOpen),
-                    label: Text(t.semToutesRecettes),
-                    onPressed: () => bibliotheque(context, portions, choisir, pas),
-                  ),
-                ),
+                const SizedBox(height: 14),
+                if (plats.isEmpty) Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 12), child: Text(t.semPasIdees, style: theme.textTheme.bodyLarge)) else GrillePlats(plats, tuile),
+                // noter la semaine passée : depuis l'active seulement, après les plats à choisir
+                if (semaine == s.semaine) const Noter(),
+                const SizedBox(height: 8),
+                ActionFeuille(LucideIcons.bookOpen, t.semToutesRecettes, id: 'toutes-recettes', onTap: () => bibliotheque(context, choix.portions, choisir, pas)),
+                ActionFeuille(LucideIcons.sparkles, t.semIdeesAssistant, id: 'idees-assistant', onTap: ideesDeLAssistant),
               ],
             ),
           ),
         ),
-        BarreChoix(week, total: total, enAttente: local.isNotEmpty, validation: validation, onValider: valider, onAnnuler: widget.onAnnuler),
+        BarreChoix(
+          week,
+          total: choix.total,
+          plats: choix.plats,
+          enAttente: local.isNotEmpty,
+          validation: validation,
+          aCorriger: blocages.isEmpty ? null : (blocages.every((b) => b.plat != null) ? t.semPlatsARetirer({for (final b in blocages) b.plat}.length) : t.semACorriger),
+          onValider: () => ouvrirAvantDeValider(context, widget.week, valider),
+          onAnnuler: widget.onAnnuler,
+        ),
       ],
     );
   }

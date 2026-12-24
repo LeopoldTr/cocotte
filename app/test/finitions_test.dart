@@ -108,10 +108,7 @@ void lot7Tests() {
     );
     await tester.pumpAndSettle();
     await choisirDinde(tester);
-    await tester.tap(find.byTooltip('Voir la recette, pas pour nous…'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Voir la recette'));
-    await tester.pumpAndSettle();
+    await ouvrirFiche(tester, 'Dinde tomate');
     expect(find.descendant(of: find.byType(AppBar), matching: find.text('Dinde tomate')), findsOneWidget);
     expect(tester.getSemantics(find.textContaining('456').first), isSemantics(label: '456 kilocalories par portion', isButton: false, hasTapAction: false));
     expect(find.byType(Image), findsWidgets);

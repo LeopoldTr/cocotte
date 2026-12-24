@@ -174,7 +174,7 @@ void main() {
     await ouvrirSelecteur(tester, 'Les Arcs');
     await tester.tap(find.byTooltip('Oublier Les Arcs sur ce téléphone'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Oublier'));
+    await tester.tap(find.widgetWithText(TextButton, 'Oublier'));
     await tester.pumpAndSettle();
     await ouvrirSelecteur(tester, 'Foyer Test');
     expect(find.text('Les Arcs'), findsNothing);
@@ -197,7 +197,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Oublier Les Arcs sur ce téléphone'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Oublier'));
+    await tester.tap(find.widgetWithText(TextButton, 'Oublier'));
     await tester.pumpAndSettle();
     expect([for (final e in (await foyersEnregistres())['liste'] as List) e['nom']], ['Foyer Test']);
     expect((await SharedPreferences.getInstance()).getString('e2/evenement-vu'), isNull);
@@ -208,7 +208,7 @@ void main() {
     await ouvrirSelecteur(tester, 'Foyer Test');
     await tester.tap(find.byTooltip('Oublier Foyer Test sur ce téléphone'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Oublier'));
+    await tester.tap(find.widgetWithText(TextButton, 'Oublier'));
     await tester.pumpAndSettle();
     expect(find.text('Créer notre foyer'), findsOneWidget);
     expect(await jetonAffiche(), isNull);
@@ -225,7 +225,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Se déconnecter de ce téléphone'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Se déconnecter'));
+    await tester.tap(find.widgetWithText(TextButton, 'Se déconnecter'));
     await tester.pumpAndSettle();
     expect(callsA, contains('POST /moi/deconnexion'));
     expect(find.text('Créer notre foyer'), findsNothing);

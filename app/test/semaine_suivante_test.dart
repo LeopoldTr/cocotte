@@ -156,7 +156,7 @@ void main() {
     expect(calls, contains('PUT /semaines/2026-W41/recettes/r1'));
     ScaffoldMessenger.of(tester.element(find.byType(NavigationBar))).hideCurrentSnackBar();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Valider'));
+    await tester.tap(find.text('C\'est bon'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Valider la semaine'));
     await tester.pumpAndSettle();

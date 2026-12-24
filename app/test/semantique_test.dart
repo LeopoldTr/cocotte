@@ -162,10 +162,7 @@ void main() {
     await tester.tap(find.text('Dinde tomate'));
     await tester.pumpAndSettle();
     expect(find.byType(SemainePage), findsOneWidget);
-    await tester.tap(find.byTooltip('Voir la recette, pas pour nous…'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Voir la recette'));
-    await tester.pumpAndSettle();
+    await ouvrirFiche(tester, 'Dinde tomate');
     expect(find.byType(RecetteDetail), findsOneWidget);
     await verifierEcran(tester);
     handle.dispose();

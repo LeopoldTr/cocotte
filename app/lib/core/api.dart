@@ -17,9 +17,11 @@ final baseParDefaut = kIsWeb && !const bool.hasEnvironment('API') ? Uri.base.ori
 const surPlay = bool.fromEnvironment('PLAY');
 
 class ApiError implements Exception {
-  ApiError(this.status, this.erreurs);
+  ApiError(this.status, this.erreurs, {this.raison});
   final int status;
   final List<String> erreurs;
+  // pourquoi, sans phrase autour, quand l'écran écrit la sienne (aucune semaine ne tient : « le budget… »)
+  final String? raison;
 
   @override
   String toString() => erreurs.join('\n');
@@ -45,7 +47,7 @@ class Api {
       final erreurs = data is Map && data['erreurs'] is List
           ? List<String>.from(data['erreurs'])
           : [traduction.erreurServeur(response.statusCode)];
-      throw ApiError(response.statusCode, erreurs);
+      throw ApiError(response.statusCode, erreurs, raison: data is Map ? data['raison'] as String? : null);
     }
     return response.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(response.bodyBytes));
   }

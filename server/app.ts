@@ -54,7 +54,7 @@ export function createApp({ db, data, icons, releases, now = () => new Date() }:
   app.use(bodyLimit({ maxSize: 64 * 1024, onError: (c) => c.json({ erreurs: [http.corpsTropVolumineux()[langueDe(c.req.header("accept-language"))]] }, 413) }))
   app.onError((err, c) => {
     const langue = c.get("langue") ?? "fr"
-    if (err instanceof HttpError) return c.json({ erreurs: rendre(err.erreurs, langue) }, err.status)
+    if (err instanceof HttpError) return c.json({ erreurs: rendre(err.erreurs, langue), ...(err.raison && { raison: err.raison[langue] }) }, err.status)
     console.error(err)
     return c.json({ erreurs: [http.erreurInterne()[langue]] }, 500)
   })
