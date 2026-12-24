@@ -106,7 +106,7 @@ class EtapeVue extends StatelessWidget {
           children: [
             ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 36),
-              child: Text('$numero', textScaler: titre, style: theme.textTheme.displaySmall?.copyWith(height: .9)),
+              child: Text('$numero', textScaler: titre, style: theme.textTheme.displaySmall?.copyWith(height: 32 / 35)),
             ),
             const SizedBox(width: 6),
             Expanded(

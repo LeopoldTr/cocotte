@@ -248,7 +248,7 @@ class _BandeAllergies extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(allergenes.isEmpty ? t.foyAucuneAllergie : t.foyAllergique(allergiesEnMots(s, allergenes)), style: theme.textTheme.titleMedium?.copyWith(fontSize: 18, fontWeight: FontWeight.w800, color: texte)),
+                Text(allergenes.isEmpty ? t.foyAucuneAllergie : t.foyAllergique(allergiesEnMots(s, allergenes)), style: theme.textTheme.titleMedium?.copyWith(fontSize: 18, height: 23 / 18, fontWeight: FontWeight.w800, color: texte)),
                 if (allergenes.isNotEmpty) Text(t.foyAllergieBloque, style: theme.textTheme.titleSmall?.copyWith(fontSize: 16, fontWeight: FontWeight.w600, color: texte)),
               ],
             ),
