@@ -205,7 +205,7 @@ void main() {
     await tester.tap(find.text('Se déconnecter de ce téléphone'));
     await tester.pumpAndSettle();
     expect(find.text('Ton profil reste dans le foyer. Pour revenir, choisis « Rejoindre un foyer » avec le code ABCDEFGH.'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Se déconnecter'));
+    await tester.tap(find.widgetWithText(TextButton, 'Se déconnecter'));
     await tester.pumpAndSettle();
     expect(calls, contains('POST /moi/deconnexion'));
     expect(await jetonAffiche(), isNull);
@@ -225,7 +225,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Quitter le foyer'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Quitter'));
+    await tester.tap(find.widgetWithText(TextButton, 'Quitter'));
     await tester.pumpAndSettle();
     expect(calls, contains('DELETE /membres/m1'));
     expect(await jetonAffiche(), isNull);
@@ -250,7 +250,7 @@ void main() {
     expect(calls, isNot(contains('DELETE /foyer')));
     await tester.tap(find.text('Supprimer le foyer et ses données'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Supprimer'));
+    await tester.tap(find.widgetWithText(TextButton, 'Supprimer'));
     await tester.pumpAndSettle();
     expect(calls, contains('DELETE /foyer'));
     expect(await jetonAffiche(), isNull);
