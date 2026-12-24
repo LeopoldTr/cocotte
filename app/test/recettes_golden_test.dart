@@ -1,5 +1,8 @@
 // L'onglet Recettes : la liste en bandes, la recherche, les filtres, rien trouvé.
+import 'package:batch_cooking/core/state.dart';
 import 'package:batch_cooking/main.dart';
+import 'package:batch_cooking/recettes/avis_foyer.dart';
+import 'package:batch_cooking/recettes/recettes_page.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -86,4 +89,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Dahl de lentilles corail'), findsOneWidget);
   });
+
+  for (final (nom, taille, sombre, texte, langue) in [('match', grand, false, 1.0, 'fr'), ('match-sombre', grand, true, 1.0, 'fr'), ('match-200', petit, false, 2.0, 'fr'), ('match-en', petit, false, 1.0, 'en')]) {
+    testWidgets('golden: the first match of the household, $nom', (tester) async {
+      ecran(tester, taille, sombre: sombre, texte: texte, langue: langue);
+      await _ouvrir(tester);
+      final context = tester.element(find.byType(RecettesPage));
+      feterMatch(context, AppScope.of(context).recettes.first).ignore();
+      await tester.pumpAndSettle();
+      await photo(tester, nom);
+    });
+  }
 }

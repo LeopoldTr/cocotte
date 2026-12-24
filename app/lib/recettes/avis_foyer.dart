@@ -79,14 +79,17 @@ class _Match extends StatelessWidget {
           children: [
             Expanded(
               child: LayoutBuilder(
-                builder: (_, c) => SingleChildScrollView(
+                builder: (_, c) {
+                  // sur un grand écran la cocotte déborde des deux côtés ; jamais coupée au milieu de la page
+                  final largeur = c.maxWidth * (c.maxHeight > 620 ? 1.5 : 1.14);
+                  return SingleChildScrollView(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minHeight: c.maxHeight),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ClipRect(child: SizedBox(height: Cocotte.hauteur(c.maxWidth), width: double.infinity, child: OverflowBox(maxWidth: double.infinity, maxHeight: double.infinity, child: CocotteRecette(id, largeur: c.maxWidth * 1.14, angle: -24)))),
+                        SizedBox(height: Cocotte.hauteur(largeur) + 16, width: double.infinity, child: OverflowBox(maxWidth: double.infinity, maxHeight: double.infinity, child: CocotteRecette(id, largeur: largeur, angle: -24))),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
                           child: Semantics(container: true, header: true, namesRoute: true, child: Text(context.t.recMatchTitre, textScaler: echelleTitre(context), style: theme.textTheme.displayMedium)),
@@ -95,7 +98,8 @@ class _Match extends StatelessWidget {
                       ],
                     ),
                   ),
-                ),
+                );
+                },
               ),
             ),
             Padding(
