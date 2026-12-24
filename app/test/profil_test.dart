@@ -107,15 +107,14 @@ void main() {
     await tester.pumpWidget(BatchApp(client: fakeServer([], moi: nouveauFoyer([alex()])), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
     void verifier() {
-      for (final label in ['Lundi midi', 'Lundi soir', 'Dimanche midi', 'Dimanche soir']) {
+      for (final label in ['Lundi midi', 'Lundi soir', 'Vendredi midi', 'Vendredi soir']) {
         final node = tester.getSemantics(find.bySemanticsLabel(label));
         var rect = node.rect;
         for (SemanticsNode? n = node; n != null; n = n.parent) {
           if (n.transform != null) rect = MatrixUtils.transformRect(n.transform!, rect);
         }
         final ratio = tester.view.devicePixelRatio;
-        // la case et sa marge de 2 dp
-        final visible = tester.getRect(find.descendant(of: find.bySemanticsLabel(label), matching: find.byType(Material)).first).inflate(2);
+        final visible = tester.getRect(find.descendant(of: find.bySemanticsLabel(label), matching: find.byType(Material)).first);
         expect(Rect.fromLTRB(rect.left / ratio, rect.top / ratio, rect.right / ratio, rect.bottom / ratio), visible, reason: label);
       }
     }

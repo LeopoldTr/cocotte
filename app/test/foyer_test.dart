@@ -139,14 +139,17 @@ void main() {
       'PUT /foyer/reglages': {'jour_session': 5},
     });
 
-    // quitter le champ enregistre aussi ; une valeur hors bornes est expliquée sous le champ
-    final duree = find.widgetWithText(TextField, 'Durée max de la session');
-    await tester.enterText(duree, '5');
-    FocusManager.instance.primaryFocus!.unfocus();
+    // la durée se règle par demi-heures, ou se tape en la touchant ; une valeur hors bornes est expliquée sous le champ
+    await tester.tap(find.bySemanticsLabel(RegExp('^On s\'arrête au bout de')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '5');
+    await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
     expect(find.text('Entre 30 et 600\u00a0min'), findsOneWidget);
-    await tester.enterText(duree, '180');
-    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.enterText(find.byType(TextField), '180');
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PUT /foyer/reglages': {'session_max_min': 180},

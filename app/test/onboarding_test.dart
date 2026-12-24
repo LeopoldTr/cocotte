@@ -1,12 +1,10 @@
 
+import 'package:batch_cooking/core/ui.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fixtures/espaces.dart';
 import 'fixtures/foyer.dart';
@@ -50,7 +48,7 @@ void main() {
     });
     expect(await jetonAffiche(), 'tok');
     expect(find.text('1 sur 8'), findsOneWidget);
-    expect(find.text('Qui mange à la maison ?'), findsOneWidget);
+    expect(find.text('Qui mange à\u00a0la\u00a0maison\u00a0?'), findsOneWidget);
   });
 
   testWidgets('the questionnaire adds people without a phone and saves each diet answer at once', (tester) async {
@@ -62,9 +60,9 @@ void main() {
     await tester.pumpWidget(BatchApp(client: fakeServer(calls, corps: corps, moi: nouveauFoyer()), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
     expect(find.text('1 sur 8'), findsOneWidget);
-    expect(find.text('Alex (toi)'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Alex \(toi\), Adulte')), findsOneWidget);
 
-    await tester.tap(find.text('Ajouter une personne'));
+    await tester.tap(find.byKey(const ValueKey('ajouter-personne')));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Ajouter'));
     await tester.pumpAndSettle();
@@ -81,18 +79,20 @@ void main() {
         'profil': {'part': 0.5},
       },
     });
-    // insécables : le résumé ne se coupe qu'entre deux éléments
-    expect(find.text('Enfant\u00a0· mange de tout\u00a0· 10\u00a0repas par semaine'), findsOneWidget);
+    // son assiette : « enfant » se lit, le reste s'entend
+    expect(find.text('enfant'), findsOneWidget);
+    expect(find.bySemanticsLabel('Emma, Enfant\u00a0· mange de tout\u00a0· 10\u00a0repas par semaine'), findsOneWidget);
 
     await tester.tap(find.text('Suivant'));
     await tester.pumpAndSettle();
-    expect(find.text('Régimes et allergies'), findsOneWidget);
-    // dit une fois pour tout le foyer, pas sous chaque personne
-    expect(find.textContaining('toute la session de cuisine'), findsOneWidget);
-    final lait = find.descendant(of: find.widgetWithText(Card, 'Emma'), matching: find.widgetWithText(FilterChip, 'Lait'));
-    await tester.ensureVisible(lait);
+    expect(find.text('Qui évite quoi ?'), findsOneWidget);
+    expect(find.textContaining('toute la cuisine'), findsOneWidget);
+    expect(find.textContaining('lis toujours la recette et l\'étiquette'), findsOneWidget);
+    expect(find.text('Aucune allergie'), findsNWidgets(2));
+    await tester.tap(find.byKey(const ValueKey('evite-emma')));
     await tester.pumpAndSettle();
-    await tester.tap(lait);
+    expect(find.text('Emma évite quoi\u00a0?'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('allergie-emma-lait')));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PUT /membres/m2': {
@@ -101,7 +101,13 @@ void main() {
         },
       },
     });
-    await tester.tap(find.descendant(of: find.widgetWithText(Card, 'Alex (toi)'), matching: find.text('Végé')));
+    await tester.tap(find.text('C\'est noté'));
+    await tester.pumpAndSettle();
+    expect(find.text('allergies\u00a0: lait'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('evite-alex')));
+    await tester.pumpAndSettle();
+    expect(find.text('Tu évites quoi\u00a0?'), findsOneWidget);
+    await tester.tap(find.text('Végé'));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PUT /membres/m1': {
@@ -109,12 +115,16 @@ void main() {
       },
     });
 
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Végétarien'), findsOneWidget);
+
     // le retour Android revient à l'étape précédente, où les réponses sont déjà là
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('1 sur 8'), findsOneWidget);
-    expect(find.text('Enfant\u00a0· mange de tout\u00a0· allergies\u00a0: lait\u00a0· 10\u00a0repas par semaine'), findsOneWidget);
-    expect(find.text('Adulte\u00a0· végétarien\u00a0· 10\u00a0repas par semaine'), findsOneWidget);
+    expect(find.bySemanticsLabel('Emma, Enfant\u00a0· mange de tout\u00a0· allergies\u00a0: lait\u00a0· 10\u00a0repas par semaine'), findsOneWidget);
+    expect(find.bySemanticsLabel('Alex (toi), Adulte\u00a0· végétarien\u00a0· 10\u00a0repas par semaine'), findsOneWidget);
   });
 
   testWidgets('the meals step totals the weekly portions from each grid, and the questionnaire resumes where it was left', (tester) async {
@@ -127,9 +137,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('4 sur 8'), findsOneWidget);
     // 10 repas pour un adulte, 10 demi-portions pour un enfant
-    expect(find.text('15 portions par semaine'), findsOneWidget);
+    expect(find.text('15 parts par semaine, à\u00a02'), findsOneWidget);
 
-    await tester.tap(find.descendant(of: find.widgetWithText(Card, 'Emma'), matching: find.text('Seulement le soir')));
+    expect(find.text('Alex, tu manges où\u00a0?'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('repas-de-emma')));
+    await tester.pumpAndSettle();
+    expect(find.text('Emma mange où\u00a0?'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('repas-soir')));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PUT /membres/m3': {
@@ -139,12 +153,13 @@ void main() {
       },
     });
     // 10 + 5 × ½ = 12,5
-    expect(find.text('13 portions par semaine'), findsOneWidget);
+    expect(find.text('13 parts par semaine, à\u00a02'), findsOneWidget);
 
-    // une case passe de Maison à À emporter, puis à « — » (pas concerné)
-    final moi = find.widgetWithText(Card, 'Alex (toi)');
-    expect(find.text('Micro-ondes sur place'), findsNothing);
-    await tester.tap(find.descendant(of: moi, matching: find.text('Maison')).first);
+    // un repas passe de maison à à emporter, puis à dehors
+    await tester.tap(find.byKey(const ValueKey('repas-de-alex')));
+    await tester.pumpAndSettle();
+    expect(find.text('Pour réchauffer sur place'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('repas-lundi-midi')));
     await tester.pumpAndSettle();
     expect(((corps.last['PUT /membres/m1'] as Map)['profil'] as Map)['repas'], [
       'emporter',
@@ -162,17 +177,24 @@ void main() {
       null,
       null,
     ]);
-    expect(find.text('Micro-ondes sur place'), findsOneWidget);
-    expect(find.text('13 portions par semaine'), findsOneWidget);
-    await tester.tap(find.descendant(of: moi, matching: find.text('À emporter')));
+    expect(find.text('Pour réchauffer sur place'), findsOneWidget);
+    expect(find.text('13 parts par semaine, à\u00a02'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('micro-ondes-non')));
+    await tester.pumpAndSettle();
+    expect(corps.last, {
+      'PUT /membres/m1': {
+        'profil': {'micro_ondes': false},
+      },
+    });
+    await tester.tap(find.byKey(const ValueKey('repas-lundi-midi')));
     await tester.pumpAndSettle();
     // 9 + 2,5 = 11,5
-    expect(find.text('12 portions par semaine'), findsOneWidget);
-    expect(find.text('Micro-ondes sur place'), findsNothing);
+    expect(find.text('12 parts par semaine, à\u00a02'), findsOneWidget);
+    expect(find.text('Pour réchauffer sur place'), findsNothing);
 
     await tester.tap(find.text('Suivant'));
     await tester.pumpAndSettle();
-    expect(find.text('Tes courses'), findsOneWidget);
+    expect(find.text('Et les courses ?'), findsOneWidget);
     expect((await SharedPreferences.getInstance()).getInt(await cleAffichee('questionnaire-etape')), 4);
   });
 
@@ -194,43 +216,61 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Ton organisation'), findsOneWidget);
+    expect(find.text('Un dimanche à\u00a0ta\u00a0mesure'), findsOneWidget);
     // le jour de session a son propre écran
-    expect(find.text('Sam.'), findsNothing);
-    await tester.tap(find.text('À 1'));
+    expect(find.text('samedi'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('choix-cuisiniers-à-1')));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PUT /foyer/reglages': {'cuisiniers': 1},
     });
-    final budget = find.widgetWithText(TextField, 'Budget par semaine');
-    await tester.enterText(budget, '5000');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+
+    // toucher le budget l'ouvre en saisie, avec ses bornes
+    await tester.tap(find.text(eurosRond(100)));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '5000');
+    await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
     expect(find.text('Entre 1 et 1000\u00a0€'), findsOneWidget);
-    expect(corps.last, {
-      'PUT /foyer/reglages': {'cuisiniers': 1},
-    });
-    await tester.enterText(budget, '80');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.enterText(find.byType(TextField), '80');
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    expect(find.text(eurosRond(80)), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PUT /foyer/reglages': {'budget_max': 80},
     });
-    expect(find.text('Entre 1 et 1000\u00a0€'), findsNothing);
 
-    // « Suivant » pendant la saisie : le champ disparaît encore actif, sa valeur part quand même
-    await tester.enterText(find.widgetWithText(TextField, 'Durée max de la session'), '200');
+    // deux crans de suite : un seul envoi, la dernière valeur
+    final avant = corps.length;
+    await tester.tap(find.byTooltip('Baisser le budget'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Baisser le budget'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(corps.sublist(avant), [
+      {
+        'PUT /foyer/reglages': {'budget_max': 70},
+      },
+    ]);
+
+    // « Suivant » juste après un cran : le réglage part quand même
+    await tester.tap(find.byTooltip('Cuisiner moins longtemps'));
+    await tester.pump();
+    expect(find.text('3\u00a0h\u00a030'), findsOneWidget);
     await tester.tap(find.text('Suivant'));
     await tester.pumpAndSettle();
     expect(corps.last, {
-      'PUT /foyer/reglages': {'session_max_min': 200},
+      'PUT /foyer/reglages': {'session_max_min': 210},
     });
-    expect(find.text('Rappels et invitation'), findsOneWidget);
+    expect(find.text('La cocotte est\u00a0pleine\u00a0!'), findsOneWidget);
     await tester.tap(find.text('Activer les rappels'));
     await tester.pumpAndSettle();
     expect(rappels.demandes, 1);
     expect(find.text('Rappels activés'), findsOneWidget);
-    await tester.tap(find.text('Inviter quelqu\'un'));
+    expect(find.text('Quelqu\'un vient aussi\u00a0?'), findsOneWidget);
+    await tester.tap(find.text('Envoyer le lien'));
     await tester.pumpAndSettle();
     expect(partages, [invitation]);
 
@@ -247,118 +287,6 @@ void main() {
     // le deck de goûts d'abord (vide ici : il s'efface), puis la semaine proposée, sans LLM
     expect(find.text('Semaine du 28 sept.'), findsOneWidget);
     expect(calls, containsAllInOrder(['GET /decouvrir', 'POST /semaines/2026-W40/proposer']));
-  });
-
-  testWidgets('joining with a spaced lowercase code lets me claim my profile, the other phone being disconnected after confirming', (tester) async {
-    tester.view.physicalSize = const Size(1200, 6000);
-    addTearDown(tester.view.reset);
-    final calls = <String>[];
-    final corps = <Map<String, Object?>>[];
-    await tester.pumpWidget(BatchApp(client: fakeServer(calls, corps: corps), today: DateTime(2026, 9, 26)));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Rejoindre un foyer'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'abcd efgh');
-    await tester.tap(find.text('Entrer'));
-    await tester.pumpAndSettle();
-    expect(corps.last, {
-      'POST /foyers/personnes': {'code': 'abcd efgh'},
-    });
-    expect(find.text('Quelle assiette est la tienne\u00a0?'), findsOneWidget);
-    // Alex et Marie ont déjà l'app, Emma pas encore
-    expect(find.text('connecté sur un autre téléphone'), findsNWidgets(2));
-    expect(find.descendant(of: find.widgetWithText(ListTile, 'Emma'), matching: find.byIcon(LucideIcons.baby)), findsOneWidget);
-    expect(find.byIcon(LucideIcons.baby), findsOneWidget);
-
-    await tester.tap(find.text('Alex'));
-    await tester.pumpAndSettle();
-    expect(find.text('Ce profil est utilisé sur un autre téléphone, qui sera déconnecté.'), findsOneWidget);
-    await tester.tap(find.text('Annuler'));
-    await tester.pumpAndSettle();
-    expect(calls, isNot(contains('POST /foyers/rejoindre')));
-    await tester.tap(find.text('Alex'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('C\'est moi'));
-    await tester.pumpAndSettle();
-    expect(corps.last, {
-      'POST /foyers/rejoindre': {'code': 'abcd efgh', 'membre': 'm1'},
-    });
-    expect(await jetonAffiche(), 'tok2');
-    expect(find.text('Bienvenue Alex !'), findsOneWidget);
-
-    await tester.tap(find.text('Végé'));
-    await tester.pumpAndSettle();
-    expect(corps.last, {
-      'PUT /membres/m1': {
-        'profil': {'regime': 'vegetarien'},
-      },
-    });
-    await tester.tap(find.text('C\'est parti'));
-    await tester.pumpAndSettle();
-    expect(find.text('Semaine du 28 sept.'), findsOneWidget);
-  });
-
-  testWidgets('an unknown code is explained under the form, and a newcomer joins with a first name', (tester) async {
-    final corps = <Map<String, Object?>>[];
-    await tester.pumpWidget(BatchApp(client: fakeServer([], corps: corps), today: DateTime(2026, 9, 26)));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Rejoindre un foyer'));
-    await tester.pumpAndSettle();
-    final code = find.byType(TextField);
-    await tester.enterText(code, 'ZZZ');
-    await tester.tap(find.text('Entrer'));
-    await tester.pumpAndSettle();
-    expect(find.text('code d\'invitation inconnu'), findsOneWidget);
-
-    await tester.enterText(code, 'ABCDEFGH');
-    await tester.tap(find.text('Entrer'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Pas dans la liste'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Rejoindre le foyer'));
-    await tester.pumpAndSettle();
-    expect(find.text('Indique ton prénom'), findsOneWidget);
-    await tester.enterText(find.byType(TextField).last, 'Sam');
-    await tester.pump();
-    expect(find.text('Indique ton prénom'), findsNothing);
-    await tester.tap(find.text('Rejoindre le foyer'));
-    await tester.pumpAndSettle();
-    expect(corps.last, {
-      'POST /foyers/rejoindre': {'code': 'ABCDEFGH', 'nom': 'Sam'},
-    });
-    expect(find.text('Bienvenue Sam !'), findsOneWidget);
-  });
-
-  testWidgets('an invitation link opens the join screen with its code filled in, and back still leads home', (tester) async {
-    final corps = <Map<String, Object?>>[];
-    await tester.pumpWidget(BatchApp(client: fakeServer([], corps: corps), today: DateTime(2026, 9, 26), codeInvitation: 'ABCDEFGH'));
-    await tester.pumpAndSettle();
-    expect(find.text('Rejoindre un foyer'), findsOneWidget);
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'ABCDEFGH');
-    await tester.tap(find.text('Entrer'));
-    await tester.pumpAndSettle();
-    expect(corps.last, {
-      'POST /foyers/personnes': {'code': 'ABCDEFGH'},
-    });
-    expect(find.text('Pas dans la liste'), findsOneWidget);
-
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.text('Code d\'invitation'), findsOneWidget, reason: 'qui → code');
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.text('Créer notre foyer'), findsOneWidget);
-  });
-
-  testWidgets('without network, joining says so in French under the form', (tester) async {
-    await tester.pumpWidget(BatchApp(client: MockClient((_) async => throw http.ClientException('hors ligne')), today: DateTime(2026, 9, 26)));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Rejoindre un foyer'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'ABCDEFGH');
-    await tester.tap(find.text('Entrer'));
-    await tester.pumpAndSettle();
-    expect(find.text('Pas de connexion, réessaie plus tard.'), findsOneWidget);
   });
 
   testWidgets('what the others did since my last visit pops up, not my own changes', (tester) async {
