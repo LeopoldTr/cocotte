@@ -38,6 +38,9 @@ enum Email {
 const creme = Color(0xFFFFF7E4);
 const boutonCouvercle = Color(0xFFFFF1D0);
 const reflet = Color(0xFFFFFFFF);
+// une assiette : son aile et son creux, les mêmes en clair et en sombre
+const porcelaine = Color(0xFFFFFCF4);
+const creuxAssiette = Color(0xFFF1E6D2);
 
 // Une date limite (« à finir mercredi soir ») : la seule bande jaune de l'app, la même en clair et en sombre
 abstract final class Limite {

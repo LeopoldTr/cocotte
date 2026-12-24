@@ -73,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Retirer Emma du foyer'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Retirer'));
+    await tester.tap(find.widgetWithText(TextButton, 'Retirer'));
     await tester.pumpAndSettle();
     expect(calls, contains('DELETE /membres/m3'));
     expect(find.byType(FoyerPage), findsOneWidget);
