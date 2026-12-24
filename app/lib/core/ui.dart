@@ -104,7 +104,7 @@ Future<bool> confirmer(BuildContext context, {required String titre, required St
                         runSpacing: 4,
                         children: [
                           Semantics(identifier: 'confirmer', child: TextButton(style: TextButton.styleFrom(minimumSize: const Size(64, 56), textStyle: theme.textTheme.titleLarge), onPressed: () => Navigator.pop(context, true), child: Text(action))),
-                          FilledButton(onPressed: () => Navigator.pop(context, false), child: Text(garder ?? context.t.annuler)),
+                          Semantics(identifier: 'garder', child: FilledButton(onPressed: () => Navigator.pop(context, false), child: Text(garder ?? context.t.annuler))),
                         ],
                       ),
                     ),

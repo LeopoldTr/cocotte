@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 
 import 'couleurs.dart';
@@ -20,17 +18,6 @@ TextStyle styleEtape(TextTheme t) => t.bodyLarge!.copyWith(fontSize: 25, height:
 
 // Les grands titres grandissent moins vite que le texte, comme le fait Android 14 : à 200 % un mot de 45 sp sortirait de l'écran.
 TextScaler echelleTitre(BuildContext context) => MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
-
-// un mot long (« champignons »), ou deux liés par une insécable, rétrécit le titre au lieu de se couper au milieu
-TextStyle styleTitre(BuildContext context, String titre, TextStyle style, double largeur) {
-  var plusLong = 0.0;
-  for (final mot in titre.split(' ')) {
-    final p = TextPainter(text: TextSpan(text: mot, style: style), textDirection: TextDirection.ltr, textScaler: echelleTitre(context))..layout();
-    plusLong = max(plusLong, p.width);
-    p.dispose();
-  }
-  return plusLong <= largeur ? style : style.copyWith(fontSize: style.fontSize! * largeur / plusLong * .98);
-}
 
 // Bagel Fat One pour les titres, les doses et les boutons ; une seule graisse. Figtree pour tout ce qui se lit.
 TextTheme _textes(TextTheme base) {

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
+import '../core/bande.dart';
 import '../core/cocotte.dart';
 import '../core/mots.dart';
 import '../core/sejours_textes.dart';
@@ -47,7 +48,7 @@ class BandeCocotte extends StatelessWidget {
                     Semantics(
                       header: true,
                       child: LayoutBuilder(
-                        builder: (context, c) => Text(titre, textScaler: echelleTitre(context), style: styleTitre(context, titre, theme.textTheme.headlineLarge!, c.maxWidth).copyWith(color: encreClaire)),
+                        builder: (context, c) => Text(titre, textScaler: echelleTitre(context), style: styleAjuste(context, titre, theme.textTheme.headlineLarge!, c.maxWidth).copyWith(color: encreClaire)),
                       ),
                     ),
                     for (final t in textes) Padding(padding: const EdgeInsets.only(top: 6), child: Text(t, style: theme.textTheme.bodyLarge?.copyWith(height: 1.25, color: encreClaire))),

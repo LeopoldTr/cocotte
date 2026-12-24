@@ -10,7 +10,6 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fixtures/foyer.dart';
 import 'fixtures/semaines.dart';
@@ -112,15 +111,15 @@ void main() {
     expect(find.text('Nos plats'), findsOneWidget);
     expect(find.text('Lundi'), findsNothing);
 
-    await tester.tap(find.byTooltip('Aimé : Dinde tomate'));
+    await tester.tap(find.byKey(const ValueKey('aime-r1')));
     await tester.pumpAndSettle();
     expect(corps, [
       {
         'PUT /recettes/r1/note': {'semaine': '2026-W39', 'note': 'top'},
       },
     ]);
-    // la note posée reste visible : le pouce est sélectionné
-    expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, LucideIcons.thumbsUp)).isSelected, isTrue);
+    // la note posée reste visible : le mot est retenu
+    expect(tester.getSemantics(find.byKey(const ValueKey('aime-r1'))), isSemantics(label: 'Aimé : Dinde tomate', isChecked: true));
 
     await tester.tap(find.byTooltip('Semaine suivante'));
     await tester.pumpAndSettle();

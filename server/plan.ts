@@ -6,6 +6,7 @@ import { echangerT } from "../bc/echange.ts"
 import { bloquantes, nouvellesBloquantes } from "../bc/semaine.ts"
 import { annoterSession } from "../bc/mentions.ts"
 import type { Langue } from "../bc/messages.ts"
+import { lisible } from "../bc/problemes.ts"
 import type { Probleme } from "../bc/problemes.ts"
 import type { Menu } from "../bc/types.ts"
 import { hash, HttpError, parse } from "./http.ts"
@@ -42,7 +43,7 @@ export async function valider(s: Semaines, m: Membre, week: Awaited<ReturnType<S
 }
 
 const refuser = (erreurs: Probleme[]) => {
-  if (erreurs.length) throw new HttpError(409, erreurs.map((e) => e.textes))
+  if (erreurs.length) throw new HttpError(409, erreurs.map(lisible))
 }
 
 // un plan inchangé ne se rejoue pas, mais il a pu être validé avant que les textes des recettes soient lus

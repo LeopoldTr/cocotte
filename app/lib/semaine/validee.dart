@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
 import '../core/bande.dart';
-import '../core/icones.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
 import '../courses/depense.dart';
@@ -12,6 +11,7 @@ import '../l10n/l10n.dart';
 import 'absences.dart';
 import 'bande_aujourdhui.dart';
 import 'bandes.dart';
+import 'congelateur_page.dart';
 import 'noter.dart';
 import 'repas_du_jour.dart';
 import 'semaine_page.dart';
@@ -56,7 +56,6 @@ class Validee extends StatelessWidget {
     final passes = semaine.where((r) => r.passe).toList();
     // une allergie déclarée après la validation, ou un allergène écrit dans une recette : à lire avant de cuisiner
     final allergies = List<Json>.from(week['rapport']?['errors'] ?? const []).where((e) => e['code'] == 'allergene');
-    final restes = List<Json>.from(week['restes'] ?? const []);
 
     return RefreshIndicator(
       onRefresh: s.refresh,
@@ -68,19 +67,19 @@ class Validee extends StatelessWidget {
           // avant le jour 1, aujourd'hui appartient au plan d'avant ; sur la semaine suivante, à l'active : on ne le répète pas
           if (semaine.first.aujourdhui == 0) const AujourdhuiAilleurs(),
           if (week['foyer_change'] == true) _BanniereFoyerChange(week),
-          // le soir des courses passé, sans dépense notée
-          const DepenseAttendue(),
-          if (semaine.first.aujourdhui == 0) ..._avantDepart(),
           if (passes.isNotEmpty) BandePasses(passes),
+          if (semaine.first.aujourdhui == 0) ..._avantDepart(),
+          // le soir des courses passé, sans dépense notée : après le repas du jour, qui reste en haut
+          if (!semaine.any((r) => r.estAujourdhui)) const DepenseAttendue(),
           for (final r in semaine.where((r) => !r.passe)) ...[
             if (!r.vide || !absences.jourVide(r.jour)) ..._jour(r),
-            if (r.estAujourdhui) ..._avantDepart(),
+            if (r.estAujourdhui) ...[..._avantDepart(), const DepenseAttendue()],
             if (r.jour == depart) BandeDepart(absences),
           ],
           LigneAbsents(week),
           if (depart == null) const SejourProche(),
-          // le plan d'abord ; les restes servent avant les prochaines courses
-          if (restes.isNotEmpty) _Restes(restes),
+          // le plan d'abord ; ce qui attend au froid et les restes servent avant les prochaines courses
+          BandeCongelateur(week),
           bouton('modifier-selection', LucideIcons.pencil, context.t.semModifierSelection, onModifier),
         ],
       ),
@@ -94,47 +93,6 @@ class Validee extends StatelessWidget {
     // le jour du départ, « à finir avant » le dit déjà
     if (r.aFinir.$1.isNotEmpty && (week['avant_depart'] == null || r.jour != Absences(week).depart?.$1)) BandeLimite(r),
   ];
-}
-
-// Ce que bc.ts a signalé en trop (alertes [reste]) : à voir avant de refaire des courses, pour ne pas les racheter.
-// Repliée par défaut (une ligne) : le détail par reste prenait jusqu'à ~300 dp sur une semaine à 4 restes, avant le planning du jour.
-class _Restes extends StatelessWidget {
-  const _Restes(this.restes);
-
-  final List<Json> restes;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ExpansionTile(
-      shape: const Border(),
-      tilePadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-      childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-      title: Text(context.t.semRestes(restes.length), style: theme.textTheme.titleLarge),
-      children: [
-        for (final r in restes)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Row(
-              spacing: 12,
-              children: [
-                FoodIcon(r['nom'] as String, size: 44),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${r['nom']} · ${r['quantite']}', style: theme.textTheme.titleSmall),
-                      if ((r['conseil'] as String?)?.isNotEmpty == true) Text(r['conseil'], style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
 }
 
 // Le foyer a changé depuis la dernière validation : la liste et le déroulé en cours ne reflètent plus les profils actuels.

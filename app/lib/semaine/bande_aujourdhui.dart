@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
+import '../core/bande.dart';
 import '../core/cocotte.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
@@ -109,7 +110,7 @@ class BandeAujourdhui extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(width: place, child: Text(titre, textScaler: echelleTitre(context), style: styleTitre(context, titre, Theme.of(context).textTheme.displaySmall!, place))),
+                SizedBox(width: place, child: Text(titre, textScaler: echelleTitre(context), style: styleAjuste(context, titre, Theme.of(context).textTheme.displaySmall!, place))),
                 const SizedBox(height: 12),
                 SizedBox(width: place - 12, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: details)),
               ],
@@ -126,7 +127,7 @@ class BandeAujourdhui extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,
       children: [
-        Text(titre, textScaler: echelleTitre(context), style: styleTitre(context, titre, Theme.of(context).textTheme.displaySmall!, largeur - 40)),
+        Text(titre, textScaler: echelleTitre(context), style: styleAjuste(context, titre, Theme.of(context).textTheme.displaySmall!, largeur - 40)),
         if (ids.isNotEmpty)
           Center(
             child: Wrap(children: [for (final id in ids.take(2)) CocotteRecette(id, largeur: min(ids.length > 1 ? 150 : 270, largeur - 40))]),

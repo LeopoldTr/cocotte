@@ -3,7 +3,7 @@ import { t } from "../messages.ts"
 import type { Texte } from "../messages.ts"
 import type { Allergene, Regime } from "../types.ts"
 
-const ALLERGENE_EN: Record<Allergene, string> = {
+export const ALLERGENE_EN: Record<Allergene, string> = {
   gluten: "gluten",
   crustaces: "crustaceans",
   oeufs: "eggs",
@@ -59,6 +59,6 @@ export const phrasesAlertes = {
       `${qui} ne la mangera pas (${motifs.map((x) => x.fr).join(", ")}) : un autre plat lui sera servi`,
       `${qui} won't eat it (${motifs.map((x) => x.en).join(", ")}): another dish will be served`,
     ),
-  etiquette: (motif: Texte, articles: string) => t(`${motif.fr} : ${articles} — vérifier l'étiquette`, `${motif.en}: ${articles} — check the label`),
+  etiquette: (motif: Texte, articles: string) => t(`${motif.fr} : ${articles}, vérifier l'étiquette`, `${motif.en}: ${articles}, check the label`),
   aEviter: (qui: string, motif: Texte, articles: string) => t(`${qui} ${motif.fr} : ${articles}`, `${qui} ${motif.en}: ${articles}`),
 }
