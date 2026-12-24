@@ -27,8 +27,8 @@ function lireProposition(texte: string, ctx: Contexte, nie: boolean, lexique: Le
   return os.flatMap((o) => [...o.allergenes].map((allergene) => ({ allergene, mot: texte.slice(mots[o.i].debut, mots[o.j - 1].fin), cle: o.cle, excuse: excuse(p, o, allergene) })))
 }
 
-// « pâté » et « pâte » ne diffèrent que par l'accent, que la recherche ignore ; césures, espaces invisibles et tirets longs ne cachent pas un mot
-const nettoyer = (brut: string) => brut.normalize("NFC").replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, "").replace(/(?<=\p{L})[\u2010-\u2015](?=\p{L})/gu, "-").replace(/(?<!\p{L})(p[âa]t)é(s?)(?!\p{L})/giu, "$1 $2").replace(/\p{Extended_Pictographic}/gu, (e) => (EMOJIS[e] ? ` ; ${EMOJIS[e]} ; ` : e))
+// « pâté » et « pâte » ne diffèrent que par l'accent, que la recherche ignore ; césures, espaces invisibles et tirets longs ne cachent pas un mot, ni le point de « St. Nectaire »
+const nettoyer = (brut: string) => brut.normalize("NFC").replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, "").replace(/(?<=\p{L})[\u2010-\u2015](?=\p{L})/gu, "-").replace(/(?<!\p{L})(ste?)\.\s*(?=\p{L})/giu, "$1 ").replace(/(?<!\p{L})(p[âa]t)é(s?)(?!\p{L})/giu, "$1 $2").replace(/\p{Extended_Pictographic}/gu, (e) => (EMOJIS[e] ? ` ; ${EMOJIS[e]} ; ` : e))
 const COUPE = /(?:[^\p{L}\p{N}\s'’-]|\s-\s|\n)+/u
 const PHRASE = /(?:[.!?…]+(?=\s|$)|\n)+/u
 
@@ -36,7 +36,7 @@ function lire(brut: string, lexique: Lexique): Lecture {
   const texte = nettoyer(brut)
   const ctx = contexteDe(texte, motsDe(texte, lexique), lexique)
   const lues = texte.split(PHRASE).flatMap((phrase) => phrase.split(COUPE).flatMap((p) => lireProposition(p, ctx, /gluten/i.test(phrase), lexique)))
-  return { mentions: lues, double: autreVersion(texte), sansGluten: lues.filter((x) => x.allergene === "gluten" && x.excuse === "garanti").map((x) => x.cle) }
+  return { mentions: lues, double: autreVersion(texte, texte.split(COUPE), lexique), sansGluten: lues.filter((x) => x.allergene === "gluten" && x.excuse === "garanti").map((x) => x.cle) }
 }
 
 const lus = new WeakMap<Lexique, Map<string, Lecture>>()

@@ -25,6 +25,17 @@ const CAS: [string, string, Record<string, unknown>][] = [
   ["gluten", "des classiques aux autres", { nom: "Pâtes sans gluten à la bolognaise", jour_j: "Servir les pâtes à Lina, des classiques aux autres" }],
   ["gluten", "les classiques à l'étape suivante", { nom: "Pâtes sans gluten à la bolognaise", etapes: [{ texte: "Cuire : filet de dinde, riz basmati, tomates, huile d'olive.", min: 20 }, { texte: "Cuire les pâtes", min: 10 }, { texte: "Cuire les classiques pour les autres", min: 10 }] }],
   ["gluten", "les classiques au jour J", { nom: "Pâtes sans gluten à la bolognaise", jour_j: "Cuire les classiques pour les autres" }],
+  ["arachides", "pour Léo en tête de phrase", { nom: "Nouilles sautées sans cacahuètes", jour_j: "Pour Léo, en ajouter au moment de servir" }],
+  ["arachides", "pour Léo dans une étape", { nom: "Nouilles sautées sans cacahuètes", ...etape("Pour Léo, en ajouter au moment de servir") }],
+  ["arachides", "pour les enfants", { nom: "Nouilles sautées sans cacahuètes", jour_j: "Pour les enfants, en ajouter au moment de servir" }],
+  ["gluten", "pour Léo, les blanches", { nom: "Pâtes sans gluten à la bolognaise", jour_j: "Pour Léo, cuire les blanches" }],
+  ["gluten", "parfait pour les enfants, dans le doute", { nom: "Lasagnes sans gluten à la dinde", jour_j: "Réchauffer 5 min au four, parfait pour les enfants" }],
+  ["lait", "St Nectaire", { jour_j: "Parsemer de St Nectaire" }],
+  ["lait", "St-Nectaire dans le nom", { nom: "Poulet au St-Nectaire" }],
+  ["lait", "St Marcellin", { jour_j: "Ajouter le St Marcellin et gratiner" }],
+  ["lait", "Ste Maure", { jour_j: "Servir avec une Ste Maure" }],
+  ["lait", "Saint Agur", { jour_j: "Ajouter du Saint Agur" }],
+  ["lait", "Port Salut", { jour_j: "Servir avec du Port Salut" }],
   ["lait", "salers", { jour_j: "Parsemer de Salers" }],
   ["poissons", "dos de lieu frais", etape("Poêler un dos de lieu frais")],
   ["poissons", "200 g de lieu frais", { jour_j: "Ajouter 200 g de lieu frais" }],
@@ -77,7 +88,7 @@ for (const [allergene, cas, champs] of CAS)
 const SANS_GLUTEN: [string, Record<string, unknown>][] = [
   ["Pâtes sans gluten à la bolognaise", { description: "Version sans gluten avec des pâtes de maïs", jour_j: "Mélanger les pâtes et la sauce" }],
   ["Crêpes sans gluten au poulet", { description: "Un grand classique de la cuisine bretonne", ...etape("Ajouter les autres ingrédients et mélanger."), rangement: "Garder au frigo 3 jours" }],
-  ["Lasagnes sans gluten à la dinde", { ...etape("Dorer la dinde d'un côté puis de l'autre. Mélanger avec le reste de la sauce."), jour_j: "Réchauffer 5 min au four, parfait pour les enfants" }],
+  ["Lasagnes sans gluten à la dinde", { ...etape("Dorer la dinde d'un côté puis de l'autre. Mélanger avec le reste de la sauce."), jour_j: "Pour servir, réchauffer 5 min au four" }],
 ]
 for (const [nom, champs] of SANS_GLUTEN)
   test(`a household allergic to gluten can plan: ${nom}`, async () => {

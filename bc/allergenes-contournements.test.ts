@@ -199,8 +199,25 @@ test("a second version for other people, told in another text, takes back every 
 })
 
 test("an everyday turn of phrase is not a second version", () => {
-  const phrases = ["Ajouter les autres ingrédients", "Mélanger aux autres légumes", "Un grand classique de la cuisine italienne", "Un classique", "Un plat classique", "Dorer d'un côté puis de l'autre", "Cuire le riz dans une casserole, les légumes dans une autre", "Cuire le riz à part", "Garder le reste de la sauce", "Parfait pour les enfants", "Une recette traditionnelle", "Servir à température normale", "Pour la sauce, mixer", "Pour La Sauce", "Un plat pour Noël", "Congeler les autres portions"]
+  const phrases = ["Ajouter les autres ingrédients", "Mélanger aux autres légumes", "Un grand classique de la cuisine italienne", "Un classique", "Un plat classique", "Dorer d'un côté puis de l'autre", "Cuire le riz dans une casserole, les légumes dans une autre", "Garder le reste de la sauce", "Garder la sauce à part", "Cuire le riz à part", "Cuire les carottes séparément", "Une recette traditionnelle", "Servir à température normale", "Pour la sauce, mixer", "Pour La Sauce", "Pour 4 personnes", "Pour quatre personnes", "Pour 4 à 6 portions", "Garder au frigo pour 3 jours", "Pour la semaine", "Pour servir, parsemer de persil", "Pour le riz, compter 12 min", "Mélanger pour lier la sauce", "Pour la cuisson du riz", "for 10 minutes", "for the sauce", "Ajouter le persil en pluie", "Remuer en ajoutant l'eau", "Congeler les autres portions"]
   assert.deepEqual(phrases.filter((x) => gluten(etapes("Cuire les pâtes", x))), [])
+})
+
+test("« pour » anyone, « en ajouter » and « à part » take back every « sans » of the recipe, whoever it is and wherever they stand", () => {
+  const phrases = [
+    "Pour Léo, en ajouter au moment de servir", "En ajouter pour Léo au moment de servir", "Pour les enfants, en ajouter au moment de servir", "Pour les autres, en ajouter au moment de servir", "Pour Léo, cuire les blanches", "POUR LÉO, cuire les blanches", "pour léo, cuire les blanches", "For Leo, cook the white ones",
+    "Léo en ajoute dans son bol", "En ajouter sur la part de Léo", "Sauf Lina, tout le monde en ajoute", "Pour mon mari, en ajouter", "Garder les vraies pour les enfants", "Des blanches pour papa", "Des blanches pour les invités", "Parfait pour les enfants",
+    "Pour Marie, des blanches", "Pour Madeleine, des blanches", "Pour les petits, des blanches", "Pour servir aux petits", "Pour la sauce de Léo", "Pour 2 enfants, des blanches", "Pour les personnes qui en veulent",
+    "En ajouter au moment de servir", "Chacun en ajoute à son goût", "Ajoutez-en à table", "Ajouter-en", "Des blanches à part", "En garder à part", "Garder à part 3 jours", "La sauce de Léo à part", "Léo à part", "Cuire les blanches séparément",
+  ]
+  const passe = (nom: string, a: Allergene, champs: object) => !allergenesDesTextes({ nom, ingredients: [], ...champs }, reel).some((x) => x.allergene === a)
+  assert.deepEqual(phrases.filter((x) => passe("Nouilles sautées sans cacahuètes", "arachides", { jour_j: x }) || passe("Nouilles sautées sans cacahuètes", "arachides", etapes("Cuire le riz", x)) || passe(NOM, "gluten", etapes("Cuire les pâtes", x))), [])
+})
+
+test("St, Ste, Saint and Sainte are the same word, with or without a hyphen", () => {
+  assert.deepEqual(passent("lait", ["Parsemer de St Nectaire", "Poulet au St-Nectaire", "St. Nectaire", "Ajouter le St Marcellin et gratiner", "Servir avec une Ste Maure", "Ste-Maure", "St Félicien", "St Môret", "Ajouter du Saint Agur", "St-Agur", "Servir avec du Port Salut", "Port-Salut", "Chaumes"]), [])
+  assert.deepEqual(passent("mollusques", ["noix de St Jacques", "St-Jacques"]), [])
+  assert.deepEqual(bloquent("lait", ["Un plat de la Saint-Valentin", "eau chaude", "assiettes chaudes"]), [])
 })
 
 test("every French cheese with a protected name is milk, and the cattle of the same name is not", () => {

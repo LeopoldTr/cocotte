@@ -8,8 +8,10 @@ import type { Allergene, Catalog } from "./types.ts"
 // Les mots d'allergènes et la façon de les reconnaître dans un texte : accents, pluriel, mot collé à un nombre, lettres doublées ou inversées, faute d'une lettre, expression collée.
 
 const LUS_MAX = 20_000
+// « St », « Ste », « Saint » et « Sainte » s'écrivent l'un pour l'autre dans les noms de fromages
+const SAINTS = new Set(["st", "ste", "saint", "sainte", "saints", "saintes"])
 // « Salers », le fromage, n'est pas le pluriel de « saler »
-export const racine = (w: string) => (w.length > 3 && w !== "salers" ? w.replace(/[sx]+$/, "") : w)
+export const racine = (w: string) => (SAINTS.has(w) ? "saint" : w.length > 3 && w !== "salers" ? w.replace(/[sx]+$/, "") : w)
 export const cleDe = (terme: string) => (norm(terme).match(/\d+|[a-z]+/g) ?? []).map(racine).join(" ")
 
 // couvre : l'expression remplace les mots qu'elle contient ; pas un article appris, dont les allergènes ne sont pas vérifiés

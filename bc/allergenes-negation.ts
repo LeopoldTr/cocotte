@@ -19,7 +19,7 @@ const ensemble = (s: string) => new Set(s.trim().split(/\s+/).map(racine))
 const LIENS = ensemble(`
   a au aux d de des du l la le les un une et en avec sans ni aucun aucune trace and with without any free the of plat recette salade soupe bol poelee saute sautee cuit cuite grille grillee roti rotie mijote mijotee croquant croquante simple rapide frais fraiche cremeux cremeuse leger legere
   fondant fondante parfume parfumee epice epicee savoureux savoureuse maison facon tout simplement vegetarien vegetarienne vegetalien vegan thai chinois chinoise indien indienne japonais japonaise italien italienne tandoori gateau dessert biscuit legume fruit noodle rice chicken salad soup dish recipe pad homemade`)
-const GESTES = ensemble(CUISINE)
+export const GESTES = ensemble(CUISINE)
 // des mots de noms du catalogue ou d'allergènes qui ne sont pas des aliments (« huile neutre pour friture », « demi-écrémé »), ou qui en distinguent deux (« pâtes complètes »)
 const PAS_ALIMENTS = ensemble("non pour demi half nouveau ancienne nature pret cuire mijoter lever jeune complet complete entier entiere premier dernier qui or comme manque obtenir monter battre")
 
