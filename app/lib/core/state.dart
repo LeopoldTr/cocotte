@@ -151,6 +151,9 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   // la même horloge pour main.dart, qui choisit le foyer avant qu'un état existe
   static DateTime heure(DateTime? aujourdhui) => aujourdhui ?? DateTime.now();
 
+  // les minutes à ajouter à UTC là où est ce téléphone
+  static int get decalage => DateTime.now().timeZoneOffset.inMinutes;
+
   // ce qu'attrape chaque terme « ne mange pas » ou « préfère éviter » ; un échec se retente au prochain affichage
   final Map<String, Future<List<String>>> _correspondances = {};
 

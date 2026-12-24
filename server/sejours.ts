@@ -5,7 +5,7 @@ import { sejours as msg } from "../bc/messages/sejours.ts"
 import { rendre } from "../bc/messages.ts"
 import type { Langue } from "../bc/messages.ts"
 import { besoins } from "../bc/planning.ts"
-import { creneauDe, etatDe, prochainCreneau, seChevauchent, sejourDu, sessionDuSejour } from "../bc/sejours.ts"
+import { creneauDe, etatDe, prochainCreneau, repasBudgetes, seChevauchent, sejourDu, sessionDuSejour } from "../bc/sejours.ts"
 import type { Dates } from "../bc/sejours.ts"
 import type { Menu } from "../bc/types.ts"
 import { relier } from "./comptes.ts"
@@ -32,10 +32,10 @@ const LA_BAS = { equipement: [], contenants: "", lieu: "", jours_off: [], jour_c
 export function sejourServices(s: Semaines) {
   const { db, now, foyerOf, mangeurs, evenement, contexte, changementsDe } = s
 
-  const verifierDates = (d: Dates) => {
+  const verifierDates = (m: Membre, d: Dates) => {
     if (creneauDe(d.fin) < creneauDe(d.debut)) throw new HttpError(400, [msg.finAvantDebut()])
     if (creneauDe(d.fin) - creneauDe(d.debut) >= JOURS_MAX * 2) throw new HttpError(400, [msg.tropLong()])
-    if (creneauDe(d.fin) < prochainCreneau(now())) throw new HttpError(400, [msg.dejaPasse()])
+    if (creneauDe(d.fin) < prochainCreneau(now(), m.decalage)) throw new HttpError(400, [msg.dejaPasse()])
   }
 
   // Tous les foyers de la personne, celui-ci compris, du plus ancien au plus récent ; seul un compte partagé en ouvre un autre
@@ -45,7 +45,7 @@ export function sejourServices(s: Semaines) {
        from membres moi join membres a on a.id = moi.id or a.compte = moi.compte join foyers f on f.id = a.foyer_id where moi.id = $1 order by f.cree_le, f.id`,
       [m.id],
     )
-    const prochain = prochainCreneau(now())
+    const prochain = prochainCreneau(now(), m.decalage)
     return rows.map(({ id, nom, code, membre, personnes, ...l }) => {
       const lu = lireSejour(id, l)
       return { id, nom, code, membre, personnes, sejour: lu && { debut: lu.debut, fin: lu.fin, etat: etatDe(lu, prochain) } }
@@ -55,8 +55,8 @@ export function sejourServices(s: Semaines) {
   const datesValables = ({ id, sejour }: Espace) => (sejour && sejour.etat !== "annule" ? [{ id, ...sejour }] : [])
 
   // Le foyer du prochain repas : le séjour en cours, sinon la maison (celle affichée, ou la plus ancienne)
-  const applique = (es: Espace[], ici: string) => {
-    const enCours = es.find((e) => e.id === sejourDu(es.flatMap(datesValables), prochainCreneau(now()))?.id)
+  const applique = (es: Espace[], { foyer_id: ici, decalage }: Membre) => {
+    const enCours = es.find((e) => e.id === sejourDu(es.flatMap(datesValables), prochainCreneau(now(), decalage))?.id)
     const maisons = es.filter((e) => !e.sejour)
     const [choisi] = [enCours, maisons.find((e) => e.id === ici), maisons[0]].filter((e) => e !== undefined)
     return choisi?.id ?? ici
@@ -68,10 +68,10 @@ export function sejourServices(s: Semaines) {
     return (await s.habitues(foyerId)).flatMap((h) => h.presence.ailleurs.filter((x) => seChevauchent(x, d)).map((x) => ({ qui: h.nom, nom: miens.get(x.id) ?? null, debut: x.debut, fin: x.fin })))
   }
 
-  // Un budget à la mesure de la tablée : celui de la maison par portion, pour une semaine pleine sur place
-  const budgetSejour = async (m: Membre, budget: number, parts: number) => {
+  // Un budget à la mesure de la tablée et des repas pris sur place : celui de la maison, par portion
+  const budgetSejour = async (m: Membre, budget: number, parts: number, repas: number) => {
     const maison = besoins(await mangeurs(m.foyer_id)).objectif
-    return Math.max(10, Math.round((budget * parts * 14) / maison / 5) * 5)
+    return Math.max(10, Math.round((budget * parts * repas) / maison / 5) * 5)
   }
 
   const ceuxQuiPartent = async (m: Membre, voulus?: string[]) => {
@@ -83,13 +83,13 @@ export function sejourServices(s: Semaines) {
   const creer = async (m: Membre, body: z.infer<typeof NouveauSejour>) => {
     const maison = await foyerOf(m)
     if (maison.sejour) throw new HttpError(409, [msg.depuisLaMaison()])
-    verifierDates(body)
+    verifierDates(m, body)
     const partants = await ceuxQuiPartent(m, body.membres)
     const invites = body.invites.map((p) => ({ nom: p.nom, profil: { ...PROFIL_SEJOUR, ...p.profil }, preferences: { exclus: [], a_eviter: [], aime: [], notes: "", ...p.preferences } }))
     const parts = [...partants.map((x) => x.part), ...invites.map((x) => x.profil.part)].reduce((a, b) => a + b, 0)
     const reglages = {
       ...maison.reglages,
-      budget_max: await budgetSejour(m, maison.reglages.budget_max, parts),
+      budget_max: await budgetSejour(m, maison.reglages.budget_max, parts, repasBudgetes(body)),
       jour_session: sessionDuSejour(body),
       ...LA_BAS,
     }
@@ -177,14 +177,18 @@ export function sejourServices(s: Semaines) {
 
   // Donner ou changer les dates ; un séjour annulé reprend. Le jour 1 du plan ne suit l'arrivée que tant que rien n'est choisi.
   const dater = async (m: Membre, body: z.infer<typeof Dater>, langue: Langue) => {
-    verifierDates(body)
-    if (!(await foyerOf(m)).sejour) await peutEtreDate(m)
+    verifierDates(m, body)
+    const { sejour: avant } = await foyerOf(m)
+    if (!avant) await peutEtreDate(m)
+    // plus de repas ou moins : le budget suit, au même prix par repas
+    const budget = avant ? repasBudgetes(body) / repasBudgetes(avant) : 1
     await associer(m, body.personnes)
     await db.query(
       `update foyers f set nom = coalesce($2, nom), debut = $3::date, debut_moment = $4, fin = $5::date, fin_moment = $6, annule_le = null,
-         reglages = case when exists (select 1 from semaines w left join propositions p on p.semaine_id = w.id where w.foyer_id = f.id and (w.menu is not null or p.portions > 0))
-           then reglages else reglages || jsonb_build_object('jour_session', $7::int) end where id = $1`,
-      [m.foyer_id, body.nom ?? null, body.debut.jour, body.debut.moment, body.fin.jour, body.fin.moment, sessionDuSejour(body)],
+         reglages = (case when exists (select 1 from semaines w left join propositions p on p.semaine_id = w.id where w.foyer_id = f.id and (w.menu is not null or p.portions > 0))
+           then reglages else reglages || jsonb_build_object('jour_session', $7::int) end)
+           || case when $8::float8 = 1 then '{}'::jsonb else jsonb_build_object('budget_max', greatest(10, round((reglages->>'budget_max')::float8 * $8::float8 / 5) * 5)) end where id = $1`,
+      [m.foyer_id, body.nom ?? null, body.debut.jour, body.debut.moment, body.fin.jour, body.fin.moment, sessionDuSejour(body), budget],
     )
     await evenement(m.foyer_id, m.nom, "dates", { debut: body.debut.jour, fin: body.fin.jour })
     return resultat(m, langue)
@@ -211,7 +215,7 @@ export function routesSejours(app: Hono<Env>, s: Semaines, sejours: Sejours) {
     const m = c.get("membre")
     const tous = await espaces(m)
     const vus = tous.map(({ membre: _, ...e }) => e)
-    return c.json({ espaces: vus.filter((e) => e.id !== m.foyer_id), ici: vus.find((e) => e.id === m.foyer_id), applique: applique(tous, m.foyer_id) })
+    return c.json({ espaces: vus.filter((e) => e.id !== m.foyer_id), ici: vus.find((e) => e.id === m.foyer_id), applique: applique(tous, m) })
   })
 
   app.post("/moi/sejours", async (c) => c.json(await creer(c.get("membre"), await parse(c.req, NouveauSejour)), 201))

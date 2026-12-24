@@ -13,7 +13,7 @@ import { routesCourses } from "./courses.ts"
 import type { Db } from "./db.ts"
 import { routesEnvies } from "./envies.ts"
 import { routesFoyers, routesMembres } from "./foyers.ts"
-import { HttpError, membreDuTelephone } from "./http.ts"
+import { decalageDe, HttpError, membreDuTelephone } from "./http.ts"
 import type { Env } from "./http.ts"
 import { routesMcp } from "./mcp.ts"
 import { routesAssistants, routesOAuth } from "./oauth.ts"
@@ -77,7 +77,7 @@ export function createApp({ db, data, icons, releases, now = () => new Date() }:
     const jeton = c.req.header("authorization")?.replace(/^Bearer /, "")
     const membre = jeton && (await membreDuTelephone(db, jeton))
     if (!membre) throw new HttpError(401, [http.jetonInvalide()])
-    c.set("membre", membre)
+    c.set("membre", { ...membre, decalage: decalageDe(c.req.header("x-decalage")) })
     await next()
   })
 

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../l10n/l10n.dart';
+import 'state.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -39,7 +40,9 @@ class Api {
   // une lecture qui traîne (réseau faible au magasin) bascule sur les données enregistrées
   Future<dynamic> send(String method, String path, [Object? body]) async {
     final request = http.Request(method, Uri.parse('$base$path'))..headers['content-type'] = 'application/json'
-      ..headers['accept-language'] = langue;
+      ..headers['accept-language'] = langue
+      // un séjour se compte à l'heure de l'endroit où l'on est
+      ..headers['x-decalage'] = '${AppState.decalage}';
     if (jeton != null) request.headers['authorization'] = 'Bearer $jeton';
     if (body != null) request.body = jsonEncode(body);
     final envoi = _client.send(request);

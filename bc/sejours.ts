@@ -13,10 +13,17 @@ export const creneauDe = (r: Repas) => (Date.parse(`${r.jour}T00:00:00Z`) / DAY)
 export const repasDe = (c: number): Repas => ({ jour: new Date(Math.floor(c / 2) * DAY).toISOString().slice(0, 10), moment: c % 2 ? "soir" : "midi" })
 
 const PARIS = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" })
-// Le prochain repas pas encore passé à Paris : midi passe à 14 h, le soir à 21 h
-export function prochainCreneau(now: Date): number {
-  const heure = Number(PARIS.formatToParts(now).find((x) => x.type === "hour")?.value)
-  return creneauDe({ jour: jourParis(now), moment: "midi" }) + Number(heure >= 14) + Number(heure >= 21)
+// Le jour et l'heure à Paris, ou là où est le téléphone quand il dit son décalage (minutes à ajouter à UTC)
+function ici(now: Date, decalage?: number): { jour: string; heure: number } {
+  if (decalage === undefined) return { jour: jourParis(now), heure: Number(PARIS.formatToParts(now).find((x) => x.type === "hour")?.value) }
+  const la = new Date(now.getTime() + decalage * 60_000)
+  return { jour: la.toISOString().slice(0, 10), heure: la.getUTCHours() }
+}
+export const jourIci = (now: Date, decalage?: number) => ici(now, decalage).jour
+// Le prochain repas pas encore passé : midi passe à 14 h, le soir à 21 h
+export function prochainCreneau(now: Date, decalage?: number): number {
+  const { jour, heure } = ici(now, decalage)
+  return creneauDe({ jour, moment: "midi" }) + Number(heure >= 14) + Number(heure >= 21)
 }
 
 const contient = (d: Dates, c: number) => creneauDe(d.debut) <= c && c <= creneauDe(d.fin)
@@ -84,6 +91,11 @@ export function semaineAPreparer(now: Date, depart: number, sejour: Dates | null
   const [premiere, derniere] = [semaineDuJour(sejour.debut.jour, depart), semaineDuJour(sejour.fin.jour, depart)]
   if (cible < premiere) return premiere
   return cible > derniere ? derniere : cible
+}
+// Un séjour qui tient dans un seul plan (sept jours depuis l'arrivée) a un budget pour lui seul ; plus long, un budget par semaine
+export const repasBudgetes = (d: Dates) => {
+  const [debut, fin] = [creneauDe(d.debut), creneauDe(d.fin)]
+  return fin < creneauDe({ jour: d.debut.jour, moment: "midi" }) + 14 ? fin - debut + 1 : 14
 }
 // Le jour de session d'un séjour : la veille de l'arrivée, pour que son plan parte du premier jour
 export const sessionDuSejour = (d: Dates) => ((new Date(`${d.debut.jour}T00:00:00Z`).getUTCDay() || 7) + 5) % 7 + 1

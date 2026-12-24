@@ -6,7 +6,8 @@ import type { Langue, Texte } from "../bc/messages.ts"
 import type { Db } from "./db.ts"
 import type { Preferences, Profil } from "./schemas.ts"
 
-export type Membre = { id: string; foyer_id: string; nom: string; preferences: Preferences; profil: Profil }
+// decalage : les minutes à ajouter à UTC là où est son téléphone ; absent (assistant, ancienne app), l'heure de Paris
+export type Membre = { id: string; foyer_id: string; nom: string; preferences: Preferences; profil: Profil; decalage?: number }
 export type Env = { Variables: { membre: Membre; langue: Langue } }
 // un minuteur de la session, vu par tout le foyer ; par : le prénom de celui qui l'a lancé ; plat et etape (1..n) : l'étape en cuisson
 export type Minuteur = { id: string; nom: string; fin: string; par: string; plat?: string; etape?: number }
@@ -14,6 +15,10 @@ export type Minuteur = { id: string; nom: string; fin: string; par: string; plat
 // le membre dont le téléphone porte ce jeton
 export const membreDuTelephone = async (db: Db, jeton: string) =>
   (await db.query<Membre>("select id, foyer_id, nom, preferences, profil from membres where jeton_hash = $1", [hash(jeton)]))[0]
+
+// L'heure du téléphone, envoyée à chaque requête : un séjour se compte à l'heure où l'on y mange
+const Decalage = z.string().regex(/^-?\d{1,3}$/).transform(Number).pipe(z.number().min(-720).max(840)).optional().catch(undefined)
+export const decalageDe = (entete: string | undefined) => Decalage.parse(entete)
 
 export const union = (lists: string[][]) => [...new Set(lists.flat())]
 
