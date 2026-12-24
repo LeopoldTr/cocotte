@@ -94,6 +94,19 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     _courses = id;
     notifyListeners();
   }
+  // Les coches de Courses qui attendent leur envoi, dans l'ordre : la liste et le nombre de l'onglet les comptent déjà
+  List<Json> coches = const [];
+
+  void attendre(List<Json> ops) {
+    coches = ops;
+    notifyListeners();
+  }
+
+  Map<String, Json> cochesDe(String semaine) => {
+    for (final o in coches)
+      if (o['semaine'] == semaine) o['nom'] as String: o['body'] as Json,
+  };
+
   // une proposition automatique par semaine et par lancement : l'utilisateur relance lui-même ensuite
   final Set<String> proposees = {};
   @override

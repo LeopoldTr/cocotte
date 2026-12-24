@@ -42,6 +42,18 @@ void main() {
     expect((noms.single, tous), ('Dahl de lentilles corail', false));
   });
 
+  test('a dish whose remainder is frozen announces no deadline once its fresh portions are eaten', () {
+    (List<String>, bool) aFinir(String plat, num congeler) => lire(3, etiquettes: [
+      {'plat': plat, 'nom': plat, 'limite': '2026-09-30', 'congeler': congeler},
+    ]).aFinir;
+    final mercredi = {for (final srv in lire(3).creneaux) if (srv.jour == 3 && !srv.congele) srv.id};
+    final sert = mercredi.first;
+    final neSertPas = lire(3).creneaux.map((srv) => srv.id).firstWhere((id) => !mercredi.contains(id));
+    expect(aFinir(sert, 2).$1, [sert]);
+    expect(aFinir(neSertPas, 2).$1, isEmpty);
+    expect(aFinir(neSertPas, 0).$1, [neSertPas]);
+  });
+
   test('a past day thaws nothing; the reading names every meal in full', () {
     expect(lire(3).aSortir, hasLength(2));
     expect(lire(3, quand: DateTime(2026, 10, 1, 9)).aSortir, isEmpty);

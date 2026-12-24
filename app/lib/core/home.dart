@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../courses/achats.dart';
+import '../courses/article.dart';
 import '../courses/courses.dart';
 import '../courses/depense.dart';
 import '../cuisine/cuisine_page.dart';
@@ -201,7 +201,7 @@ class _HomeState extends State<Home> {
       bottomNavigationBar: BarreOnglets(
         actif: Onglet.values[tab],
         noms: {Onglet.semaine: context.t.ongletSemaine, Onglet.courses: context.t.ongletCourses, Onglet.recettes: context.t.ongletRecettes, Onglet.foyer: context.t.ongletFoyer},
-        restants: articlesRestants(s.listeCourses),
+        restants: articlesRestants(s.listeCourses, s.cochesDe(s.semaineCourses)),
         onChoisir: (o) {
           // en entrant, l'autre téléphone a pu changer le foyer ; en sortant, l'objectif et le budget suivent les profils
           if (o.index != tab && (o == Onglet.foyer || tab == Onglet.foyer.index)) s.refresh();

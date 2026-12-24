@@ -192,7 +192,7 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
       );
     }
 
-    final liste = ListeCourses(week: s.listeCourses!, enAttente: enAttente(s.semaineCourses), horsLigne: horsLigne, moi: s.me?['membre']?['nom'] as String?);
+    final liste = ListeCourses(week: s.listeCourses!, enAttente: s.cochesDe(s.semaineCourses), horsLigne: horsLigne, moi: s.me?['membre']?['nom'] as String?);
     final parRecette = _vue == 'recette';
     final articles = liste.articles;
     final restants = articles.where((c) => !liste.etat(c).coche).toList();

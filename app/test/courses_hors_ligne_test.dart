@@ -4,11 +4,14 @@ import 'package:batch_cooking/courses/ligne.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/courses.dart';
 import 'fixtures/goldens.dart';
+import 'fixtures/serveur.dart';
 
 void main() {
   setUp(() {
@@ -71,4 +74,72 @@ void main() {
       expect(places(tester).keys, isNot(contains(coche)));
     });
   }
+
+  Future<void> ouvrir(WidgetTester tester, MockClient client) async {
+    ecran(tester, const Size(360, 2400));
+    await tester.pumpWidget(BatchApp(client: client, today: DateTime(2026, 9, 26, 10, 20)));
+    await tester.pumpAndSettle();
+    await allerAuxCourses(tester);
+  }
+
+  Finder nombre(String n) => find.descendant(of: find.byKey(const ValueKey('onglet-courses')), matching: find.text(n));
+
+  // coches parties, dans l'ordre ; [repondre] peut retarder, refuser ou couper
+  MockClient compter(List<String> envoyees, Future<http.Response?> Function(String nom) repondre) {
+    final serveur = serveurCourses(coursesPleines(pris: const []));
+    return MockClient((r) async {
+      if (r.method != 'PUT') return relayer(serveur, r);
+      final nom = r.url.pathSegments.last;
+      final autre = await repondre(nom);
+      if (autre != null) return autre;
+      envoyees.add(nom);
+      return relayer(serveur, r);
+    });
+  }
+
+  testWidgets('the number on the tab counts ticks still waiting for the network', (tester) async {
+    await ouvrir(tester, serveurCourses(coursesPleines(pris: const []), horsLigne: () => true));
+    expect(nombre('10'), findsWidgets);
+    await tester.tap(ligneDe('épinards frais'));
+    await tester.pumpAndSettle();
+    expect(nombre('9'), findsWidgets);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('quick ticks on a slow network each leave once, and one cut on the way is kept', (tester) async {
+    final envoyees = <String>[];
+    var coupe = true;
+    await ouvrir(
+      tester,
+      compter(envoyees, (nom) async {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        if (coupe && nom == 'tomate') throw http.ClientException('hors ligne');
+        return null;
+      }),
+    );
+    for (final nom in ['épinards frais', 'carotte', 'tomate']) {
+      await tester.tap(ligneDe(nom));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(envoyees, ['épinards frais', 'carotte']);
+    expect(nombre('7'), findsWidgets);
+
+    coupe = false;
+    await tester.tap(find.bySemanticsIdentifier('courses-reessayer').hitTestable());
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(envoyees, ['épinards frais', 'carotte', 'tomate']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a tick the server refuses is said and does not hold back the next ones', (tester) async {
+    final envoyees = <String>[];
+    await ouvrir(tester, compter(envoyees, (nom) async => nom == 'épinards frais' ? json({'erreurs': ['Refusé.']}, 400) : null));
+    await tester.tap(ligneDe('épinards frais'));
+    await tester.pumpAndSettle();
+    expect(find.text('Refusé.'), findsOneWidget);
+    await tester.tap(ligneDe('carotte'));
+    await tester.pumpAndSettle();
+    expect(envoyees, ['carotte']);
+  });
 }
