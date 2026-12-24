@@ -48,7 +48,7 @@ void main() {
     final f = Filtres()..prixMax = 3;
     expect(garde(f, plat('a', prix: 3)), isTrue);
     expect(garde(f, plat('b', prix: 3.01)), isFalse);
-    expect(f.puces.single.label, '3 € la part au plus');
+    expect(f.puces.single.label, '3 € la portion au plus');
   });
 
   test('time sums the steps against the cap', () {
@@ -146,7 +146,7 @@ void main() {
       await tester.tap(find.text('Voir 1 recette'));
       await tester.pumpAndSettle();
       expect([filtres().prixMax, filtres().regimes], [3, {Regime.vegetarien}]);
-      expect(find.text('3 € la part au plus'), findsOneWidget);
+      expect(find.text('3 € la portion au plus'), findsOneWidget);
       expect(find.text('végétarien'), findsOneWidget);
 
       await tester.tap(find.text('végétarien'));

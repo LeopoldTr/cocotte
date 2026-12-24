@@ -11,7 +11,8 @@ class Referentiel {
       allergenes = {for (final a in _liste(json, 'allergenes')) a['cle'] as String: a['libelle'] as String},
       pays = {for (final p in _liste(json, 'pays')) p['cle'] as String: p['nom'] as String},
       lieuxCourses = {for (final l in _liste(json, 'lieux_courses')) l['cle'] as String: (libelle: l['libelle'] as String, resume: l['resume'] as String)},
-      rayons = List<String>.from(json['rayons'] ?? const []);
+      rayons = List<String>.from(json['rayons'] ?? const []),
+      _nomsRayons = {for (final r in _liste(json, 'rayons_noms')) r['cle'] as String: r['libelle'] as String};
 
   // pas encore chargé ni en cache : les codes s'affichent tels quels
   static final vide = Referentiel(const {});
@@ -25,6 +26,11 @@ class Referentiel {
   final Map<String, ({String libelle, String resume})> lieuxCourses;
   // dans l'ordre d'un parcours de magasin
   final List<String> rayons;
+
+  final Map<String, String> _nomsRayons;
+
+  // un titre qui n'est pas un rayon (« Perso ») reste tel quel
+  String rayon(String cle) => _nomsRayons[cle] ?? cle;
 
   String allergene(String code) => allergenes[code] ?? code;
 

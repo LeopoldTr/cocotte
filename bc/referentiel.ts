@@ -1,5 +1,5 @@
 import type { Langue } from "./messages.ts"
-import { EQUIPEMENTS_EN, LIEUX_COURSES_EN, REGIMES_EN } from "./messages/referentiel.ts"
+import { EQUIPEMENTS_EN, LIEUX_COURSES_EN, RAYONS_EN, REGIMES_EN } from "./messages/referentiel.ts"
 import { ALLERGENE_EN } from "./messages/regimes.ts"
 import { ALLERGENE_NOM } from "./regimes.ts"
 import { PAYS } from "./saisons.ts"
@@ -53,6 +53,8 @@ export const referentiel = (langue: Langue = "fr") => {
     allergenes: ALLERGENES.map((cle) => ({ cle, libelle: (en ? ALLERGENE_EN : ALLERGENE_NOM)[cle] })),
     pays: cles(PAYS).map((cle) => ({ cle, nom: en ? (paysEn.of(cle) ?? cle) : PAYS[cle].nom })),
     lieux_courses: cles(LIEUX_COURSES).map((cle) => ({ cle, ...(en ? LIEUX_COURSES_EN : LIEUX_COURSES)[cle] })),
+    // les noms gardés en base, dans l'ordre d'un magasin ; ce qui s'affiche est à côté
     rayons: [...RAYONS],
+    rayons_noms: RAYONS.map((cle) => ({ cle, libelle: en ? RAYONS_EN[cle] : cle })),
   }
 }

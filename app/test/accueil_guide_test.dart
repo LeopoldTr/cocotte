@@ -55,7 +55,7 @@ void main() {
     expect(find.text('Sans Cocotte\u00a0: lundi et dimanche'), findsOneWidget);
     expect(find.text('Samedi, rien de prévu'), findsOneWidget);
     // 8 repas pour un adulte, 8 demi-portions pour un enfant
-    expect(find.text('12 parts par semaine, à\u00a02'), findsOneWidget);
+    expect(find.text('12 portions par semaine, à\u00a02'), findsOneWidget);
     // du mardi au vendredi, midi et soir ; le lundi sans Cocotte n'a rien à toucher
     expect(find.text('maison'), findsNWidgets(8));
     expect(find.byKey(const ValueKey('repas-lundi-midi')), findsNothing);

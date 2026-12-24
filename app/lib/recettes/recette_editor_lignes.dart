@@ -223,7 +223,7 @@ class _ChampIngredient extends StatelessWidget {
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [Text(c['nom'], style: Theme.of(context).textTheme.titleMedium), Text(c['rayon'], style: Theme.of(context).textTheme.bodyMedium)],
+                              children: [Text(c['nom'], style: Theme.of(context).textTheme.titleMedium), Text(AppScope.of(context).referentiel.rayon(c['rayon'] as String), style: Theme.of(context).textTheme.bodyMedium)],
                             ),
                           ),
                         ],

@@ -3,10 +3,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
 import '../core/bande.dart';
+import '../core/state.dart';
 import '../core/theme.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
 import '../semaine/repas_du_jour.dart' show minuscule;
+import 'allergies.dart';
 import 'doses.dart';
 import 'recette_widgets.dart';
 
@@ -79,10 +81,13 @@ class IngredientsOnglet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texte = Theme.of(context).textTheme.bodyLarge;
+    final s = AppScope.of(context);
+    // ce que quelqu'un d'ici ne peut pas manger passe en tête
+    bool evite(Json l) => allergenesEvites(s, l['nom'] as String).isNotEmpty;
     return _onglet('ingredients', context, Theme.of(context).colorScheme.surface, [
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
-        child: Column(children: [for (final l in ingredients) LigneIngredient(l, facteur: facteur)]),
+        child: Column(children: [for (final l in [...ingredients.where(evite), ...ingredients.where((l) => !evite(l))]) LigneIngredient(l, facteur: facteur)]),
       ),
       if (faits.isNotEmpty) _Section(context.t.recBonASavoir, fond: Teinte.menthe, [for (final f in faits) Text(f, style: texte)]),
       if (phraseAllergenes != null) _Section(context.t.recAllergenes, fond: Teinte.lavande, [Text(phraseAllergenes!, style: texte)]),

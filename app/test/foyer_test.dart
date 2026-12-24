@@ -38,7 +38,7 @@ void main() {
     expect(find.bySemanticsLabel(RegExp(r'^Alex \(toi\)\. .*mange de tout.*10.repas par semaine$')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'^Emma\. .*mange de tout.*10.repas par semaine$')), findsOneWidget);
     // deux adultes et une enfant, midi et soir en semaine
-    expect(find.text('par semaine, pour 25 parts'), findsOneWidget);
+    expect(find.text('par semaine, pour 25 portions'), findsOneWidget);
     // ce qui sert rarement attend derrière une ligne
     for (final rare in ['Supprimer le foyer et ses données', 'Rappels sur ce téléphone', 'Place au congélateur', 'Marie a rejoint le foyer', 'Changer le code']) {
       expect(find.text(rare), findsNothing, reason: rare);
@@ -122,7 +122,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // le budget sur la page Foyer, le reste dans « Organisation »
-    await tester.tap(find.bySemanticsLabel(RegExp('par semaine, pour 25 parts')));
+    await tester.tap(find.bySemanticsLabel(RegExp('par semaine, pour 25 portions')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '12a0');
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '120');

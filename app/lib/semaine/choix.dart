@@ -260,7 +260,7 @@ class _ChoixState extends State<Choix> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 6,
                     children: [
-                      Semantics(header: true, child: Text(t.semOnCuisineQuoi(jours[dateDuJour(week, 0).weekday - 1]), textScaler: echelleTitre(context), style: theme.textTheme.displaySmall)),
+                      Semantics(header: true, child: Text(switch (s.jourDeSession(week)) { final jour? => t.semOnCuisineQuoi(jour), _ => t.semOnCuisineQuoiSansJour }, textScaler: echelleTitre(context), style: theme.textTheme.displaySmall)),
                       for (final a in allergies) Text(t.semAllergiePlatsChoisis(a['titre'] as String, (a['detail'] as String).replaceFirst(RegExp(r'\.$'), '')), style: theme.textTheme.bodyLarge),
                     ],
                   ),

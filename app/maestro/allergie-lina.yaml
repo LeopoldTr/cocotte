@@ -1,0 +1,15 @@
+# Appelé par ma-semaine.yaml : coche ou décoche l'allergie de Lina aux arachides depuis sa page, puis revient sur Foyer.
+appId: dev.tripot.batch_cooking
+---
+- tapOn: { id: "onglet-foyer" }
+- scrollUntilVisible:
+    element: { id: "personne-lina" }
+    direction: UP
+- tapOn: { id: "personne-lina" }
+- tapOn: { id: "allergies-modifier" }
+- scrollUntilVisible:
+    element: { id: "allergie-lina-arachides" }
+- tapOn: { id: "allergie-lina-arachides" }
+- tapOn: { id: "allergies-fini" }
+- back
+- assertVisible: { id: "personne-lina" }

@@ -232,6 +232,7 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
       return BandeRayon(
         key: ValueKey(g),
         titre: titre,
+        nom: parRecette ? null : s.referentiel.rayon(titre),
         teinte: _teintes[i % _teintes.length],
         lignes: [
           for (final it in aPrendre[titre] ?? const <({Json c, String? quantite})>[])
@@ -276,7 +277,7 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
               vue: _vue,
               onVue: _choisirVue,
               onAjouter: () => ajouterAjout(context, s),
-              onPartager: () => s.partager([listeAPartager(restants.where(seGarde).toList(), const [], [for (final a in liste.ajouts) if (a['coche'] != true) a]), plusTardAPartager(plusTard)].where((x) => x.isNotEmpty).join('\n\n')),
+              onPartager: () => s.partager([listeAPartager(restants.where(seGarde).toList(), const [], [for (final a in liste.ajouts) if (a['coche'] != true) a], rayon: s.referentiel.rayon), plusTardAPartager(plusTard)].where((x) => x.isNotEmpty).join('\n\n')),
             ),
             // tout acheté : la dépense est la suite ; déjà notée, elle se relit ici
             if (restant == 0 || s.listeCourses!['depense_reelle'] != null) CarteDepense(s.listeCourses!),

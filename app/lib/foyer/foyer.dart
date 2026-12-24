@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -168,7 +170,9 @@ class _Budget extends StatelessWidget {
     final s = AppScope.of(context);
     final t = context.t;
     final theme = Theme.of(context);
-    final detail = t.foyBudgetPour(portionsParSemaine(s.membres, joursOffDe(s.reglages)));
+    final parSemaine = portionsParSemaine(s.membres, joursOffDe(s.reglages));
+    final repas = s.sejour?.repasDuBudget;
+    final detail = repas == null ? t.foyBudgetPour(parSemaine) : t.foyBudgetSejour(max(1, (parSemaine * repas / 14).round()));
     return Bande(
       couleur: Teinte.pois.de(context),
       marge: const EdgeInsets.fromLTRB(20, 12, 6, 12),
@@ -178,7 +182,7 @@ class _Budget extends StatelessWidget {
         pas: 5,
         min: 1,
         max: 1000,
-        question: t.foyerBudgetSemaine,
+        question: repas == null ? t.foyerBudgetSemaine : t.foyerBudgetSejour,
         suffixe: '€',
         onValide: (n) => s.regler({'budget_max': n}),
         builder: (context, c) => Row(

@@ -222,7 +222,7 @@
   "qCoursesTitre": "Et les courses ?",
   "qOrganisationTitre": "Un {jour} à ta mesure",
   "qFinTitre": "La cocotte est pleine !",
-  "qPortionsParSemaine": "{n, plural, one{{n} part par semaine} other{{n} parts par semaine}}",
+  "qPortionsParSemaine": "{n, plural, one{{n} portion par semaine} other{{n} portions par semaine}}",
   "@qPortionsParSemaine": {
     "placeholders": {
       "n": {
@@ -284,7 +284,7 @@
       }
     }
   },
-  "qPortionsAPlusieurs": "{n, plural, one{{n} part par semaine, à {k}} other{{n} parts par semaine, à {k}}}",
+  "qPortionsAPlusieurs": "{n, plural, one{{n} portion par semaine, à {k}} other{{n} portions par semaine, à {k}}}",
   "@qPortionsAPlusieurs": {
     "placeholders": {
       "n": {
@@ -300,6 +300,7 @@
   "foyerNomChamp": "Nom du foyer",
   "foyerAjouterPersonne": "Ajouter une personne",
   "foyerBudgetSemaine": "Budget par semaine",
+  "foyerBudgetSejour": "Budget du séjour",
   "foyerOrganisation": "Organisation",
   "foyerRappels": "Rappels",
   "foyerCompte": "Compte et données",
@@ -364,8 +365,16 @@
     }
   },
   "foyCestNoteAucune": "C'est noté : aucune",
-  "foyBudgetPour": "{n, plural, one{par semaine, pour {n} part} other{par semaine, pour {n} parts}}",
+  "foyBudgetPour": "{n, plural, one{par semaine, pour {n} portion} other{par semaine, pour {n} portions}}",
   "@foyBudgetPour": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "foyBudgetSejour": "{n, plural, one{pour le séjour, {n} portion} other{pour le séjour, {n} portions}}",
+  "@foyBudgetSejour": {
     "placeholders": {
       "n": {
         "type": "int"
@@ -474,9 +483,9 @@
   "foyTonAssistant": "Ton assistant",
   "foyTonAssistantTexte": "Claude, ChatGPT… Il écrit des recettes, Cocotte les vérifie.",
   "foyQuoiDeNeuf": "Quoi de neuf",
-  "foyDemiPart": "Enfant,\ndemi-part",
-  "foyPartEntiere": "Une part entière",
-  "foySaPart": "Sa part",
+  "foyDemiPart": "Enfant,\ndemi-portion",
+  "foyPartEntiere": "Une portion entière",
+  "foySaPart": "Sa portion",
   "foyAdulte": "adulte ou ado",
   "foyMange": "{nom} mange",
   "@foyMange": {
@@ -1464,7 +1473,8 @@
       }
     }
   },
-  "recNParts": "{n, plural, one{{n} part} other{{n} parts}}",
+  "recVoirAutrePlat": "Voir un autre plat",
+  "recNParts": "{n, plural, one{{n} portion} other{{n} portions}}",
   "@recNParts": {
     "placeholders": {
       "n": {
@@ -1653,7 +1663,7 @@
       }
     }
   },
-  "recMetaBande": "{duree}, {prix} la part",
+  "recMetaBande": "{duree}, {prix} la portion",
   "@recMetaBande": {
     "placeholders": {
       "duree": {
@@ -1664,7 +1674,7 @@
       }
     }
   },
-  "recMetaDecouvrir": "{duree}, {prix} la part, cuisine {cuisine}",
+  "recMetaDecouvrir": "{duree}, {prix} la portion, cuisine {cuisine}",
   "@recMetaDecouvrir": {
     "placeholders": {
       "duree": {
@@ -1678,7 +1688,7 @@
       }
     }
   },
-  "recPartsChoisies": "{n, plural, one{{n} part choisie} other{{n} parts choisies}}",
+  "recPartsChoisies": "{n, plural, one{{n} portion choisie} other{{n} portions choisies}}",
   "@recPartsChoisies": {
     "placeholders": {
       "n": {
@@ -1745,7 +1755,7 @@
   "recRegSansPorc": "Sans porc",
   "recDejaOui": "oui",
   "recDejaNon": "non",
-  "recPrixMax": "{prix} € la part au plus",
+  "recPrixMax": "{prix} € la portion au plus",
   "@recPrixMax": {
     "placeholders": {
       "prix": {
@@ -1799,7 +1809,7 @@
       }
     }
   },
-  "recPrixMaxParPortion": "La part coûte au plus",
+  "recPrixMaxParPortion": "La portion coûte au plus",
   "recTempsTotalMax": "Prêt en",
   "recCuisine": "Cuisine",
   "recSeulementAimees": "seulement les aimés",
@@ -1888,7 +1898,7 @@
       }
     }
   },
-  "recParPortion": "Dans une part",
+  "recParPortion": "Dans une portion",
   "recProteines": "protéines",
   "recGlucides": "glucides",
   "recDontSucres": "dont sucres",
@@ -1998,7 +2008,7 @@
   "recDansSemaineValidee": "Cette recette fait partie de la semaine validée.",
   "recRecalculer": "Recalculer",
   "recNouvelleRecette": "Nouvelle recette",
-  "recPourNParts": "{n, plural, one{Pour {n} part} other{Pour {n} parts}}",
+  "recPourNParts": "{n, plural, one{Pour {n} portion} other{Pour {n} portions}}",
   "@recPourNParts": {
     "placeholders": {
       "n": {
@@ -2392,6 +2402,14 @@
       }
     }
   },
+  "couDepenseAideSejour": "Ton budget est de {budget} pour le séjour.",
+  "@couDepenseAideSejour": {
+    "placeholders": {
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
   "couAjouterListe": "Ajouter à la liste",
   "cuiMinuteurNom": "{plat} étape {n}",
   "@cuiMinuteurNom": {
@@ -2710,6 +2728,7 @@
       }
     }
   },
+  "semOnCuisineQuoiSansJour": "On cuisine quoi ?",
   "semAllergiePlatsChoisis": "{titre}. {detail} de tes plats choisis.",
   "@semAllergiePlatsChoisis": {
     "placeholders": {
@@ -2840,6 +2859,14 @@
       "jour": {
         "type": "String"
       },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "semPlatsAuFeuSansJour": "{n, select, 1{Un plat} 2{Deux plats} 3{Trois plats} 4{Quatre plats} 5{Cinq plats} 6{Six plats} 7{Sept plats} other{{n} plats}} au feu",
+  "@semPlatsAuFeuSansJour": {
+    "placeholders": {
       "n": {
         "type": "String"
       }

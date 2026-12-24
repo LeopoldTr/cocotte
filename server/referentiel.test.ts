@@ -13,7 +13,7 @@ test("the reference is public and lists every vocabulary of the app", async () =
   const r = await call("GET", "/reference")
   assert.equal(r.status, 200)
   const ref = r.body
-  assert.deepEqual(Object.keys(ref), ["equipements", "regimes", "allergenes", "pays", "lieux_courses", "rayons"])
+  assert.deepEqual(Object.keys(ref), ["equipements", "regimes", "allergenes", "pays", "lieux_courses", "rayons", "rayons_noms"])
   assert.deepEqual(ref.equipements.find((e: { cle: string }) => e.cle === "robot_cuiseur"), { cle: "robot_cuiseur", libelle: "Robot cuiseur", exemples: "Thermomix, Monsieur Cuisine…" })
   assert.equal(ref.allergenes.length, 14)
   assert.equal(ref.rayons[0], "Fruits et légumes")
@@ -23,10 +23,11 @@ test("an English app reads the reference in English, with the same keys", async 
   const r = await app.request("/reference", { headers: { "accept-language": "en-GB" } })
   const en = (await r.json()) as ReturnType<typeof referentiel>
   const fr = referentiel()
-  for (const k of ["equipements", "regimes", "allergenes", "pays", "lieux_courses"] as const) assert.deepEqual(cles(en[k]), cles(fr[k]))
+  for (const k of ["equipements", "regimes", "allergenes", "pays", "lieux_courses", "rayons_noms"] as const) assert.deepEqual(cles(en[k]), cles(fr[k]))
   assert.deepEqual(en.rayons, fr.rayons)
   const nom = Object.fromEntries(en.allergenes.map((a) => [a.cle, a.libelle]))
   assert.deepEqual([nom.arachides, nom.crustaces, nom.fruits_a_coque], ["peanuts", "crustaceans", "tree nuts"])
+  assert.deepEqual(en.rayons_noms[0], { cle: "Fruits et légumes", libelle: "Fruit and vegetables" })
   assert.equal(en.regimes[1].aide, "Pescatarian: fish, no meat")
   assert.equal(en.pays.find((p) => p.cle === "DE")?.nom, "Germany")
 })

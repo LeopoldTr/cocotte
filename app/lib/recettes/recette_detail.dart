@@ -9,6 +9,7 @@ import '../core/theme.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
+import 'allergies.dart';
 import 'avis_foyer.dart';
 import 'doses.dart';
 import 'recette_co2.dart';
@@ -162,7 +163,8 @@ class _RecetteDetailState extends State<RecetteDetail> {
           IconButton(tooltip: t.recModifier, color: theme.colorScheme.onSurface, icon: const Icon(LucideIcons.pencil), onPressed: () => _modifier(r)),
         ],
       ),
-      bottomNavigationBar: BarreParts(
+      // un plat que quelqu'un d'ici ne peut pas manger ne se propose pas ; déjà choisi ou au menu, sa barre reste
+      bottomNavigationBar: choisies == 0 && (widget.onPortions != null || widget.prevu == null) && allergiesDuFoyer(s, r).any((a) => a.presents.isNotEmpty) ? const _AutrePlat() : BarreParts(
         nom: r['nom'] as String,
         p: p,
         pas: onPortions == null ? 1 : widget.pas,
@@ -234,4 +236,20 @@ class _RecetteDetailState extends State<RecetteDetail> {
       ),
     );
   }
+}
+
+class _AutrePlat extends StatelessWidget {
+  const _AutrePlat();
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+      child: Semantics(
+        identifier: 'voir-autre-plat',
+        child: SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.t.recVoirAutrePlat, textAlign: TextAlign.center))),
+      ),
+    ),
+  );
 }

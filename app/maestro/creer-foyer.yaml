@@ -63,7 +63,7 @@ env:
 # 4. repas : le total suit les repas de chacun, le dimanche sans Cocotte n'y est pas
 - assertVisible: "4 sur 8"
 - assertVisible: ".*, tu manges où.*"
-- assertVisible: ".*parts par semaine.*"
+- assertVisible: ".*portions par semaine.*"
 - tapOn: { id: "repas-lundi-midi" }
 - assertVisible: { id: "repas-lundi-midi", text: "(?s).*à emporter.*" }
 - tapOn: { id: "repas-de-sam" }

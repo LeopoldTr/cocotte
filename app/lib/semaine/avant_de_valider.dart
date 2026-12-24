@@ -71,7 +71,7 @@ class AvantDeValider extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Semantics(
                     header: true,
-                    child: Text(t.semPlatsAuFeu(majuscule(jours[dateDuJour(week, 0).weekday - 1]), '${choisis.length}'), textScaler: echelleTitre(context), style: theme.textTheme.displayMedium),
+                    child: Text(switch (s.jourDeSession(week)) { final jour? => t.semPlatsAuFeu(majuscule(jour), '${choisis.length}'), _ => t.semPlatsAuFeuSansJour('${choisis.length}') }, textScaler: echelleTitre(context), style: theme.textTheme.displayMedium),
                   ),
                 ),
                 _Rangee([for (final p in choisis) p['recette']['id'] as String]),
