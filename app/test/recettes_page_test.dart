@@ -19,14 +19,14 @@ void main() {
     expect(find.text('Dinde tomate'), findsOneWidget);
     expect(find.text('Tofu satay'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextField, 'Rechercher'), 'dinde');
+    await tester.enterText(find.byType(TextField), 'dinde');
     await tester.pumpAndSettle();
     expect(find.text('Dinde tomate'), findsOneWidget);
     expect(find.text('Tofu satay'), findsNothing);
 
     await tester.tap(find.text('Dinde tomate'));
     await tester.pumpAndSettle();
-    expect(find.text('Dans ma semaine : 4 portions'), findsOneWidget);
+    expect(find.bySemanticsLabel('Dans ma semaine : 4 portions'), findsOneWidget);
   });
 
   testWidgets('once the week is validated, a recipe opened from the Recettes tab offers no way to add it', (tester) async {
@@ -35,7 +35,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dinde tomate'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Dans ma semaine'), findsNothing);
+    expect(find.text('Dans ta semaine'), findsNothing);
+    expect(find.text('Ajouter'), findsNothing);
   });
 
   testWidgets('the filters narrow the list, with Découvrir always offered', (tester) async {
@@ -46,13 +47,13 @@ void main() {
 
     await tester.tap(find.text('Filtres'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterChip, 'Végétarien'));
+    await tester.tap(find.text('végétarien'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Voir 1 recette'));
     await tester.pumpAndSettle();
     expect(find.text('Dinde tomate'), findsNothing);
     expect(find.text('Tofu satay'), findsOneWidget);
-    await tester.tap(find.byTooltip('Retirer le filtre Végétarien'));
+    await tester.tap(find.text('végétarien'));
     await tester.pumpAndSettle();
 
     // Découvrir est toujours là : le catalogue se découvre hors de toute semaine (decouvrir_test.dart)
@@ -70,10 +71,10 @@ void main() {
 
     await tester.drag(find.byType(ListView), const Offset(0, -1500));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(TextField, 'Rechercher'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
     await tester.tap(find.byTooltip('Revenir en haut'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(TextField, 'Rechercher'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
     expect(find.byTooltip('Revenir en haut').hitTestable(), findsNothing);
   });
 }

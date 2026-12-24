@@ -27,6 +27,8 @@ export function routesCatalogue(app: Hono<Env>, { db, data }: Dependances) {
           g_par_cs: it.g_par_cs ?? null,
           kcal: (it.ciqual && data.ciqual[it.ciqual]?.kcal) ?? null,
           icone: it.icone ?? null,
+          // un ingrédient appris sans allergènes connus : null, pas « aucun »
+          allergenes: it.allergenes ?? (it.appris ? null : []),
           statut: (miens.has(nom) && it.statut) || null,
           candidats: miens.has(nom) ? (it.candidats ?? []).map((code) => ({ code, nom: data.ciqual[code]?.nom ?? code })) : [],
         }))

@@ -112,17 +112,19 @@ void lot7Tests() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Voir la recette'));
     await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Dinde tomate')), findsOneWidget);
-    expect(tester.getSemantics(find.textContaining('456').first), isSemantics(label: '456 kilocalories par portion', isButton: false, hasTapAction: false));
+    expect(find.descendant(of: find.byType(AppBar), matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Dinde tomate')), findsOneWidget);
     expect(find.byType(Image), findsWidgets);
     expect(find.byWidgetPredicate((w) => w is Image && !w.excludeFromSemantics), findsNothing);
     // l'en-tête ne montre qu'une puce vers le détail, pour rester léger sur petit écran
     expect(find.text('1 alerte nutrition'), findsOneWidget);
     expect(find.text('sel : 3,2 g par portion, au-dessus de 2,5 g'), findsNothing);
-    // repères chiffrés et détail des alertes sous l'onglet Nutrition
+    // l'énergie, ses repères et le détail des alertes sous l'onglet Nutrition
+    await tester.ensureVisible(find.text('Nutrition'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Nutrition'));
     await tester.pumpAndSettle();
     expect(find.text('sel : 3,2 g par portion, au-dessus de 2,5 g'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('456 kilocalories par portion')), findsOneWidget);
     // Yanis a une part de 0,5 : la portion enfant (moitié) s'affiche
     expect(find.textContaining('Portion enfant (moitié) : 228 kcal · 1,6 g de sel'), findsOneWidget);
     expect(find.textContaining('enfant de 4 à 10 ans : environ 3 g de sel'), findsOneWidget);

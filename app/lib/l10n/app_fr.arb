@@ -1396,6 +1396,63 @@
       }
     }
   },
+  "recToutLeFoyerAime": "Tout le foyer aime",
+  "recPlatAime": "Plat aimé chez toi",
+  "recJoursAuFrigo": "{n, plural, one{{n} jour au frigo} other{{n} jours au frigo}}",
+  "@recJoursAuFrigo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recContient": "Contient : {allergenes}",
+  "@recContient": {
+    "placeholders": {
+      "allergenes": {
+        "type": "String"
+      }
+    }
+  },
+  "recContientQui": "{noms} y {n, plural, one{est allergique} other{sont allergiques}} : la semaine ne pourra pas être validée avec ce plat.",
+  "@recContientQui": {
+    "placeholders": {
+      "noms": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recNParts": "{n, plural, one{{n} part} other{{n} parts}}",
+  "@recNParts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recDansTaSemaine": "Dans ta semaine",
+  "recBonASavoir": "Bon à savoir",
+  "recCuisineDe": "Cuisine {cuisine}",
+  "@recCuisineDe": {
+    "placeholders": {
+      "cuisine": {
+        "type": "String"
+      }
+    }
+  },
+  "recHorsSaisonNoms": "Hors saison : {noms}",
+  "@recHorsSaisonNoms": {
+    "placeholders": {
+      "noms": {
+        "type": "String"
+      }
+    }
+  },
+  "recOnFaitComment": "On fait comment ?",
+  "recKcalLaPart": "kcal",
   "recAimeeParFoyer": "Aimée par tout le foyer",
   "recMatchTitre": "Premier match du foyer !",
   "recMatchTexte": "Tout le foyer aime « {nom} ». Elle passera en priorité dans les semaines proposées.",
@@ -1498,23 +1555,158 @@
   },
   "recCo2Moyenne": "Le CO2 affiché est une moyenne sur l'année : hors saison, ces produits viennent souvent d'une serre chauffée ou de loin, leur empreinte réelle est plus élevée (une tomate cerise en hiver, par exemple).",
   "recMemoAbandonnerTitre": "Abandonner le mémo en cours ?",
+  "recMemoAbandonnerTexte": "Ce que tu viens d’écrire sera perdu.",
   "recMemoContinuer": "Continuer la saisie",
   "recMemoAbandonner": "Abandonner",
   "recMemoTitre": "Mémo du foyer",
+  "recMemoQuestion": "Un mot sur ce plat ?",
   "recMemoAstuce": "Moins de sel, doubler l’ail…",
   "recMemoAjouter": "Ajouter un mémo",
   "recMemoModifier": "Modifier le mémo",
   "recRechercher": "Rechercher",
+  "recEnvie": "Qu'est-ce qui te fait envie ?",
+  "recNomDePlat": "Un nom de plat",
+  "recPlatsPour": "{n, plural, one{{n} plat} other{{n} plats}} pour « {q} »",
+  "@recPlatsPour": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "recPlatsVont": "{n, plural, one{{n} plat te va} other{{n} plats te vont}}",
+  "@recPlatsVont": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recAucunPlatNeVa": "Aucun plat ne te va",
+  "recRienAuNom": "Rien au nom de « {q} »",
+  "@recRienAuNom": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "recRechercheNom": "La recherche regarde seulement le nom des plats.",
+  "recFiltresCachent": "{n, plural, one{{n} plat porte ce nom, mais tes filtres le cachent.} other{{n} plats portent ce nom, mais tes filtres les cachent.}}",
+  "@recFiltresCachent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recFiltresTropSerres": "Aucun plat ne passe tous tes filtres à la fois.",
+  "recEffacerRecherche": "Effacer la recherche",
+  "recRetirerFiltres": "Retirer les filtres",
+  "recCestToutFiltres": "C'est tout avec {n, plural, one{ce filtre} other{ces {n} filtres}}.",
+  "@recCestToutFiltres": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recMetaBande": "{duree}, {prix} la part",
+  "@recMetaBande": {
+    "placeholders": {
+      "duree": {
+        "type": "String"
+      },
+      "prix": {
+        "type": "String"
+      }
+    }
+  },
+  "recMetaDecouvrir": "{duree}, {prix} la part, cuisine {cuisine}",
+  "@recMetaDecouvrir": {
+    "placeholders": {
+      "duree": {
+        "type": "String"
+      },
+      "prix": {
+        "type": "String"
+      },
+      "cuisine": {
+        "type": "String"
+      }
+    }
+  },
+  "recPartsChoisies": "{n, plural, one{{n} part choisie} other{{n} parts choisies}}",
+  "@recPartsChoisies": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recPasPour": "{allergenes}, pas pour {noms}",
+  "@recPasPour": {
+    "placeholders": {
+      "allergenes": {
+        "type": "String"
+      },
+      "noms": {
+        "type": "String"
+      }
+    }
+  },
+  "recAucunDansIngredients": "{nom} : {allergenes} dans les ingrédients",
+  "@recAucunDansIngredients": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "allergenes": {
+        "type": "String"
+      }
+    }
+  },
+  "recAucunAllergeneNomme": "{code, select, gluten{aucun gluten} crustaces{aucun crustacé} oeufs{aucun œuf} poissons{aucun poisson} arachides{aucune arachide} soja{aucun soja} lait{aucun lait} fruits_a_coque{aucun fruit à coque} celeri{aucun céleri} moutarde{aucune moutarde} sesame{aucun sésame} sulfites{aucun sulfite} lupin{aucun lupin} mollusques{aucun mollusque} other{rien de ses allergies}}",
+  "@recAucunAllergeneNomme": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "recAVerifierPour": "À vérifier pour {nom} : {ingredients}",
+  "@recAVerifierPour": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "ingredients": {
+        "type": "String"
+      }
+    }
+  },
+  "recEtJoint": "{a} et {b}",
+  "@recEtJoint": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
   "recDecouvrirDesRecettes": "Découvrir des recettes",
-  "recAucuneAvecFiltres": "Aucune recette avec ces filtres.",
   "recRevenirEnHaut": "Revenir en haut",
   "recRegVegetarien": "Végétarien",
   "recRegVegetalien": "Végétalien",
   "recRegSansPorc": "Sans porc",
-  "recDejaToutes": "Toutes",
-  "recDejaOui": "Oui",
-  "recDejaNon": "Non",
-  "recPrixMax": "{prix} € max/portion",
+  "recDejaOui": "oui",
+  "recDejaNon": "non",
+  "recPrixMax": "{prix} € la part au plus",
   "@recPrixMax": {
     "placeholders": {
       "prix": {
@@ -1530,7 +1722,7 @@
       }
     }
   },
-  "recDureeMax": "{duree} max",
+  "recDureeMax": "{duree} au plus",
   "@recDureeMax": {
     "placeholders": {
       "duree": {
@@ -1538,6 +1730,7 @@
       }
     }
   },
+  "recPeuImporte": "peu importe",
   "recHeures": "{h} h",
   "@recHeures": {
     "placeholders": {
@@ -1546,9 +1739,10 @@
       }
     }
   },
-  "recDejaCuisinees": "Déjà cuisinées",
-  "recJamaisCuisinees": "Jamais cuisinées",
-  "recAimees": "Aimées",
+  "recDejaCuisinees": "déjà cuisinés",
+  "recJamaisCuisinees": "jamais cuisinés",
+  "recDejaCuisineIci": "Déjà cuisiné ici",
+  "recAimees": "aimés",
   "recRetirerFiltre": "Retirer le filtre {label}",
   "@recRetirerFiltre": {
     "placeholders": {
@@ -1566,12 +1760,13 @@
       }
     }
   },
-  "recPrixMaxParPortion": "Prix max par portion",
-  "recTous": "Tous",
-  "recTempsTotalMax": "Temps total max",
+  "recPrixMaxParPortion": "La part coûte au plus",
+  "recTempsTotalMax": "Prêt en",
   "recCuisine": "Cuisine",
-  "recSeulementAimees": "Seulement les aimées",
-  "recReinitialiser": "Réinitialiser",
+  "recSeulementAimees": "seulement les aimés",
+  "recAimesChezVous": "Aimés chez toi",
+  "recTousLesPlats": "tous les plats",
+  "recReinitialiser": "Tout effacer",
   "recAucuneRecette": "Aucune recette",
   "recVoirN": "Voir {n, plural, one{{n} recette} other{{n} recettes}}",
   "@recVoirN": {
@@ -1631,7 +1826,15 @@
       }
     }
   },
-  "recPortionsPrevues": "Les portions prévues au menu.",
+  "recPoidsPiece": "(× {g} g)",
+  "@recPoidsPiece": {
+    "placeholders": {
+      "g": {
+        "type": "String"
+      }
+    }
+  },
+  "recPortionsPrevues": "Prévues au menu",
   "recAllergenes": "Allergènes",
   "recJourJ": "Le jour J",
   "recRangement": "Rangement",
@@ -1646,7 +1849,7 @@
       }
     }
   },
-  "recParPortion": "par portion",
+  "recParPortion": "Dans une part",
   "recProteines": "protéines",
   "recGlucides": "glucides",
   "recDontSucres": "dont sucres",
@@ -1725,26 +1928,9 @@
   "recRetirerFavoris": "Retirer des favoris",
   "recAjouterFavoris": "Ajouter aux favoris",
   "recModifier": "Modifier",
-  "recPrixParPortion": "{prix}/portion",
-  "@recPrixParPortion": {
-    "placeholders": {
-      "prix": {
-        "type": "String"
-      }
-    }
-  },
   "recJourMeme": "à manger le jour même",
-  "recFrigoJours": "{n} j au frigo",
-  "@recFrigoJours": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "recSeCongele": "se congèle",
   "recNeSeCongelePas": "ne se congèle pas",
-  "recKcalParPortion": " kcal/portion  ",
   "recKcalLu": "{n} kilocalories par portion",
   "@recKcalLu": {
     "placeholders": {
@@ -1761,15 +1947,6 @@
       }
     }
   },
-  "recCo2Lu": "environ {valeur} kilos de CO2 équivalent par portion",
-  "@recCo2Lu": {
-    "placeholders": {
-      "valeur": {
-        "type": "String"
-      }
-    }
-  },
-  "recHorsSaison": "Hors saison",
   "recAlertesNutrition": "{n, plural, one{{n} alerte nutrition} other{{n} alertes nutrition}}",
   "@recAlertesNutrition": {
     "placeholders": {
@@ -1781,24 +1958,38 @@
   "recDansSemaineValidee": "Cette recette fait partie de la semaine validée.",
   "recRecalculer": "Recalculer",
   "recNouvelleRecette": "Nouvelle recette",
+  "recPourNParts": "{n, plural, one{Pour {n} part} other{Pour {n} parts}}",
+  "@recPourNParts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recUnIngredient": "Un ingrédient",
+  "recUneEtape": "Une étape",
+  "recCaSeGarde": "Ça se garde ?",
+  "recSeGardeJours": "{n, plural, =0{À manger le jour même} one{{n} jour au frigo} other{{n} jours au frigo}}",
+  "@recSeGardeJours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recMoinsJours": "Un jour de moins au frigo",
+  "recPlusJours": "Un jour de plus au frigo",
+  "recMotSeCongele": "se congèle",
+  "recMotSeMangeFroid": "se mange froid",
+  "recEnregistrerRecette": "Enregistrer la recette",
+  "recQuelleCuisine": "Quelle cuisine ?",
   "recModifierRecette": "Modifier la recette",
   "recDuCatalogue": "Recette du catalogue partagé : tes modifications en feront la version de ton foyer.",
   "recNomRecette": "Nom de la recette",
   "recDescriptionFacultative": "Description (facultative)",
   "recDescriptionAstuce": "Ce qui l'accompagne ou la distingue",
-  "recPortionsLabel": "Portions",
-  "recJoursFrigo": "Jours au frigo",
-  "recSeCongeleSwitch": "Se congèle",
-  "recSeMangeFroid": "Se mange froid",
   "recSeMangeFroidAide": "Sans réchauffer : salade, taboulé, wrap…",
-  "recQuantitesPour": "Quantités pour {portions}, telles qu'achetées",
-  "@recQuantitesPour": {
-    "placeholders": {
-      "portions": {
-        "type": "String"
-      }
-    }
-  },
+  "recQuantitesPour": "Les quantités telles qu'on les achète",
   "recIngredientRetire": "Ingrédient retiré",
   "recAjouterIngredient": "Ajouter un ingrédient",
   "recEtapeN": "Étape {n}",
@@ -1815,7 +2006,6 @@
   "recEtapeRetiree": "Étape retirée",
   "recAjouterEtape": "Ajouter une étape",
   "recIngredient": "Ingrédient",
-  "recIngredientAstuce": "Du catalogue",
   "recQte": "Qté",
   "recUnitePiece": "pièce",
   "recUniteCs": "cs",
@@ -1824,9 +2014,6 @@
   "recJaime": "J'aime",
   "recPasser": "Passer",
   "recCetteSemaine": "Cette semaine",
-  "recTamponAime": "J'AIME",
-  "recTamponSemaine": "CETTE SEMAINE",
-  "recTamponPasser": "PASSER",
   "recSuivante": " Suivante : {nom}.",
   "@recSuivante": {
     "placeholders": {
@@ -1881,8 +2068,9 @@
   "recCestParti": "C'est parti",
   "recRetourRecettes": "Retour aux recettes",
   "recDisCeQuiTente": "Dis ce qui te tente : les semaines proposées partiront de tes goûts.",
-  "recCarteSur": "{i} sur {n}",
-  "@recCarteSur": {
+  "recTesGouts": "Tes goûts",
+  "recTesGoutsSur": "Tes goûts, {i} sur {n}",
+  "@recTesGoutsSur": {
     "placeholders": {
       "i": {
         "type": "int"
@@ -1892,8 +2080,18 @@
       }
     }
   },
-  "recTesGouts": "Tes goûts",
   "recDecouvrir": "Découvrir",
+  "recDecouvrirSur": "Découvrir, {i} sur {n}",
+  "@recDecouvrirSur": {
+    "placeholders": {
+      "i": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "couDiffChange": "a changé depuis le cochage",
   "couDiffDepuis": "{valeur} depuis la modification",
   "@couDiffDepuis": {
