@@ -128,7 +128,7 @@ class _GrilleRepasState extends State<GrilleRepas> {
         },
       ),
     );
-    final texte = Text(grand ? '$moment\n$mot' : mot, textAlign: grand ? TextAlign.center : null, style: Theme.of(context).textTheme.titleSmall?.copyWith(height: 1.1));
+    final texte = Text(grand ? '$moment\n$mot' : mot, textAlign: grand ? TextAlign.center : null, style: Theme.of(context).textTheme.titleSmall?.copyWith(height: 17 / 15));
     return Semantics(
       key: ValueKey('repas-${joursId[i ~/ 2]}-${i.isOdd ? 'soir' : 'midi'}'),
       identifier: 'repas-${joursId[i ~/ 2]}-${i.isOdd ? 'soir' : 'midi'}',

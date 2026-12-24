@@ -65,7 +65,7 @@ test("each idea carries the household's alerts, recomputed after a profile chang
   ])
   // Alex n'a rien à manger : chacun de ses repas bloque, au lieu d'une exclusion de toute la recette
   assert.deepEqual(w.apercu.erreurs.slice(0, 2), [
-    { code: "allergene", bloquante: true, texte: "lait : beurre doux (Dinde beurrée) — Inès" },
+    { code: "allergene", bloquante: true, texte: "lait : beurre doux (Dinde beurrée), Inès" },
     { code: "repas", bloquante: true, texte: "lundi midi : rien pour Alex (régime végétarien)" },
   ])
   assert.equal(w.apercu.erreurs.length, 11)

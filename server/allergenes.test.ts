@@ -59,6 +59,9 @@ for (const [champ, ou, ecrire] of CHAMPS) {
     assert.match(erreur, new RegExp(`arachides : « cacahuètes » ${ou}.*Lina`))
     assert.equal(week.apercu.controles.find((c: any) => c.cle === "allergenes").ok, false)
     assert.match(week.propositions[0].alertes.join(), /allergie de Lina : arachides \(« cacahuètes »/)
+    // la bande « Lina est allergique » : le plat à retirer, et le mot avec sa place
+    assert.deepEqual(week.apercu.allergies.map((a: any) => [a.ok, a.plat, a.titre]), [[false, r.id, "Lina est allergique aux arachides"]])
+    assert.match(week.apercu.allergies[0].detail, new RegExp(`cacahuètes » ${ou}`))
     assert.equal((await planifier(f)).status, 409)
     const { outil, fermer } = await connecter(f.jeton)
     const plan = await outil("planifier_semaine", {})
@@ -157,6 +160,6 @@ test("the message is in the reader's language and says which word, where and wha
   await choisir(f, r.id)
   const res = await app.request(`/semaines/${S}`, { headers: { authorization: `Bearer ${f.jeton}`, "accept-language": "en" } })
   assert.deepEqual(allergies(((await res.json()) as any).apercu.erreurs), [
-    "peanuts: “cacahuètes” in the storage notes (Dinde sautée) — Lina. Leave this recipe out, or fix it: remove the food, not just the word; if it is something else, write its full name",
+    "peanuts: “cacahuètes” in the storage notes (Dinde sautée), Lina. Leave this recipe out, or fix it: remove the food, not just the word; if it is something else, write its full name",
   ])
 })

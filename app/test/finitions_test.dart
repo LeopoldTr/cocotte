@@ -108,10 +108,7 @@ void lot7Tests() {
     );
     await tester.pumpAndSettle();
     await choisirDinde(tester);
-    await tester.tap(find.byTooltip('Voir la recette, pas pour nous…'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Voir la recette'));
-    await tester.pumpAndSettle();
+    await ouvrirFiche(tester, 'Dinde tomate');
     expect(find.descendant(of: find.byType(AppBar), matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Dinde tomate')), findsOneWidget);
     expect(find.byType(Image), findsWidgets);
     expect(find.byWidgetPredicate((w) => w is Image && !w.excludeFromSemantics), findsNothing);

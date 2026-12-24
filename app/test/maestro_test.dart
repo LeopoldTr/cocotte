@@ -5,11 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Chaque id: visé par un flow de maestro/ existe dans lib/ : un renommage casse ce test, pas l'E2E sur l'émulateur.
 void main() {
-  // les identifiants de lib/, découpés autour de leur part interpolée (${…} ou $nom)
+  // les identifiants de lib/, découpés autour de leur part interpolée (${…} ou $nom) ; les widgets partagés (ActionFeuille, ChoixMots, demander) les reçoivent par id:, idChamp: ou idAction:
+  const texte = r"'((?:\$\{[^}]*\}|[^'])*)'";
   List<List<String>> identifiants() => [
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')))
-      for (final ligne in f.readAsLinesSync().where((l) => l.contains('identifier:')))
-        for (final m in RegExp(r"'((?:\$\{[^}]*\}|[^'])*)'").allMatches(ligne.substring(ligne.indexOf('identifier:'))))
+      for (final ligne in f.readAsLinesSync())
+        for (final m in [
+          if (ligne.contains('identifier:')) ...RegExp(texte).allMatches(ligne.substring(ligne.indexOf('identifier:'))),
+          ...RegExp(r'\b(?:id|idChamp|idAction): ' + texte).allMatches(ligne),
+        ])
           m[1]!.split(RegExp(r'\$\{[^}]*\}|\$\w+')),
   ];
 

@@ -18,7 +18,7 @@ appId: dev.tripot.batch_cooking
 - scrollUntilVisible:
     element: { id: "valider" }
 - tapOn: { id: "valider" }
-- assertVisible: "Avant de valider"
+- assertVisible: ".* au feu"
 - tapOn: { id: "valider-semaine" }
 # la session en cours n'est pas finie : la suivante reste affichée, validée, et l'active ne bouge pas
 - scrollUntilVisible:

@@ -6,7 +6,7 @@ import { calibrage } from "../bc/calibrage.ts"
 import { jourDuPlan, jourParis } from "../bc/calendrier.ts"
 import { check } from "../bc/check.ts"
 import { annoterSession } from "../bc/mentions.ts"
-import { alertesT, allergique } from "../bc/regimes.ts"
+import { alertesT } from "../bc/regimes.ts"
 import { rendre } from "../bc/messages.ts"
 import type { Langue } from "../bc/messages.ts"
 import { vue } from "../bc/problemes.ts"
@@ -157,7 +157,7 @@ export function semaineServices(s: Foyers & Recettes) {
       // jour 1 des jours du plan (1 lundi … 7 dimanche) et sa date
       depart,
       debut_plan: jourUn(w.semaine, depart),
-      apercu: plan && verifie && apercuSemaine({ semaine: w.semaine, plan, verifie, facteur: prix.facteur, choix, couverts: couvre, budget, depart: ctx.depart, reglages: ctx.foyer.reglages, allergique: allergique(ctx.convives), data, langue }),
+      apercu: plan && verifie && apercuSemaine({ semaine: w.semaine, plan, verifie, facteur: prix.facteur, choix, couverts: couvre, budget, depart: ctx.depart, reglages: ctx.foyer.reglages, personnes: ctx.convives, data, langue }),
       // par ligne, si elle tient des courses à sa première cuisson, le jour à partir duquel l'acheter et sa dernière cuisson (limite de la date d'emballage)
       rapport: rapport && {
         ...rapport,

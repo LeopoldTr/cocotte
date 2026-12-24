@@ -115,7 +115,7 @@ env:
 - assertNotVisible: { id: "decouvrir-semaine" }
 - tapOn: { id: "decouvrir-plus-tard" }
 - assertVisible: "Semaine du .*"
-- assertVisible: "Nouvelles idées"
+- assertVisible: { id: "plat-.*" }
 
 # Foyer → Rappels : sans menu choisi, le rappel 2 jours avant la session demande de choisir les idées
 - tapOn: { id: "onglet-foyer" }
@@ -136,4 +136,4 @@ env:
     element: "(?s).*Choisis le menu de la semaine prochaine.*"
 - back
 - back
-- assertVisible: "Nouvelles idées"
+- assertVisible: { id: "plat-.*" }

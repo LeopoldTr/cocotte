@@ -42,7 +42,7 @@ class ChampRecherche extends StatelessWidget {
                   prefixIcon: Icon(LucideIcons.search, size: 26, color: encre),
                   prefixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 46),
                   hintText: t.recNomDePlat,
-                  hintStyle: theme.textTheme.titleMedium?.copyWith(fontSize: 18, fontWeight: FontWeight.w600, color: encre),
+                  hintStyle: theme.textTheme.titleMedium?.copyWith(fontSize: 18, height: 23 / 18, fontWeight: FontWeight.w600, color: encre),
                   enabledBorder: trait,
                   focusedBorder: trait,
                 ),

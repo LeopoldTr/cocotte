@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
@@ -52,4 +54,15 @@ class BandeAction extends StatelessWidget {
       ),
     );
   }
+}
+
+// Un mot long (« champignons »), ou deux liés par une insécable, rétrécit le titre au lieu de se couper au milieu.
+TextStyle styleAjuste(BuildContext context, String titre, TextStyle style, double largeur) {
+  var plusLong = 0.0;
+  for (final mot in titre.split(' ')) {
+    final p = TextPainter(text: TextSpan(text: mot, style: style), textDirection: TextDirection.ltr, textScaler: echelleTitre(context))..layout();
+    plusLong = max(plusLong, p.width);
+    p.dispose();
+  }
+  return plusLong <= largeur ? style : style.copyWith(fontSize: style.fontSize! * largeur / plusLong * .98);
 }

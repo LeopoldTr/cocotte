@@ -100,7 +100,7 @@ class _Contient extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(context.t.recContient(nommer(s, codes)), style: theme.textTheme.titleMedium?.copyWith(fontSize: 18, fontWeight: FontWeight.w800, color: texte)),
+            Text(context.t.recContient(nommer(s, codes)), style: theme.textTheme.titleMedium?.copyWith(fontSize: 18, height: 23 / 18, fontWeight: FontWeight.w800, color: texte)),
             Text(context.t.recContientQui(enumerer([for (final a in concernes) a.nom]), concernes.length), style: theme.textTheme.bodyLarge?.copyWith(color: texte)),
           ],
         ),

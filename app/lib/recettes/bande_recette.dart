@@ -54,7 +54,7 @@ class BandeRecette extends StatelessWidget {
     final mentions = mentionsAllergie(s, r);
     final aime = quiAime(r);
     final grand = texteAgrandi(context);
-    final style = theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, height: 1.2);
+    final style = theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600);
     final texte = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,

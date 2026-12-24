@@ -1102,21 +1102,6 @@
   "semChargement": "On charge ta semaine",
   "semASortirCeSoir": "À sortir du congélateur ce soir",
   "semASortirLeSoir": "À sortir du congélateur le soir",
-  "semASortirDetail": "{plat} · {portions} pour demain {moment}",
-  "@semASortirDetail": {
-    "placeholders": {
-      "plat": {
-        "type": "String"
-      },
-      "portions": {
-        "type": "String"
-      },
-      "moment": {
-        "type": "String"
-      }
-    }
-  },
-  "semAvantDeValider": "Avant de valider",
   "semCeQuiVaSePasser": "Ce qui va se passer",
   "semListeCoursesTout": "Liste de courses tout de suite",
   "semDerouleTout": "Déroulé de cuisine prêt tout de suite",
@@ -1124,7 +1109,7 @@
   "semValiderSemaine": "Valider la semaine",
   "semLabelAujourdhui": ", aujourd'hui",
   "semLabelRien": ", rien de prévu",
-  "montantRond": "{n} €",
+  "montantRond": "{n} €",
   "@montantRond": {
     "placeholders": {
       "n": {
@@ -1132,81 +1117,7 @@
       }
     }
   },
-  "semChoisisDesRecettes": "Choisis des recettes : objectif {objectif} portions, {budget}",
-  "@semChoisisDesRecettes": {
-    "placeholders": {
-      "objectif": {
-        "type": "String"
-      },
-      "budget": {
-        "type": "String"
-      }
-    }
-  },
-  "semTotalPortions": "{total}/{objectif} portions",
-  "@semTotalPortions": {
-    "placeholders": {
-      "total": {
-        "type": "String"
-      },
-      "objectif": {
-        "type": "String"
-      }
-    }
-  },
-  "semRepasCouverts": " · {servis}/{total} repas couverts",
-  "@semRepasCouverts": {
-    "placeholders": {
-      "servis": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "semCoutDepasse": "{cout} (+{plus})",
-  "@semCoutDepasse": {
-    "placeholders": {
-      "cout": {
-        "type": "String"
-      },
-      "plus": {
-        "type": "String"
-      }
-    }
-  },
-  "semCoutBudget": "{cout}/{budget} €",
-  "@semCoutBudget": {
-    "placeholders": {
-      "cout": {
-        "type": "String"
-      },
-      "budget": {
-        "type": "String"
-      }
-    }
-  },
-  "semDureeMax": " {duree} / {max} max",
-  "@semDureeMax": {
-    "placeholders": {
-      "duree": {
-        "type": "String"
-      },
-      "max": {
-        "type": "String"
-      }
-    }
-  },
-  "semDureeBatch": " · ≈ {duree} en batch",
-  "@semDureeBatch": {
-    "placeholders": {
-      "duree": {
-        "type": "String"
-      }
-    }
-  },
-  "semCo2Portion": " · {co2} kg CO2e/portion",
+  "semCo2Portion": "{co2} kg de CO2e par portion",
   "@semCo2Portion": {
     "placeholders": {
       "co2": {
@@ -1214,7 +1125,7 @@
       }
     }
   },
-  "semCoutAjuste": "Coût ajusté sur tes dépenses (×{facteur})",
+  "semCoutAjuste": "Coût ajusté sur tes dépenses (×{facteur}).",
   "@semCoutAjuste": {
     "placeholders": {
       "facteur": {
@@ -1223,8 +1134,7 @@
     }
   },
   "semValidation": "Validation…",
-  "semValider": "Valider",
-  "semParPortion": "{prix}/portion",
+  "semParPortion": "{prix} la portion",
   "@semParPortion": {
     "placeholders": {
       "prix": {
@@ -1239,14 +1149,6 @@
   "semCo2Eleve": "CO2 élevé",
   "semHorsSaison": "Hors saison",
   "semMangerLeJourMeme": "à manger le jour même",
-  "semFrigoJours": "frigo {n} j",
-  "@semFrigoJours": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "semJoursAuFrigo": "{n, plural, one{{n} jour au frigo} other{{n} jours au frigo}}",
   "@semJoursAuFrigo": {
     "placeholders": {
@@ -1255,7 +1157,7 @@
       }
     }
   },
-  "semContient": "contient : {allergene}",
+  "semContient": "Contient : {allergene}",
   "@semContient": {
     "placeholders": {
       "allergene": {
@@ -1263,27 +1165,8 @@
       }
     }
   },
-  "semChoisirPortions": "Choisir, {portions}",
-  "@semChoisirPortions": {
-    "placeholders": {
-      "portions": {
-        "type": "String"
-      }
-    }
-  },
-  "semRetirerSelection": "Retirer de la sélection : {nom}",
-  "@semRetirerSelection": {
-    "placeholders": {
-      "nom": {
-        "type": "String"
-      }
-    }
-  },
-  "semValiderGrise": "Valider reste grisé tant que cette recette est choisie.",
-  "semVoirOuEcarter": "Voir la recette, pas pour nous…",
   "semVoirRecette": "Voir la recette",
-  "semPasPourNous": "Pas pour nous…",
-  "semPortionsTitre": "Portions",
+  "semPasPourNous": "Pas pour nous",
   "semRetirerPortions": "Retirer des portions : {nom}",
   "@semRetirerPortions": {
     "placeholders": {
@@ -1301,27 +1184,10 @@
     }
   },
   "semRemplacer": "Remplacer",
-  "semRemplacerNom": "Remplacer : {nom}",
-  "@semRemplacerNom": {
-    "placeholders": {
-      "nom": {
-        "type": "String"
-      }
-    }
-  },
-  "semCuissonSession": "Cuisinée à la session",
-  "semCuissonSoir": "Cuisinée {jour} soir",
+  "semCuissonSoir": "Cuisiné {jour} soir",
   "@semCuissonSoir": {
     "placeholders": {
       "jour": {
-        "type": "String"
-      }
-    }
-  },
-  "semCuissonQuand": "Quand la cuisiner : {nom}",
-  "@semCuissonQuand": {
-    "placeholders": {
-      "nom": {
         "type": "String"
       }
     }
@@ -1344,7 +1210,7 @@
       }
     }
   },
-  "semSemaineProposee": "Semaine proposée : {plats}. Remplace ceux qui ne te tentent pas.",
+  "semSemaineProposee": "Semaine proposée : {plats}. Touche un plat pour le remplacer.",
   "@semSemaineProposee": {
     "placeholders": {
       "plats": {
@@ -1352,7 +1218,7 @@
       }
     }
   },
-  "semSemaineProposeeBoites": "Semaine proposée : {plats}, dont {boites} pour les boîtes. Remplace ceux qui ne te tentent pas.",
+  "semSemaineProposeeBoites": "Semaine proposée : {plats}, dont {boites} pour les boîtes. Touche un plat pour le remplacer.",
   "@semSemaineProposeeBoites": {
     "placeholders": {
       "plats": {
@@ -1403,12 +1269,292 @@
   "semRienChange": "Rien n'a changé : la liste et le déroulé restent les mêmes.",
   "semCoursesPretes": "Courses prêtes.",
   "semVoir": "Voir",
-  "semTuAsAime": "Tu as aimé",
-  "semNouvellesIdees": "Nouvelles idées",
   "semIdeesAssistant": "Idées de ton assistant",
   "semPasIdees": "Pas encore d'idées pour cette semaine.",
+  "semOnCuisineQuoi": "On cuisine quoi {jour} ?",
+  "@semOnCuisineQuoi": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      }
+    }
+  },
+  "semAllergiePlatsChoisis": "{titre}. {detail} de tes plats choisis.",
+  "@semAllergiePlatsChoisis": {
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "semAllergiePlat": "{qui} est allergique : {allergene}",
+  "@semAllergiePlat": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      },
+      "allergene": {
+        "type": "String"
+      }
+    }
+  },
+  "semEnvieDe": "Envie de",
+  "semDejaAime": "aimé",
+  "semAjouter": "Ajouter",
+  "semAjouterNom": "Ajouter : {nom}, {portions}",
+  "@semAjouterNom": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "portions": {
+        "type": "String"
+      }
+    }
+  },
+  "semChoisisDesPlats": "Choisis tes plats",
+  "semObjectif": "Il en faut pour {portions}, à {budget} au plus.",
+  "@semObjectif": {
+    "placeholders": {
+      "portions": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "semRepasSur": "{servis} repas sur {total}",
+  "@semRepasSur": {
+    "placeholders": {
+      "servis": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "semPortionsSur": "{n} portions sur {total}",
+  "@semPortionsSur": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "semAuDessusBudget": "{plus} au-dessus de ton budget",
+  "@semAuDessusBudget": {
+    "placeholders": {
+      "plus": {
+        "type": "String"
+      }
+    }
+  },
+  "semTropLong": "{duree} de cuisine, {max} au plus",
+  "@semTropLong": {
+    "placeholders": {
+      "duree": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "semCEstBon": "C'est bon",
+  "semPlatsARetirer": "{n, plural, one{{n} plat à retirer d'abord} other{{n} plats à retirer d'abord}}",
+  "@semPlatsARetirer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "semACorriger": "Quelque chose à corriger d'abord",
+  "semACorrigerTitre": "À corriger avant de valider",
+  "semPlatBloque": "Ce plat bloque la semaine",
+  "semRetirerCePlat": "Retirer ce plat",
+  "semQuandCuisiner": "Quand le cuisiner ?",
+  "semOnRemplit": "On remplit la cocotte",
+  "semOnRemplitDetail": "Les favoris du foyer d'abord, puis le catalogue, à {budget} au plus.",
+  "@semOnRemplitDetail": {
+    "placeholders": {
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "semRienNeTient": "Aucune semaine ne tient",
+  "semRienNeTientDetail": "{raison}. Change ce réglage dans Foyer, ou demande de nouvelles idées.",
+  "@semRienNeTientDetail": {
+    "placeholders": {
+      "raison": {
+        "type": "String"
+      }
+    }
+  },
+  "semPasDeSemaine": "La semaine n'est pas prête",
+  "semDemanderAssistant": "Demander à ton assistant",
+  "semChoisirMoiMeme": "Choisir les plats moi-même",
+  "semPlatsAuFeu": "{jour}, {n, select, 1{un plat} 2{deux plats} 3{trois plats} 4{quatre plats} 5{cinq plats} 6{six plats} 7{sept plats} other{{n} plats}} au feu",
+  "@semPlatsAuFeu": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "semBilan": "{repas} pour {cout}, et {duree} de cuisine",
+  "@semBilan": {
+    "placeholders": {
+      "repas": {
+        "type": "String"
+      },
+      "cout": {
+        "type": "String"
+      },
+      "duree": {
+        "type": "String"
+      }
+    }
+  },
+  "semBilanCourt": "{repas} pour {cout}",
+  "@semBilanCourt": {
+    "placeholders": {
+      "repas": {
+        "type": "String"
+      },
+      "cout": {
+        "type": "String"
+      }
+    }
+  },
+  "semSousLimites": "Sous tes {budget} et tes {duree}.",
+  "@semSousLimites": {
+    "placeholders": {
+      "budget": {
+        "type": "String"
+      },
+      "duree": {
+        "type": "String"
+      }
+    }
+  },
+  "semEtiquettesALire": "{n, plural, one{{n} étiquette à lire en magasin.} other{{n} étiquettes à lire en magasin.}}",
+  "@semEtiquettesALire": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "semControleLimite": "Le contrôle ne voit pas tout : lis toujours la recette et l'étiquette.",
+  "semASavoir": "{n, select, 1{Une chose à savoir} 2{Deux choses à savoir} 3{Trois choses à savoir} other{{n} choses à savoir}}",
+  "@semASavoir": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "semControle": "{titre} : {detail}.",
+  "@semControle": {
+    "placeholders": {
+      "titre": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "semEtAussi": "Et aussi",
+  "semPourquoiPasDetail": "{nom} quitte tes idées. Ton assistant en tiendra compte.",
+  "@semPourquoiPasDetail": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "semLeGarder": "Le garder",
+  "semChanger": "Changer",
+  "semAime": "aimé",
+  "semPasAime": "pas aimé",
+  "semAimeNom": "Aimé : {nom}",
+  "@semAimeNom": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "semPasAimeNom": "Pas aimé : {nom}",
+  "@semPasAimeNom": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "semAuCongelateur": "{portions} au congélateur",
+  "@semAuCongelateur": {
+    "placeholders": {
+      "portions": {
+        "type": "String"
+      }
+    }
+  },
+  "semRienAuCongelateur": "Rien au congélateur",
+  "semEtRestes": "et {restes}",
+  "@semEtRestes": {
+    "placeholders": {
+      "restes": {
+        "type": "String"
+      }
+    }
+  },
+  "semPasUnInventaire": "C'est ce que prévoit le plan de la semaine, pas l'inventaire de ton congélateur.",
+  "semASortirLe": "À sortir {jour} soir",
+  "@semASortirLe": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      }
+    }
+  },
+  "semPourLe": "pour {jour}",
+  "@semPourLe": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      }
+    }
+  },
+  "semPourDemain": "{plat}, pour demain {moment}",
+  "@semPourDemain": {
+    "placeholders": {
+      "plat": {
+        "type": "String"
+      },
+      "moment": {
+        "type": "String"
+      }
+    }
+  },
+  "semIlTeReste": "Il te reste",
+  "semIlTeResteAussi": "Il te reste aussi",
   "semToutesRecettes": "Toutes nos recettes",
-  "semEnvieDeQuoi": "Envie de quoi cette semaine ?",
   "semRaisonEpice": "Trop épicé",
   "semRaisonLong": "Trop long",
   "semRaisonSaison": "Pas de saison",
@@ -1458,12 +1604,11 @@
     }
   },
   "semRienCeJour": "Rien de prévu ce jour-là.",
-  "semPasCommence": "Pas encore commencé en cuisine",
-  "semDejaCommence": "Déjà commencé en cuisine",
+  "semDejaCommence": "Il est déjà commencé en cuisine : on ne peut plus le remplacer ni le retirer.",
   "semEchangerAutre": "Échanger avec un autre repas",
   "semRemplacerPlat": "Remplacer ce plat",
   "semRetirerSemaine": "Retirer de la semaine",
-  "semEchangerAvec": "Échanger {repas} avec…",
+  "semEchangerAvec": "Échanger {repas} avec",
   "@semEchangerAvec": {
     "placeholders": {
       "repas": {
@@ -1491,7 +1636,6 @@
     }
   },
   "semRetirerPlatTexte": "Ses étapes quittent la session et ses repas restent à prévoir. La liste de courses est recalculée.",
-  "semGarder": "Garder",
   "semPlatRetire": "{plat} retiré de la semaine",
   "@semPlatRetire": {
     "placeholders": {
@@ -1501,24 +1645,7 @@
     }
   },
   "semNosPlats": "Nos plats",
-  "semPasAime": "Pas aimé : {nom}",
-  "@semPasAime": {
-    "placeholders": {
-      "nom": {
-        "type": "String"
-      }
-    }
-  },
-  "semAime": "Aimé : {nom}",
-  "@semAime": {
-    "placeholders": {
-      "nom": {
-        "type": "String"
-      }
-    }
-  },
   "semEtLaSemaineDerniere": "Et la semaine dernière ?",
-  "semJeCompose": "Je compose ta semaine avec tes favoris et le catalogue…",
   "semReessayer": "Réessayer",
   "semPlusLeger": "Plus léger",
   "semPlusReconfortant": "Plus réconfortant",

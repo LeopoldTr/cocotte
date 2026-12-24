@@ -52,10 +52,7 @@ void a11yTests() {
           expect(find.byType(SemainePage), findsOneWidget);
         }
         if (tab == 'Recette') {
-          await tester.tap(find.byTooltip('Voir la recette, pas pour nous…'));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('Voir la recette'));
-          await tester.pumpAndSettle();
+          await ouvrirFiche(tester, 'Dinde tomate');
           expect(find.byType(RecetteDetail), findsOneWidget);
         } else if (tab == 'Cuisine') {
           await ouvrirSession(tester);

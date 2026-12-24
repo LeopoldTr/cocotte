@@ -179,10 +179,10 @@ void semainePlanningTests() {
     await tester.pumpAndSettle();
     // lundi midi : Karim et Yanis mangent le poulet, Inès le dal — chacun sur sa ligne
     await ouvrirLeJour(tester, 'lundi');
-    expect(find.text('1,5 portions · Karim, Yanis'), findsNWidgets(2));
+    expect(find.text('1,5 portions, Karim, Yanis'), findsNWidgets(2));
     // une ligne de plat s'annonce comme bouton : un toucher ouvre la recette
     expect(tester.getSemantics(find.text('Poulet rôti et légumes').first), isSemantics(isButton: true, hasTapAction: true, identifier: 'repas-lundi-midi'));
-    expect(find.text('1 portion · Inès'), findsNWidgets(2));
+    expect(find.text('1 portion, Inès'), findsNWidgets(2));
     // Yanis part avec sa lunchbox le lundi midi
     expect(find.textContaining('À emporter : '), findsWidgets);
     // mardi midi : rien de prévu pour Yanis et Inès
@@ -193,7 +193,7 @@ void semainePlanningTests() {
     // jeudi : la polenta (garde courte) sort du congélateur, et mercredi soir le rappelle
     await ouvrirLeJour(tester, 'mercredi');
     expect(find.text('À sortir du congélateur le soir'), findsOneWidget);
-    expect(find.byIcon(LucideIcons.snowflake), findsNWidgets(2));
+    expect(find.textContaining('polenta crémeuse aux champignons, pour demain'), findsNWidgets(2));
     await ouvrirLeJour(tester, 'jeudi');
     expect(find.text('Au congélateur'), findsNWidgets(2));
     await ouvrirLeJour(tester, 'lundi');
@@ -212,24 +212,24 @@ void semainePlanningTests() {
     await tester.pumpWidget(BatchApp(client: familleServer(calls: calls), today: today));
     await tester.pumpAndSettle();
     await ouvrirLeJour(tester, 'jeudi');
-    await tester.tap(find.byTooltip('Options : Polenta crémeuse aux champignons, jeudi midi'));
+    await tester.tap(find.bySemanticsLabel('Options : Polenta crémeuse aux champignons, jeudi midi'));
     await tester.pumpAndSettle();
     expect(find.text('Jeudi midi'), findsOneWidget);
     await tester.tap(find.text('Échanger avec un autre repas'));
     await tester.pumpAndSettle();
     // lundi soir : les deux plats du repas ; ni le repas lui-même ni un mardi midi sans plat
-    expect(find.text('Poulet rôti et légumes · Dal de lentilles corail'), findsNWidgets(2));
+    expect(find.text('Poulet rôti et légumes, Dal de lentilles corail'), findsNWidgets(2));
     expect(find.text('Mardi midi'), findsNothing);
     await tester.tap(find.text('Lundi soir'));
     await tester.pumpAndSettle();
     expect(calls, contains('PATCH /semaines/2026-W40/plan {"a":{"jour":4,"moment":"midi"},"b":{"jour":1,"moment":"soir"}}'));
-    expect(find.text('Jeudi midi et Lundi soir échangés'), findsOneWidget);
+    expect(find.text('Jeudi midi et lundi soir échangés'), findsOneWidget);
 
     // la fiche, depuis le même menu
     await ouvrirLeJour(tester, 'lundi');
-    await tester.tap(find.byTooltip('Options : Poulet rôti et légumes, lundi midi'));
+    await tester.tap(find.bySemanticsLabel('Options : Poulet rôti et légumes, lundi midi'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Poulet rôti et légumes').last);
+    await tester.tap(find.text('Voir la recette'));
     await tester.pumpAndSettle();
     expect(find.text('6 parts'), findsOneWidget);
   });
@@ -241,7 +241,7 @@ void semainePlanningTests() {
     await tester.pumpWidget(BatchApp(client: familleServer(), today: today));
     await tester.pumpAndSettle();
     await ouvrirLeJour(tester, 'jeudi');
-    await tester.tap(find.byTooltip('Options : Polenta crémeuse aux champignons, jeudi soir'));
+    await tester.tap(find.bySemanticsLabel('Options : Polenta crémeuse aux champignons, jeudi soir'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Échanger avec un autre repas'));
     await tester.pumpAndSettle();
@@ -259,10 +259,10 @@ void semainePlanningTests() {
     await tester.pumpWidget(BatchApp(client: familleServer(), today: DateTime(2026, 9, 30)));
     await tester.pumpAndSettle();
     await ouvrirLeJour(tester, 'lundi');
-    expect(find.text('1,5 portions · Karim, Yanis'), findsNWidgets(2));
-    expect(find.byTooltip('Options : Poulet rôti et légumes, lundi midi'), findsNothing);
+    expect(find.text('1,5 portions, Karim, Yanis'), findsNWidgets(2));
+    expect(find.bySemanticsLabel('Options : Poulet rôti et légumes, lundi midi'), findsNothing);
     await ouvrirLeJour(tester, 'jeudi');
-    await tester.tap(find.byTooltip('Options : Polenta crémeuse aux champignons, jeudi midi'));
+    await tester.tap(find.bySemanticsLabel('Options : Polenta crémeuse aux champignons, jeudi midi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Échanger avec un autre repas'));
     await tester.pumpAndSettle();
@@ -292,7 +292,7 @@ void semainePlanningTests() {
     await tester.fling(find.byType(ListView).last, const Offset(-300, 0), 1000);
     await tester.pumpAndSettle();
     expect(find.text('1\u00a0oct.'), findsOneWidget);
-    expect(find.byTooltip('Options : Polenta crémeuse aux champignons, jeudi midi'), findsOneWidget);
+    expect(find.bySemanticsLabel('Options : Polenta crémeuse aux champignons, jeudi midi'), findsOneWidget);
     // les chevrons font comme le glissé, et s'arrêtent aux bords du plan
     await tester.tap(find.byTooltip('Jour suivant'));
     await tester.pumpAndSettle();
@@ -388,6 +388,6 @@ void semainePlanningTests() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Poulet rôti'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('8/10 repas couverts'), findsOneWidget);
+    expect(find.text('8 repas sur 10'), findsOneWidget);
   });
 }

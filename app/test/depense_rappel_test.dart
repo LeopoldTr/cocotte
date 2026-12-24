@@ -152,7 +152,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Ajouter des portions : Dinde tomate'));
       await tester.pumpAndSettle();
-      expect(find.text('Coût ajusté sur tes dépenses (×1,12)'), attendu);
+      ScaffoldMessenger.of(tester.element(find.byType(NavigationBar))).hideCurrentSnackBar();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('C\'est bon'));
+      await tester.pumpAndSettle();
+      expect(find.text('Coût ajusté sur tes dépenses (×1,12).'), attendu);
     }
   });
 }

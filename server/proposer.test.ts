@@ -54,6 +54,8 @@ test("nothing fits the budget: the proposal says to ask the assistant for ideas"
   const r = await call("POST", "/semaines/2026-W46/proposer", {}, f.jeton)
   assert.equal(r.status, 422)
   assert.match(r.body.erreurs[0], /le budget de 1,00 € est trop bas.*demande des idées à ton assistant/)
+  // la raison seule, pour la phrase de l'app
+  assert.match(r.body.raison, /^le budget de 1,00 € est trop bas/)
 })
 
 test("a craving picked in one touch puts the recipes ranked highest on it first, in the proposal and in the replacements", async () => {

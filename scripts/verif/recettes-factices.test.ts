@@ -50,6 +50,6 @@ test("the seeded catalogue is fully verified and proposes a week to the Maestro 
   const avec = (await appel("PUT", `/semaines/2026-W41/recettes/${arachides.id}`, { portions: 2 }, jeton)).body
   assert.deepEqual(
     avec.apercu?.erreurs.filter((e) => e.code === "allergene"),
-    [{ code: "allergene", bloquante: true, texte: "arachides : cacahuète (Nouilles sautées aux cacahuètes) — Lina" }],
+    [{ code: "allergene", bloquante: true, texte: "arachides : cacahuète (Nouilles sautées aux cacahuètes), Lina" }],
   )
 })

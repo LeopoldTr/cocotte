@@ -171,7 +171,7 @@ class AllergiesFoyer extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
-        children: [for (final l in lignes) Text(l, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 18, fontWeight: FontWeight.w800, color: texte))],
+        children: [for (final l in lignes) Text(l, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 18, height: 23 / 18, fontWeight: FontWeight.w800, color: texte))],
       ),
     );
   }
