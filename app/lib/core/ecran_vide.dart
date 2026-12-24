@@ -7,13 +7,15 @@ import 'theme.dart';
 
 // Un écran sans contenu (rien à acheter, rien à cuisiner, une erreur) : une grande cocotte en haut, ce qui se passe, et une seule chose à faire.
 class EcranVide extends StatelessWidget {
-  const EcranVide({super.key, required this.titre, required this.texte, this.fond = Teinte.radis, this.email = Email.sapin, this.contenu, this.action});
+  const EcranVide({super.key, required this.titre, required this.texte, this.fond = Teinte.radis, this.email = Email.sapin, this.contenu, this.fermee = false, this.action});
 
   final String titre, texte;
   final Teinte fond;
   final Email email;
   // ce qu'on voit dans la cocotte ; absent, elle est vide
   final Widget? contenu;
+  // couvercle posé : c'est fini
+  final bool fermee;
   final Widget? action;
 
   @override
@@ -36,10 +38,14 @@ class EcranVide extends StatelessWidget {
                     SizedBox(
                       height: Cocotte.hauteur(pot) + 14,
                       child: OverflowBox(
+                        minWidth: 0,
+                        minHeight: 0,
                         maxWidth: double.infinity,
                         maxHeight: double.infinity,
                         alignment: Alignment.topCenter,
-                        child: Cocotte(email: email, largeur: pot, angle: -24, contenu: contenu == null ? null : ColoredBox(color: creme, child: contenu)),
+                        child: fermee
+                            ? Cocotte.fermee(email: email, largeur: pot, angle: -24)
+                            : Cocotte(email: email, largeur: pot, angle: -24, contenu: contenu == null ? null : ColoredBox(color: creme, child: contenu)),
                       ),
                     ),
                     Padding(
@@ -49,7 +55,7 @@ class EcranVide extends StatelessWidget {
                         spacing: 10,
                         children: [
                           Semantics(header: true, child: Text(titre, textScaler: echelleTitre(context), style: theme.textTheme.displaySmall)),
-                          Text(texte, style: theme.textTheme.bodyLarge),
+                          if (texte.isNotEmpty) Text(texte, style: theme.textTheme.bodyLarge),
                         ],
                       ),
                     ),
