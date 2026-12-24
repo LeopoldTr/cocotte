@@ -1,0 +1,39 @@
+# Compose de prod, rendu dans /opt/batch-cooking/docker-compose.yml par deploy.sh : @IMAGE@ est l'image du commit,
+# ou `<repo>:previous` après un retour arrière. `never` : deploy.sh tire l'image lui-même, avant de toucher à la prod.
+services:
+  app:
+    image: @IMAGE@
+    container_name: batch-cooking
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    pull_policy: never
+    environment:
+      ICONS_DIR: /app/icones
+      RELEASES_DIR: /app/releases
+    volumes:
+      - ./icones:/app/icones
+      - ./releases:/app/releases:ro
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.batch-cooking.rule=Host(`batch.tripot.dev`)
+      - traefik.http.routers.batch-cooking.tls.certresolver=le
+      - traefik.http.services.batch-cooking.loadbalancer.server.port=3000
+      - traefik.http.middlewares.batch-rl.ratelimit.average=60
+      - traefik.http.middlewares.batch-rl.ratelimit.period=1m
+      - traefik.http.middlewares.batch-rl.ratelimit.burst=120
+      - traefik.http.routers.batch-cooking.middlewares=batch-rl
+      # l'app web, les icônes et les illustrations : ~30 fichiers au premier chargement, ~75 avec un onglet de plus ; leur propre limite, l'API garde batch-rl
+      - traefik.http.routers.batch-statiques.rule=Host(`batch.tripot.dev`) && (PathPrefix(`/web`) || PathPrefix(`/icones/`) || PathPrefix(`/illustrations/`))
+      - traefik.http.routers.batch-statiques.priority=100
+      - traefik.http.routers.batch-statiques.tls.certresolver=le
+      - traefik.http.routers.batch-statiques.service=batch-cooking
+      - traefik.http.routers.batch-statiques.middlewares=batch-statiques-rl
+      - traefik.http.middlewares.batch-statiques-rl.ratelimit.average=300
+      - traefik.http.middlewares.batch-statiques-rl.ratelimit.period=1m
+      - traefik.http.middlewares.batch-statiques-rl.ratelimit.burst=600
+    networks:
+      - web
+networks:
+  web:
+    external: true

@@ -187,6 +187,20 @@ for (const e of EPINGLES) {
   if (!existe(e.fichier) || !e.motif.test(lire(e.fichier))) erreurs.push(`${e.fichier} [${e.id}] ligne épinglée introuvable (${e.motif}) — ${e.pourquoi}`)
 }
 
+// runners sur le serveur de prod : un job de pull_request qui y tourne porte la condition, seule ou « (condition) && (…) »
+const SANS_FORK = "github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository"
+for (const f of fichiers.filter((f) => /^\.github\/workflows\/.*\.ya?ml$/.test(f) && existe(f))) {
+  const [entete, jobs = ""] = lire(f).split(/^jobs:.*$/m)
+  if (!/^[^#\n]*\bpull_request\b/m.test(entete)) continue
+  for (const job of jobs.split(/^  (?=[\w-]+:\s*$)/m).slice(1)) {
+    if (/^ {4}runs-on: *(ubuntu|macos|windows)-/m.test(job)) continue
+    const si = /^ {4}if: *(.*)$/m.exec(job)?.[1] ?? ""
+    if (si !== SANS_FORK && !si.startsWith(`(${SANS_FORK}) && (`)) {
+      erreurs.push(`${f} [fork] job ${job.split(":")[0]} : ajoute « if: ${SANS_FORK} » (avec d'autres conditions : « (celle-ci) && (…) ») — le dépôt est public, la PR d'un fork tournerait sur le serveur de prod`)
+    }
+  }
+}
+
 // les limites .ts tolérées vivent dans .oxlintrc.json ; on vérifie qu'elles collent à la taille réelle
 const oxlint = JSON.parse(lire(".oxlintrc.json")) as { overrides: { files: string[]; rules: Record<string, unknown> }[] }
 for (const o of oxlint.overrides) {
@@ -214,6 +228,14 @@ const baselineMain = ((): string | null => {
 })()
 if (baselineMain !== null && constats(lire(BASELINE)) > constats(baselineMain)) {
   erreurs.push(`${BASELINE} [baseline] ${constats(lire(BASELINE))} constats > ${constats(baselineMain)} sur origin/main : corrige la complexité introduite au lieu de l'ajouter à la baseline`)
+}
+
+// migrate() applique les fichiers dans l'ordre des noms : deux mêmes numéros, l'ordre dépend du nom choisi
+const MIGRATIONS_DOUBLES_APPLIQUEES = "018_catalogue_avis.sql 018_pays.sql" // déjà en prod : les renommer les rejouerait
+const migrations = Object.groupBy(fichiers.filter((f) => /^server\/migrations\/.*\.sql$/.test(f) && existe(f)).map((f) => f.split("/")[2]), (f) => String(parseInt(f, 10)))
+for (const [numero, noms = []] of Object.entries(migrations)) {
+  if (noms.length < 2 || noms.sort().join(" ") === MIGRATIONS_DOUBLES_APPLIQUEES) continue
+  erreurs.push(`server/migrations [migration-double] numéro ${numero} pris par ${noms.join(" et ")} : renumérote la nouvelle après la dernière`)
 }
 
 function verifierTextes(f: string, src: string) {
