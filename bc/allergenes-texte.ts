@@ -18,30 +18,29 @@ type Mention = { allergene: Allergene; mot: string; cle: string; repris: boolean
 type Lecture = { mentions: Mention[]; sansGluten: string[] }
 
 // Une proposition, sans ponctuation : ni une expression ni une négation ne passent une virgule
-function lireProposition(texte: string, ctx: Contexte, lexique: Lexique): Lecture {
+function lireProposition(texte: string, ctx: Contexte, nie: boolean, lexique: Lexique): Lecture {
   const mots = motsDe(texte, lexique)
   const os = occurrences(mots, lexique)
   const ns = niees(mots, os, ctx)
   const mentionsDe = (o: Occurrence) => {
     const mot = texte.slice(mots[o.i].debut, mots[o.j - 1].fin)
-    return [...o.allergenes].filter((a) => !garanti(mots, o, a, ns)).map((allergene) => ({ allergene, mot, cle: o.cle, repris: !ctx.nie && repris(mots, o) }))
+    return [...o.allergenes].filter((a) => !garanti(mots, o, a, ns)).map((allergene) => ({ allergene, mot, cle: o.cle, repris: !nie && repris(mots, o) }))
   }
   return { mentions: os.filter((o) => !ns.some((n) => n.o === o)).flatMap(mentionsDe), sansGluten: os.filter((o) => o.allergenes.has("gluten") && garanti(mots, o, "gluten", ns)).map((o) => o.cle) }
 }
 
-// « pâté » et « pâte » ne diffèrent que par l'accent, que la recherche ignore ; césures et espaces invisibles ne cachent pas un mot
-const nettoyer = (brut: string) => brut.normalize("NFC").replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, "").replace(/(?<!\p{L})(p[âa]t)é(s?)(?!\p{L})/giu, "$1 $2").replace(/\p{Extended_Pictographic}/gu, (e) => (EMOJIS[e] ? ` ; ${EMOJIS[e]} ; ` : e))
+// « pâté » et « pâte » ne diffèrent que par l'accent, que la recherche ignore ; césures, espaces invisibles et tirets longs ne cachent pas un mot
+const nettoyer = (brut: string) => brut.normalize("NFC").replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, "").replace(/(?<=\p{L})[\u2010-\u2015](?=\p{L})/gu, "-").replace(/(?<!\p{L})(p[âa]t)é(s?)(?!\p{L})/giu, "$1 $2").replace(/\p{Extended_Pictographic}/gu, (e) => (EMOJIS[e] ? ` ; ${EMOJIS[e]} ; ` : e))
 const COUPE = /(?:[^\p{L}\p{N}\s'’-]|\s-\s|\n)+/u
-const PHRASE = /((?:[.!?…]+(?=\s|$)|\n)+)/u
+const PHRASE = /(?:[.!?…]+(?=\s|$)|\n)+/u
 
-// phrases aux rangs pairs, ce qui les finit aux rangs impairs
+// nie : la phrase dit déjà « sans gluten », ce qui distingue ses autres mots
 function lire(brut: string, lexique: Lexique): Lecture {
   const texte = nettoyer(brut)
-  const mots = motsDe(texte, lexique)
-  const lectures = texte.split(PHRASE).flatMap((phrase, n, tout) => {
-    if (n % 2) return []
-    const ctx = contexteDe(motsDe(phrase, lexique), tout[n + 1] ?? "", tout[n + 2] ?? "", mots, lexique)
-    return phrase.split(COUPE).map((p) => lireProposition(p, ctx, lexique))
+  const ctx = contexteDe(texte, motsDe(texte, lexique), lexique)
+  const lectures = texte.split(PHRASE).flatMap((phrase) => {
+    const nie = /gluten/i.test(phrase)
+    return phrase.split(COUPE).map((p) => lireProposition(p, ctx, nie, lexique))
   })
   return { mentions: lectures.flatMap((l) => l.mentions), sansGluten: lectures.flatMap((l) => l.sansGluten) }
 }

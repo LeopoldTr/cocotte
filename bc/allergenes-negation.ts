@@ -1,37 +1,37 @@
 import { ETIQUETTES, GENERIQUES, PLATS_SANS } from "./allergenes-mots.ts"
-import { cleDe, normDe, racine } from "./allergenes-lexique.ts"
+import { CUISINE } from "./allergenes-cuisine.ts"
+import { cleDe, racine } from "./allergenes-lexique.ts"
 import type { Lexique, Mot, Occurrence } from "./allergenes-lexique.ts"
 import { ALLERGENES } from "./types.ts"
 import type { Allergene } from "./types.ts"
 
-// Un allergène nié compte quand même, sauf dans deux formes fermées. On n'y ajoute pas de tournure sans pouvoir dire pourquoi elle est sûre :
-// - une étiquette (« sans gluten », « sans lactose ») : personne n'ajoute « du gluten » à la fin, le mot ne sert qu'à le nier ;
-// - une liste d'aliments « sans » l'allergène (« Nouilles sautées sans cacahuètes ») : tout le texte n'a que des mots d'aliments, donc ni verbe, ni pronom, ni réserve qui remettrait l'aliment deux phrases plus loin.
+// Un allergène nié compte quand même, sauf dans deux formes fermées, où chaque mot du texte doit être connu : un mot qu'on ne connaît pas (« classiques », « préférence », « Lina ») peut remettre l'aliment pour quelqu'un d'autre.
+// - une étiquette (« sans gluten », « sans lactose »), dans un texte qui n'a que des aliments et des gestes de cuisine (allergenes-cuisine.ts) : personne n'ajoute « du gluten » ensuite, les gestes ne la retournent pas ;
+// - une liste d'aliments « sans » l'allergène (« Nouilles sautées sans cacahuètes ») : que des aliments, donc ni verbe ni pronom qui remettrait l'aliment deux phrases plus loin.
 
 const joint = (mots: Mot[]) => mots.map((m) => m.mot).join(" ")
 
-// ce qui retourne ou restreint une négation : double négation, exception, option
-const DOUTE = /\b(pas|non|jamais|guere|rien|nullement|aucunement|presque|quasi|quasiment|enfin|impossible|difficile|inconcevable|dommage|fade|sauf|hormis|excepte|except|option\w*|facultati\w*|variante|existe|exists|aussi|also|available|possible|peut|peuvent|pouvez|pourra|si|if|can|may|not|never|no|t|hardly|barely|almost|nearly|far from|anything but|unless|loin|remplac\w*|adapt\w*)\b|\bn est\b|\b(avec|with) (ou|et|or|and) (sans|without)\b|\b(sans|without) \S+ (et|and) (avec|with)\b|\b(sans|without) \S+ (ou|or)\b/
-// la phrase d'après qui se reprend : « Sans gluten ! Enfin presque »
-const REPRISE = /^(enfin|presque|sauf|non|ou|mais|no|not|or|but|well)\b/
+// des mots tous connus, mais qui laissent le choix ou affaiblissent la promesse : « avec ou sans », « sans gluten ou avec », « au choix », « sans gluten ajouté »
+const CHOIX = /\bau choix\b|\b(sans|without) \S+ ajoute|\b(avec|with) (ou|et|or|and) (sans|without)\b|\b(sans|without) \S+ (ou|et|or|and) (avec|with)\b|\b(sans|without) \S+ (ou|or)\b/
 
+const ensemble = (s: string) => new Set(s.trim().split(/\s+/).map(racine))
 // les mots qui relient des aliments ou disent leur cuisson ; les noms du catalogue et des allergènes s'y ajoutent
-const LIENS = new Set(
-  `a au aux d de des du l la le les un une et en avec sans ni aucun aucune trace and with without no any free the of plat recette salade soupe bol poelee saute sautee cuit cuite grille grillee roti rotie mijote mijotee croquant croquante simple rapide frais fraiche cremeux cremeuse leger legere fondant fondante parfume parfumee epice epicee savoureux savoureuse maison facon vegetarien vegetarienne vegetalien vegan
-  thai chinois chinoise indien indienne japonais japonaise italien italienne gateau dessert biscuit legume fruit noodle rice chicken salad soup dish recipe pad homemade`.split(/\s+/).map(racine),
-)
-// des mots de noms du catalogue qui ne sont pas des aliments (« huile neutre pour friture », « demi-écrémé »)
-const PAS_ALIMENTS = new Set("non pour tout demi nouveau pret cuire mijoter lever jeune complet".split(" "))
+const LIENS = ensemble(`
+  a au aux d de des du l la le les un une et en avec sans ni aucun aucune trace and with without any free the of plat recette salade soupe bol poelee saute sautee cuit cuite grille grillee roti rotie mijote mijotee croquant croquante simple rapide frais fraiche cremeux cremeuse leger legere
+  fondant fondante parfume parfumee epice epicee savoureux savoureuse maison facon tout simplement vegetarien vegetarienne vegetalien vegan thai chinois chinoise indien indienne japonais japonaise italien italienne tandoori gateau dessert biscuit legume fruit noodle rice chicken salad soup dish recipe pad homemade`)
+const GESTES = ensemble(CUISINE)
+// des mots de noms du catalogue ou d'allergènes qui ne sont pas des aliments (« huile neutre pour friture », « demi-écrémé »), ou qui en distinguent deux (« pâtes complètes »)
+const PAS_ALIMENTS = ensemble("non pour demi half nouveau ancienne nature pret cuire mijoter lever jeune complet complete entier entiere premier dernier qui or comme manque obtenir monter battre")
 
-// Ce que la phrase et le texte autour permettent de croire ; nie : la phrase dit déjà « sans gluten », ce qui distingue ses autres mots
-export type Contexte = { etiquette: boolean; liste: boolean; nie: boolean }
+// Ce que tout le texte permet de croire
+export type Contexte = { etiquette: boolean; liste: boolean }
 const nomDAliment = (r: string, { mots }: Lexique) => mots.has(r) && !PAS_ALIMENTS.has(r)
 const estAliment = (m: Mot, lexique: Lexique) => LIENS.has(m.racine) || nomDAliment(m.racine, lexique)
-const sansReserve = (phrase: Mot[], fin: string, suivante: string) => !fin.includes("?") && !DOUTE.test(joint(phrase)) && !REPRISE.test(normDe(suivante))
+const estCuisine = (m: Mot, lexique: Lexique) => /^\d+$/.test(m.mot) || GESTES.has(racine(m.mot)) || estAliment(m, lexique)
 
-export function contexteDe(phrase: Mot[], fin: string, suivante: string, texte: Mot[], lexique: Lexique): Contexte {
-  const etiquette = sansReserve(phrase, fin, suivante)
-  return { etiquette, liste: etiquette && texte.every((m) => estAliment(m, lexique)), nie: phrase.some((m) => m.racine === "gluten") }
+export function contexteDe(texte: string, mots: Mot[], lexique: Lexique): Contexte {
+  const net = !texte.includes("?") && !CHOIX.test(joint(mots))
+  return { etiquette: net && mots.every((m) => estCuisine(m, lexique)), liste: net && mots.every((m) => estAliment(m, lexique)) }
 }
 
 const NEGATION = /^(|.* )(?:sans|ni|without)(?: aucune?| any)?(?: traces?)?(?: de?| of)?$/
@@ -39,7 +39,7 @@ const FREE = /^free(?: (?!range|of|from|to|or)|$)/
 // « sans cacahuètes entières », « sans beurre au début » : une suite restreint la négation
 const SUITE = /^(?:$|(?:et|ni|sans|avec|and|without|with) )/
 
-// Les mots que la négation occupe, de i à j 
+// Les mots que la négation occupe, de i à j
 export type Niee = { o: Occurrence; i: number; j: number }
 const etiquettes = new Set(ETIQUETTES.map(cleDe))
 const complete = (o: Occurrence, apres: string) => etiquettes.has(o.cle) || SUITE.test(apres)
@@ -56,7 +56,7 @@ export const niees = (mots: Mot[], os: Occurrence[], ctx: Contexte): Niee[] => o
 const generiques = Object.fromEntries(ALLERGENES.map((a) => [a, new Set(GENERIQUES[a].map(cleDe))])) as Record<Allergene, Set<string>>
 const plats = new Set(PLATS_SANS.map(cleDe))
 // une céréale à gluten reste une céréale à gluten, quoi qu'en dise la suite
-const CEREALES = /\b(gluten|ble|orge|seigle|epeautre|avoine|froment|malt|durum|wheat|barley|rye|spelt)\b/
+const CEREALES = /\b(gluten|ble|orge|seigle|epeautre|avoine|froment|malt|kamut|triticale|boulgour|boulghour|bulgur|bulgour|freekeh|frik|farro|engrain|amidonnier|einkorn|emmer|durum|wheat|barley|rye|spelt)\b/
 const niable = (o: Occurrence, a: Allergene) => (a === "gluten" ? !CEREALES.test(o.cle) : plats.has(o.cle))
 const ENTRE = /^(?:(?:frais|fraiches?|maison|courtes?|longues?|cuite?s?|grillee?s?|fresh) ?)?$/
 

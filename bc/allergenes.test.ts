@@ -96,7 +96,7 @@ test("a family's expression never hides the allergen of a word it contains, exce
     const parties = cle.flatMap((_, i) => cle.slice(i).map((_, n) => cle.slice(i, i + n + 1))).filter((p) => p.length < cle.length)
     return parties.some((p) => [...allergenes(p)].some((a) => !siens.has(a))) ? [mot] : []
   })
-  assert.deepEqual(perdus.sort(), ["amande de mer", "bean curd", "brillat-savarin", "pouligny-saint-pierre", "rice pudding", "sauce burger", "sauce nem", "sauce pour nems"])
+  assert.deepEqual(perdus.sort(), ["amande de mer", "bean curd", "brillat-savarin", "brochet au bleu", "carpe au bleu", "crabe bleu", "homard bleu", "poisson bleu", "pouligny-saint-pierre", "rice pudding", "sauce burger", "sauce nem", "sauce pour nems", "thon bleu", "truite au bleu"])
 })
 
 test("a negation clears a word only when it clearly bears on it", () => {
