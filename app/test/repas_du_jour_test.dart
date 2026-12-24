@@ -43,15 +43,15 @@ void main() {
   });
 
   test('a dish whose remainder is frozen announces no deadline once its fresh portions are eaten', () {
-    (List<String>, bool) aFinir(String plat, num congeler) => lire(3, etiquettes: [
-      {'plat': plat, 'nom': plat, 'limite': '2026-09-30', 'congeler': congeler},
+    (List<String>, bool) aFinir(String plat, String? congelateur) => lire(3, etiquettes: [
+      {'plat': plat, 'nom': plat, 'limite': '2026-09-30', 'congelateur': congelateur},
     ]).aFinir;
     final mercredi = {for (final srv in lire(3).creneaux) if (srv.jour == 3 && !srv.congele) srv.id};
     final sert = mercredi.first;
     final neSertPas = lire(3).creneaux.map((srv) => srv.id).firstWhere((id) => !mercredi.contains(id));
-    expect(aFinir(sert, 2).$1, [sert]);
-    expect(aFinir(neSertPas, 2).$1, isEmpty);
-    expect(aFinir(neSertPas, 0).$1, [neSertPas]);
+    expect(aFinir(sert, 'congelé le lundi').$1, [sert]);
+    expect(aFinir(neSertPas, 'congelé le lundi').$1, isEmpty);
+    expect(aFinir(neSertPas, null).$1, [neSertPas]);
   });
 
   test('a past day thaws nothing; the reading names every meal in full', () {
