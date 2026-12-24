@@ -39,7 +39,7 @@ class PageFoyer extends StatelessWidget {
                       child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Semantics(header: true, namesRoute: true, child: Text(titre, textScaler: echelleTitre(context), style: theme.textTheme.displaySmall)),
+                        Semantics(container: true, header: true, namesRoute: true, child: Text(titre, textScaler: echelleTitre(context), style: theme.textTheme.displaySmall)),
                         if (texte != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(texte!, style: theme.textTheme.bodyLarge)),
                       ],
                     ),
@@ -128,7 +128,7 @@ class BandeReglage extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(header: true, child: Text(titre, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.headlineSmall)),
+        Semantics(container: true, header: true, child: Text(titre, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.headlineSmall)),
         ...enfants,
       ],
     ),

@@ -55,7 +55,7 @@ class EnteteRecette extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 4,
             children: [
-              Semantics(header: true, child: Text(r['nom'] as String, textScaler: echelleTitre(context), style: theme.textTheme.displaySmall?.copyWith(fontSize: 34))),
+              Semantics(container: true, header: true, child: Text(r['nom'] as String, textScaler: echelleTitre(context), style: theme.textTheme.displaySmall?.copyWith(fontSize: 34))),
               if (description.isNotEmpty) Text(description, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyLarge),
               Text('${t.recMetaBande(duree(dureeRecette(r)), euros(r['cout_portion'] as num))}, ${jours == 0 ? t.recJourMeme : t.recJoursAuFrigo(jours)}', style: theme.textTheme.titleMedium),
               for (final a in allergies)

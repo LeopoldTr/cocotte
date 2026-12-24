@@ -67,7 +67,7 @@ class AValider extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-              child: Semantics(header: true, namesRoute: true, child: Text(c['nom'], textScaler: echelleTitre(feuille), style: Theme.of(feuille).textTheme.headlineLarge)),
+              child: Semantics(container: true, header: true, namesRoute: true, child: Text(c['nom'], textScaler: echelleTitre(feuille), style: Theme.of(feuille).textTheme.headlineLarge)),
             ),
             for (final k in candidats) LigneFoyer(k['nom'], lecture: true, onTap: () => Navigator.pop(feuille, {'ciqual': k['code']})),
             LigneFoyer(t.regAucunNeCorrespond, trait: false, onTap: () => Navigator.pop(feuille, {'ciqual': null})),

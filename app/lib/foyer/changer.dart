@@ -156,7 +156,7 @@ class _FoyersState extends State<_Foyers> {
               spacing: 6,
               children: [
                 Text(t.foyersTitre, style: Theme.of(context).textTheme.titleMedium),
-                Semantics(header: true, namesRoute: true, child: Text(t.foyQuelFoyer, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.displayMedium)),
+                Semantics(container: true, header: true, namesRoute: true, child: Text(t.foyQuelFoyer, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.displayMedium)),
               ],
             ),
           ),

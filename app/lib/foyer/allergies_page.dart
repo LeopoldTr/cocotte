@@ -61,7 +61,7 @@ class PageAllergies extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 8,
               children: [
-                Semantics(header: true, namesRoute: true, child: Text(t.foyAllergieQuoi(m['nom']), textScaler: echelleTitre(context), style: theme.textTheme.displaySmall)),
+                Semantics(container: true, header: true, namesRoute: true, child: Text(t.foyAllergieQuoi(m['nom']), textScaler: echelleTitre(context), style: theme.textTheme.displaySmall)),
                 Text(t.champAllergiesAide, style: theme.textTheme.bodyLarge),
               ],
             ),

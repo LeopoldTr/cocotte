@@ -78,7 +78,7 @@ class _RecettesPageState extends State<RecettesPage> {
     final entete = [
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-        child: Semantics(header: true, liveRegion: q.isNotEmpty, child: Text(titre, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: 38))),
+        child: Semantics(container: true, header: true, liveRegion: q.isNotEmpty, child: Text(titre, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: 38))),
       ),
       ChampRecherche(recherche, onChange: () => setState(() {}), onEffacer: _effacer, filtres: BoutonFiltres(filtres, court: q.isNotEmpty, recettes: trouvees, cuisines: cuisines, onChange: (f) => setState(() => filtres = f))),
       if (filtree) FiltresActifs(filtres, onChange: (f) => setState(() => filtres = f)),

@@ -12,7 +12,7 @@ appId: dev.tripot.batch_cooking
 - scrollUntilVisible:
     element: { id: "bibliotheque-.*" }
 - tapOn: { id: "bibliotheque-.*", index: 0 }
-- assertVisible: "Dans ma semaine : .*"
+- assertVisible: { id: "selection-(ajouter|retirer)" }
 - back
 - tapOn: { id: "onglet-semaine" }
 - scrollUntilVisible:

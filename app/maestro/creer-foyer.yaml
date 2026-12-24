@@ -107,12 +107,11 @@ env:
 - tapOn: { id: "questionnaire-terminer" }
 
 # 9. les goûts : 15 cartes du catalogue, une réponse par bouton, puis « Plus tard » mène à la semaine proposée
-- assertVisible: "Tes goûts"
-- assertVisible: "1 sur .*"
+- assertVisible: "Tes goûts, 1 sur .*"
 - tapOn: { id: "decouvrir-aime" }
-- assertVisible: "2 sur .*"
+- assertVisible: "Tes goûts, 2 sur .*"
 - tapOn: { id: "decouvrir-passer" }
-- assertVisible: "3 sur .*"
+- assertVisible: "Tes goûts, 3 sur .*"
 - assertNotVisible: { id: "decouvrir-semaine" }
 - tapOn: { id: "decouvrir-plus-tard" }
 - assertVisible: "Semaine du .*"

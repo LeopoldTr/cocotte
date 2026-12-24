@@ -21,7 +21,7 @@ appId: dev.tripot.batch_cooking
 - assertVisible: "Bienvenue Camille !"
 - tapOn: { id: "c-est-parti" }
 # puis ses goûts sur le catalogue, avant la semaine
-- assertVisible: "Tes goûts"
+- assertVisible: "Tes goûts, 1 sur .*"
 - tapOn: { id: "decouvrir-aime" }
 - tapOn: { id: "decouvrir-plus-tard" }
 - assertVisible: "Semaine du .*"

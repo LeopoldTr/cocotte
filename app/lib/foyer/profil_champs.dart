@@ -90,7 +90,7 @@ class TitreRond extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 14, bottom: 2),
-    child: Semantics(header: true, child: Text(texte, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 23))),
+    child: Semantics(container: true, header: true, child: Text(texte, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 23))),
   );
 }
 

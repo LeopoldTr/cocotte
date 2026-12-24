@@ -128,7 +128,7 @@ class _RecetteEditorState extends State<RecetteEditor> {
     // la cuisine d'une recette du catalogue peut ne pas être dans celles du foyer : elle reste choisie
     final choixCuisines = {...cuisines, ?cuisine}.where((c) => c.isNotEmpty).toList();
     final texte = theme.textTheme.bodyLarge;
-    Widget titre(String t) => Semantics(header: true, child: Text(t, textScaler: echelleTitre(context), style: theme.textTheme.headlineSmall));
+    Widget titre(String t) => Semantics(container: true, header: true, child: Text(t, textScaler: echelleTitre(context), style: theme.textTheme.headlineSmall));
     final pois = Teinte.pois.de(context);
     return Scaffold(
       appBar: AppBar(

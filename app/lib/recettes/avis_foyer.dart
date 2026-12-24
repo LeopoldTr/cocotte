@@ -89,7 +89,7 @@ class _Match extends StatelessWidget {
                         ClipRect(child: SizedBox(height: Cocotte.hauteur(c.maxWidth), width: double.infinity, child: OverflowBox(maxWidth: double.infinity, maxHeight: double.infinity, child: CocotteRecette(id, largeur: c.maxWidth * 1.14, angle: -24)))),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                          child: Semantics(header: true, namesRoute: true, child: Text(context.t.recMatchTitre, textScaler: echelleTitre(context), style: theme.textTheme.displayMedium)),
+                          child: Semantics(container: true, header: true, namesRoute: true, child: Text(context.t.recMatchTitre, textScaler: echelleTitre(context), style: theme.textTheme.displayMedium)),
                         ),
                         Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 16), child: Text(context.t.recMatchTexte(r['nom'] as String), style: theme.textTheme.bodyLarge)),
                       ],

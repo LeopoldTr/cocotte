@@ -30,8 +30,9 @@ appId: dev.tripot.batch_cooking
       - tapOn: { id: "portions-moins", optional: true }
 - tapOn: { id: "portions-plus" }
 - tapOn: { id: "fiche-etapes" }
-- assertVisible: "Doses ajustées pour 2 portions \\(recette écrite pour 4\\)."
-- assertVisible: "(?s).*Saler avec 2,5 g de sel.*"
+- assertVisible: "(?s).*Doses ajustées pour 2 portions \\(recette écrite pour 4\\).*"
+- scrollUntilVisible:
+    element: "(?s).*Saler avec 2,5 g de sel.*"
 - tapOn: { id: "favori" }
 - assertVisible: "Retirer des favoris"
 - back

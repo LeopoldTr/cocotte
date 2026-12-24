@@ -43,7 +43,7 @@ class _PageFiltresState extends State<_PageFiltres> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(titre, style: Theme.of(context).textTheme.titleMedium)),
+        Semantics(container: true, header: true, child: Text(titre, style: Theme.of(context).textTheme.titleMedium)),
         mots,
       ],
     ),
@@ -128,7 +128,7 @@ class _Tete extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Padding(padding: const EdgeInsets.only(top: 6), child: Semantics(header: true, liveRegion: true, child: Text(titre, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.displaySmall)))),
+              Expanded(child: Padding(padding: const EdgeInsets.only(top: 6), child: Semantics(container: true, header: true, liveRegion: true, child: Text(titre, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.displaySmall)))),
               IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, color: Theme.of(context).colorScheme.onSurface, icon: const Icon(LucideIcons.x), onPressed: () => Navigator.pop(context)),
             ],
           ),

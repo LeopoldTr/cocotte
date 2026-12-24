@@ -94,7 +94,7 @@ class _Entete extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 4, 4, 4),
       child: Row(
         children: [
-          Expanded(child: Semantics(header: true, child: Text(nom, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.headlineLarge))),
+          Expanded(child: Semantics(container: true, header: true, child: Text(nom, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.headlineLarge))),
           if (s.selecteur != null)
             Semantics(identifier: 'foyer-changer', child: IconButton(tooltip: t.foyChangerDeFoyer, color: encre, icon: const Icon(LucideIcons.chevronDown, size: 28), onPressed: () => ouvrirFoyers(context))),
           Semantics(identifier: 'renommer-foyer', child: IconButton(tooltip: t.foyerRenommer, color: encre, icon: const Icon(LucideIcons.pencil, size: 26), onPressed: () => renommerFoyer(context))),

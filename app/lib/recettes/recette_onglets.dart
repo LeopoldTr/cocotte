@@ -58,7 +58,7 @@ class _Section extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(header: true, child: Text(titre, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.headlineSmall)),
+        Semantics(container: true, header: true, child: Text(titre, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.headlineSmall)),
         const SizedBox(height: 6),
         ...enfants,
       ],

@@ -95,7 +95,7 @@ class _Carte extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 6,
         children: [
-          Padding(padding: const EdgeInsets.only(right: 20), child: Semantics(header: true, child: Text(t.foyMoisBudget(majuscule(mois)), textScaler: echelleTitre(context), style: theme.textTheme.headlineSmall))),
+          Padding(padding: const EdgeInsets.only(right: 20), child: Semantics(container: true, header: true, child: Text(t.foyMoisBudget(majuscule(mois)), textScaler: echelleTitre(context), style: theme.textTheme.headlineSmall))),
           if (texteAgrandi(context)) ...[
             Padding(padding: const EdgeInsets.only(right: 20), child: textes),
             pots,
