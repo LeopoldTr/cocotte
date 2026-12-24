@@ -53,7 +53,7 @@ test("nothing fits the budget: the proposal says to ask the assistant for ideas"
   await call("PUT", "/foyer/reglages", { budget_max: 1 }, f.jeton)
   const r = await call("POST", "/semaines/2026-W46/proposer", {}, f.jeton)
   assert.equal(r.status, 422)
-  assert.match(r.body.erreurs[0], /demande des idées à ton assistant/)
+  assert.match(r.body.erreurs[0], /le budget de 1,00 € est trop bas.*demande des idées à ton assistant/)
 })
 
 test("a craving picked in one touch puts the recipes ranked highest on it first, in the proposal and in the replacements", async () => {

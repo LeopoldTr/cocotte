@@ -20,10 +20,6 @@ const REFERENCE = new URL("banc/reference.tsv", import.meta.url)
 const data = { ...loadData(new URL("..", import.meta.url)), catalog: JSON.parse(readFileSync(new URL("banc/ingredients.json", import.meta.url), "utf8")) }
 const banc: Banc = { catalogue: data.catalog, reference: data.reference, recettes: RECETTES }
 
-// Défaut connu, pas corrigé ici : quand un repas reste sans plat (plats non congelables en fin de semaine, demi-parts), la proposition retire
-// le plat le plus cher et non le fautif. Elle finit sur 1 à 3 plats géants, ou sur aucun. Ces semaines sont figées : corriger le défaut les retire d'ici.
-const REPAS_CONNUS = ["semaines de fêtes, 2026-W52", "semaines de fêtes, 2026-W53"]
-
 const manques: Manquements = { allergene: [], regime: [], limite: [], repas: [] }
 const lignes: Record<string, string | number>[] = []
 
@@ -75,10 +71,15 @@ async function inscrire({ session, ok }: Client, foyer: Foyer) {
   return { ids, reglages }
 }
 
-// le premier plat proposé passe au soir de ce jour, comme un membre le ferait avant de valider
+// un plat proposé passe au soir de ce jour, comme un membre le ferait avant de valider : le premier dont l'aperçu garde tous les repas
+// (le choix d'un soir peut en découvrir un, l'aperçu le montre et la proposition n'y peut rien)
 async function cuisinerUnSoir({ ok }: Client, semaine: string, proposee: any, jour: number) {
-  const { recette, portions } = proposee.propositions.find((p: any) => p.portions > 0)
-  await ok("PUT", `/semaines/${semaine}/recettes/${recette.id}`, { portions, jour })
+  for (const { recette, portions } of proposee.propositions.filter((p: any) => p.portions > 0)) {
+    const { apercu } = await ok("PUT", `/semaines/${semaine}/recettes/${recette.id}`, { portions, jour })
+    if (!apercu.couverts.manquants.length) return
+    await ok("PUT", `/semaines/${semaine}/recettes/${recette.id}`, { portions, jour: null })
+  }
+  assert.fail(`${semaine} : aucun plat ne peut passer au soir du jour ${jour} sans découvrir un repas`)
 }
 
 // la semaine proposée puis validée, ou pourquoi elle ne l'est pas
@@ -121,9 +122,7 @@ const zero = (xs: string[]) => assert.equal(xs.length, 0, `${xs.length} cas :\n$
 test("banc : aucun allergène servi à la personne qui y est allergique", () => zero(manques.allergene))
 test("banc : aucun régime ni exclusion servi à la mauvaise personne", () => zero(manques.regime))
 test("banc : aucune portion servie après sa date limite", () => zero(manques.limite))
-const connu = (x: string) => REPAS_CONNUS.find((semaine) => x.startsWith(`${semaine},`) || x.startsWith(`${semaine} :`))
-test("banc : tous les repas demandés sont couverts", () => zero(manques.repas.filter((x) => !connu(x))))
-test("banc : les semaines au défaut connu le montrent toujours", () => assert.deepEqual([...new Set(manques.repas.flatMap((x) => connu(x) ?? []))], REPAS_CONNUS))
+test("banc : tous les repas demandés sont couverts", () => zero(manques.repas))
 
 // une colonne par foyer : un changement se lit ligne par ligne, mesure par mesure
 const tableau = () => {

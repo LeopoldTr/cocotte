@@ -1,3 +1,4 @@
+import type { Texte } from "../messages.ts"
 import { t } from "../messages.ts"
 
 // Les erreurs de l'API (HttpError) : un identifiant par message, les paramètres typés par la fonction
@@ -26,8 +27,8 @@ export const http = {
   recette: () => t("recette introuvable", "recipe not found"),
   semaineChangee: () => t("la semaine vient de changer sur un autre téléphone, réessaie", "the week just changed on another phone, try again"),
   catalogueNonCharge: () => t("le catalogue de recettes n'est pas encore chargé, réessaie dans quelques minutes", "the recipe catalogue isn't loaded yet, try again in a few minutes"),
-  aucuneSemaineTient: () =>
-    t("aucune semaine ne tient avec tes recettes et le catalogue : demande des idées à ton assistant", "no week fits your recipes and the catalogue: ask your assistant for ideas"),
+  aucuneSemaineTient: (raison: Texte) =>
+    t(`aucune semaine ne tient : ${raison.fr}. Change ce réglage ou demande des idées à ton assistant`, `no week fits: ${raison.en}. Change that setting or ask your assistant for ideas`),
   recetteAbsenteSelection: () => t("recette absente de la sélection de cette semaine", "recipe not in this week's selection"),
   recetteAbsenteSemaine: () => t("recette absente de cette semaine", "recipe not in this week"),
   recetteAbsentePlan: () => t("recette absente du plan validé", "recipe not in the confirmed plan"),
