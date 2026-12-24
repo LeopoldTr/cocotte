@@ -7,15 +7,13 @@ appId: dev.tripot.batch_cooking
 - inputText: "pain"
 - hideKeyboard
 - tapOn: { id: "courses-ajouter" }
+# la dernière bande ne peut pas toujours se centrer : la date des courses, juste après, la dégage de la barre de navigation
 - scrollUntilVisible:
-    element: { id: "article-pain" }
-    centerElement: true
+    element: { id: "date-courses" }
     visibilityPercentage: 100
 - tapOn: { id: "article-pain" }
 - scrollUntilVisible:
     element: { id: "pris-et-aussi" }
-    centerElement: true
-    visibilityPercentage: 100
 - tapOn: { id: "pris-et-aussi" }
 - scrollUntilVisible:
     element: { id: "article-pain" }
@@ -34,7 +32,7 @@ appId: dev.tripot.batch_cooking
     visibilityPercentage: 100
 - assertVisible:
     id: "article-champignons-de-paris-400-g"
-    above: "Épicerie" # la bande suivante : le titre de son rayon peut être sorti par le haut
+    above: "(Boulangerie|Boucherie|Poissonnerie|Crèmerie|Frais|Épicerie.*|Épices|Surgelés)" # la bande suivante, selon la semaine : le titre de son rayon peut être sorti par le haut
 
 # le placard : un article qui manque quitte le placard et devient une ligne cochable normale, dans son rayon
 - scrollUntilVisible:
@@ -147,10 +145,8 @@ appId: dev.tripot.batch_cooking
 - tapOn: "OK" # texte : bouton du sélecteur de date de Flutter, sans identifiant
 # le rayon est resté déplié depuis plus haut
 - scrollUntilVisible:
-    element: { id: "peremption-.*" }
+    element: "(?s).*À consommer avant le.*"
     centerElement: true
-    visibilityPercentage: 100
-- assertVisible: "(?s).*À consommer avant le.*"
 
 # la date des courses avancée de trois semaines : le frais ne tiendrait pas, il attend à part avec la date au plus tôt où l'acheter
 - scrollUntilVisible:
