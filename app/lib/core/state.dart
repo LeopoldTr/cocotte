@@ -264,6 +264,8 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     notifyListeners();
   }
 
+  bool _rassemble = false;
+
   // date des données affichées : celle du dernier chargement réussi
   DateTime? _donneesDu;
 
@@ -318,7 +320,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
       semaineVue = w;
     }
     notifyListeners();
-    if (me != null) _sauver();
+    if (me != null && !_rassemble) _sauver();
   }
 
   // jour : le jour de la semaine (1 lundi … 7 dimanche) où la recette est cuisinée le soir, null pour la session ; absent, le serveur garde le sien

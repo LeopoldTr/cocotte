@@ -237,4 +237,44 @@ void main() {
     expect(envoyees, ['carotte']);
     expect(prefs.getString(prefs.getKeys().singleWhere((c) => c.endsWith('courses-attente'))), '[]');
   });
+
+  testWidgets('a tick made while the catalogue is being read again leaves too', (tester) async {
+    var coupe = false;
+    final envoyees = <String>[];
+    final serveur = compter(envoyees, (nom) async => null);
+    final client = MockClient((r) async {
+      if (coupe) throw http.ClientException('hors ligne');
+      if (envoyees.isNotEmpty && r.url.path == '/catalogue') await Future<void>.delayed(const Duration(seconds: 5));
+      return relayer(serveur, r);
+    });
+    await ouvrir(tester, client);
+    coupe = true;
+    await tester.pumpWidget(const SizedBox());
+    await ouvrir(tester, client);
+    coupe = false;
+    for (final nom in ['carotte', 'tomate']) {
+      await tester.tap(ligneDe(nom));
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    expect(envoyees, ['carotte', 'tomate']);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+  });
+
+  test('reminders cut halfway leave the neighbouring weeks in the offline copy', () async {
+    final serveur = serveurCourses(coursesPleines());
+    AppState etat(Future<http.Response> Function(http.Request) repondre) =>
+        AppState(Api(client: MockClient(repondre), jeton: 'tok'), espace: 'e1', onLogout: () {}, today: DateTime(2026, 9, 26));
+    await etat((r) => relayer(serveur, r)).refresh();
+    await etat((r) async {
+      if (r.url.path.endsWith('W39') || r.url.path.endsWith('W41')) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        throw http.ClientException('hors ligne');
+      }
+      return relayer(serveur, r);
+    }).chargerPourRappels();
+    final coupe = etat((r) async => throw http.ClientException('hors ligne'));
+    await coupe.refresh();
+    expect((coupe.semainePassee?['semaine'], coupe.suivante?['semaine']), ('2026-W39', '2026-W41'));
+  });
 }

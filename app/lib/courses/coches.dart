@@ -36,6 +36,7 @@ mixin Coches<T extends StatefulWidget> on State<T> {
   Future<void> synchroniser() async {
     if (!mounted || AppScope.of(context).coches.isEmpty) return;
     await (_envoi ??= _envoyer());
+    if (mounted && !horsLigne) await _lireCatalogue(AppScope.of(context));
   }
 
   // Rejoue les coches en attente dès qu'une requête aboutit, dans l'ordre, une à la fois.
@@ -44,13 +45,12 @@ mixin Coches<T extends StatefulWidget> on State<T> {
       while (mounted && AppScope.of(context).coches.isNotEmpty) {
         if (!await _envoyerUne(AppScope.of(context))) return;
       }
-      if (mounted) await _lireCatalogue(AppScope.of(context));
     } finally {
       _envoi = null;
     }
   }
 
-  // lancée sans réseau, l'app n'a pas pu le lire : il revient avec lui
+  // lancée sans réseau, l'app n'a pas pu le lire : il revient avec lui, hors de l'envoi pour ne pas retenir la coche suivante
   Future<void> _lireCatalogue(AppState s) async {
     if (s.loading || s.catalogue.isNotEmpty) return;
     try {
@@ -104,8 +104,12 @@ mixin Coches<T extends StatefulWidget> on State<T> {
     s.attendre([for (final o in s.coches) if (!identical(o, op)) o]);
     if (mounted) setState(() => horsLigne = false);
     s.enLigne();
-    // un foyer oublié n'a plus de file à écrire
-    if ((await SharedPreferences.getInstance()).containsKey(s.cle('courses-attente'))) await _sauverAttente(s);
+    if (!s.abandonne) return _sauverAttente(s);
+    // foyer quitté : sa file enregistrée a pu grandir depuis, on n'y retire que cette coche ; oublié, il n'en a plus
+    final prefs = await SharedPreferences.getInstance();
+    final brute = prefs.getString(s.cle('courses-attente'));
+    if (brute == null) return;
+    await prefs.setString(s.cle('courses-attente'), jsonEncode([for (final o in jsonDecode(brute) as List) if (jsonEncode(o) != jsonEncode(op)) o]));
   }
 
   // Coche optimiste : affichée tout de suite, envoyée dans la foulée, gardée en file si le réseau manque.
