@@ -20,7 +20,7 @@ appId: dev.tripot.batch_cooking
 - scrollUntilVisible:
     element: { id: "envie-.*" }
     direction: UP
-- tapOn: { id: "plat-.*", index: 0 }
+- tapOn: { id: "plat-.*", selected: true, index: 0 }
 - tapOn: { id: "remplacer" }
 # « Plus léger » retrie les alternatives
 - tapOn: { id: "direction-frais_leger" }
@@ -30,7 +30,7 @@ appId: dev.tripot.batch_cooking
 - tapOn: { id: "alternative-.*", index: 0 }
 - assertVisible: ".* remplacée par .*"
 # une recette choisie se cuisine à la session, ou le soir d'un jour du plan (séjour où l'on cuisine chaque soir) ; le plan part le dimanche
-- tapOn: { id: "plat-.*", index: 0 }
+- tapOn: { id: "plat-.*", selected: true, index: 0 }
 - assertVisible: { id: "cuisson-session", checked: true }
 - tapOn: { id: "cuisson-lundi" }
 - assertVisible: { id: "cuisson-lundi", checked: true }
