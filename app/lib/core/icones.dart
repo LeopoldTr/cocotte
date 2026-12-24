@@ -2,8 +2,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'cocotte.dart';
-import 'pictos.dart';
 import 'state.dart';
+import 'theme.dart';
 
 class FoodIcon extends StatelessWidget {
   const FoodIcon(this.nom, {super.key, this.size = 32});
@@ -17,7 +17,7 @@ class FoodIcon extends StatelessWidget {
     final icone = s.icones[nom];
     final empty = SizedBox.square(
       dimension: size,
-      child: Center(child: PictoImage(Picto.repas, taille: size * .6)),
+      child: Center(child: Cocotte.fermee(email: Email.framboise, largeur: size * .8)),
     );
     // décoratif : le nom est écrit à côté
     return icone == null ? empty : DessinIngredient(icone, taille: size, repli: empty);
