@@ -34,7 +34,7 @@ appId: dev.tripot.batch_cooking
     visibilityPercentage: 100
 - assertVisible:
     id: "article-champignons-de-paris-400-g"
-    below: "Fruits et légumes"
+    above: "Épicerie" # la bande suivante : le titre de son rayon peut être sorti par le haut
 
 # le placard : un article qui manque quitte le placard et devient une ligne cochable normale, dans son rayon
 - scrollUntilVisible:
@@ -62,7 +62,7 @@ appId: dev.tripot.batch_cooking
 
 # bascule « par recette » : même liste, groupée par plat ; retour « par rayon »
 - scrollUntilVisible:
-    element: { id: "vue-recette" }
+    element: { id: "courses-ajout" }
     direction: UP
 - tapOn: { id: "vue-recette" }
 - assertVisible: "(?s)Encore.*articles?"
