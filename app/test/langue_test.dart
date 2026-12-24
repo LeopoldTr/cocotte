@@ -198,7 +198,7 @@ void main() {
     await toucher(tester, 'changer-langue');
 
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
-    final serveur = serveurPlan(semaineVide('2026-W40'));
+    var serveur = serveurPlan(semaineVide('2026-W40'));
     var demandes = 0;
     await ouvrir(tester, MockClient((r) async {
       if (!r.url.path.endsWith('/proposer')) return relayer(serveur, r);
@@ -218,6 +218,15 @@ void main() {
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.textContaining('The budget is too low'), findsOneWidget);
+    // remplie entre-temps sur un autre téléphone : elle se montre, un refus illisible ne la cache pas
+    serveur = serveurPlan(semaineAChoisir(choisis: {'dahl'}));
+    await tester.tap(find.byKey(const ValueKey('onglet-foyer')));
+    await tester.pumpAndSettle();
+    await toucher(tester, 'langue-fr');
+    await tester.tap(find.byKey(const ValueKey('onglet-semaine')));
+    await tester.pumpAndSettle();
+    expect(find.text('Réessayer'), findsNothing);
+    expect(find.byKey(const ValueKey('dahl')), findsOneWidget);
   });
 
   testWidgets('the first question and the welcome of a new member also offer the other language', (tester) async {

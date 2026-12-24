@@ -185,8 +185,9 @@ class _ChoixState extends State<Choix> {
     final theme = Theme.of(context);
     final week = widget.week;
     if (proposition) return CompositionEnCours(budget: week['budget'] as num);
-    if (erreurProposition case final raison?) {
-      final lisible = langueDemandee == t.localeName;
+    final lisible = langueDemandee == t.localeName;
+    // illisible, il ne cache pas une semaine remplie entre-temps sur un autre téléphone : réessayer la remplacerait
+    if (erreurProposition case final raison? when lisible || (week['propositions'] as List).isEmpty) {
       return Column(
         children: [
           // le repas du jour reste lisible pendant qu'on prépare la semaine d'après
