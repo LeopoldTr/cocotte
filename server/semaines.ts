@@ -4,9 +4,11 @@ import { z } from "zod"
 import { rayonAjout } from "../bc/ajouts.ts"
 import { calibrage } from "../bc/calibrage.ts"
 import { jourDuPlan, jourParis } from "../bc/calendrier.ts"
+import { avantDepart, changements } from "../bc/changements.ts"
 import { check } from "../bc/check.ts"
 import { annoterSession } from "../bc/mentions.ts"
 import { alertesT, allergique } from "../bc/regimes.ts"
+import { absentsDe, convivesDe, premierCreneau, prochainCreneau } from "../bc/sejours.ts"
 import { rendre } from "../bc/messages.ts"
 import type { Langue } from "../bc/messages.ts"
 import { vue } from "../bc/problemes.ts"
@@ -24,7 +26,7 @@ import type { RecetteChoisie as Choix, Recette } from "./schemas.ts"
 
 // Une semaine lue, son plan provisoire et son rapport
 export function semaineServices(s: Foyers & Recettes) {
-  const { db, data, now, foyerOf, mangeurs, contexte, planifie } = s
+  const { db, data, now, foyerOf, habitues, contexte, planifie } = s
   const weekParam = (value: string) => {
     if (!WEEK.test(value)) throw new HttpError(400, [http.semaineFormat()])
     return value
@@ -90,14 +92,15 @@ export function semaineServices(s: Foyers & Recettes) {
   // Le rapport est recalculé à la lecture : il suit le catalogue, les prix et les préférences du moment.
   // foyer et historique lus une fois, pour vérifier plusieurs menus de la même semaine
   const verifier = async (m: Membre, semaine: string) => {
-    const [foyer, personnes, semaines] = await Promise.all([
+    const [foyer, hs, semaines] = await Promise.all([
       foyerOf(m),
-      mangeurs(m.foyer_id),
+      habitues(m.foyer_id),
       db.query<{ menu: Menu }>("select menu from semaines where foyer_id = $1 and semaine < $2 and menu is not null order by semaine", [m.foyer_id, semaine]),
     ])
-    const household: Foyer = { ...foyer.reglages, exclus: [], a_eviter: [], personnes }
+    // les convives des jours où ce plan court : il garde son jour 1 même si celui de la session change
+    const household = (menu: Menu): Foyer => ({ ...foyer.reglages, exclus: [], a_eviter: [], personnes: convivesDe(hs, menu.semaine, menu.depart ?? 1) })
     const history = semaines.map((x) => x.menu)
-    return (menu: Menu) => check(menu, { catalog: data.catalog, reference: data.reference, ciqual: data.ciqual, foyer: household, history })
+    return (menu: Menu) => check(menu, { catalog: data.catalog, reference: data.reference, ciqual: data.ciqual, foyer: household(menu), history })
   }
   const verify = async (m: Membre, menu: Menu) => (await verifier(m, menu.semaine))(menu)
 
@@ -113,6 +116,14 @@ export function semaineServices(s: Foyers & Recettes) {
         [foyer_id, semaine],
       ),
     )
+
+  type Contexte = Awaited<ReturnType<typeof contexte>>
+  // qui manque à table depuis la validation, ou y revient : le plan validé ne change pas tout seul
+  const changementsDe = (menu: Menu | null, ctx: Contexte) => {
+    if (!menu || !foyerChange(menu, ctx.signature)) return []
+    const depart = menu.depart ?? 1
+    return changements(menu, convivesDe(ctx.habitues, menu.semaine, depart), new Map(ctx.habitues.map((h) => [h.id, h.nom])), prochainCreneau(now()) - premierCreneau(menu.semaine, depart))
+  }
 
   // Les semaines importées sans quantités n'ont pas de rapport : elles servent seulement d'historique.
   // L'aperçu suit la sélection à chaque changement de portions, sans LLM : la durée y est celle des recettes mises bout à bout, le déroulé organisé est plus court.
@@ -138,8 +149,16 @@ export function semaineServices(s: Foyers & Recettes) {
     const achat = w.date_courses ?? achatParDefaut(rapport && w.menu, ctx.foyer.reglages.jour_courses, jourParis(now()))
     const cuissons = rapport && w.menu ? cuissonsDesArticles(w.menu, data.catalog, data.reference) : new Map()
     const conservation = <L extends { nom: string }>(lignes: L[]) => conservationDesCourses(lignes, { cuissons, cat: data.catalog, ref: data.reference, achat })
+    const courses = rapport && conservation(rapport.courses)
+    const cochees = casesCochees(cases, rapport, cuissons, achat)
     return {
       ...w,
+      // les dates du séjour, null à la maison ; les repas où il manque quelqu'un ; ce qui a changé à table depuis la validation
+      sejour: ctx.foyer.sejour,
+      absents: absentsDe(ctx.habitues, w.semaine, depart),
+      changements: changementsDe(w.menu, ctx).map((x) => ({ ...x, textes: rendre(x.textes, langue) })),
+      // ce qu'il reste au frigo quand toute la maison part
+      avant_depart: rapport && courses && w.menu && !ctx.foyer.sejour ? avantDepart({ menu: w.menu, rapport: { ...rapport, courses }, coches: cochees, achat, habitues: ctx.habitues, prochain: prochainCreneau(now()), catalogue: data.catalog }) : null,
       // les ingrédients des étapes marqués à la lecture : une session déjà en base les gagne sans être replanifiée
       menu: w.menu && annoterSession(w.menu, data.catalog, data.reference),
       // relues à chaque lecture : une idée déjà choisie suit les profils du moment
@@ -163,11 +182,11 @@ export function semaineServices(s: Foyers & Recettes) {
         ...rapport,
         errors: rapport.errors.map((e) => vue(e, langue)),
         warnings: rapport.warnings.map((e) => vue(e, langue)),
-        courses: conservation(rapport.courses),
+        courses: courses ?? [],
         placard: conservation(placardAchete(rapport, cases)),
       },
       date_courses: achat,
-      cochees: casesCochees(cases, rapport, cuissons, achat),
+      cochees,
       // le rayon d'un ajout à la main se déduit du catalogue à chaque lecture, rien n'est stocké
       ajouts: ajouts.map((a) => ({ ...a, rayon: rayonAjout(a.nom, data.catalog) })),
       total_courses: rapport && totalCourses(rapport, cases),
@@ -192,7 +211,7 @@ export function semaineServices(s: Foyers & Recettes) {
     await db.query("update semaines set ecartees = ecartees || $1::text::jsonb where id = $2", [JSON.stringify([{ nom: recette.nom, raison: raison.trim() }]), semaineId])
   }
 
-  return { weekParam, enCours, weekView, semaineDuMembre, ensureWeek, selection, fixerPortions, ecarterIdee, verifier, verify, menusRecents, bloquantes, weekResponse }
+  return { weekParam, enCours, weekView, semaineDuMembre, ensureWeek, selection, fixerPortions, ecarterIdee, verifier, verify, menusRecents, bloquantes, changementsDe, weekResponse }
 }
 export type Semaines = Foyers & Recettes & ReturnType<typeof semaineServices>
 
