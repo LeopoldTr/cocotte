@@ -100,7 +100,7 @@ class _Carte extends StatelessWidget {
             Padding(padding: const EdgeInsets.only(right: 20), child: textes),
             pots,
           ] else
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 152, child: textes), const SizedBox(width: 8), Expanded(child: pots)]),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 158, child: textes), const SizedBox(width: 8), Expanded(child: pots)]),
           if (aNoter != null)
             Align(
               alignment: Alignment.centerLeft,

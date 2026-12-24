@@ -98,7 +98,7 @@ class _PageAssistantState extends State<PageAssistant> {
           fond: Teinte.pois,
           enfants: [
             if (code == null)
-              Semantics(identifier: 'assistant-code', child: FilledButton(onPressed: _attente ? null : _demanderCode, child: Text(t.assistantObtenirCode)))
+              Semantics(identifier: 'assistant-code', child: FilledButton(onPressed: _attente ? null : _demanderCode, child: Text(t.assistantObtenirCode, textAlign: TextAlign.center)))
             else ...[
               CodeACopier(code),
               Align(alignment: Alignment.centerLeft, child: LienSouligne(t.assistantNouveauCode, id: 'assistant-nouveau-code', onTap: _attente ? null : _demanderCode)),

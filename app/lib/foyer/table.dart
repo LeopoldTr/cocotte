@@ -39,7 +39,7 @@ class TableFoyer extends StatelessWidget {
       assiette: AssietteMembre(m, largeur: largeur),
       onTap: () => ouvrirProfil(context, m['id']),
     );
-    _Place libre(double largeur) => _Place(id: 'ajouter-personne', nom: t.foyAjouterAssiette, lu: t.foyerAjouterPersonne, assiette: Assiette.libre(largeur: largeur), onTap: () => _ajouter(context));
+    _Place libre(double largeur) => _Place(id: 'ajouter-personne', nom: t.ajouter, detail: t.foyAjouterAssiette, lu: t.foyerAjouterPersonne, assiette: Assiette.libre(largeur: largeur), onTap: () => _ajouter(context));
     return ColoredBox(
       color: Teinte.radis.de(context),
       child: Column(

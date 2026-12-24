@@ -63,13 +63,13 @@ void lot7Tests() {
     await ouvrirSession(tester);
     // l'étape affichée seule : la liste des étapes montre le texte entier, pas découpé en gestes
     Finder dansLaCarte(Finder f) => find.descendant(of: find.byType(EtapeCuisine), matching: f);
-    final geste1 = tester.getSemantics(dansLaCarte(find.textContaining('Couper 450 g')));
+    final geste1 = tester.getSemantics(dansLaCarte(find.textContaining('Couper 450\u00a0g')));
     final geste2 = tester.getSemantics(dansLaCarte(find.textContaining('Réserver dans')));
-    expect(geste1.label, 'Couper 450 g de poivron rouge sur la planche.');
+    expect(geste1.label, 'Couper 450\u00a0g de poivron rouge sur la planche.');
     expect(geste2.label, 'Réserver dans un saladier.');
     // un nœud chacun, dans l'ordre de l'écran : en-tête, puis les gestes
     final noeuds = [
-      for (final f in [find.textContaining('Étape 1 sur 2'), dansLaCarte(find.textContaining('Couper 450 g'))]) (tester.getSemantics(f).id, tester.getTopLeft(f).dy),
+      for (final f in [find.textContaining('Étape 1 sur 2'), dansLaCarte(find.textContaining('Couper 450\u00a0g'))]) (tester.getSemantics(f).id, tester.getTopLeft(f).dy),
     ];
     expect({for (final n in noeuds) n.$1}, hasLength(2));
     expect([for (final n in noeuds) n.$2], orderedEquals([...noeuds.map((n) => n.$2)]..sort()));
@@ -143,10 +143,10 @@ void lot7Tests() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Pas de connexion · données de'), findsNothing);
+    expect(find.text('Pas de réseau'), findsNothing);
     await choisirDinde(tester);
-    expect(find.textContaining('Pas de connexion · données de'), findsOneWidget);
-    expect(find.descendant(of: find.byType(AppBar), matching: find.textContaining('Pas de connexion')), findsNothing);
+    expect(find.text('Pas de réseau'), findsOneWidget);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Pas de réseau')), findsNothing);
   });
 
   test('reminders: an honest friday message, then the eve of the cooking day once the week is chosen', () {

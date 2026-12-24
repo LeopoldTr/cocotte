@@ -14,15 +14,18 @@ import '../cuisine/minuteurs.dart';
 import '../foyer/changer.dart';
 import '../foyer/foyer.dart';
 import '../l10n/l10n.dart';
+import '../onboarding/bienvenue.dart';
 import '../onboarding/questionnaire.dart';
 import '../recettes/decouvrir.dart';
 import '../recettes/recettes_page.dart';
 import '../semaine/attente.dart';
 import '../semaine/semaine_page.dart';
 import 'api.dart';
+import 'bandeaux.dart';
 import 'barre.dart';
 import 'rappels.dart';
 import 'state.dart';
+import 'theme.dart';
 import 'weeks.dart';
 
 // Numéro de build injecté par la CI (--dart-define=BUILD) ; 0 pour un build local, qui ne propose pas de mise à jour.
@@ -56,6 +59,8 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   int tab = 0;
+  // le build à proposer, tant qu'on n'y a pas répondu
+  int? _maj;
   final _retourSemaine = RetourSemaine();
   // Android garde l'app en arrière-plan des jours : on revérifie à chaque retour au premier plan.
   late final AppLifecycleListener _lifecycle;
@@ -99,29 +104,7 @@ class _HomeState extends State<Home> {
     final s = AppScope.of(context);
     final build = await majAProposer(s.api, appBuild);
     if (build == null || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context)..clearMaterialBanners();
-    messenger.showMaterialBanner(
-      MaterialBanner(
-        leading: const Icon(LucideIcons.download),
-        content: Text(context.t.majDisponible),
-        actions: [
-          TextButton(
-            onPressed: () {
-              messenger.hideCurrentMaterialBanner();
-              plusTard(build);
-            },
-            child: Text(context.t.plusTard),
-          ),
-          FilledButton(
-            onPressed: () {
-              messenger.hideCurrentMaterialBanner();
-              launchUrl(Uri.parse('${s.api.base}/app/batch-cooking.apk'), mode: LaunchMode.externalApplication);
-            },
-            child: Text(context.t.mettreAJour),
-          ),
-        ],
-      ),
-    );
+    setState(() => _maj = build);
   }
 
   @override
@@ -165,6 +148,8 @@ class _HomeState extends State<Home> {
         ],
         bottom: s.loading ? const PreferredSize(preferredSize: Size.fromHeight(4), child: LinearProgressIndicator()) : null,
       ),
+      // la table du foyer monte jusqu'en haut de l'écran
+      backgroundColor: tab == Onglet.foyer.index ? Teinte.radis.de(context) : null,
       body: s.loading && s.me == null
           ? const SemaineEnAttente()
           // dans le corps et non sous l'AppBar : à hauteur libre, le grand texte n'écrase plus la barre du haut
@@ -174,7 +159,18 @@ class _HomeState extends State<Home> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (tab != 0 && s.loading && s.me != null) const LinearProgressIndicator(),
-                if (s.horsLigne != null) _HorsLigne(s.horsLigne!),
+                if (s.horsLigne != null) BandeauHorsLigne(s.horsLigne!, courses: tab == Onglet.courses.index),
+                if (_maj case final int build)
+                  BandeauMaj(
+                    onPlusTard: () {
+                      plusTard(build);
+                      setState(() => _maj = null);
+                    },
+                    onInstaller: () {
+                      setState(() => _maj = null);
+                      launchUrl(Uri.parse('${s.api.base}/app/batch-cooking.apk'), mode: LaunchMode.externalApplication);
+                    },
+                  ),
                 // les minuteurs de la session restent visibles hors de la cuisine ; les toucher y ramène, sur leur recette
                 BandeauMinuteurs(
                   onOuvrir: (m) {
@@ -187,7 +183,7 @@ class _HomeState extends State<Home> {
                     index: tab,
                     children: [
                       SemainePage(onValide: () => setState(() => tab = 1), retour: _retourSemaine),
-                      const CoursesPage(),
+                      CoursesPage(onChoisir: () => setState(() => tab = 0)),
                       const RecettesPage(),
                       const FoyerPage(),
                     ],
@@ -205,34 +201,6 @@ class _HomeState extends State<Home> {
           if (o.index != tab && (o == Onglet.foyer || tab == Onglet.foyer.index)) s.refresh();
           setState(() => tab = o.index);
         },
-      ),
-      ),
-    );
-  }
-}
-
-class _HorsLigne extends StatelessWidget {
-  const _HorsLigne(this.le);
-
-  final DateTime le;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    return Semantics(
-      liveRegion: true,
-      child: ColoredBox(
-        color: theme.colorScheme.surfaceContainerHighest,
-        child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          children: [
-            Icon(LucideIcons.cloudOff, size: 18, color: style?.color),
-            const SizedBox(width: 8),
-            Expanded(child: Text(context.t.horsLigne(jours[le.weekday - 1], heureComplete(le)), style: style)),
-          ],
-        ),
       ),
       ),
     );

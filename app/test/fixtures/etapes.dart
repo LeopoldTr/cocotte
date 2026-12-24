@@ -26,8 +26,8 @@ Future<void> ouvrirSession(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-// Change de recette depuis la bande des recettes, sous l'en-tête de la cuisine.
+// Change de recette depuis la rangée de cocottes, sous l'en-tête de la cuisine.
 Future<void> choisirRecette(WidgetTester tester, String nom) async {
-  await tester.tap(find.descendant(of: find.byType(BandeRecettes), matching: find.text(nom)));
+  await tester.tap(find.descendant(of: find.byType(BandeRecettes), matching: find.bySemanticsLabel(RegExp('^$nom,'))));
   await tester.pumpAndSettle();
 }

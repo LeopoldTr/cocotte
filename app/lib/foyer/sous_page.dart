@@ -34,12 +34,15 @@ class PageFoyer extends StatelessWidget {
                   if (dessin != null) Positioned(right: -14, bottom: -10, child: dessin!),
                   Padding(
                     padding: EdgeInsets.fromLTRB(20, 4, dessin == null ? 20 : 124, 18),
-                    child: Column(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: dessin == null ? 0 : 68),
+                      child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Semantics(header: true, namesRoute: true, child: Text(titre, textScaler: echelleTitre(context), style: theme.textTheme.displaySmall)),
                         if (texte != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(texte!, style: theme.textTheme.bodyLarge)),
                       ],
+                    ),
                     ),
                   ),
                 ],
@@ -89,7 +92,7 @@ class LigneFoyer extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(titre, style: lecture ? theme.textTheme.titleMedium : theme.textTheme.titleLarge),
+                      Text(titre, textScaler: lecture ? null : echelleTitre(context), style: lecture ? theme.textTheme.titleMedium : theme.textTheme.titleLarge),
                       if (detail != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(detail!, style: theme.textTheme.bodyMedium)),
                     ],
                   ),

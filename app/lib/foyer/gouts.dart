@@ -54,7 +54,9 @@ class _Gout extends StatelessWidget {
               FoodIcon(dessine, size: 48),
               const SizedBox(width: 10),
               Expanded(
-                child: Column(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(terme, style: theme.textTheme.titleMedium?.copyWith(fontSize: 18, height: 1.15)),
@@ -68,6 +70,7 @@ class _Gout extends StatelessWidget {
                         style: theme.textTheme.bodyMedium,
                       ),
                   ],
+                ),
                 ),
               ),
               if (onRetirer != null) IconButton(tooltip: t.listeRetirer(terme), color: theme.colorScheme.onSurface, icon: const Icon(LucideIcons.x, size: 26), onPressed: onRetirer),
@@ -156,7 +159,7 @@ class _NouveauGoutState extends State<_NouveauGout> {
     return PageQuestion(
       titre: t.foyGoutTitre(widget.nom),
       fond: Teinte.pois,
-      cocotte: const Cocotte(email: Email.framboise, largeur: 210, angle: -30, contenu: IngredientsDessines(['carrot', 'white-button-mushroom', 'spinach'])),
+      cocotte: const Cocotte(email: Email.framboise, largeur: 178, angle: -30, contenu: IngredientsDessines(['carrot', 'white-button-mushroom', 'spinach'])),
       enfants: [
         GrandChamp(
           controller: terme,

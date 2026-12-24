@@ -170,9 +170,9 @@ void main() {
 
     await tester.tap(find.text('Courses').last);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Semaine du 28 sept.'), findsOneWidget);
-    await tester.tap(find.text('Semaine du 5 oct.'));
+    expect(find.bySemanticsIdentifier('courses-semaine-active'), findsOneWidget);
+    await tester.tap(find.bySemanticsIdentifier('courses-semaine-suivante'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Semaine du 5 oct.')).selected, isTrue);
+    expect(tester.getSemantics(find.bySemanticsIdentifier('courses-semaine-suivante')), isSemantics(isChecked: true));
   });
 }

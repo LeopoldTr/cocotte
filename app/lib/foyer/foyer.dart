@@ -18,7 +18,6 @@ import 'assistant.dart';
 import 'compte.dart';
 import 'habitudes.dart';
 import 'membres.dart';
-import 'profil_champs.dart';
 import 'progression.dart';
 import 'rappels_page.dart';
 import 'reglages.dart';
@@ -74,9 +73,10 @@ String phrase(Json e) {
 String resumeSession(Json r, Referentiel ref) {
   final t = traduction;
   final off = joursOffDe(r);
+  final min = (r['session_max_min'] as num? ?? 240).round();
   final courses = [if (r['jour_courses'] != null) jours[(r['jour_courses'] as num).toInt() - 1], ?ref.lieuxCourses[r['lieu_courses']]?.resume];
   return [
-    t.foyCuisineAuPlus(duree((r['session_max_min'] as num?) ?? 240), (r['cuisiniers'] as num? ?? 1).toInt()),
+    t.foyCuisineAuPlus(min % 60 == 0 ? t.orgHeures(min ~/ 60) : duree(min), (r['cuisiniers'] as num? ?? 1).toInt()),
     if (courses.isNotEmpty) t.foyCourses(courses.join(', ')),
     if (off.isNotEmpty) t.foySansCocotte(enumerer([for (final j in off) jours[j - 1]])),
     if (r['congelateur'] != null) t.foyCongelateur((r['congelateur'] as num).toInt()),
@@ -133,11 +133,7 @@ class FoyerPage extends StatelessWidget {
               titre: t.foyNotreJour(jours[s.jourSession - 1]),
               texte: resumeSession(s.reglages, s.referentiel),
               large: true,
-              onTap: () => ouvrirSousPage(context, t.foyerOrganisation, const [
-                Card(
-                  child: Padding(padding: EdgeInsets.all(16), child: Reglages()),
-                ),
-              ]),
+              onTap: () => ouvrirPage(context, (context) => PageFoyer(titre: context.t.foyerOrganisation, fond: Teinte.ciel, dessin: const PictoImage(Picto.toque, taille: 98), enfants: const [Reglages()])),
             ),
             if (grand) ...demies else IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final d in demies) Expanded(child: d)])),
             _BandeSujet(id: 'foyer-assistant', fond: Teinte.menthe.de(context), picto: Picto.recettes, titre: t.foyTonAssistant, texte: t.foyTonAssistantTexte, large: true, onTap: () => ouvrirAssistant(context)),
@@ -252,57 +248,4 @@ class _BandeSujet extends StatelessWidget {
       ),
     );
   }
-}
-
-// Durée, jour, jours sans le plan et nombre de cuisiniers, et le budget sauf quand la page Foyer le montre déjà : chaque changement s'enregistre.
-class Organisation extends StatelessWidget {
-  const Organisation({super.key, this.budget = true, this.jour = true});
-
-  final bool budget;
-  // le questionnaire demande le jour sur son propre écran
-  final bool jour;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = AppScope.of(context);
-    final r = s.reglages;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (budget) ...[
-          ChampNombre(label: context.t.foyerBudgetSemaine, suffixe: '€', valeur: r['budget_max'], min: 1, max: 1000, onValide: (n) => s.regler({'budget_max': n})),
-          const SizedBox(height: 16),
-        ],
-        ChampNombre(
-          label: context.t.orgDureeMax,
-          suffixe: context.t.uniteMin,
-          valeur: r['session_max_min'],
-          min: 30,
-          max: 600,
-          onValide: (n) => s.regler({'session_max_min': n}),
-        ),
-        if (jour) ...[SousTitre(context.t.orgJourSession), const JourSession(), SousTitre(context.t.orgJoursSansPlan), const JoursOff()],
-        SousTitre(context.t.orgSeulOuDeux),
-        _choix(context, s, 'cuisiniers', {1: (context.t.orgUnCuisinier, 'à-1'), 2: (context.t.orgDeuxCuisiniers, 'à-2')}, 1),
-      ],
-    );
-  }
-
-  // des puces plutôt que des segments : « Dimanche » ne se coupe pas dans une carte étroite ni en grand texte
-  static Widget _choix(BuildContext context, AppState s, String cle, Map<int, (String, String)> options, int defaut) => Wrap(
-    spacing: 8,
-    runSpacing: 8,
-    children: [
-      for (final MapEntry(:key, value: (libelle, id)) in options.entries)
-        Semantics(
-          key: ValueKey('choix-${cle.replaceAll('_', '-')}-$id'),
-          identifier: 'choix-${cle.replaceAll('_', '-')}-$id',
-          child: ChoiceChip(
-            label: Text(libelle),
-            selected: (s.reglages[cle] ?? defaut) == key,
-            onSelected: (_) => run(context, () => s.regler({cle: key})),
-          ),
-        ),
-    ],
-  );
 }

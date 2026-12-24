@@ -1,16 +1,20 @@
 import 'dart:async';
 
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../core/api.dart';
+import '../core/ecran_vide.dart';
+import '../core/mots.dart';
 import '../core/state.dart';
+import '../core/theme.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
+import '../semaine/repas_du_jour.dart' show nomCourt;
 import 'attente.dart';
 import 'bande_recettes.dart';
+import 'doses_etape.dart';
 import 'etape.dart';
 import 'feuilles.dart';
 import 'fin_session.dart';
@@ -62,7 +66,7 @@ class _CuisinePageState extends State<CuisinePage> with AttenteHorsLigne {
       plats: parJourDeCuisson(List<Json>.from(menu['plats'] ?? const [])),
       minuteurs: s.minuteurs,
       moi: s.me?['membre']?['nom'] as String?,
-      maintenant: s.maintenant,
+      horloge: () => s.maintenant,
       enAttente: (n) => enAttentePour(s, n),
     );
     final platActifId = (a.plat(s.platCuisine) != null ? s.platCuisine : null) ?? a.proposee() ?? a.plats.firstOrNull?['id'] as String?;
@@ -71,62 +75,84 @@ class _CuisinePageState extends State<CuisinePage> with AttenteHorsLigne {
 
     final Widget corps;
     Widget? barre;
+    String? sousTitre;
+    var dansLaCocotte = false;
     if (a.steps.isEmpty || plat == null) {
-      corps = ListView(padding: const EdgeInsets.all(16), children: [EmptyCard(context.t.cuiEtapesIci)]);
+      corps = EcranVide(titre: context.t.cuiRienTitre, texte: context.t.cuiEtapesIci, fond: Teinte.ciel, email: Email.framboise);
     } else if (a.terminee) {
-      corps = ListView(
-        padding: sousLaBarre(context, const EdgeInsets.fromLTRB(16, 8, 16, 16)),
-        children: [
-          const SessionTerminee(),
-          if (s.week?['etiquettes'] case final List etiquettes when etiquettes.isNotEmpty) EtiquettesSession(List<Json>.from(etiquettes)),
-          const SizedBox(height: 16),
-          FilledButton.icon(icon: const Icon(LucideIcons.calendarDays), label: Text(context.t.cuiVoirRepas), onPressed: () => Navigator.of(context).pop()),
-        ],
-      );
+      corps = SessionTerminee(a.plats, List<Json>.from(s.week?['etiquettes'] ?? const []));
+      barre = _bas(Semantics(identifier: 'voir-repas', child: FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.t.cuiVoirRepas, textAlign: TextAlign.center))));
     } else {
       final id = plat['id'] as String;
       final globaux = a.etapesDe(id);
-      final recette = s.recette(id) ?? s.recetteNommee(plat['nom']);
-      final facteur = (plat['portions'] as num) / ((recette?['portions'] as num?) ?? (plat['portions'] as num));
+      final facteur = _facteur(s, plat);
       final enregistree = s.vueCuisine[id];
       final vue = globaux.isEmpty
           ? 0
           : (enregistree != null && enregistree < globaux.length ? enregistree : globaux.indexWhere((i) => !a.fait(i)).clamp(0, globaux.length - 1));
       void voir(int local) => setState(() => s.vueCuisine[id] = local);
-      corps = RecetteCuisine(
-        key: ValueKey(id),
-        a: a,
-        plat: plat,
-        facteur: facteur,
-        vue: vue,
-        onVue: voir,
-        // lié à son étape : la barre du bas ne propose plus de le relancer
-        onMinuteur: (local, min) => _demarrer(s, traduction.cuiMinuteurNom(plat['nom'] as String, local + 1), min, plat: id, etape: globaux[local] + 1),
-        onSynchroniser: () => unawaited(synchroniser()),
-      );
+      if (globaux.every(a.fait)) {
+        corps = EcranVide(titre: context.t.cuiRecetteTerminee(plat['nom'] as String), texte: '', fond: couleursDe(id).fond, email: couleursDe(id).email, fermee: true);
+      } else {
+        final step = a.steps[globaux[vue]];
+        sousTitre = context.t.cuiEtapeSur(vue + 1, globaux.length, step['min'] as num);
+        dansLaCocotte = dePres(context, dosesDe(step, facteur, s.icones));
+        corps = RecetteCuisine(
+          key: ValueKey(id),
+          a: a,
+          plat: plat,
+          facteur: facteur,
+          vue: vue,
+          onVue: voir,
+          // lié à son étape : la barre du bas ne propose plus de le relancer
+          onMinuteur: (local, min) => _demarrer(s, traduction.cuiMinuteurNom(plat['nom'] as String, local + 1), min, plat: id, etape: globaux[local] + 1),
+          onSynchroniser: () => unawaited(synchroniser()),
+        );
+      }
       barre = _barre(s, a, plat, globaux, vue, voir, choisir);
     }
 
+    final enSession = plat != null && a.steps.isNotEmpty && !a.terminee;
+    // toute la page prend le fond de la recette : on sait où on est sans lire
+    final fond = enSession ? couleursDe(plat['id'] as String).fond.de(context) : null;
+    final textes = Theme.of(context).textTheme;
     return Scaffold(
+      backgroundColor: fond,
       appBar: AppBar(
-        title: plat == null || a.terminee
-            ? Text(context.t.cuiTitre)
-            : Text(plat['nom'] as String, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleLarge),
-        actions: [if (plat != null && !a.terminee) _ingredients(s, plat)],
+        backgroundColor: fond,
+        titleSpacing: 0,
+        toolbarHeight: MediaQuery.textScalerOf(context).scale(10) > 11 ? 92 : 64,
+        title: enSession
+            ? MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(plat['nom'] as String, maxLines: sousTitre == null ? 2 : 1, overflow: TextOverflow.ellipsis, style: textes.titleMedium),
+                    if (sousTitre != null) Text(sousTitre, maxLines: 2, style: textes.bodyMedium),
+                  ],
+                ),
+              )
+            : Text(context.t.cuiTitre),
+        actions: [if (enSession) _ingredients(s, plat)],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (plat != null && !a.terminee) BandeRecettes(
+          if (enSession)
+            BandeRecettes(
               a: a,
               actif: plat['id'] as String,
               onChoisir: choisir,
+              onAnnuler: (m) => annulerMinuteur(context, m),
               quand: (p) => switch ((p['jour_cuisson'], s.week)) {
                 (final int j, final Json w) => context.t.jourSoir(jourDe(w, j)),
                 _ => null,
               },
             ),
           BandeauMinuteurs(
+            // une cocotte ne porte qu'un compte à rebours : les autres se lisent ici
+            montrer: (m) => !enSession || a.minuteurDe(m['plat'] as String? ?? '')?['id'] != m['id'] || a.plat(m['plat'] as String?) == null,
             onOuvrir: (m) => setState(() {
               if (m['plat'] case final String id) {
                 s.platCuisine = id;
@@ -146,22 +172,27 @@ class _CuisinePageState extends State<CuisinePage> with AttenteHorsLigne {
           Expanded(child: corps),
         ],
       ),
-      bottomNavigationBar: barre,
+      bottomNavigationBar: barre == null ? null : SurCreme(actif: dansLaCocotte, child: barre),
     );
+  }
+
+  Widget _bas(Widget bouton) => SafeArea(
+    top: false,
+    child: Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 12), child: SizedBox(width: double.infinity, child: bouton)),
+  );
+
+  num _facteur(AppState s, Json plat) {
+    final recette = s.recette(plat['id']) ?? s.recetteNommee(plat['nom']);
+    return (plat['portions'] as num) / ((recette?['portions'] as num?) ?? (plat['portions'] as num));
   }
 
   Widget _ingredients(AppState s, Json plat) {
     final recette = s.recette(plat['id']) ?? s.recetteNommee(plat['nom']);
-    final facteur = (plat['portions'] as num) / ((recette?['portions'] as num?) ?? (plat['portions'] as num));
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: Semantics(
-        identifier: 'cuisine-ingredients',
-        child: TextButton.icon(
-          icon: const Icon(LucideIcons.listChecks),
-          label: Text(context.t.cuiIngredients),
-          onPressed: () => ouvrirIngredients(context, plat, recette, facteur: facteur, rapport: s.week?['rapport'] as Json?),
-        ),
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: LienSouligne(context.t.cuiIngredients, id: 'cuisine-ingredients', onTap: () => ouvrirIngredients(context, plat, recette, facteur: _facteur(s, plat), rapport: s.week?['rapport'] as Json?)),
       ),
     );
   }
@@ -210,7 +241,7 @@ class _CuisinePageState extends State<CuisinePage> with AttenteHorsLigne {
       minuteur: a.minuteurLie(i) == null ? minuteurFinal(a.steps[i]) : null,
       onLancer: () => _lancer(s, a, plat, i, vue),
       enCuisson: a.cuisson(i) != null,
-      autre: suivante?['nom'] as String?,
+      autre: suivante == null ? null : nomCourt(suivante['nom'] as String),
       onAutre: suivante == null ? null : () => choisir(suivante['id'] as String),
       onEtapeSuivante: prochaine == null ? null : () => voir(globaux.indexOf(prochaine)),
     );

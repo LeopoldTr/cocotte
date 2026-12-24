@@ -40,7 +40,7 @@ void main() {
     expect(calls, isEmpty);
 
     // l'erreur s'en va dès qu'on tape
-    await tester.enterText(find.widgetWithText(TextField, 'Ton prénom'), 'Alex');
+    await tester.enterText(find.byType(TextField).last, 'Alex');
     await tester.pump();
     expect(find.text('Indique ton prénom'), findsNothing);
     await tester.tap(find.text('Créer le foyer'));
@@ -49,7 +49,7 @@ void main() {
       'POST /foyers': {'membre': 'Alex'},
     });
     expect(await jetonAffiche(), 'tok');
-    expect(find.text('Étape 1/8'), findsOneWidget);
+    expect(find.text('1 sur 8'), findsOneWidget);
     expect(find.text('Qui mange à la maison ?'), findsOneWidget);
   });
 
@@ -61,7 +61,7 @@ void main() {
     final corps = <Map<String, Object?>>[];
     await tester.pumpWidget(BatchApp(client: fakeServer(calls, corps: corps, moi: nouveauFoyer()), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    expect(find.text('Étape 1/8'), findsOneWidget);
+    expect(find.text('1 sur 8'), findsOneWidget);
     expect(find.text('Alex (toi)'), findsOneWidget);
 
     await tester.tap(find.text('Ajouter une personne'));
@@ -112,7 +112,7 @@ void main() {
     // le retour Android revient à l'étape précédente, où les réponses sont déjà là
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Étape 1/8'), findsOneWidget);
+    expect(find.text('1 sur 8'), findsOneWidget);
     expect(find.text('Enfant\u00a0· mange de tout\u00a0· allergies\u00a0: lait\u00a0· 10\u00a0repas par semaine'), findsOneWidget);
     expect(find.text('Adulte\u00a0· végétarien\u00a0· 10\u00a0repas par semaine'), findsOneWidget);
   });
@@ -125,7 +125,7 @@ void main() {
     final corps = <Map<String, Object?>>[];
     await tester.pumpWidget(BatchApp(client: fakeServer([], corps: corps, moi: nouveauFoyer([alex(), emma()])), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    expect(find.text('Étape 4/8'), findsOneWidget);
+    expect(find.text('4 sur 8'), findsOneWidget);
     // 10 repas pour un adulte, 10 demi-portions pour un enfant
     expect(find.text('15 portions par semaine'), findsOneWidget);
 
@@ -234,7 +234,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(partages, [invitation]);
 
-    await tester.tap(find.text('Terminer'));
+    await tester.tap(find.text('C\'est parti'));
     await tester.pumpAndSettle();
     expect(
       corps,
@@ -258,13 +258,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rejoindre un foyer'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Code d\'invitation'), 'abcd efgh');
-    await tester.tap(find.text('Continuer'));
+    await tester.enterText(find.byType(TextField), 'abcd efgh');
+    await tester.tap(find.text('Entrer'));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'POST /foyers/personnes': {'code': 'abcd efgh'},
     });
-    expect(find.text('Qui es-tu ?'), findsOneWidget);
+    expect(find.text('Quelle assiette est la tienne\u00a0?'), findsOneWidget);
     // Alex et Marie ont déjà l'app, Emma pas encore
     expect(find.text('connecté sur un autre téléphone'), findsNWidgets(2));
     expect(find.descendant(of: find.widgetWithText(ListTile, 'Emma'), matching: find.byIcon(LucideIcons.baby)), findsOneWidget);
@@ -304,21 +304,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rejoindre un foyer'));
     await tester.pumpAndSettle();
-    final code = find.widgetWithText(TextField, 'Code d\'invitation');
+    final code = find.byType(TextField);
     await tester.enterText(code, 'ZZZ');
-    await tester.tap(find.text('Continuer'));
+    await tester.tap(find.text('Entrer'));
     await tester.pumpAndSettle();
     expect(find.text('code d\'invitation inconnu'), findsOneWidget);
 
     await tester.enterText(code, 'ABCDEFGH');
-    await tester.tap(find.text('Continuer'));
+    await tester.tap(find.text('Entrer'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Je ne suis pas dans la liste'));
+    await tester.tap(find.text('Pas dans la liste'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rejoindre le foyer'));
     await tester.pumpAndSettle();
     expect(find.text('Indique ton prénom'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextField, 'Ton prénom'), 'Sam');
+    await tester.enterText(find.byType(TextField).last, 'Sam');
     await tester.pump();
     expect(find.text('Indique ton prénom'), findsNothing);
     await tester.tap(find.text('Rejoindre le foyer'));
@@ -334,13 +334,13 @@ void main() {
     await tester.pumpWidget(BatchApp(client: fakeServer([], corps: corps), today: DateTime(2026, 9, 26), codeInvitation: 'ABCDEFGH'));
     await tester.pumpAndSettle();
     expect(find.text('Rejoindre un foyer'), findsOneWidget);
-    expect(tester.widget<TextField>(find.widgetWithText(TextField, 'Code d\'invitation')).controller!.text, 'ABCDEFGH');
-    await tester.tap(find.text('Continuer'));
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'ABCDEFGH');
+    await tester.tap(find.text('Entrer'));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'POST /foyers/personnes': {'code': 'ABCDEFGH'},
     });
-    expect(find.text('Je ne suis pas dans la liste'), findsOneWidget);
+    expect(find.text('Pas dans la liste'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -355,8 +355,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rejoindre un foyer'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Code d\'invitation'), 'ABCDEFGH');
-    await tester.tap(find.text('Continuer'));
+    await tester.enterText(find.byType(TextField), 'ABCDEFGH');
+    await tester.tap(find.text('Entrer'));
     await tester.pumpAndSettle();
     expect(find.text('Pas de connexion, réessaie plus tard.'), findsOneWidget);
   });

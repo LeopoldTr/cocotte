@@ -3,9 +3,9 @@ import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/courses.dart';
 import 'fixtures/semaines.dart';
 import 'fixtures/serveur.dart';
 
@@ -54,19 +54,16 @@ void main() {
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();
     expect(tester.widget<BarreOnglets>(find.byType(BarreOnglets)).restants, 1);
-    expect(find.text('1 article à acheter · 0,36 €'), findsOneWidget);
-    expect(find.text('1 sur 2'), findsOneWidget);
-    expect(find.text('Placard : vérifie que tu en as'), findsNothing);
-    final ligneCumin = find.widgetWithText(ListTile, 'cumin');
-    expect(ligneCumin, findsOneWidget);
-    expect(find.descendant(of: ligneCumin, matching: find.text('Placard')), findsOneWidget);
+    expect(find.text('Encore\n1 article'), findsOneWidget);
+    expect(find.text('0,36 € environ, 1 sur 2 dans le panier'), findsOneWidget);
+    expect(find.text('Dans ton placard ?'), findsNothing);
+    expect(ligneDe('cumin'), findsOneWidget);
 
     // taper la ligne (hors de la case et de l'action) la coche, comme une course normale
     await tester.tap(find.text('cumin'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tout est acheté'), findsOneWidget);
-    expect(find.text('2 sur 2'), findsOneWidget);
+    expect(find.text('Tout est\ndans le panier'), findsOneWidget);
     expect(tester.widget<BarreOnglets>(find.byType(BarreOnglets)).restants, 0);
   });
 
@@ -91,17 +88,16 @@ void main() {
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('J\'en ai déjà, retirer de la liste'));
+    await tester.tap(find.bySemanticsIdentifier('deja-cumin'));
     await tester.pumpAndSettle();
 
-    // partie du besoin, pas du panier : elle n'a jamais été cochée, elle revient dans la carte Placard
-    expect(find.widgetWithText(ListTile, 'cumin'), findsNothing);
-    expect(find.text('Tout est acheté'), findsOneWidget);
-    await tester.tap(find.text('Dans le panier (1)'));
+    // partie du besoin, pas du panier : elle n'a jamais été cochée, elle revient dans le placard
+    expect(ligneDe('cumin'), findsNothing);
+    expect(find.text('Tout est\ndans le panier'), findsOneWidget);
+    await ouvrirPris(tester, 'Fruits et légumes');
+    expect(ligneDe('cumin'), findsNothing);
+    await tester.tap(find.bySemanticsIdentifier('placard'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(CheckboxListTile, 'cumin'), findsNothing);
-    await tester.tap(find.text('Placard : vérifie que tu en as'));
-    await tester.pumpAndSettle();
-    expect(find.descendant(of: find.widgetWithText(SwitchListTile, 'cumin'), matching: find.text('J\'en ai')), findsOneWidget);
+    expect(find.bySemanticsIdentifier('placard-cumin'), findsOneWidget);
   });
 }

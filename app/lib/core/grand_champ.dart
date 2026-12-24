@@ -21,6 +21,8 @@ class GrandChamp extends StatelessWidget {
     this.clavier,
     this.majuscules = TextCapitalization.sentences,
     this.formats,
+    this.remplissage,
+    this.correction = true,
     this.onChanged,
     this.onSubmitted,
   });
@@ -36,6 +38,10 @@ class GrandChamp extends StatelessWidget {
   final TextInputType? clavier;
   final TextCapitalization majuscules;
   final List<TextInputFormatter>? formats;
+  // ce que le téléphone peut remplir seul (le prénom)
+  final Iterable<String>? remplissage;
+  // un code ne se corrige pas
+  final bool correction;
   final ValueChanged<String>? onChanged, onSubmitted;
 
   @override
@@ -64,6 +70,9 @@ class GrandChamp extends StatelessWidget {
               keyboardType: clavier,
               textCapitalization: majuscules,
               inputFormatters: formats,
+              autofillHints: remplissage,
+              autocorrect: correction,
+              enableSuggestions: correction,
               textInputAction: lignes > 1 ? null : TextInputAction.done,
               onChanged: onChanged,
               onSubmitted: onSubmitted,

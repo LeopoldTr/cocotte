@@ -87,7 +87,7 @@ class PageCompte extends StatelessWidget {
     return PageFoyer(
       titre: t.foyerCompte,
       fond: Teinte.ciel,
-      dessin: const PictoImage(Picto.compte, taille: 104),
+      dessin: const PictoImage(Picto.compte, taille: 98),
       enfants: [
         LigneFoyer(t.compteChangerCode, id: 'compte-code', detail: t.compteCodeActuel('${s.me!['foyer']['code']}'), onTap: () => _nouveauCode(context)),
         LigneFoyer(
@@ -174,20 +174,4 @@ class PageCompte extends StatelessWidget {
       messenger.showSnackBar(snack(t.compteFoyerSupprime));
     });
   }
-}
-
-// Une sous-page du foyer : même état, même marge que la page Foyer.
-Future<void> ouvrirSousPage(BuildContext context, String titre, List<Widget> contenu) {
-  final s = AppScope.of(context);
-  return Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => AppScope(
-        state: s,
-        child: Scaffold(
-          appBar: AppBar(title: Text(titre)),
-          body: ListView(padding: const EdgeInsets.all(16), children: contenu),
-        ),
-      ),
-    ),
-  );
 }

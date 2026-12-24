@@ -1,216 +1,122 @@
+import 'package:lucide_icons_flutter/lucide_icons_600.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../core/api.dart';
 import '../core/icones.dart';
-import '../core/pictos.dart';
+import '../core/mots.dart';
+import '../core/theme.dart';
 import '../core/ui.dart';
 import '../l10n/l10n.dart';
-import 'repli.dart';
 
-// Une tuile d'article : quantité de rayon (agrégée) par défaut, ou quantité propre à une recette quand `quantite` est fourni.
-class LigneCourse extends StatelessWidget {
-  const LigneCourse({
+// Un article sur la bande de son rayon : son dessin, son nom, sa quantité en grosses lettres et un rond à cocher. Toute la ligne se touche.
+class LigneArticle extends StatelessWidget {
+  const LigneArticle({
     super.key,
-    required this.c,
+    required this.nom,
     required this.coche,
-    required this.cout,
-    required this.onChanged,
-    this.quantite,
-    this.par,
-    this.diff,
-    this.horsLigne = false,
-    this.onReessayer,
-    this.placard = false,
-    this.onRepasser,
-    this.pied,
-    this.dessous,
+    required this.onTap,
+    this.quantite = '',
+    this.details = const [],
+    this.verifier = const [],
+    this.tete,
+    this.dessous = const [],
   });
 
-  final Json c;
+  final String nom, quantite;
   final bool coche;
-  final num cout;
-  final ValueChanged<bool> onChanged;
-  final String? quantite;
-  final String? par;
-  final String? diff;
-  final bool horsLigne;
-  final VoidCallback? onReessayer;
-  // true pour un article de placard remonté dans la liste parce qu'il est marqué « à acheter »
-  final bool placard;
-  final VoidCallback? onRepasser;
-  // dans la ligne, sous la quantité : la date à partir de laquelle l'acheter
-  final Widget? pied;
-  // sous la ligne, hors de la zone qui coche : un bouton dans la ligne volerait le tap (la date de péremption)
-  final Widget? dessous;
+  final VoidCallback onTap;
+  // ce qui se lit en petit sous le nom : prix, besoin, qui l'a coché
+  final List<String> details;
+  // les allergènes à chercher sur l'étiquette
+  final List<String> verifier;
+  // à la place du dessin de l'article
+  final Widget? tete;
+  // hors de la zone qui coche : un bouton dans la ligne volerait le toucher
+  final List<Widget> dessous;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t;
     final theme = Theme.of(context);
-    final verif = (c['verifier'] as List? ?? const []).isNotEmpty;
-    final sousTitre = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (placard) Text(t.couPlacard, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary)),
-        // en vue par recette, l'article n'est pas acheté à ce prix-là (conditionnement, prorata trompeur) : pas de coût par ligne
-        Text(
-          quantite ??
-              '${c['surplus'] == true ? '${c['achat']} · ${t.couIlEnFaut((c['besoin'] as String).replaceAll(RegExp(r' \(.*\)'), ''))}' : c['achat']} · ${euros(cout)}',
-        ),
-        if (diff != null) Text(diff!, style: TextStyle(color: theme.colorScheme.tertiary)),
-        if (par != null) Text(t.couCochePar(par!)),
-        if (horsLigne)
-          Row(
-            children: [
-              Icon(LucideIcons.cloudOff, size: 14, color: theme.colorScheme.onSurfaceVariant),
-              const SizedBox(width: 4),
-              Expanded(child: Text(t.couHorsLigneSync, style: theme.textTheme.bodySmall)),
-              TextButton(onPressed: onReessayer, child: Text(t.semReessayer)),
-            ],
-          ),
-        if (verif) Alerte(t.couEtiquette, icone: LucideIcons.triangleAlert, precaution: true),
-        ?pied,
-      ],
-    );
-    final titre = Text(c['nom'], style: coche ? const TextStyle(decoration: TextDecoration.lineThrough) : null);
-    // un article de placard garde une action séparée (« J'en ai déjà ») à côté de la case : la coller au texte la rendait illisible
-    // et un ActionChip dans la zone qui coche toute la ligne volait le tap (cf. retour vérif UI).
-    final id = 'article-${repere(c['nom'])}';
-    if (placard) {
-      return Semantics(
+    final id = 'article-${repere(nom)}';
+    final barre = coche ? TextDecoration.lineThrough : null;
+    // « 3 × 300 g » tient à droite ; « 2 boîtes de 400 g », ou un texte agrandi, passe sous le nom
+    final aDroite = quantite.length <= 9 && MediaQuery.textScalerOf(context).scale(10) <= 13;
+    final qte = Text(quantite, textScaler: echelleTitre(context), style: theme.textTheme.titleLarge);
+    final ligne = MergeSemantics(
+      child: Semantics(
         key: ValueKey(id),
         identifier: id,
-        child: ListTile(
-        onTap: () => onChanged(!coche),
-        leading: FoodIcon(c['nom'], size: 48),
-        title: titre,
-        subtitle: sousTitre,
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Semantics(
-              key: ValueKey('deja-${repere(c['nom'])}'),
-              identifier: 'deja-${repere(c['nom'])}',
-              child: IconButton(tooltip: t.couJenAiDeja, icon: const Icon(LucideIcons.refrigerator), onPressed: onRepasser),
+        checked: coche,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: EdgeInsets.only(left: tete == null ? 14 : 0, right: 14),
+              child: Row(
+                children: [
+                  if (tete == null) FoodIcon(nom, size: 56),
+                  SizedBox(width: tete == null ? 12 : 4),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // « 5 % » ne se coupe pas
+                          Text(nom.replaceAll(' %', '\u00a0%'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, height: 1.15, decoration: barre)),
+                          if (!aDroite && quantite.isNotEmpty) qte,
+                          if (verifier.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 3),
+                              child: Semantics(label: t.couEtiquetteLu(verifier.join(', ')), excludeSemantics: true, child: Mention(t.couEtiquetteDe(verifier.join(', ')))),
+                            ),
+                          for (final d in details) Text(d, style: theme.textTheme.bodyMedium?.copyWith(height: 1.2)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (aDroite) Padding(padding: const EdgeInsets.only(left: 8), child: qte),
+                  const SizedBox(width: 14),
+                  RondACocher(coche),
+                ],
+              ),
             ),
-            Checkbox(value: coche, onChanged: (v) => onChanged(v ?? false)),
-          ],
+          ),
         ),
-        ),
-      );
-    }
-    final ligne = Semantics(
-      key: ValueKey(id),
-      identifier: id,
-      child: CheckboxListTile(
-        controlAffinity: ListTileControlAffinity.trailing,
-        value: coche,
-        onChanged: (v) => onChanged(v ?? false),
-        title: titre,
-        subtitle: sousTitre,
-        secondary: FoodIcon(c['nom'], size: 48),
       ),
     );
-    if (dessous == null) return ligne;
-    // aligné sur le texte de la ligne : marge 16, icône 48, écart 16
+    final article = tete == null ? ligne : Row(children: [Padding(padding: const EdgeInsets.only(left: 14), child: SizedBox(width: 56, child: Center(child: tete))), Expanded(child: ligne)]);
+    if (dessous.isEmpty) return article;
+    // aligné sur le nom : marge 14, dessin 56, écart 12
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [ligne, Padding(padding: const EdgeInsets.fromLTRB(80, 0, 16, 8), child: dessous)],
+      children: [
+        article,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(82, 0, 14, 4),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: dessous),
+        ),
+      ],
     );
   }
 }
 
-// Un article ajouté à la main : coché, il passe barré dans le panier et ne se supprime plus.
-class LigneAjout extends StatelessWidget {
-  const LigneAjout(this.a, {super.key, required this.coche, required this.onCocher, this.onSupprimer});
+// Le rond d'un article, plein quand il est pris ; son état se lit sur la ligne entière
+class RondACocher extends StatelessWidget {
+  const RondACocher(this.coche, {super.key});
 
-  final Json a;
   final bool coche;
-  final VoidCallback onCocher;
-  final VoidCallback? onSupprimer;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    key: ValueKey('article-${repere(a['nom'])}'),
-    identifier: 'article-${repere(a['nom'])}',
-    child: CheckboxListTile(
-      controlAffinity: ListTileControlAffinity.trailing,
-      value: coche,
-      onChanged: (_) => onCocher(),
-      title: Text(a['nom'], style: coche ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
-      subtitle: !coche && a['par'] != null ? Text(context.t.couAjoutePar(a['par'] as String)) : null,
-      secondary: onSupprimer == null ? null : IconButton(tooltip: context.t.couSupprimerNom(a['nom'] as String), icon: const Icon(LucideIcons.x), onPressed: onSupprimer),
-    ),
-  );
-}
-
-// Le placard : chaque ligne bascule « J'en ai » / « À acheter » d'un coup, TalkBack annonce le nom avec l'état.
-class PlacardCard extends StatelessWidget {
-  const PlacardCard({super.key, required this.placard, required this.acheter, required this.verifier, required this.cout, required this.onChanged});
-
-  final List<Json> placard;
-  final bool Function(Json) acheter;
-  final Widget? Function(Json) verifier;
-  final num Function(Json) cout;
-  final void Function(Json, bool) onChanged;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: ExpansionTile(
-      leading: Semantics(identifier: 'placard', child: const PictoImage(Picto.placard)),
-      shape: const Border(),
-      title: Text(context.t.couPlacardVerifie),
-      children: [
-        for (final p in placard)
-          Semantics(
-            key: ValueKey('placard-${repere(p['nom'])}'),
-            identifier: 'placard-${repere(p['nom'])}',
-            child: SwitchListTile(
-            title: Text(p['nom']),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text((p['quantite'] ?? p['achat']) as String),
-                if (acheter(p) && p['achat'] != null) Text('${p['achat']} · ${euros(cout(p))}'),
-                ?verifier(p),
-                Text(acheter(p) ? context.t.couAAcheter : context.t.couJenAi, style: Theme.of(context).textTheme.labelMedium),
-              ],
-            ),
-            value: acheter(p),
-            onChanged: (v) => onChanged(p, v),
-          ),
-          ),
-      ],
-    ),
-  );
-}
-
-// Une section (rayon ou recette) : titrée, repliée dès que tous ses articles sont partis.
-class GroupeCourses extends StatelessWidget {
-  const GroupeCourses({super.key, required this.repliKey, required this.titre, required this.replie, required this.items, this.identifiant});
-
-  final GlobalKey repliKey;
-  final String titre;
-  final bool replie;
-  final String? identifiant;
-  final List<({GlobalKey key, bool replie, Widget child})> items;
-
-  @override
-  Widget build(BuildContext context) => Repli(
-    key: repliKey,
-    replie: replie,
-    child: Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Semantics(header: true, identifier: identifiant, child: Text(titre, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.primary))),
-          ),
-          for (final it in items) Repli(key: it.key, replie: it.replie, child: it.child),
-        ],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      width: 38,
+      height: 38,
+      decoration: ShapeDecoration(color: coche ? scheme.onSurface : Colors.transparent, shape: CircleBorder(side: BorderSide(color: scheme.onSurface, width: 3))),
+      child: coche ? Icon(LucideIcons600.check, size: 24, color: scheme.surface) : null,
+    );
+  }
 }

@@ -168,10 +168,12 @@ void main() {
     });
     await tester.pumpWidget(BatchApp(client: MockClient((_) async => throw http.ClientException('hors ligne')), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    expect(find.text('Pas de connexion · données de samedi, 10\u00a0h\u00a042'), findsOneWidget);
+    expect(find.text('Ce que tu vois date de samedi, 10\u00a0h\u00a042.'), findsOneWidget);
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();
-    expect(find.text('1 article à acheter · 3,20\u00a0€'), findsOneWidget);
+    // au magasin, on peut continuer à cocher
+    expect(find.text('Coche quand même : tout partira au retour.'), findsOneWidget);
+    expect(find.text('Encore\n1 article'), findsOneWidget);
     expect(find.text('tomate'), findsOneWidget);
   });
 

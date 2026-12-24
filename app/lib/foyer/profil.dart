@@ -15,6 +15,7 @@ import '../core/ui.dart';
 import '../l10n/l10n.dart';
 import 'allergies_page.dart';
 import 'gouts.dart';
+import 'grille_repas.dart';
 import 'habitudes.dart';
 import 'membres.dart';
 import 'profil_champs.dart';
@@ -203,7 +204,7 @@ class _Entete extends StatelessWidget {
                     ),
                     Padding(
                       padding: const EdgeInsets.only(left: 20, top: 4),
-                      child: SizedBox(width: 130, child: Text((profilDe(m)['part'] as num) < 1 ? t.foyDemiPart : t.foyPartEntiere, textScaler: echelleTitre(context), style: theme.textTheme.titleMedium)),
+                      child: SizedBox(width: 148, child: Text((profilDe(m)['part'] as num) < 1 ? t.foyDemiPart : t.foyPartEntiere, textScaler: echelleTitre(context), style: theme.textTheme.titleMedium)),
                     ),
                     if (onRenommer != null)
                       Padding(
@@ -320,7 +321,7 @@ class _PageRepas extends StatelessWidget {
     return PageFoyer(
       titre: context.t.foyRepasDe(m['nom']),
       fond: Teinte.menthe,
-      enfants: [Padding(padding: const EdgeInsets.all(20), child: GrilleRepas(m))],
+      enfants: [GrilleRepas(m)],
     );
   }
 }

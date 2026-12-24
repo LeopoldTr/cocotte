@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/courses.dart';
 import 'fixtures/semaines.dart';
 import 'fixtures/serveur.dart';
 
@@ -65,34 +66,41 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Dans le panier (3)'));
-    await tester.pumpAndSettle();
   }
 
-  testWidgets('by aisle, the basket groups checked items under their aisle, then the checked additions under Ajouts', (tester) async {
+  testWidgets('by aisle, what is taken stays under its aisle, and the checked additions without one come last', (tester) async {
     await ouvrirPanier(tester, 'rayon');
     expect(find.text('Fruits et légumes'), findsOneWidget);
     expect(find.text('Épicerie du monde'), findsOneWidget);
-    expect(find.text('Ajouts'), findsOneWidget);
+    expect(find.text('1 déjà pris'), findsNWidgets(3));
+    expect(find.text('tomate'), findsNothing);
+    await ouvrirPris(tester, 'Fruits et légumes');
+    await ouvrirPris(tester, 'Et aussi');
     expect(find.text('tomate'), findsOneWidget);
     expect(find.text('pain'), findsOneWidget);
-    // Ajouts passe en dernier
-    expect(tester.getTopLeft(find.text('Ajouts')).dy, greaterThan(tester.getTopLeft(find.text('Épicerie du monde')).dy));
+    // ce qui n'a pas de rayon passe en dernier
+    expect(tester.getTopLeft(find.text('Et aussi')).dy, greaterThan(tester.getTopLeft(find.text('Épicerie du monde')).dy));
   });
 
-  testWidgets('by recipe, a shared checked item sits under each recipe and the header counts it once', (tester) async {
+  testWidgets('by recipe, a shared checked item sits under each recipe and is counted once', (tester) async {
     await ouvrirPanier(tester, 'recette');
     expect(find.text('Tofu satay'), findsOneWidget);
     expect(find.text('Dinde au riz'), findsOneWidget);
-    expect(find.text('Ajouts'), findsOneWidget);
+    expect(find.text('Et aussi'), findsOneWidget);
+    await ouvrirPris(tester, 'Tofu satay');
+    await ouvrirPris(tester, 'Dinde au riz');
     expect(find.text('tomate'), findsNWidgets(2));
-    expect(find.text('Dans le panier (3)'), findsOneWidget);
+    await tester.tap(find.text('tomate').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 sur 3 dans le panier'), findsOneWidget);
   });
 
   testWidgets('unticking from the basket still brings the item back to the list', (tester) async {
     await ouvrirPanier(tester, 'rayon');
-    await tester.tap(find.widgetWithText(CheckboxListTile, 'tomate'));
+    await ouvrirPris(tester, 'Fruits et légumes');
+    await tester.tap(ligneDe('tomate'));
     await tester.pumpAndSettle();
-    expect(find.text('Dans le panier (2)'), findsOneWidget);
+    expect(find.text('Encore\n1 article'), findsOneWidget);
+    expect(estCoche(tester, 'tomate'), isFalse);
   });
 }

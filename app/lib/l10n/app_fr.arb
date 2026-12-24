@@ -7,7 +7,6 @@
   "supprimer": "Supprimer",
   "continuer": "Continuer",
   "suivant": "Suivant",
-  "terminer": "Terminer",
   "prenom": "Prénom",
   "nom": "Nom",
   "champVide": "Il manque la réponse.",
@@ -81,7 +80,8 @@
       }
     }
   },
-  "majDisponible": "Une nouvelle version de l'app est disponible. Android demandera d'autoriser l'installation depuis le navigateur.",
+  "majTitre": "Une nouvelle version est prête",
+  "majTexte": "Android te demandera d'autoriser l'installation depuis le navigateur.",
   "plusTard": "Plus tard",
   "mettreAJour": "Mettre à jour",
   "ongletSemaine": "Semaine",
@@ -90,8 +90,11 @@
   "ongletFoyer": "Foyer",
   "semainePrecedente": "Semaine précédente",
   "semaineSuivante": "Semaine suivante",
-  "horsLigne": "Pas de connexion · données de {jour}, {heure}",
-  "@horsLigne": {
+  "horsLigneTitre": "Pas de réseau",
+  "horsLigneTitreCourses": "Pas de réseau au magasin ?",
+  "horsLigneCourses": "Coche quand même : tout partira au retour.",
+  "horsLigneDonnees": "Ce que tu vois date de {jour}, {heure}.",
+  "@horsLigneDonnees": {
     "placeholders": {
       "jour": {
         "type": "String"
@@ -173,15 +176,14 @@
   },
   "onbCreerFoyer": "Créer notre foyer",
   "onbRejoindreFoyer": "Rejoindre un foyer",
-  "onbIntroCreer": "Tu ajouteras ensuite les autres personnes du foyer, même celles qui n'ont pas l'app.",
+  "onbIntroCreer": "Les autres viendront après, même ceux qui n'ont pas l'app.",
   "onbTonPrenom": "Ton prénom",
   "onbCreerLeFoyer": "Créer le foyer",
-  "onbIntroCode": "Le code est dans l'app d'une personne du foyer, sous Foyer et réglages : elle peut te l'envoyer avec « Inviter quelqu'un ».",
+  "onbIntroCode": "Il est dans l'app d'une personne du foyer, sous Foyer, « Inviter quelqu'un ».",
   "onbCodeInvitation": "Code d'invitation",
-  "onbQuiEsTu": "Qui es-tu ?",
-  "onbIntroQui": "Si quelqu'un t'a déjà ajouté au foyer, choisis ton prénom : ton profil t'attend.",
-  "onbAutreTelephone": "connecté sur un autre téléphone",
-  "onbPasDansLaListe": "Je ne suis pas dans la liste",
+  "onbQuiEsTu": "Quelle assiette est la tienne ?",
+  "onbAutreTelephone": "Déjà sur un autre téléphone, qui sera déconnecté",
+  "onbPasDansLaListe": "Pas dans la liste",
   "onbIntroNouveau": "Tu rejoins le foyer comme nouvelle personne.",
   "onbRejoindreLeFoyer": "Rejoindre le foyer",
   "onbIndiqueTonPrenom": "Indique ton prénom",
@@ -199,7 +201,7 @@
   "onbTitre": "Dimanche on cuisine,\nla semaine on mange.",
   "onbSousTitre": "Les repas de toute la semaine, préparés ensemble en une seule session.",
   "onbCommentCaMarche": "Choisis les recettes de la semaine : l'app fait la liste de courses, puis te guide pour tout cuisiner en une fois.",
-  "qEtapeSur": "Étape {n}/{total}",
+  "qEtapeSur": "{n} sur {total}",
   "@qEtapeSur": {
     "placeholders": {
       "n": {
@@ -211,21 +213,17 @@
     }
   },
   "qEtapePrecedente": "Étape précédente",
-  "qPersonnesTitre": "Qui mange à la maison ?",
-  "qPersonnesIntro": "Toutes les personnes dont on prépare les repas, même sans téléphone : les enfants, ton ou ta partenaire qui pourra rejoindre plus tard.",
-  "qRegimesTitre": "Régimes et allergies",
-  "qRegimesIntro": "Les menus en tiennent compte pour chaque personne. Les allergies sont valables pour toute la session de cuisine : un plat où un allergène est repéré est bloqué. Le contrôle aide, mais ne voit pas tout : lis toujours la recette et l'étiquette, des traces sont possibles.",
-  "qJourTitre": "Quel jour cuisines-tu ?",
-  "qJourIntro": "Le jour de la session de cuisine : les repas préparés couvrent les 7 jours qui suivent.",
-  "qJoursSansPlan": "Des jours sans le plan ?",
-  "qRepasTitre": "Quels repas préparer à l'avance ?",
-  "qRepasIntro": "Pour chacun, les repas de la semaine qui viendront de la session de cuisine.",
-  "qCoursesTitre": "Tes courses",
-  "qCoursesIntro": "Les recettes suivent ce qu'on trouve là où tu les fais.",
-  "qOrganisationTitre": "Ton organisation",
-  "qOrganisationIntro": "Tout se change ensuite dans Foyer et réglages.",
-  "qFinTitre": "Rappels et invitation",
-  "qPortionsParSemaine": "{n, plural, one{{n} portion par semaine} other{{n} portions par semaine}}",
+  "qPersonnesTitre": "Qui mange à la maison ?",
+  "qPersonnesIntro": "Même sans téléphone : les enfants comptent aussi.",
+  "qRegimesTitre": "Qui évite quoi ?",
+  "qRegimesIntro": "Une allergie vaut pour toute la cuisine : aucun plat de la semaine n'en aura dans ses ingrédients.",
+  "qJourTitre": "Quel jour on cuisine ?",
+  "qJoursSansPlan": "Des jours sans Cocotte ?",
+  "qRepasIntro": "Touche un repas pour le changer.",
+  "qCoursesTitre": "Et les courses ?",
+  "qOrganisationTitre": "Un {jour} à ta mesure",
+  "qFinTitre": "La cocotte est pleine !",
+  "qPortionsParSemaine": "{n, plural, one{{n} part par semaine} other{{n} parts par semaine}}",
   "@qPortionsParSemaine": {
     "placeholders": {
       "n": {
@@ -233,19 +231,11 @@
       }
     }
   },
-  "qRappelsIntro": "L'app te prévient la veille pour sortir un plat du congélateur, et quand il est temps de choisir le menu de la semaine.",
+  "qRappelsIntro": "Pour sortir un plat du congélateur, et pour choisir la semaine.",
   "qActiverRappels": "Activer les rappels",
   "qRappelsActives": "Rappels activés",
   "qRappelsRefuses": "Rappels refusés : tu peux les activer dans les réglages du téléphone.",
-  "qInvitation": "Invitation",
-  "qInvitationTexte": "Les autres adultes du foyer ouvrent ton lien d'invitation, ou installent l'app et choisissent « Rejoindre un foyer » avec le code {code}.",
-  "@qInvitationTexte": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
+  "qInvitationTexte": "Envoie ton lien, ou ce code à taper dans l'app :",
   "qBienvenue": "Bienvenue {nom} !",
   "@qBienvenue": {
     "placeholders": {
@@ -257,6 +247,56 @@
   "qBienvenueTexte": "Dis-nous ce que tu manges : les menus du foyer en tiendront compte. Tout se change ensuite dans Foyer et réglages.",
   "qTesRepas": "Tes repas",
   "qCestParti": "C'est parti",
+  "qToi": "toi",
+  "qUneAssiette": "une assiette",
+  "qRegimesPrudence": "Un plat où un allergène est repéré est bloqué. Le contrôle aide, mais ne voit pas tout : lis toujours la recette et l'étiquette, des traces sont possibles.",
+  "qTuEvitesQuoi": "Tu évites quoi ?",
+  "qEviteQuoi": "{nom} évite quoi ?",
+  "@qEviteQuoi": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "qAucuneAllergie": "Aucune allergie",
+  "qNeMangePas": "Ne mange pas : {liste}",
+  "@qNeMangePas": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  },
+  "qCestNote": "C'est noté",
+  "qTuManges": "{nom}, tu manges où ?",
+  "@qTuManges": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "qMange": "{nom} mange où ?",
+  "@qMange": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "qPortionsAPlusieurs": "{n, plural, one{{n} part par semaine, à {k}} other{{n} parts par semaine, à {k}}}",
+  "@qPortionsAPlusieurs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "k": {
+        "type": "int"
+      }
+    }
+  },
+  "qEquipementTitre": "Qu'est-ce que tu as en cuisine ?",
   "foyerRenommer": "Renommer le foyer",
   "foyerNomChamp": "Nom du foyer",
   "foyerPortionsParSemaine": "{n, plural, one{{n} portion par semaine, d'après les repas de chacun} other{{n} portions par semaine, d'après les repas de chacun}}",
@@ -286,7 +326,7 @@
   "foyerCompteResume": "Code, déconnexion, suppression du foyer, confidentialité",
   "foyToi": "toi",
   "foyEnfant": "enfant",
-  "foyAjouterAssiette": "Ajouter une assiette",
+  "foyAjouterAssiette": "une assiette",
   "foyChangerDeFoyer": "Changer de foyer",
   "foyAllergieA": "{code, select, gluten{au gluten} crustaces{aux crustacés} oeufs{aux œufs} poissons{au poisson} arachides{aux arachides} soja{au soja} lait{au lait} fruits_a_coque{aux fruits à coque} celeri{au céleri} moutarde{à la moutarde} sesame{au sésame} sulfites{aux sulfites} lupin{au lupin} mollusques{aux mollusques} other{: {nom}}}",
   "@foyAllergieA": {
@@ -320,7 +360,7 @@
   },
   "foyAucuneAllergie": "Aucune allergie notée",
   "foyAllergieBloque": "Un plat où on en repère est bloqué.",
-  "foyAllergieQuoi": "{nom} est allergique à quoi ?",
+  "foyAllergieQuoi": "{nom} est allergique à quoi ?",
   "@foyAllergieQuoi": {
     "placeholders": {
       "nom": {
@@ -363,7 +403,7 @@
       }
     }
   },
-  "foyCouvercle": "Un couvercle posé, une semaine tenue. {tenues} sur {objectif}.",
+  "foyCouvercle": "Un couvercle posé, une semaine tenue. {tenues} sur {objectif}.",
   "@foyCouvercle": {
     "placeholders": {
       "tenues": {
@@ -449,14 +489,14 @@
       }
     }
   },
-  "foyQuiVient": "Qui vient à table ?",
+  "foyQuiVient": "Qui vient à table ?",
   "foyInviterTexte": "Envoie ton lien, ou ce code à taper dans l'app :",
   "foyEnvoyerLien": "Envoyer le lien",
   "foyTonAssistant": "Ton assistant",
   "foyTonAssistantTexte": "Claude, ChatGPT… Il écrit des recettes, Cocotte les vérifie.",
   "foyQuoiDeNeuf": "Quoi de neuf",
   "foyPartir": "Partir",
-  "foyDemiPart": "Enfant, demi-part",
+  "foyDemiPart": "Enfant,\ndemi-part",
   "foyPartEntiere": "Une part entière",
   "foySaPart": "Sa part",
   "foyAdulte": "adulte ou ado",
@@ -481,7 +521,7 @@
     }
   },
   "foyAjouterGout": "Ajouter un goût",
-  "foyGoutTitre": "Un goût de {nom} ?",
+  "foyGoutTitre": "Un goût de {nom} ?",
   "@foyGoutTitre": {
     "placeholders": {
       "nom": {
@@ -493,7 +533,7 @@
   "foyGoutJamais": "jamais",
   "foyGoutPlutotPas": "plutôt pas",
   "foyGoutAdore": "adore",
-  "foyAutreChose": "Autre chose à savoir ?",
+  "foyAutreChose": "Autre chose à savoir ?",
   "foySesRepas": "Ses repas",
   "foyRepasDe": "Les repas de {nom}",
   "@foyRepasDe": {
@@ -519,10 +559,10 @@
       }
     }
   },
-  "foyPrenomTitre": "Quel est son prénom ?",
-  "foyQuiEnPlus": "Qui s'ajoute à table ?",
-  "foyNomTitre": "Comment s'appelle ton foyer ?",
-  "foyQuelFoyer": "À quelle table ?",
+  "foyPrenomTitre": "Quel est son prénom ?",
+  "foyQuiEnPlus": "Qui s'ajoute à table ?",
+  "foyNomTitre": "Comment s'appelle ton foyer ?",
+  "foyQuelFoyer": "À quelle table ?",
   "evenementRejoint": "{qui} a rejoint le foyer",
   "@evenementRejoint": {
     "placeholders": {
@@ -682,10 +722,9 @@
   },
   "orgDureeMax": "Durée max de la session",
   "orgJourSession": "Jour de session",
-  "orgJoursSansPlan": "Jours sans le plan",
-  "orgSeulOuDeux": "Tu cuisines seul ou à deux ?",
-  "orgUnCuisinier": "À 1",
-  "orgDeuxCuisiniers": "À 2",
+  "orgSeulOuDeux": "Tu cuisines",
+  "orgUnCuisinier": "en solo",
+  "orgDeuxCuisiniers": "à deux",
   "orgEntreEt": "Entre {min} et {max} {suffixe}",
   "@orgEntreEt": {
     "placeholders": {
@@ -700,7 +739,7 @@
       }
     }
   },
-  "orgRepasPrepares": "Les repas préparés vont du {debut} au {fin} suivant.",
+  "orgRepasPrepares": "Les repas vont du {debut} au {fin} suivant.",
   "@orgRepasPrepares": {
     "placeholders": {
       "debut": {
@@ -711,12 +750,24 @@
       }
     }
   },
-  "orgJoursOffAide": "Repas de famille, restaurant, restes… ces jours-là, rien n'est prévu.",
-  "orgQuelJourCourses": "Quel jour fais-tu les courses ?",
-  "orgOuCourses": "Où les fais-tu ?",
-  "orgOuHabites": "Où habites-tu ?",
+  "orgJoursOffAide": "Resto, famille, restes… rien n'est prévu ces jours-là.",
+  "orgQuelJourCourses": "On y va le",
   "orgPaysFrance": "France",
-  "orgPaysSaison": "Pour les fruits et légumes de saison",
+  "orgPaysSaison": "pour les fruits et légumes de saison",
+  "orgOnSArrete": "On s'arrête au bout de",
+  "orgHeures": "{h} h",
+  "@orgHeures": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "orgMoinsLongtemps": "Cuisiner moins longtemps",
+  "orgPlusLongtemps": "Cuisiner plus longtemps",
+  "orgDeCourses": "de courses par semaine",
+  "orgMoinsDeBudget": "Baisser le budget",
+  "orgPlusDeBudget": "Augmenter le budget",
   "regPlaceCongelateur": "Place au congélateur",
   "regCongelateurAide": "Facultatif : le nombre de boîtes qui y tiennent",
   "regTonEquipement": "Ton équipement",
@@ -843,9 +894,9 @@
   },
   "compteSupprimerTexte": "Toutes les personnes, recettes, semaines et listes de courses du foyer seront effacées définitivement, sur tous les téléphones.",
   "compteFoyerSupprime": "Foyer supprimé, avec toutes ses données.",
-  "presetMidiSoir": "Midi et soir en semaine",
-  "presetSoir": "Seulement le soir",
-  "presetTous": "Tous les jours",
+  "presetMidiSoir": "midi et soir en semaine",
+  "presetSoir": "seulement le soir",
+  "presetTous": "tous les jours",
   "resumeSansPorc": "sans porc",
   "resumeAllergies": "allergies : {liste}",
   "@resumeAllergies": {
@@ -926,9 +977,8 @@
       }
     }
   },
-  "grilleJourOff": "jour off",
-  "grilleMaison": "Maison",
-  "grilleEmporter": "À emporter",
+  "grilleMaison": "maison",
+  "grilleEmporter": "à emporter",
   "grilleLibelle": "{jour} {moment}",
   "@grilleLibelle": {
     "placeholders": {
@@ -940,11 +990,41 @@
       }
     }
   },
-  "grilleJourOffValeur": "jour off, rien n'est prévu",
-  "grillePasConcerne": "pas concerné",
-  "grilleAide": "Touche une case pour passer de Maison à À emporter, puis à « — » : pas concerné (cantine, restaurant, repas à part).",
-  "grilleMicroOndes": "Micro-ondes sur place",
-  "grilleMicroOndesAide": "Pour réchauffer les repas à emporter",
+  "grillePasConcerne": "dehors, rien n'est préparé",
+  "grilleAide": "Dehors : cantine, resto ou repas à part. Rien n'est préparé pour ce repas.",
+  "grilleMicroOndes": "Pour réchauffer sur place",
+  "grilleDehors": "dehors",
+  "grilleRienDePrevu": "{jours}, rien de prévu",
+  "@grilleRienDePrevu": {
+    "placeholders": {
+      "jours": {
+        "type": "String"
+      }
+    }
+  },
+  "grilleSansCocotte": "Sans Cocotte : {jours}",
+  "@grilleSansCocotte": {
+    "placeholders": {
+      "jours": {
+        "type": "String"
+      }
+    }
+  },
+  "grilleListe": "{debut} et {fin}",
+  "@grilleListe": {
+    "placeholders": {
+      "debut": {
+        "type": "String"
+      },
+      "fin": {
+        "type": "String"
+      }
+    }
+  },
+  "grillePrevoir": "Prévoir aussi des repas le week-end",
+  "grilleDUnCoup": "Toute la semaine d'un coup",
+  "grilleAvecMicroOndes": "un micro-ondes",
+  "grilleSansMicroOndes": "rien",
   "listeRienIndique": "Rien d'indiqué",
   "listeRetirer": "Retirer {valeur}",
   "@listeRetirer": {
@@ -2342,53 +2422,12 @@
   },
   "couPlacard": "Placard",
   "couPerso": "Perso",
-  "couAjouts": "Ajouts",
-  "couDansLePanier": "Dans le panier ({n})",
-  "@couDansLePanier": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "couChargementImpossible": "Impossible de charger la semaine : vérifie la connexion puis tire vers le bas.",
-  "couPasDeListe": "Choisis tes recettes et valide la semaine (onglet Semaine) pour obtenir la liste de courses.",
-  "couEtiquette": "Étiquette à vérifier",
-  "couToutAchete": "Tout est acheté",
-  "couArticlesAAcheter": "{n, plural, one{{n} article à acheter · {total}} other{{n} articles à acheter · {total}}}",
-  "@couArticlesAAcheter": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
+  "couChargementImpossible": "Vérifie la connexion. Ce que tu as déjà coché n'est pas perdu.",
+  "couPasDeListe": "Choisis les plats de la semaine et valide-la : la liste se fait toute seule, rangée par rayon.",
+  "couToutAchete": "Tout est\ndans le panier",
   "couPartager": "Partager la liste",
-  "couParRayon": "Par rayon",
-  "couParRecette": "Par recette",
-  "couCoursesFaites": "Courses faites",
-  "couPanierSur": "{a} sur {b}",
-  "@couPanierSur": {
-    "placeholders": {
-      "a": {
-        "type": "int"
-      },
-      "b": {
-        "type": "int"
-      }
-    }
-  },
-  "couAllergies": "Allergies du foyer : {liste}. Vérifie l'étiquette des produits marqués, des traces sont possibles. Le contrôle ne voit pas tout : lis aussi chaque recette.",
-  "@couAllergies": {
-    "placeholders": {
-      "liste": {
-        "type": "String"
-      }
-    }
-  },
+  "couParRayon": "par rayon",
+  "couParRecette": "par recette",
   "couSupprime": "{nom} supprimé",
   "@couSupprime": {
     "placeholders": {
@@ -2397,8 +2436,7 @@
       }
     }
   },
-  "couAjouterArticle": "Ajouter un article",
-  "couAjouterArticleTip": "Ajouter l'article",
+  "couAjouterArticle": "On ajoute quoi ?",
   "couIlEnFaut": "il en faut {besoin}",
   "@couIlEnFaut": {
     "placeholders": {
@@ -2501,7 +2539,7 @@
       }
     }
   },
-  "couHorsLigneSync": "Hors ligne, sera synchronisé",
+  "couHorsLigneSync": "sera envoyé",
   "couJenAiDeja": "J'en ai déjà, retirer de la liste",
   "couAjoutePar": "Ajouté par {par}",
   "@couAjoutePar": {
@@ -2519,10 +2557,7 @@
       }
     }
   },
-  "couPlacardVerifie": "Placard : vérifie que tu en as",
-  "couAAcheter": "À acheter",
-  "couJenAi": "J'en ai",
-  "couTotalCourses": "Total des courses",
+  "couPlacardVerifie": "Dans ton placard ?",
   "couNoteDepense": "Note ce que tu as dépensé pour suivre ton budget de {budget}.",
   "@couNoteDepense": {
     "placeholders": {
@@ -2556,6 +2591,87 @@
   "couNoter": "Noter",
   "couDepenseAttendue": "Note le total des courses : la semaine comptera pour ton objectif du mois.",
   "couSaisir": "Saisir",
+  "couTitre": "{n, plural, one{Encore\n{n} article} other{Encore\n{n} articles}}",
+  "@couTitre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "couResume": "{total} environ, {a} sur {b} dans le panier",
+  "@couResume": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "couAllergiesTitre": "Allergies du foyer : {liste}",
+  "@couAllergiesTitre": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  },
+  "couAllergiesTexte": "Lis l'étiquette des produits signalés, des traces sont possibles. Le contrôle ne voit pas tout : lis aussi chaque recette.",
+  "couEtiquetteDe": "{liste} ?",
+  "@couEtiquetteDe": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  },
+  "couEtiquetteLu": "Étiquette à vérifier : {liste}",
+  "@couEtiquetteLu": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  },
+  "couDejaPris": "{n, plural, one{{n} déjà pris} other{{n} déjà pris}}",
+  "@couDejaPris": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "couSansRayon": "Et aussi",
+  "couPlacardNombre": "{n, plural, one{{n} article à vérifier avant de partir} other{{n} articles à vérifier avant de partir}}",
+  "@couPlacardNombre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "couPlacardAide": "Touche ce qui te manque : il rejoint la liste.",
+  "couAjouterArticleAide": "Il se range dans son rayon quand Cocotte le reconnaît.",
+  "couArticle": "Article",
+  "couVideTitre": "Rien à acheter\npour l'instant",
+  "couChoisirPlats": "Choisir les plats",
+  "couErreurTitre": "La liste n'est\npas arrivée",
+  "couDepenseTotal": "Total des courses de la semaine, en euros",
+  "couDepenseInvalide": "Indique un montant, par exemple 62,40.",
+  "couDepenseAide": "Ton budget est de {budget} par semaine.",
+  "@couDepenseAide": {
+    "placeholders": {
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "couAjouterListe": "Ajouter à la liste",
   "cuiMinuteurNom": "{plat} étape {n}",
   "@cuiMinuteurNom": {
     "placeholders": {
@@ -2688,8 +2804,7 @@
       }
     }
   },
-  "cuiEtiquettes": "Étiquettes",
-  "cuiSessionTerminee": "Session terminée",
+  "cuiSessionTerminee": "Tout est\ncuisiné",
   "cuiRangerTexte": "Il reste à ranger chaque plat au frigo ou au congélateur, étiqueté.",
   "cuiEtapesIci": "Les étapes apparaissent ici une fois la semaine validée.",
   "cuiVoirRepas": "Voir les repas de la semaine",
@@ -2775,6 +2890,39 @@
     }
   },
   "cuiFaitSuivante": "Fait, suivante",
+  "cuiMin": "min",
+  "cuiIci": "ici",
+  "cuiEnsuite": "ensuite",
+  "cuiFinie": "finie",
+  "cuiSonne": "ça sonne",
+  "cuiSurN": "{a} sur {b}",
+  "@cuiSurN": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "cuiRienTitre": "Rien à cuisiner\npour l'instant",
+  "cuiResteCuisson": "Encore {reste} de cuisson",
+  "@cuiResteCuisson": {
+    "placeholders": {
+      "reste": {
+        "type": "String"
+      }
+    }
+  },
+  "cuiMinuteurAvant": "{min} min de cuisson",
+  "@cuiMinuteurAvant": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
   "foyersChanger": "Changer de foyer (actuel : {nom})",
   "@foyersChanger": {
     "placeholders": {
@@ -2807,5 +2955,30 @@
   "foyersOublierTexte": "Le foyer, ses personnes et ses semaines restent. Pour le retrouver ici, il faudra son code d'invitation.",
   "foyersOublierAction": "Oublier",
   "onbNomFoyer": "Nom du foyer (facultatif)",
-  "onbNomFoyerExemple": "Par exemple : Les Arcs"
+  "onbNomFoyerExemple": "Par exemple : Les Arcs",
+  "onbPrenomTitre": "Comment tu t'appelles ?",
+  "onbCodeTitre": "Ton code d'invitation",
+  "onbCodeInconnu": "Aucun foyer n'a ce code.",
+  "onbEntrer": "Entrer",
+  "equChoisis": "Sur le plan de travail",
+  "equAutres": "Touche ce que tu as aussi",
+  "equRien": "Rien encore : touche ce que tu as.",
+  "@qOrganisationTitre": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      }
+    }
+  },
+  "qRappelsTitre": "Un petit mot la veille ?",
+  "qInvitePersonne": "{nom} vient aussi ?",
+  "@qInvitePersonne": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "qInviteQuelquUn": "Quelqu'un vient aussi ?",
+  "qEnvoyerLien": "Envoyer le lien"
 }

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
 import '../core/assiette.dart';
@@ -109,7 +108,7 @@ class _NouvellePersonneState extends State<_NouvellePersonne> {
     return PageQuestion(
       titre: t.foyQuiEnPlus,
       fond: Teinte.radis,
-      cocotte: Assiette(liseret: Email.framboise, largeur: 210, enfant: part < 1),
+      cocotte: Assiette(liseret: Email.framboise, largeur: 176, enfant: part < 1),
       enfants: [
         GrandChamp(
           controller: nom,
@@ -144,28 +143,6 @@ class ChoixPart extends StatelessWidget {
   );
 }
 
-// Une ligne par personne : son résumé, son profil au toucher, et « Retirer » seulement quand le serveur le permet.
-class PersonneTile extends StatelessWidget {
-  const PersonneTile(this.m, {super.key});
-
-  final Json m;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = AppScope.of(context);
-    final moi = m['id'] == s.me?['membre']?['id'];
-    return ListTile(
-      leading: Icon((profilDe(m)['part'] as num) < 1 ? LucideIcons.baby : LucideIcons.user),
-      title: Text(moi ? context.t.moiSuffixe(m['nom']) : m['nom']),
-      subtitle: Text(resume(m, s.referentiel)),
-      onTap: () => ouvrirProfil(context, m['id']),
-      trailing: moi || m['retirable'] != true
-          ? const Icon(LucideIcons.chevronRight)
-          : BoutonRetirer(m),
-    );
-  }
-}
-
 // « Retirer » quelqu'un du foyer, après confirmation ; seulement quand le serveur le permet.
 Future<void> _retirer(BuildContext context, Json m, [VoidCallback? apres]) async {
   final s = AppScope.of(context);
@@ -174,15 +151,6 @@ Future<void> _retirer(BuildContext context, Json m, [VoidCallback? apres]) async
   if (!ok || !context.mounted) return;
   await run(context, () => s.retirerMembre(m['id']));
   if (s.membre(m['id']) == null) apres?.call();
-}
-
-class BoutonRetirer extends StatelessWidget {
-  const BoutonRetirer(this.m, {super.key});
-
-  final Json m;
-
-  @override
-  Widget build(BuildContext context) => IconButton(tooltip: context.t.personneRetirerDuFoyer(m['nom']), icon: const Icon(LucideIcons.userMinus), onPressed: () => _retirer(context, m));
 }
 
 // Au bas de son profil, qui se ferme une fois la personne retirée.

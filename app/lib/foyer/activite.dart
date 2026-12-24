@@ -32,7 +32,7 @@ class _PageActiviteState extends State<PageActivite> {
     return PageFoyer(
       titre: t.foyQuoiDeNeuf,
       fond: Teinte.lavande,
-      dessin: const PictoImage(Picto.historique, taille: 104),
+      dessin: const PictoImage(Picto.historique, taille: 92),
       enfants: [
         if (evenements.isEmpty) EmptyCard(t.regActiviteVide),
         for (final (i, e) in vus.indexed)
