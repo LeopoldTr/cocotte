@@ -117,7 +117,8 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   Map<String, String> icones = {};
   Map<String, Json> articles = {};
   Referentiel referentiel = Referentiel.vide;
-  bool _referentielFrais = false;
+  // celle du référentiel reçu depuis le lancement
+  String? _langueReferentiel;
   bool loading = true;
   // le foyer quitté ou oublié : ses requêtes encore en route ne programment, n'annoncent ni n'enregistrent plus rien
   @override
@@ -148,6 +149,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     '${me!['foyer']['code']}',
   );
 
+  @override
   DateTime get maintenant => heure(_today);
 
   // la même horloge pour main.dart, qui choisit le foyer avant qu'un état existe
@@ -184,8 +186,10 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     if (!abandonne) await ecrireCache(prefs, cle('cache-icones'), icones);
   }
 
+  @override
   Future<void> refresh() async {
     if (api.jeton == null) return;
+    final demandee = langue;
     semaine = _aPreparer;
     rappelsCoupes = (await SharedPreferences.getInstance()).getBool('rappels-coupes') ?? false;
     loading = true;
@@ -197,7 +201,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
           _moi().then((m) => me = m),
           api.get('/recettes').then((r) => recettes = List<Json>.from(r as List)),
           if (catalogue.isEmpty) loadCatalogue(),
-          if (!_referentielFrais) chargerReferentiel(api).then((r) => (referentiel = r.$1, _referentielFrais = r.$2)),
+          if (_langueReferentiel != demandee) chargerReferentiel(api).then((r) => (referentiel = r.$1, _langueReferentiel = r.$2 ? demandee : null)),
         ]);
         if (abandonne) return;
         await _chargerSemaines();
@@ -210,6 +214,8 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
       await _restaurer();
     }
     if (abandonne) return;
+    // la langue a changé pendant la lecture : ces textes sont dans l'autre
+    if (langue != demandee) return refresh();
     loading = false;
     notifyListeners();
     programmerRappels();
@@ -219,6 +225,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   bool rappelsCoupes = false;
 
   // aussi après une dépense notée ou des réglages changés : la notification des courses suit la semaine
+  @override
   void programmerRappels() {
     if (abandonne) return;
     rappels?.programmer(rappelsCoupes ? const [] : rappelsDesFoyers);

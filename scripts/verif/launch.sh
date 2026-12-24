@@ -70,7 +70,7 @@ fi
 # 4. APK debug pointé sur l'API, dans le conteneur Flutter amd64 monté sur ce worktree (Gradle reste chaud)
 neuf=$(find "$RACINE/app/lib" "$RACINE/app/pubspec.yaml" "$RACINE/app/android/app/src" "$RACINE/app/assets" -newer "$APK" -type f 2>/dev/null | head -1)
 # hors de etat.env : l'APK reste bon après cleanup.sh tant que les sources et le port de l'API ne changent pas
-if [ ! -f "$APK" ] || [ -n "$neuf" ] || [ "$(cat "$VERIF/apk.port" 2>/dev/null)" != "$PORT" ] || [ "$(cat "$VERIF/apk.langue" 2>/dev/null)" != "$LANGUE_APP" ]; then
+if [ ! -f "$APK" ] || [ -n "$neuf" ] || [ "$(cat "$VERIF/apk.port" 2>/dev/null)" != "$PORT" ]; then
   FLUTTER=""
   for c in $(docker ps -q --filter ancestor="$IMAGE_FLUTTER"); do
     docker inspect "$c" --format '{{range .Mounts}}{{.Source}}={{.Destination}} {{end}}' | grep -q "$RACINE=/work " && FLUTTER=$(docker inspect -f '{{.Name}}' "$c" | tr -d /) && break
@@ -85,11 +85,10 @@ if [ ! -f "$APK" ] || [ -n "$neuf" ] || [ "$(cat "$VERIF/apk.port" 2>/dev/null)"
   dire "build de l'APK debug (API=http://10.0.2.2:$PORT)"
   # Dart vise pub.dev en IPv6, injoignable depuis colima : le cache pub partagé suffit d'habitude
   docker exec "$FLUTTER" sh -c 'flutter pub get --offline || flutter pub get' > "$VERIF/apk.log" 2>&1 || echec "flutter pub get en échec : tail $VERIF/apk.log"
-  build() { docker exec "$FLUTTER" flutter build apk --no-pub --debug --target-platform android-arm64 "--dart-define=API=http://10.0.2.2:$PORT" "--dart-define=LOCALE=$LANGUE_APP" >> "$VERIF/apk.log" 2>&1; }
+  build() { docker exec "$FLUTTER" flutter build apk --no-pub --debug --target-platform android-arm64 "--dart-define=API=http://10.0.2.2:$PORT" >> "$VERIF/apk.log" 2>&1; }
   # le premier build dans Docker échoue souvent (surveillance de fichiers) : une seconde tentative
   build || build || echec "build APK en échec : tail -50 $VERIF/apk.log"
   echo "$PORT" > "$VERIF/apk.port"
-  echo "$LANGUE_APP" > "$VERIF/apk.langue"
   noter APK_INSTALLE ""
 fi
 

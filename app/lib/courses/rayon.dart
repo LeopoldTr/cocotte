@@ -13,7 +13,7 @@ typedef LigneRayon = ({Key cle, bool replie, Widget child});
 class BandeRayon extends StatelessWidget {
   const BandeRayon({super.key, required this.titre, String? nom, required this.teinte, required this.lignes, required this.pris, required this.nomsPris, required this.ouvert, required this.onOuvrir, this.aide, this.identifiant}) : nom = nom ?? titre;
 
-  // titre sert aux identifiants, nom s'affiche dans la langue du téléphone
+  // titre sert aux identifiants, nom s'affiche dans la langue de l'app
   final String titre, nom;
   final Teinte teinte;
   final List<LigneRayon> lignes, pris;

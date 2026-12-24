@@ -40,7 +40,7 @@ void main() {
   ]) {
     testWidgets('golden: the shopping list, $nom', (tester) async {
       ecran(tester, taille, sombre: sombre, texte: texte, langue: langue);
-      SharedPreferences.setMockInitialValues({'courses-vue': vue});
+      SharedPreferences.setMockInitialValues({'courses-vue': vue, 'langue': langue});
       await tester.pumpWidget(BatchApp(client: serveurCourses(coursesPleines()), today: samedi));
       await tester.pumpAndSettle();
       await allerAuxCourses(tester);

@@ -4,6 +4,7 @@ import '../core/api.dart';
 import '../core/assiette.dart';
 import '../core/cocotte.dart';
 import '../core/grand_champ.dart';
+import '../core/langue.dart';
 import '../core/mots.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
@@ -144,6 +145,7 @@ class _OnboardingState extends State<Onboarding> {
         'code' => PageQuestion(
           titre: context.t.onbCodeTitre,
           fond: Teinte.radis,
+          enTete: _langue,
           cocotte: const Cocotte.fermee(email: Email.cobalt, largeur: 210, angle: -30),
           enfants: [
             GrandChamp(
@@ -164,12 +166,16 @@ class _OnboardingState extends State<Onboarding> {
         _ => PageQuestion(
           titre: context.t.onbPrenomTitre,
           cocotte: _pot,
+          enTete: _langue,
           enfants: [_prenom(context, nouveau, _nouveau), _aide(context, context.t.onbIntroNouveau)],
           action: _bouton(context.t.onbRejoindreLeFoyer, _nouveau, identifier: 'rejoindre-foyer'),
         ),
       },
     );
   }
+
+  // un lien d'invitation s'ouvre sur le code, sans passer par l'accueil ; avec un foyer, la langue se choisit dans Foyer
+  Widget? get _langue => widget.debut == null ? const LienLangue() : null;
 
   static const _pot = Cocotte(
     email: Email.sapin,
@@ -184,6 +190,7 @@ class _OnboardingState extends State<Onboarding> {
     return PageQuestion(
       titre: autre ? t.foyersCreer : t.onbPrenomTitre,
       cocotte: _pot,
+      enTete: _langue,
       enfants: [
         // un deuxième foyer se distingue du premier par son nom (« Les Arcs ») ; sans nom, « Foyer de <prénom> »
         if (autre) ...[
@@ -225,7 +232,7 @@ class _OnboardingState extends State<Onboarding> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-            Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 4, top: 4), child: BackButton(onPressed: busy ? null : retour))),
+            Padding(padding: const EdgeInsets.only(left: 4, top: 4), child: Row(spacing: 12, children: [BackButton(onPressed: busy ? null : retour), ?_langue])),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               child: Column(

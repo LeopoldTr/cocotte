@@ -29,8 +29,6 @@ APK="$RACINE/app/build/app/outputs/flutter-apk/app-debug.apk"
 # l'empreinte image système + émulateur, puis celle de l'APK, de l'instantané « propre » de l'AVD (écrit par launch.sh)
 INSTANTANE="${ANDROID_AVD_HOME:-$HOME/.android/avd}/$AVD.avd/verif-instantane"
 # un instantané ne vaut que pour l'image système et l'émulateur qui l'ont pris
-# la langue de l'app de vérification, figée à la compilation (--dart-define=LOCALE) : le téléphone de chacun suit sa langue, mais les flux Maestro lisent du français
-LANGUE_APP="${VERIF_LANGUE:-fr}"
 empreinte() { cat "$SDK/$(echo "$IMAGE_SYSTEME" | tr ';' '/')/source.properties" "$SDK/emulator/source.properties" 2>/dev/null | cksum | cut -d' ' -f1; }
 
 dire() { printf '\033[1m[verif]\033[0m %s\n' "$*"; }

@@ -16,13 +16,13 @@ void main() {
   tearDown(() => Intl.defaultLocale = null);
 
   Future<void> ouvrirRecettesEn(WidgetTester tester) async {
-    tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+    SharedPreferences.setMockInitialValues({'langue': 'en'});
     await ouvrirAvec(tester, semaineAvecAlertes());
     await tester.tap(find.text('Recipes').first);
     await tester.pumpAndSettle();
   }
 
-  testWidgets('an English phone gets the English Recipes tab, with its filters', (tester) async {
+  testWidgets('an app set to English gets the English Recipes tab, with its filters', (tester) async {
     await ouvrirRecettesEn(tester);
     expect(find.widgetWithText(TextField, 'Name of a dish'), findsOneWidget);
     expect(find.text('Filters'), findsOneWidget);
@@ -50,7 +50,7 @@ void main() {
     expect(find.text('vegetarian'), findsOneWidget);
   });
 
-  testWidgets('an English phone gets the English recipe sheet, from tabs to nutrition', (tester) async {
+  testWidgets('an app set to English gets the English recipe sheet, from tabs to nutrition', (tester) async {
     await ouvrirRecettesEn(tester);
     await tester.tap(find.text('Dinde tomate'));
     await tester.pumpAndSettle();
@@ -77,7 +77,7 @@ void main() {
     expect(find.text('fat'), findsOneWidget);
   });
 
-  testWidgets('an English phone gets the English recipe editor', (tester) async {
+  testWidgets('an app set to English gets the English recipe editor', (tester) async {
     await ouvrirRecettesEn(tester);
     await tester.tap(find.text('Dinde tomate'));
     await tester.pumpAndSettle();

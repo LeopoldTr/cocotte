@@ -24,7 +24,7 @@ Read only the reference(s) you need for the decision in front of you.
 
 - **Cuisine** (full screen, opened from the session card of Semaine, not a tab): wet or busy hands, phone propped up 50 cm away, several cooks, timers running, screen kept on (`wakelock_plus`). Needs large text, large targets, one step at a time, state readable at a glance.
 - **Semaine / Recettes / Courses / Foyer tabs**: shared household planning, often on the couch or in the shop. Courses is used one-handed while walking, so check-off actions go in the thumb zone and are reversible.
-- UI text follows the phone language: every string is a key in both `app/lib/l10n/app_fr.arb` (source) and `app_en.arb`, read through `context.t`. French labels are often 30% longer than English ones, so check in French that buttons and chips don't truncate.
+- UI text is French by default, English when chosen on this phone (Foyer, welcome screens): every string is a key in both `app/lib/l10n/app_fr.arb` (source) and `app_en.arb`, read through `context.t`. French labels are often 30% longer than English ones, so check in French that buttons and chips don't truncate.
 
 ## Workflow for a screen
 
