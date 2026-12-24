@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/cocotte.dart';
 import '../core/state.dart';
+import '../core/theme.dart';
 import '../core/ui.dart';
 import '../l10n/l10n.dart';
+import '../semaine/bandes.dart' show texteAgrandi;
+import 'sous_page.dart';
 
 // L'initiale du foyer : « M » pour Ma famille, « L » pour Les Arcs, la maison tant que le nom n'est pas lu.
 class InitialeFoyer extends StatelessWidget {
@@ -44,15 +48,10 @@ class BoutonFoyers extends StatelessWidget {
 
 Future<void> ouvrirFoyers(BuildContext context) {
   final selecteur = AppScope.of(context).selecteur!;
-  return showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => _Foyers(selecteur),
-  );
+  return ouvrirPage(context, (_) => _Foyers(selecteur));
 }
 
-// À l'ouverture, les autres foyers de la personne rejoignent la liste.
+// Une cocotte par foyer de ce téléphone ; à l'ouverture, les autres foyers de la personne rejoignent la liste.
 class _Foyers extends StatefulWidget {
   const _Foyers(this.selecteur);
 
@@ -73,7 +72,7 @@ class _FoyersState extends State<_Foyers> {
     });
   }
 
-  // la feuille se ferme avant l'action : le foyer suivant s'affiche dessous
+  // la page se ferme avant l'action : le foyer suivant s'affiche dessous
   void _puis(BuildContext context, VoidCallback action) {
     Navigator.pop(context);
     action();
@@ -84,58 +83,86 @@ class _FoyersState extends State<_Foyers> {
     if (ok && context.mounted) _puis(context, () => selecteur.oublier(e.id));
   }
 
-  Widget _ligne(BuildContext context, Espace e) {
-    final nom = e.nom.isEmpty ? context.t.ongletFoyer : e.nom;
+  static const _fonds = [Teinte.ciel, Teinte.pois, Teinte.lavande, Teinte.radis, Teinte.menthe];
+  static const _emaux = [Email.framboise, Email.cobalt, Email.sapin, Email.prune, Email.rose];
+
+  Widget _foyer(BuildContext context, int i, Espace e) {
+    final t = context.t;
+    final theme = Theme.of(context);
+    final s = AppScope.of(context);
+    final nom = e.nom.isEmpty ? t.ongletFoyer : e.nom;
     final affiche = e.id == selecteur.actif;
-    return Semantics(
-      key: ValueKey('foyer-${e.id}'),
-      identifier: 'foyer-${repere(nom)}',
-      child: ListTile(
-        selected: affiche,
-        leading: InitialeFoyer(e.nom),
-        title: Text(nom),
-        subtitle: affiche ? Text(context.t.foyersAffiche) : null,
-        onTap: () => _puis(context, () => selecteur.basculer(e.id)),
-        trailing: Semantics(
-          key: ValueKey('oublier-${e.id}'),
-          identifier: 'oublier-foyer-${repere(nom)}',
-          child: IconButton(tooltip: context.t.foyersOublier(nom), icon: const Icon(LucideIcons.logOut), onPressed: () => _oublier(context, e, nom)),
-        ),
+    final plat = affiche ? (s.recettes.firstOrNull?['id'] as String?) : null;
+    final email = _emaux[i % _emaux.length];
+    return Material(
+      color: _fonds[i % _fonds.length].de(context),
+      clipBehavior: Clip.hardEdge,
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              key: ValueKey('foyer-${e.id}'),
+              identifier: 'foyer-${repere(nom)}',
+              button: true,
+              selected: affiche,
+              child: InkWell(
+                onTap: () => _puis(context, () => selecteur.basculer(e.id)),
+                child: SizedBox(
+                  height: texteAgrandi(context) ? 150 : 124,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(left: -56, top: -10, child: affiche ? Cocotte(email: email, largeur: 176, contenu: plat == null ? null : ContenuRecette(plat)) : Cocotte.fermee(email: email, largeur: 176)),
+                      Positioned.fill(
+                        left: 136,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(nom, maxLines: 3, overflow: TextOverflow.ellipsis, textScaler: echelleTitre(context), style: theme.textTheme.headlineSmall),
+                            if (affiche) Text(t.foyersAffiche, textScaler: echelleTitre(context), style: theme.textTheme.titleSmall),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Semantics(
+            key: ValueKey('oublier-${e.id}'),
+            identifier: 'oublier-foyer-${repere(nom)}',
+            child: IconButton(tooltip: t.foyersOublier(nom), color: theme.colorScheme.onSurface, icon: const Icon(LucideIcons.x, size: 26), onPressed: () => _oublier(context, e, nom)),
+          ),
+          const SizedBox(width: 6),
+        ],
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return SafeArea(
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.only(bottom: 8),
+    final t = context.t;
+    return Scaffold(
+      appBar: AppBar(),
+      body: ListView(
+        padding: sousLaBarre(context, EdgeInsets.zero),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Semantics(header: true, child: Text(context.t.foyersTitre, style: theme.textTheme.titleLarge)),
-          ),
-          for (final e in selecteur.espaces) _ligne(context, e),
-          const Divider(),
-          Semantics(
-            identifier: 'creer-autre-foyer',
-            child: ListTile(
-              leading: const Icon(LucideIcons.plus),
-              title: Text(context.t.foyersCreer),
-              onTap: () => _puis(context, () => selecteur.ajouter(creer: true)),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 6,
+              children: [
+                Text(t.foyersTitre, style: Theme.of(context).textTheme.titleMedium),
+                Semantics(header: true, namesRoute: true, child: Text(t.foyQuelFoyer, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.displayMedium)),
+              ],
             ),
           ),
-          Semantics(
-            identifier: 'rejoindre-autre-foyer',
-            child: ListTile(
-              leading: const Icon(LucideIcons.userPlus),
-              title: Text(context.t.foyersRejoindre),
-              subtitle: Text(context.t.foyersRejoindreDetail),
-              onTap: () => _puis(context, () => selecteur.ajouter(creer: false)),
-            ),
-          ),
+          for (final (i, e) in selecteur.espaces.indexed) _foyer(context, i, e),
+          LigneFoyer(t.foyersCreer, id: 'creer-autre-foyer', onTap: () => _puis(context, () => selecteur.ajouter(creer: true))),
+          LigneFoyer(t.foyersRejoindre, id: 'rejoindre-autre-foyer', detail: t.foyersRejoindreDetail, trait: false, onTap: () => _puis(context, () => selecteur.ajouter(creer: false))),
         ],
       ),
     );

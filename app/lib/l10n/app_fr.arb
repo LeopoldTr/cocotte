@@ -284,6 +284,245 @@
   "foyerRienPourLInstant": "Rien pour l'instant",
   "foyerCompte": "Compte et données",
   "foyerCompteResume": "Code, déconnexion, suppression du foyer, confidentialité",
+  "foyToi": "toi",
+  "foyEnfant": "enfant",
+  "foyAjouterAssiette": "Ajouter une assiette",
+  "foyChangerDeFoyer": "Changer de foyer",
+  "foyAllergieA": "{code, select, gluten{au gluten} crustaces{aux crustacés} oeufs{aux œufs} poissons{au poisson} arachides{aux arachides} soja{au soja} lait{au lait} fruits_a_coque{aux fruits à coque} celeri{au céleri} moutarde{à la moutarde} sesame{au sésame} sulfites{aux sulfites} lupin{au lupin} mollusques{aux mollusques} other{: {nom}}}",
+  "@foyAllergieA": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "foyEstAllergique": "{nom} est allergique {allergies}",
+  "@foyEstAllergique": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "allergies": {
+        "type": "String"
+      }
+    }
+  },
+  "foyAllergique": "Allergique {allergies}",
+  "@foyAllergique": {
+    "placeholders": {
+      "allergies": {
+        "type": "String"
+      }
+    }
+  },
+  "foyAucuneAllergie": "Aucune allergie notée",
+  "foyAllergieBloque": "Un plat où on en repère est bloqué.",
+  "foyAllergieQuoi": "{nom} est allergique à quoi ?",
+  "@foyAllergieQuoi": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "foyAllergiesModifier": "Modifier les allergies de {nom}",
+  "@foyAllergiesModifier": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "foyCestNote": "C'est noté : {allergies}",
+  "@foyCestNote": {
+    "placeholders": {
+      "allergies": {
+        "type": "String"
+      }
+    }
+  },
+  "foyCestNoteAucune": "C'est noté : aucune",
+  "foyBudgetPour": "{n, plural, one{par semaine, pour {n} part} other{par semaine, pour {n} parts}}",
+  "@foyBudgetPour": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "foyBudgetMoins": "Baisser le budget",
+  "foyBudgetPlus": "Augmenter le budget",
+  "foyMoisBudget": "{mois} dans le budget",
+  "@foyMoisBudget": {
+    "placeholders": {
+      "mois": {
+        "type": "String"
+      }
+    }
+  },
+  "foyCouvercle": "Un couvercle posé, une semaine tenue. {tenues} sur {objectif}.",
+  "@foyCouvercle": {
+    "placeholders": {
+      "tenues": {
+        "type": "int"
+      },
+      "objectif": {
+        "type": "int"
+      }
+    }
+  },
+  "foyNoterDepense": "Noter la dépense",
+  "foyNoterDepenseDu": "Noter la dépense de la semaine du {date}",
+  "@foyNoterDepenseDu": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "foyNotreJour": "Notre {jour}",
+  "@foyNotreJour": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      }
+    }
+  },
+  "foyCuisineAuPlus": "{duree} de cuisine au plus, {n, plural, =1{une personne} =2{deux personnes} other{{n} personnes}} aux fourneaux.",
+  "@foyCuisineAuPlus": {
+    "placeholders": {
+      "duree": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "foyCourses": "Courses {quand}.",
+  "@foyCourses": {
+    "placeholders": {
+      "quand": {
+        "type": "String"
+      }
+    }
+  },
+  "foySansCocotte": "Rien de prévu {jours}.",
+  "@foySansCocotte": {
+    "placeholders": {
+      "jours": {
+        "type": "String"
+      }
+    }
+  },
+  "foyCongelateur": "{n, plural, one{{n} boîte au congélateur.} other{{n} boîtes au congélateur.}}",
+  "@foyCongelateur": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "foyRappelsPrevus": "{n, plural, =0{aucun prévu} one{{n} prévu} other{{n} prévus}}",
+  "@foyRappelsPrevus": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "foyRappelsCoupes": "coupés",
+  "foyRappelsTexte": "Pour sortir un plat du congélateur, et pour choisir la semaine.",
+  "foyRappelsActives": "activés",
+  "foyRappelsBloques": "Android bloque les rappels",
+  "foyRappelsBloquesTexte": "Aucun ne s'affichera.",
+  "foyAutoriser": "Autoriser",
+  "foyInviter": "Inviter",
+  "foyCode": "Code {code}",
+  "@foyCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "foyQuiVient": "Qui vient à table ?",
+  "foyInviterTexte": "Envoie ton lien, ou ce code à taper dans l'app :",
+  "foyEnvoyerLien": "Envoyer le lien",
+  "foyTonAssistant": "Ton assistant",
+  "foyTonAssistantTexte": "Claude, ChatGPT… Il écrit des recettes, Cocotte les vérifie.",
+  "foyQuoiDeNeuf": "Quoi de neuf",
+  "foyPartir": "Partir",
+  "foyDemiPart": "Enfant, demi-part",
+  "foyPartEntiere": "Une part entière",
+  "foySaPart": "Sa part",
+  "foyAdulte": "adulte ou ado",
+  "foyMange": "{nom} mange",
+  "@foyMange": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "foyAvecPorc": "avec porc",
+  "foySansPorc": "sans porc",
+  "foyJamais": "Jamais dans son assiette",
+  "foyPlutotPas": "Plutôt pas",
+  "foyAdore": "{nom} adore",
+  "@foyAdore": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "foyAjouterGout": "Ajouter un goût",
+  "foyGoutTitre": "Un goût de {nom} ?",
+  "@foyGoutTitre": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "foyGoutChamp": "Un aliment",
+  "foyGoutJamais": "jamais",
+  "foyGoutPlutotPas": "plutôt pas",
+  "foyGoutAdore": "adore",
+  "foyAutreChose": "Autre chose à savoir ?",
+  "foySesRepas": "Ses repas",
+  "foyRepasDe": "Les repas de {nom}",
+  "@foyRepasDe": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "foyRepasParSemaine": "{n, plural, one{{n} par semaine} other{{n} par semaine}}",
+  "@foyRepasParSemaine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "foyRenommerPersonne": "Changer le prénom de {nom}",
+  "@foyRenommerPersonne": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "foyPrenomTitre": "Quel est son prénom ?",
+  "foyQuiEnPlus": "Qui s'ajoute à table ?",
+  "foyNomTitre": "Comment s'appelle ton foyer ?",
+  "foyQuelFoyer": "À quelle table ?",
   "evenementRejoint": "{qui} a rejoint le foyer",
   "@evenementRejoint": {
     "placeholders": {
