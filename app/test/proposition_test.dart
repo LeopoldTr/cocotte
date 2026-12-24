@@ -143,7 +143,8 @@ void main() {
     expect(find.text('Pas encore d\'idées pour cette semaine.'), findsNothing);
     await tester.tap(find.text('Idées de ton assistant'));
     await tester.pumpAndSettle();
-    expect(find.text('Connecter ton assistant'), findsWidgets);
+    expect(find.text('Ton assistant'), findsWidgets);
+    await tester.scrollUntilVisible(find.textContaining('2026-W40'), 200, scrollable: find.byType(Scrollable).last);
     expect(find.textContaining('Demande-lui les recettes de la semaine du'), findsOneWidget);
     expect(find.textContaining('2026-W40'), findsOneWidget);
     ajoutees = true;

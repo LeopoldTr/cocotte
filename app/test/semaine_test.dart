@@ -233,7 +233,7 @@ void main() {
     expect(find.text('Dinde tomate'), findsNothing);
     await tester.tap(find.text('Idées de ton assistant'));
     await tester.pumpAndSettle();
-    expect(find.text('Connecter ton assistant'), findsWidgets);
+    expect(find.text('Ton assistant'), findsWidgets);
     // l'assistant a ajouté ses recettes par le MCP pendant qu'on était sur sa page
     ajoutees = true;
     final avant = recettesLues;

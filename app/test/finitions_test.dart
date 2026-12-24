@@ -174,13 +174,13 @@ void lot7Tests() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rappels'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Autoriser les notifications'));
+    await tester.tap(find.text('Autoriser'));
     await tester.pumpAndSettle();
     expect(rappels.demandes, 1);
-    expect(find.text('Autoriser les notifications'), findsNothing);
+    expect(find.text('Autoriser'), findsNothing);
     expect(find.text('Demain, batch : les courses sont faites ?'), findsOneWidget);
     expect(rappels.programmes.last, isNotEmpty);
-    await tester.tap(find.text('Rappels sur ce téléphone'));
+    await tester.tap(find.text('coupés'));
     await tester.pumpAndSettle();
     expect(rappels.programmes.last, isEmpty);
     expect(find.text('Demain, batch : les courses sont faites ?'), findsNothing);

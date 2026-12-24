@@ -25,7 +25,7 @@ void main() {
     await tester.tap(find.byTooltip('Renommer le foyer'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextField, 'Foyer Test'), findsOneWidget);
-    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), '  Chez Lou 42 ');
+    await tester.enterText(find.byType(TextField), '  Chez Lou 42 ');
     await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
     expect(corps.last, {'PUT /foyer': {'nom': 'Chez Lou 42'}});
@@ -43,8 +43,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Renommer le foyer'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'Autre');
-    await tester.tap(find.text('Annuler'));
+    await tester.enterText(find.byType(TextField), 'Autre');
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(corps.where((c) => c.containsKey('PUT /foyer')), isEmpty);
     expect(find.text('Foyer Test'), findsOneWidget);

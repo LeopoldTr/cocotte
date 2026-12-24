@@ -117,7 +117,7 @@ void a11yTests() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Foyer').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Emma'));
+    await tester.tap(find.byKey(const ValueKey('personne-emma')));
     await tester.pumpAndSettle();
     await accessible(tester);
     handle.dispose();

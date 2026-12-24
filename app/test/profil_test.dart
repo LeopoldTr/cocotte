@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fixtures/espaces.dart';
 import 'fixtures/foyer.dart';
@@ -55,15 +54,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Foyer').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Emma'));
+    await tester.tap(find.byKey(const ValueKey('personne-emma')));
     await tester.pumpAndSettle();
     expect(find.text('Dans le catalogue : champignon de Paris, shiitaké'), findsOneWidget);
     expect(find.text('Aucun ingrédient du catalogue : l\'IA en tiendra compte'), findsOneWidget);
     await accessible(tester);
 
-    await tester.tap(find.byTooltip('Ajouter à « Emma ne mange pas »'));
+    await tester.tap(find.text('Ajouter un goût'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Nom'), 'porc');
+    await tester.enterText(find.byType(TextField), 'porc');
     await tester.tap(find.widgetWithText(FilledButton, 'Ajouter'));
     await tester.pumpAndSettle();
     // une longue liste s'arrête à huit articles
@@ -86,15 +85,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Foyer').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Emma'));
+    await tester.tap(find.byKey(const ValueKey('personne-emma')));
     await tester.pumpAndSettle();
-    final puces = [for (final a in ['Lait', 'Fruits à coque', 'Mollusques']) find.widgetWithText(FilterChip, a)];
-    final avant = [for (final p in puces) tester.getRect(p)];
-    await tester.tap(puces.first);
+    await tester.tap(find.byTooltip('Modifier les allergies de Emma'));
     await tester.pumpAndSettle();
-    expect([for (final p in puces) tester.getRect(p)], avant);
-    expect(find.descendant(of: puces.first, matching: find.byIcon(LucideIcons.squareCheck)), findsOneWidget);
-    expect(find.descendant(of: puces[1], matching: find.byIcon(LucideIcons.square)), findsOneWidget);
+    final cases = [for (final a in ['lait', 'fruits_a_coque', 'mollusques']) find.byKey(ValueKey('allergie-emma-$a'))];
+    final avant = [for (final c in cases) tester.getRect(c)];
+    await tester.tap(cases.first);
+    await tester.pumpAndSettle();
+    expect([for (final c in cases) tester.getRect(c)], avant);
+    // la case passe à l'encre et le dit ; le bouton reprend la liste en toutes lettres
+    expect([for (final c in cases) tester.widget<Semantics>(c).properties.checked], [true, false, false]);
+    expect(find.text('C\'est noté : lait'), findsOneWidget);
   });
 
   testWidgets('each meal cell is where TalkBack says it is', (tester) async {
@@ -107,15 +109,14 @@ void main() {
     await tester.pumpWidget(BatchApp(client: fakeServer([], moi: nouveauFoyer([alex()])), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
     void verifier() {
-      for (final label in ['Lundi midi', 'Lundi soir', 'Dimanche midi', 'Dimanche soir']) {
+      for (final label in ['Lundi midi', 'Lundi soir', 'Vendredi midi', 'Vendredi soir']) {
         final node = tester.getSemantics(find.bySemanticsLabel(label));
         var rect = node.rect;
         for (SemanticsNode? n = node; n != null; n = n.parent) {
           if (n.transform != null) rect = MatrixUtils.transformRect(n.transform!, rect);
         }
         final ratio = tester.view.devicePixelRatio;
-        // la case et sa marge de 2 dp
-        final visible = tester.getRect(find.descendant(of: find.bySemanticsLabel(label), matching: find.byType(Material)).first).inflate(2);
+        final visible = tester.getRect(find.descendant(of: find.bySemanticsLabel(label), matching: find.byType(Material)).first);
         expect(Rect.fromLTRB(rect.left / ratio, rect.top / ratio, rect.right / ratio, rect.bottom / ratio), visible, reason: label);
       }
     }
@@ -137,10 +138,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Foyer').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Emma'));
+    await tester.tap(find.byKey(const ValueKey('personne-emma')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Lait'));
+    await tester.tap(find.byTooltip('Modifier les allergies de Emma'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('allergie-emma-lait')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('C\'est noté : lait'));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PUT /membres/m3': {
@@ -150,7 +155,7 @@ void main() {
       },
     });
 
-    await tester.enterText(find.widgetWithText(TextField, 'Notes'), 'Petit appétit le soir');
+    await tester.enterText(find.byType(TextField), 'Petit appétit le soir');
     await tester.pump(const Duration(milliseconds: 200));
     expect(corps.last.keys.single, 'PUT /membres/m3');
     expect((corps.last.values.single as Map).keys, ['profil']);
@@ -162,14 +167,30 @@ void main() {
       },
     });
 
-    await tester.enterText(find.widgetWithText(TextField, 'Prénom'), 'Emma-Rose');
+    // une note encore en attente part en quittant la page
+    await tester.enterText(find.byType(TextField), 'Rien de trop épicé');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(corps.last, {
+      'PUT /membres/m3': {
+        'preferences': {'notes': 'Rien de trop épicé'},
+      },
+    });
+
+    await tester.tap(find.byKey(const ValueKey('personne-emma')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Changer le prénom de Emma'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Emma-Rose');
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PUT /membres/m3': {'nom': 'Emma-Rose'},
     });
     expect(find.text('Emma-Rose'), findsOneWidget);
-    expect(find.byTooltip('Enfant\u00a0· mange de tout\u00a0· allergies\u00a0: lait\u00a0· 10\u00a0repas par semaine'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Emma-Rose\. .*mange de tout.*lait.*10.repas par semaine$')), findsOneWidget);
   });
 
   testWidgets('the profile of someone else with a phone is read only', (tester) async {
@@ -181,12 +202,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Foyer').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Marie'));
+    await tester.tap(find.byKey(const ValueKey('personne-marie')));
     await tester.pumpAndSettle();
     expect(find.text('Marie modifie son profil depuis son téléphone.'), findsOneWidget);
-    expect(find.widgetWithText(Chip, 'coriandre fraîche'), findsOneWidget);
-    expect(find.widgetWithText(InputChip, 'coriandre fraîche'), findsNothing);
-    await tester.tap(find.widgetWithText(FilterChip, 'Lait'));
+    expect(find.text('coriandre fraîche'), findsOneWidget);
+    expect(find.byTooltip('Retirer coriandre fraîche'), findsNothing);
+    expect(find.byTooltip('Modifier les allergies de Marie'), findsNothing);
+    expect(find.text('Ajouter un goût'), findsNothing);
+    await tester.tap(find.text('vegan'));
     await tester.pumpAndSettle();
     expect(corps.where((c) => c.keys.single.startsWith('PUT /membres')), isEmpty);
   });

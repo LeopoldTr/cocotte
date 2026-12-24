@@ -29,27 +29,24 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Foyer').last);
     await tester.pumpAndSettle();
-    // l'objectif du mois en tête : tenir son budget, semaine après semaine
-    expect(find.text('Objectif du mois'), findsOneWidget);
-    expect(find.text('1/4 semaine dans le budget'), findsOneWidget);
+    // l'objectif du mois : tenir son budget, semaine après semaine
+    expect(find.text('Septembre dans le budget'), findsOneWidget);
     expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '1 semaine sur 4 dans le budget ce mois-ci'), findsOneWidget);
     expect(find.text('12,50\u00a0€ sous le budget'), findsOneWidget);
-    expect(find.text('Noter la dépense · semaine du 7 sept.'), findsOneWidget);
-    // une puce par personne, son résumé en bulle d'aide
-    expect(find.text('Alex (toi)'), findsOneWidget);
-    expect(find.byTooltip('Adulte\u00a0· végétarien\u00a0· 10\u00a0repas par semaine'), findsOneWidget);
-    expect(find.byTooltip('Enfant\u00a0· mange de tout\u00a0· 10\u00a0repas par semaine'), findsOneWidget);
+    expect(find.text('Noter la dépense'), findsOneWidget);
+    // une assiette par personne, son résumé lu par TalkBack
+    expect(find.bySemanticsLabel(RegExp(r'^Alex \(toi\)\. .*mange de tout.*10.repas par semaine$')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Emma\. .*mange de tout.*10.repas par semaine$')), findsOneWidget);
     // deux adultes et une enfant, midi et soir en semaine
-    expect(find.text('25 portions par semaine, d\'après les repas de chacun'), findsOneWidget);
-    // ce qui sert rarement attend derrière une ligne : la page tient sur un écran (cf. la capture Foyer)
-    for (final rare in ['Supprimer le foyer et ses données', 'Rappels sur ce téléphone', 'Place au congélateur', 'Marie a rejoint le foyer', 'Nouveau code']) {
+    expect(find.text('par semaine, pour 25 parts'), findsOneWidget);
+    // ce qui sert rarement attend derrière une ligne
+    for (final rare in ['Supprimer le foyer et ses données', 'Rappels sur ce téléphone', 'Place au congélateur', 'Marie a rejoint le foyer', 'Changer le code']) {
       expect(find.text(rare), findsNothing, reason: rare);
     }
 
-    // le dernier événement résumé, la liste complète au toucher
-    expect(find.text('Alex a ajouté Emma'), findsOneWidget);
-    await tester.tap(find.text('Activité récente'));
+    await tester.tap(find.text('Quoi de neuf'));
     await tester.pumpAndSettle();
+    expect(find.text('Alex a ajouté Emma'), findsOneWidget);
     // l'heure pour les six derniers jours, la date au-delà
     expect(find.text('Marie a rejoint le foyer'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^sam\.\u00a0\d\d:\d\d$')), findsNWidgets(2));
@@ -59,19 +56,19 @@ void main() {
     await tester.pumpAndSettle();
 
     // « Retirer » vit dans le profil, seulement pour qui peut l'être
-    await tester.tap(find.text('Marie'));
+    await tester.tap(find.byKey(const ValueKey('personne-marie')));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Retirer Marie du foyer'), findsNothing);
+    expect(find.text('Retirer Marie du foyer'), findsNothing);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Alex (toi)'));
+    await tester.tap(find.byKey(const ValueKey('personne-alex')));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Retirer Alex du foyer'), findsNothing);
+    expect(find.text('Retirer Alex du foyer'), findsNothing);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Emma'));
+    await tester.tap(find.byKey(const ValueKey('personne-emma')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Retirer Emma du foyer'));
+    await tester.tap(find.text('Retirer Emma du foyer'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Retirer'));
     await tester.pumpAndSettle();
@@ -90,21 +87,25 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Foyer').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Inviter quelqu\'un'));
+    await tester.tap(find.text('Inviter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Envoyer le lien'));
     await tester.pumpAndSettle();
     expect(partages, [invitation]);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Compte et données'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Nouveau code'));
+    await tester.tap(find.text('Changer le code'));
     await tester.pumpAndSettle();
     expect(find.text('L\'ancien code ne marchera plus ; les personnes déjà dans le foyer restent connectées.'), findsOneWidget);
     await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
     expect(calls, isNot(contains('POST /foyer/code')));
-    await tester.tap(find.text('Nouveau code'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Changer le code'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Changer le code'));
     await tester.pumpAndSettle();
     expect(calls, contains('POST /foyer/code'));
     expect(find.text('Code actuel : NOUVEAU1'), findsOneWidget);
@@ -121,32 +122,38 @@ void main() {
     await tester.pumpAndSettle();
 
     // le budget sur la page Foyer, le reste dans « Organisation »
-    final budget = find.widgetWithText(TextField, 'Budget par semaine');
-    await tester.enterText(budget, '12a0');
-    expect(tester.widget<TextField>(budget).controller!.text, '120');
+    await tester.tap(find.bySemanticsLabel(RegExp('par semaine, pour 25 parts')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '12a0');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '120');
     await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PUT /foyer/reglages': {'budget_max': 120},
     });
 
-    await tester.tap(find.text('Organisation'));
+    await tester.tap(find.byKey(const ValueKey('foyer-organisation')));
     await tester.pumpAndSettle();
-    expect(budget, findsNothing);
+    expect(find.byTooltip('Baisser le budget'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('choix-jour-session-vendredi')));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PUT /foyer/reglages': {'jour_session': 5},
     });
 
-    // quitter le champ enregistre aussi ; une valeur hors bornes est expliquée sous le champ
-    final duree = find.widgetWithText(TextField, 'Durée max de la session');
-    await tester.enterText(duree, '5');
-    FocusManager.instance.primaryFocus!.unfocus();
+    // la durée se règle par demi-heures, ou se tape en la touchant ; une valeur hors bornes est expliquée sous le champ
+    await tester.tap(find.bySemanticsLabel(RegExp('^On s\'arrête au bout de')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '5');
+    await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
     expect(find.text('Entre 30 et 600\u00a0min'), findsOneWidget);
-    await tester.enterText(duree, '180');
-    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.enterText(find.byType(TextField), '180');
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PUT /foyer/reglages': {'session_max_min': 180},
@@ -174,8 +181,9 @@ void main() {
     expect(corps.last, {
       'PUT /foyer/reglages': {'congelateur': 12},
     });
-    // la ligne de la page Foyer résume la session à jour
-    expect(find.textContaining(RegExp('^Vendredi · 180 min max.*congélateur 12 portions\$')), findsOneWidget);
+    // la page Foyer résume la session à jour
+    expect(find.text('Notre vendredi'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^3.h de cuisine au plus.*12.boîtes au congélateur\.$')), findsOneWidget);
   });
 
   testWidgets('a change the server never got is undone on screen and explained', (tester) async {
@@ -192,12 +200,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Foyer').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Emma'));
+    await tester.tap(find.byKey(const ValueKey('personne-emma')));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterChip, 'Lait'));
+    await tester.tap(find.byTooltip('Modifier les allergies de Emma'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('allergie-emma-lait')));
     await tester.pumpAndSettle();
     expect(find.text('Pas de connexion, réessaie plus tard.'), findsOneWidget);
-    expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Lait')).selected, isFalse);
+    expect(tester.widget<Semantics>(find.byKey(const ValueKey('allergie-emma-lait'))).properties.checked, isFalse);
   });
 
   testWidgets('profile changes reach the server one after the other, in the order they were made', (tester) async {
@@ -222,11 +232,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Foyer').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Emma'));
+    await tester.tap(find.byKey(const ValueKey('personne-emma')));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterChip, 'Lait'));
+    await tester.tap(find.byTooltip('Modifier les allergies de Emma'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('allergie-emma-lait')));
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilterChip, 'Soja'));
+    await tester.tap(find.byKey(const ValueKey('allergie-emma-soja')));
     await tester.pump(const Duration(milliseconds: 500));
     expect(recus, hasLength(1));
     await tester.pump(const Duration(seconds: 1));
@@ -264,15 +276,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Foyer').last);
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Budget par semaine'), '15');
+    await tester.tap(find.byTooltip('Baisser le budget'));
+    await tester.pump();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(AppScope.of(tester.element(find.byType(SemainePage))).reglages['budget_max'], 15);
+    expect(AppScope.of(tester.element(find.byType(SemainePage))).reglages['budget_max'], 95);
     // rouvert avant que l'actualisation de l'ouverture réponde
     await tester.tap(find.text('Foyer').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(tester.widget<TextField>(find.widgetWithText(TextField, 'Budget par semaine')).controller!.text, '15');
+    expect(find.textContaining(RegExp(r'^95.€$')), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
   });
 
@@ -301,7 +314,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Foyer').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Noter la dépense · semaine du 7 sept.'));
+    await toucherDansFoyer(tester, find.text('Noter la dépense'));
     await tester.pumpAndSettle();
     expect(find.text('Combien as-tu dépensé ?'), findsOneWidget);
     await tester.enterText(find.byType(TextField).last, '92,40');
