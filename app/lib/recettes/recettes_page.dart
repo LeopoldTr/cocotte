@@ -77,7 +77,8 @@ class _RecettesPageState extends State<RecettesPage> {
     final rien = recettes.isEmpty && !s.loading;
     final entete = [
       Padding(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+        // les jambages du titre dépassent de sa ligne
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 7),
         child: Semantics(container: true, header: true, liveRegion: q.isNotEmpty, child: Text(titre, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: 38))),
       ),
       ChampRecherche(recherche, onChange: () => setState(() {}), onEffacer: _effacer, filtres: BoutonFiltres(filtres, court: q.isNotEmpty, recettes: trouvees, cuisines: cuisines, onChange: (f) => setState(() => filtres = f))),
@@ -104,8 +105,8 @@ class _RecettesPageState extends State<RecettesPage> {
       padding: sousLaBarre(context, EdgeInsets.zero),
       itemCount: entete.length + recettes.length + (fin ? 1 : 0),
       itemBuilder: (context, i) {
-        // rien trouvé : la page est verte jusqu'en bas, sous un en-tête qui garde son fond
-        if (i < entete.length) return rien ? ColoredBox(color: Theme.of(context).colorScheme.surface, child: entete[i]) : entete[i];
+        // l'en-tête garde son fond quand la page est verte ; toujours le même arbre, sinon la recherche perdrait le clavier au premier mot sans résultat
+        if (i < entete.length) return ColoredBox(color: Theme.of(context).colorScheme.surface, child: entete[i]);
         final n = i - entete.length;
         if (n == recettes.length) return Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 24), child: Text(t.recCestToutFiltres(filtres.puces.length), style: Theme.of(context).textTheme.bodyLarge));
         final r = recettes[n];
@@ -121,7 +122,8 @@ class _RecettesPageState extends State<RecettesPage> {
     );
     return Stack(
       children: [
-        rien ? ColoredBox(color: Teinte.pois.de(context), child: liste) : liste,
+        // rien trouvé : la page est verte jusqu'en bas
+        ColoredBox(color: rien ? Teinte.pois.de(context) : Theme.of(context).colorScheme.surface, child: liste),
         Positioned(right: 16, bottom: MediaQuery.paddingOf(context).bottom + 16, child: _HautDeListe(enBas, defilement)),
       ],
     );

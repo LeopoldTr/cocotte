@@ -29,6 +29,20 @@ void main() {
     expect(find.bySemanticsLabel('Dans ma semaine : 4 portions'), findsOneWidget);
   });
 
+  testWidgets('a search that stops finding anything keeps the keyboard, so the word can be finished', (tester) async {
+    await ouvrirAvec(tester, semaineAvecAlertes());
+    await tester.tap(find.text('Recettes').first);
+    await tester.pumpAndSettle();
+    await tester.showKeyboard(find.byType(TextField));
+    final champ = tester.state(find.byType(EditableText));
+    for (final debut in ['d', 'dx', 'dxy', 'd']) {
+      tester.testTextInput.enterText(debut);
+      await tester.pumpAndSettle();
+      expect(tester.state(find.byType(EditableText)), same(champ), reason: debut);
+      expect(tester.testTextInput.isVisible, isTrue, reason: debut);
+    }
+  });
+
   testWidgets('once the week is validated, a recipe opened from the Recettes tab offers no way to add it', (tester) async {
     await ouvrirAvec(tester, semaineAvecCourses());
     await tester.tap(find.text('Recettes').first);
