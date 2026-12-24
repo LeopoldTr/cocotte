@@ -62,8 +62,8 @@ export const NEUTRES = liste(`
   obtenir une pâte, former une pâte, réduire en pâte, réduire en semoule, chou-fleur en semoule, pâte obtenue, riz soufflé, maïs soufflé, quinoa soufflé, sarrasin soufflé, millet soufflé, bo bun, araignée de porc, araignée de bœuf,
   poêlée de légumes, poêlée asiatique,
   au lieu de, au lieu d, au lieu du, au lieu des, au lieu que, dans un lieu, dans un lieu frais, en lieu sûr, en lieu sec, en lieu frais, avoir lieu, premier lieu, dernier lieu, lieu sec, lieu frais et sec,
-  steak bleu, viande bleu, bœuf bleu, filet bleu, pavé bleu, magret bleu, tournedos bleu, onglet bleu, rumsteck bleu, cuisson bleu, cuit bleu, cuire bleu, saignant ou bleu, bleu ou saignant,
-  bleu marine, bleu ciel, bleu clair, bleu foncé, bleu nuit, colorant bleu, torchon bleu, bol bleu, plat bleu, sac bleu, feu bleu, couvercle bleu, bac bleu, sachet bleu, bouchon bleu, ruban bleu, papier bleu, maïs bleu, chou bleu, curaçao bleu, lotus bleu, thé bleu,
+  steak bleu, viande bleu, filet bleu, pavé bleu, magret bleu, tournedos bleu, onglet bleu, rumsteck bleu, cuisson bleu, cuit bleu, cuire bleu, saignant ou bleu, bleu ou saignant,
+  bleu marine, bleu ciel, bleu clair, bleu foncé, bleu nuit, colorant bleu, torchon bleu, bol bleu, plat bleu, sac bleu, feu bleu, couvercle bleu, bac bleu, sachet bleu, bouchon bleu, ruban bleu, papier bleu, maïs bleu, curaçao bleu, lotus bleu, thé bleu,
   caviar d'aubergine,
   un moule, le moule, du moule, au moule, ce moule, chaque moule, petit moule, grand moule, moule à manqué, moule à charnière, moule à tarte, moule à gâteau, moule à cake, moule à muffin, moule à gratin, moule à brioche, moule à pain, moule à pizza, moule à madeleine, moule à quiche, moule à tourte, moule à crumble, moule individuel, moule rond, moule carré, moule rectangulaire, graisser les moules, moule en silicone, moule antiadhésif`)
 

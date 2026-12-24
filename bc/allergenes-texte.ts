@@ -1,8 +1,8 @@
 import { cleDe, lexiqueDe, memo, motsDe, occurrences } from "./allergenes-lexique.ts"
 import type { Lexique, Occurrence } from "./allergenes-lexique.ts"
 import { EMOJIS, FAITS_MAISON } from "./allergenes-mots.ts"
-import { contexteDe, garanti, niees, repris } from "./allergenes-negation.ts"
-import type { Contexte } from "./allergenes-negation.ts"
+import { contexteDe, excuse, niees } from "./allergenes-negation.ts"
+import type { Contexte, Excuse } from "./allergenes-negation.ts"
 import { lookup } from "./catalogue.ts"
 import { lieux } from "./messages/regimes.ts"
 import type { Texte } from "./messages.ts"
@@ -13,20 +13,16 @@ import type { Allergene, Catalog, Line } from "./types.ts"
 // Une recette telle qu'on la lit : tous ses textes comptent, d'où qu'elle vienne (base, assistant, menu validé)
 export type RecetteLue = { ingredients: Line[]; nom?: string; description?: string; cuisine?: string; etapes?: { texte: string; titre?: string }[]; jour_j?: string; rangement?: string }
 
-// repris : « les pâtes » tout court, qui peuvent être celles que le nom de la recette dit sans gluten
-type Mention = { allergene: Allergene; mot: string; cle: string; repris: boolean }
+// excuse : « repris » pour « les pâtes » tout court, qui peuvent être celles que le nom de la recette dit sans gluten
+type Mention = { allergene: Allergene; mot: string; cle: string; excuse?: Excuse }
 type Lecture = { mentions: Mention[]; sansGluten: string[] }
 
 // Une proposition, sans ponctuation : ni une expression ni une négation ne passent une virgule
-function lireProposition(texte: string, ctx: Contexte, nie: boolean, lexique: Lexique): Lecture {
+function lireProposition(texte: string, ctx: Contexte, nie: boolean, lexique: Lexique): Mention[] {
   const mots = motsDe(texte, lexique)
   const os = occurrences(mots, lexique)
-  const ns = niees(mots, os, ctx)
-  const mentionsDe = (o: Occurrence) => {
-    const mot = texte.slice(mots[o.i].debut, mots[o.j - 1].fin)
-    return [...o.allergenes].filter((a) => !garanti(mots, o, a, ns)).map((allergene) => ({ allergene, mot, cle: o.cle, repris: !nie && repris(mots, o) }))
-  }
-  return { mentions: os.filter((o) => !ns.some((n) => n.o === o)).flatMap(mentionsDe), sansGluten: os.filter((o) => o.allergenes.has("gluten") && garanti(mots, o, "gluten", ns)).map((o) => o.cle) }
+  const p = { mots, ctx, ns: niees(mots, os, ctx), nie }
+  return os.flatMap((o) => [...o.allergenes].map((allergene) => ({ allergene, mot: texte.slice(mots[o.i].debut, mots[o.j - 1].fin), cle: o.cle, excuse: excuse(p, o, allergene) })))
 }
 
 // « pâté » et « pâte » ne diffèrent que par l'accent, que la recherche ignore ; césures, espaces invisibles et tirets longs ne cachent pas un mot
@@ -34,15 +30,13 @@ const nettoyer = (brut: string) => brut.normalize("NFC").replace(/[\u00ad\u200b-
 const COUPE = /(?:[^\p{L}\p{N}\s'’-]|\s-\s|\n)+/u
 const PHRASE = /(?:[.!?…]+(?=\s|$)|\n)+/u
 
-// nie : la phrase dit déjà « sans gluten », ce qui distingue ses autres mots
+// ce que le texte seul n'excuse pas : « repris » attend de savoir ce que dit le nom de la recette
+const RESTENT = new Set<Excuse | undefined>([undefined, "repris"])
 function lire(brut: string, lexique: Lexique): Lecture {
   const texte = nettoyer(brut)
   const ctx = contexteDe(texte, motsDe(texte, lexique), lexique)
-  const lectures = texte.split(PHRASE).flatMap((phrase) => {
-    const nie = /gluten/i.test(phrase)
-    return phrase.split(COUPE).map((p) => lireProposition(p, ctx, nie, lexique))
-  })
-  return { mentions: lectures.flatMap((l) => l.mentions), sansGluten: lectures.flatMap((l) => l.sansGluten) }
+  const lues = texte.split(PHRASE).flatMap((phrase) => phrase.split(COUPE).flatMap((p) => lireProposition(p, ctx, /gluten/i.test(phrase), lexique)))
+  return { mentions: lues.filter((x) => RESTENT.has(x.excuse)), sansGluten: lues.filter((x) => x.allergene === "gluten" && x.excuse === "garanti").map((x) => x.cle) }
 }
 
 const lus = new WeakMap<Lexique, Map<string, Lecture>>()
@@ -88,7 +82,7 @@ export type MentionRecette = { allergene: Allergene; mot: string; ou: Texte[] }
 export function allergenesDesTextes(r: RecetteLue, cat: Catalog): MentionRecette[] {
   const faits = faitsMaison(r, cat)
   const sansGluten = new Set(lectureDe(r.nom ?? "", cat).sansGluten)
-  const promis = (x: Mention) => x.allergene === "gluten" && x.repris && sansGluten.has(x.cle)
+  const promis = (x: Mention) => x.allergene === "gluten" && x.excuse === "repris" && sansGluten.has(x.cle)
   const mentions = textesDe(r, cat).flatMap(([ou, texte]) => allergenesDuTexte(texte, cat).map((x) => ({ ...x, ou })))
   return [...Map.groupBy(mentions.filter((x) => !faits.has(x.cle) && !promis(x)), (x) => `${x.allergene}|${x.cle}`).values()].map((xs) => ({
     allergene: xs[0].allergene,

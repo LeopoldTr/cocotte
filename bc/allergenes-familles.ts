@@ -27,6 +27,7 @@ export const FAMILLES: { allergenes: Allergene[]; mots: string[] }[] = [
   famille(`sandwiche, hamburger, cheeseburger, hot-dog, bun, panini, kebab, döner, tartine, bruschetta, crostini, crouton, grissini, breadstick, flatbread, piadina, paratha, nan, lavash, matzah, matza, azyme, rusk, scone, crumpet, pumpernickel, chocolatine, fougasse, gâche, tacos, fajitas, burrito, quesadilla, calzone, flammekueche, flamiche, tarte flambée, breaded, battered, dough, nugget, tortilla de blé, crispbread`, "gluten"),
   famille("club sandwich, croque-madame, cheeseburger, vol-au-vent, bouchée à la reine", "gluten", "lait", "oeufs"),
   famille("pâtes fraîches, pâtes aux œufs, egg noodle, spätzle, spaetzle, quenelle", "gluten", "oeufs"),
+  famille("croque", "gluten", "lait"),
   famille("bagel, simit", "gluten", "sesame"),
   // plats enveloppés, frits ou en pâte
   famille("nem, rouleau impérial, samosa, dim sum, dumpling, pierogi, manti, pelmeni, knödel, friand, feuille de brick, feuille de bric, filo, phyllo, kadaif, pie, crust, pastry, batter, strudel, makroud", "gluten"),

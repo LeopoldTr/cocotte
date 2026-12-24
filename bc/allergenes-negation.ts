@@ -63,9 +63,24 @@ const ENTRE = /^(?:(?:frais|fraiches?|maison|courtes?|longues?|cuite?s?|grillee?
 // « pain sans gluten », « pad thaï sans cacahuètes », « gluten-free pasta » : la négation du nom de l'allergène vaut pour le produit qu'elle touche
 const tientA = (mots: Mot[], i: number, j: number) => i <= j && ENTRE.test(joint(mots.slice(i, j)))
 const touche = (mots: Mot[], o: Occurrence, n: Niee) => tientA(mots, o.j, n.i) || (n.j > n.o.j && tientA(mots, n.j, o.i))
-export const garanti = (mots: Mot[], o: Occurrence, a: Allergene, ns: Niee[]) => niable(o, a) && ns.some((n) => generiques[a].has(n.o.cle) && touche(mots, o, n))
+const garanti = (mots: Mot[], o: Occurrence, a: Allergene, ns: Niee[]) => niable(o, a) && ns.some((n) => generiques[a].has(n.o.cle) && touche(mots, o, n))
 
 // « Mélanger les pâtes et la sauce » : le même produit repris tel quel, avec son article et sans rien qui le qualifie (« les pâtes normales » en serait un autre)
 const ARTICLE = /(?:^| )(?:le|la|les|l|the)$/
 const REPRIS = /^(?:$|(?:et|dans|avec|au|aux|a|al|puis|pendant|and|in|with|until) )/
-export const repris = (mots: Mot[], o: Occurrence) => ARTICLE.test(joint(mots.slice(0, o.i))) && REPRIS.test(`${joint(mots.slice(o.j))} `.trimStart())
+const repris = (mots: Mot[], o: Occurrence) => ARTICLE.test(joint(mots.slice(0, o.i))) && REPRIS.test(`${joint(mots.slice(o.j))} `.trimStart())
+
+// nie : la phrase dit déjà « sans gluten », ce qui distingue ses autres mots
+export type Proposition = { mots: Mot[]; ctx: Contexte; ns: Niee[]; nie: boolean }
+const EXCUSES = {
+  nie: ({ ns }: Proposition, o: Occurrence) => ns.some((n) => n.o === o),
+  garanti: ({ mots, ns }: Proposition, o: Occurrence, a: Allergene) => garanti(mots, o, a, ns),
+  repris: ({ mots, nie }: Proposition, o: Occurrence) => !nie && repris(mots, o),
+}
+export type Excuse = keyof typeof EXCUSES
+// La seule façon d'écarter un allergène nommé. Rien ne s'excuse dans un texte où un mot est inconnu, ni par la négation du texte, ni par la reprise d'un aliment que le nom de la recette dit sans gluten :
+// « Cuire les pâtes, puis les classiques pour les autres ». Une nouvelle excuse s'ajoute à EXCUSES, donc derrière cette règle.
+export function excuse(p: Proposition, o: Occurrence, a: Allergene): Excuse | undefined {
+  if (!p.ctx.etiquette) return undefined
+  return (Object.keys(EXCUSES) as Excuse[]).find((e) => EXCUSES[e](p, o, a))
+}

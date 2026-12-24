@@ -5,7 +5,7 @@ export const ORDINAIRES = `
   battez baxter bearer benite benito berger better bique bitter blondir blouse blu bonita bonte botter bouillonne boulon bourre bourree bourrer bourrin bousse braguette broche brochette brosse brouillon browne
   bugger burley burner buster buter butler butte cackle cafeine caffeine caisson callison calm calmer canal candle canela canelle canette cannellini cannette capella caplan cappella cara carb carele
   carelle carotin caserne cashed casher casse cenelle cerceau cerveau chantal cheeky cheery chere chevret chevrey chevrotine chouchoute clairet clery codage collage collin colomb colombe columbo comet
-  conge congee contre contree cooke costard coucou cracher cracked crap creant creep creneau cretin crevant crocker croisait croisent croissante croque dealer deballer decaler desoler devaler diary
+  conge congee contre contree cooke costard coucou cracher cracked crap creant creep creneau cretin crevant crocker croisait croisent croissante croquez dealer deballer decaler desoler devaler diary
   diwali donner dorado douche drague draguee dumping eloise entrain epouse epousee eprise epuise epuisee etoilee etripe famine farcie feat felt feuilleter financer financiere fleet florentine fontana
   forme forment founder fourbe fourmi fournee fourre fourree fourrer fraiser frasier friend frontal frottent fusille gachee gagne garcon garden gardion garson genisse genoese german geron gerson gober
   gordon gouffre gravier graviere gredin grillet grise grist groupe gueule guigne guinde guinee hammock hara hearing henning hiring homo hot howard ice jardiner katsu lacrosse lamia lange langer lavish

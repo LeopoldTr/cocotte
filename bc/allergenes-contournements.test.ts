@@ -112,6 +112,28 @@ test("« sans gluten » is not believed when the text gives the food back to som
   assert.equal(r("Pâtes sans gluten pour Lina, classiques pour nous", "Cuire les pâtes dans deux casseroles"), true)
 })
 
+test("in every field, a text with an unknown word excuses nothing: neither its own « sans gluten », nor the pasta the recipe's name says gluten-free", () => {
+  const nom = "Pâtes sans gluten à la bolognaise"
+  const champs: Record<string, (texte: string) => object> = {
+    nom: (texte) => ({ nom: `${nom}. ${texte}` }),
+    description: (description) => ({ description }),
+    cuisine: (cuisine) => ({ cuisine }),
+    ingrédient: (x) => ({ ingredients: [{ nom: x, qte: 1, unite: "g" }] }),
+    "titre d'étape": (titre) => ({ etapes: [{ titre, texte: "Cuire" }] }),
+    étape: (texte) => ({ etapes: [{ texte }] }),
+    "jour J": (jour_j) => ({ jour_j }),
+    rangement: (rangement) => ({ rangement }),
+  }
+  const gluten = (champ: string, texte: string) => allergenesDesTextes({ nom, ingredients: [], ...champs[champ](texte) }, reel).some((x) => x.allergene === "gluten")
+  const partout = (textes: string[]) => Object.keys(champs).flatMap((champ) => textes.map((texte) => ({ champ, texte, lu: gluten(champ, texte) })))
+  const inconnus = [
+    "Cuire les pâtes, puis les classiques pour les autres", "Cuire les pâtes dans une casserole, les classiques dans une autre", "Servir les pâtes à Lina, des classiques aux autres", "Cuire les pâtes. Des normales pour Léo", "Mélanger les pâtes et la sauce, sauf pour Léo",
+    "Cuire les pâtes sans gluten, puis les classiques pour les autres", "Pâtes sans gluten pour Lina",
+  ]
+  assert.deepEqual(partout(inconnus).filter((x) => !x.lu), [])
+  assert.deepEqual(partout(["Mélanger les pâtes et la sauce", "Cuire les pâtes sans gluten", "Garder les pâtes et la sauce dans des boîtes hermétiques", "Pendant ce temps, cuire les pâtes"]).filter((x) => x.lu), [])
+})
+
 test("a fish stays a fish whatever its cut and its adjective, « lieu frais » included", () => {
   const noms = [...MOTS.poissons, ...FAMILLES.filter((f) => f.allergenes.includes("poissons")).flatMap((f) => f.mots)]
   const morceaux = mots("dos de X, filet de X, pavé de X, darne de X, tranche de X, steak de X, queue de X, joues de X, 200 g de X, X frais, X surgelé, X entier, X cru, X fumé, X grillé, X blanc, X noir, X sans peau, X de ligne, X au four, dos de X frais, filet de X surgelé, pavé de X fumé")
@@ -121,15 +143,15 @@ test("a fish stays a fish whatever its cut and its adjective, « lieu frais » i
 })
 
 test("« bleu » is a cheese, except for a doneness, a fish cooked « au bleu » and a colour", () => {
-  assert.deepEqual(passent("lait", ["Parsemer de bleu émietté", "Endives au bleu", "sauce au bleu", "bleu fondu", "Ajouter le bleu", "du bleu", "Servir le steak bleu, puis parsemer de bleu"]), [])
-  assert.deepEqual(bloquent("lait", ["steak bleu", "steaks bleus", "Servir la viande bleue", "truite au bleu", "thon bleu", "colorant bleu", "un torchon bleu", "maïs bleu", "chou bleu"]), [])
+  assert.deepEqual(passent("lait", ["Parsemer de bleu émietté", "Endives au bleu", "sauce au bleu", "bleu fondu", "Ajouter le bleu", "du bleu", "Burger bœuf-bleu", "Pizza bœuf bleu oignons", "Salade chou bleu noix", "Servir le steak bleu, puis parsemer de bleu"]), [])
+  assert.deepEqual(bloquent("lait", ["steak bleu", "steaks bleus", "Servir la viande bleue", "truite au bleu", "thon bleu", "colorant bleu", "un torchon bleu", "maïs bleu"]), [])
 })
 
 test("accents, hyphens, spaces, doubled and swapped letters do not hide a word, nor an expression", () => {
   assert.deepEqual(passent("mollusques", mots("Saint-Jaques, saint jaques, SaintJacques, Saint–Jacques")), [])
   assert.deepEqual(passent("poissons", mots("nuoc-man, nuoc man, nuocman, nuoc mâm, soumon, samuon")), [])
   assert.deepEqual(passent("oeufs", mots("ouefs, ouef, oeuffs")), [])
-  assert.deepEqual(passent("gluten", mots("hotdog, hot dogs, croquemonsieur, croque monsieur, croque-monsieurs")), [])
+  assert.deepEqual(passent("gluten", mots("hotdog, hot dogs, croque, croquemonsieur, croque monsieur, croque-monsieurs")), [])
   assert.deepEqual(passent("arachides", mots("padthai, pad-thai, pad taï, cacahouettte")), [])
   assert.deepEqual(passent("lait", mots("cremme, créme, crèmme, fromagge, beure")), [])
   assert.deepEqual(passent("soja", mots("tofuu, toffu")), [])
