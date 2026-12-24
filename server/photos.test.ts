@@ -76,3 +76,17 @@ test("the import skips deleted and changed recipes, serves copies made since, ca
   assert.deepEqual([await compte(id), await compte(copie)], [0, 0])
   await assert.rejects(importer(rawDb, manifeste, () => new TextEncoder().encode("<html>")), /pas du WebP/)
 })
+
+test("a recipe edited while the import runs gets no photo of its old ingredients", async () => {
+  const f = await newFoyer("Famille Course")
+  const base = recette("Dinde en course", "levantine")
+  const r = (await call("POST", "/recettes", base, f.jeton)).body
+  let modification: Promise<unknown> | undefined
+  const lirePendantUneModification = (fichier: string) => {
+    modification ??= rawDb.query("update recettes set contenu = jsonb_set(contenu, '{ingredients,0,nom}', '\"tofu\"') where id = $1", [r.id])
+    return webp(fichier)
+  }
+  await importer(rawDb, { lot: "c", photos: [{ id: r.id, fichier: "007", ingredients: noms(r) }] }, lirePendantUneModification)
+  await modification
+  assert.equal(await compte(r.id), 0)
+})

@@ -14,6 +14,7 @@ const estWebp = (b: Uint8Array) => new TextDecoder("latin1").decode(b.subarray(0
 
 type Ligne = { id: string; contenu: Recette; origine_id: string | null; photo: boolean }
 const sansEcrire: Db["query"] = async () => []
+const ecrivain = (db: Db, essai: boolean) => (essai ? sansEcrire : db.query)
 type Lire = (fichier: string) => Uint8Array
 
 // Une recette supprimée ou aux ingrédients changés depuis est laissée sans photo ; relancer ne repose que ce qui manque.
@@ -21,16 +22,15 @@ export async function importer(db: Db, { lot, photos }: Manifeste, lire: Lire, e
   const recettes = await db.query<Ligne>("select r.id, r.contenu, r.origine_id, exists (select 1 from photos p where p.recette_id = r.id) as photo from recettes r")
   const connues = new Map(recettes.map((r) => [r.id, r]))
   const enPhoto = new Set(recettes.filter((r) => r.photo).map((r) => r.id))
-  const ecrire = essai ? sansEcrire : db.query
+  const ecrire = ecrivain(db, essai)
   const bilan = { posees: 0, copies: 0, deja: 0, supprimees: 0, changees: 0, octets: 0 }
   for (const p of photos) {
-    const etat = etatDe(connues.get(p.id), p.ingredients)
+    const r = connues.get(p.id)
+    const etat = etatDe(r, p.ingredients)
     bilan[etat]++
-    if (etat !== "posees") continue
-    const [grande, petite] = [lireWebp(lire, `${p.fichier}.webp`), lireWebp(lire, `${p.fichier}-petite.webp`)]
-    await ecrire("insert into photos (recette_id, grande, petite, lot) values ($1, $2, $3, $4)", [p.id, grande, petite, lot])
+    if (!r || etat !== "posees") continue
+    bilan.octets += await poser(ecrire, r, lot, [`${p.fichier}.webp`, `${p.fichier}-petite.webp`].map((f) => lireWebp(lire, f)))
     enPhoto.add(p.id)
-    bilan.octets += grande.length + petite.length
   }
   const copies = recettes.filter((r) => !enPhoto.has(r.id) && origineEnPhoto(r, connues, enPhoto))
   bilan.copies = copies.length
@@ -38,9 +38,15 @@ export async function importer(db: Db, { lot, photos }: Manifeste, lire: Lire, e
   return bilan
 }
 
+// modifiée ou supprimée pendant l'import : pas de photo, une relance tranchera
+async function poser(ecrire: Db["query"], r: Ligne, lot: string, [grande, petite]: Uint8Array[]) {
+  await ecrire("insert into photos (recette_id, grande, petite, lot) select id, $2, $3, $4 from recettes where id = $1 and contenu = $5::jsonb", [r.id, grande, petite, lot, r.contenu])
+  return grande.length + petite.length
+}
+
 // une copie faite depuis l'export prend la photo de son origine, comme si elle avait été copiée après
 async function copierPhotos(ecrire: Db["query"], copies: Ligne[]) {
-  for (const c of copies) await ecrire("insert into photos (recette_id, grande, petite, lot) select $1, grande, petite, lot from photos where recette_id = $2", [c.id, c.origine_id])
+  for (const c of copies) await ecrire("insert into photos (recette_id, grande, petite, lot) select $1, p.grande, p.petite, p.lot from photos p, recettes r where p.recette_id = $2 and r.id = $1 and r.contenu = $3::jsonb", [c.id, c.origine_id, c.contenu])
 }
 
 function origineEnPhoto(copie: Ligne, connues: Map<string, Ligne>, enPhoto: Set<string>) {
