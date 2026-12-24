@@ -10,12 +10,23 @@ const creneau = (i: number): { jour: number; moment: Moment } => ({ jour: Math.f
 // Les repas de la semaine type (14 cases du lundi midi au dimanche soir) lus dans l'ordre du plan, qui commence le jour depart
 const tourner = <T>(repas: T[], depart = 1): T[] => repas.map((_, i) => repas[((depart - 1) * 2 + i) % 14])
 
-// Ce qu'il faut cuisiner du créneau debut au jour 7 soir, le besoin le plus fréquent d'un créneau (le pas des portions : couple 2, deux adultes et deux enfants 3) et le nombre de repas à servir
-export function besoins(personnes: Pick<Mangeur, "part" | "repas">[], debut = 0, depart = 1): { objectif: number; pas: number; creneaux: number } {
-  const creneaux = Array.from({ length: 14 }, (_, i) => personnes.reduce((s, p) => s + (tourner(p.repas, depart)[i] ? p.part : 0), 0))
+// le nombre de parts à table à chaque créneau à servir
+const tables = (personnes: Pick<Mangeur, "part" | "repas">[], debut: number, depart: number) =>
+  Array.from({ length: 14 }, (_, i) => personnes.reduce((s, p) => s + (tourner(p.repas, depart)[i] ? p.part : 0), 0))
     .slice(debut)
     .filter((n) => n > 0)
-  const courant = [...Map.groupBy(creneaux, (n) => n)].sort(([a, xs], [b, ys]) => ys.length - xs.length || b - a)[0]?.[0] ?? 1
+const courante = (creneaux: number[]) => [...Map.groupBy(creneaux, (n) => n)].sort(([a, xs], [b, ys]) => ys.length - xs.length || b - a)[0]?.[0] ?? 1
+
+// les multiples de portions à essayer : le pas affiché, et deux repas exacts quand une demi-part le fait arrondir (4,5 parts → 5 et 9)
+export function pasPossibles(personnes: Pick<Mangeur, "part" | "repas">[], debut = 0, depart = 1): number[] {
+  const table = courante(tables(personnes, debut, depart))
+  return [...new Set([Math.max(1, Math.round(table)), ...(Number.isInteger(table) ? [] : [table * 2])])]
+}
+
+// Ce qu'il faut cuisiner du créneau debut au jour 7 soir, le besoin le plus fréquent d'un créneau (le pas des portions : couple 2, deux adultes et deux enfants 3) et le nombre de repas à servir
+export function besoins(personnes: Pick<Mangeur, "part" | "repas">[], debut = 0, depart = 1): { objectif: number; pas: number; creneaux: number } {
+  const creneaux = tables(personnes, debut, depart)
+  const courant = courante(creneaux)
   return { objectif: Math.max(1, Math.round(creneaux.reduce((s, n) => s + n, 0))), pas: Math.max(1, Math.round(courant)), creneaux: creneaux.length }
 }
 

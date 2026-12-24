@@ -3,10 +3,12 @@ import type { Langue } from "../bc/messages.ts"
 import { http } from "../bc/messages/http.ts"
 import { z } from "zod"
 import { etapesIncoherentes } from "../bc/autonomie.ts"
-import { repartir } from "../bc/planning.ts"
+import { pasPossibles } from "../bc/planning.ts"
+import { chercher } from "../bc/recherche.ts"
 import { aEssayer, classer, composer } from "../bc/proposition.ts"
 import type { Candidat, Role } from "../bc/proposition.ts"
 import type { Menu, Result } from "../bc/types.ts"
+import type { Texte } from "../bc/messages.ts"
 import type { ContexteSemaine as Contexte } from "./contexte.ts"
 import { HttpError, parse } from "./http.ts"
 import type { Env, Membre } from "./http.ts"
@@ -53,9 +55,12 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
     )
   }
 
+  type Gardee = { id: string; contenu: Recette; portions: number }
+  const choisie = (c: Gardee) => ({ ...c.contenu, id: c.id, choisies: c.portions })
+
   // une sélection tient si elle passe le budget, sans erreur bloquante ni repas sans plat
-  const tient = (verifie: (menu: Menu) => Result, ctx: Contexte, semaine: string, choix: { id: string; contenu: Recette; portions: number }[]) => {
-    const menu = planifie(ctx, semaine, choix.map((c) => ({ ...c.contenu, id: c.id, choisies: c.portions })))
+  const tient = (verifie: (menu: Menu) => Result, ctx: Contexte, semaine: string, choix: Gardee[]) => {
+    const menu = planifie(ctx, semaine, choix.map(choisie))
     const r = verifie(menu)
     return r.paid <= ctx.foyer.reglages.budget_max && bloquantes(r.errors).length === 0 && menu.non_couverts?.length === 0
   }
@@ -73,14 +78,6 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
     jour_j: v.jour_j,
     rangement: v.rangement,
   })
-
-  // sans la plus chère, et avec la suivante de la réserve si elle coûte moins
-  const alleger = (pris: Cand[], reserve: Cand[]) => {
-    const chere = pris.reduce((a, b) => (b.cout_portion > a.cout_portion ? b : a))
-    const reste = pris.filter((x) => x !== chere)
-    const suivante = reserve.shift()
-    return suivante && suivante.cout_portion < chere.cout_portion ? [...reste, suivante] : reste
-  }
 
   // Quelqu'un emporte son repas : 2 plats qui se mettent en boîte. L'envie « boîte » de Jev est la moins fiable (AUC 0,83) : elle est croisée avec
   // la conservation (3 jours au frigo au moins) et, si l'un d'eux n'a pas de micro-ondes, un plat qui se mange froid.
@@ -100,19 +97,32 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
   // sans envie d'un toucher, les aimées jamais cuisinées prennent toutes les places après les boîtes, même à plusieurs de la même cuisine
   const roles = async (m: Membre, ctx: Contexte, envie?: string): Promise<Role<Cand>[]> => [...(await rolesDuFoyer(m, ctx)), ...(envie ? [] : [{ id: "a_essayer", n: nombrePlats(ctx), convient: aEssayer }])]
 
-  // la première sélection qui tient, en retirant la plus chère tant que ça ne passe pas
-  const semaineProposee = async (m: Membre, ctx: Contexte, semaine: string, cs: Cand[], envie?: string) => {
-    const { plats, role } = composer(cs, nombrePlats(ctx), await roles(m, ctx, envie))
-    let pris = plats
-    const reserve = cs.filter((x) => !pris.includes(x))
+  // une sélection qui tient, en partant de `departs` : objectif et budget portent sur ce qui s'ajoute aux gardées
+  const rechercher = async (m: Membre, ctx: Contexte, semaine: string, o: { departs: Cand[][]; reserve: Cand[]; objectif: number; gardees: Gardee[] }) => {
     const verifie = await verifier(m, semaine)
-    for (let essai = 0; pris.length && essai < 20; essai++) {
-      const parts = repartir(ctx.objectif, pris.length, ctx.pas)
-      const choix = pris.map((v, i) => ({ id: v.id, contenu: contenu(v), portions: parts[i] }))
-      if (tient(verifie, ctx, semaine, choix)) return { choix, boites: choix.filter((x) => role[x.id] === "boite").map((x) => x.id) }
-      pris = alleger(pris, reserve)
+    const evaluer = (choix: { plat: Cand; portions: number }[]) => {
+      const menu = planifie(ctx, semaine, [...o.gardees, ...choix.map((c) => ({ id: c.plat.id, contenu: contenu(c.plat), portions: c.portions }))].map(choisie))
+      const r = verifie(menu)
+      return { menu, cout: r.paid, bloquantes: bloquantes(r.errors) }
     }
-    return null
+    const n = o.departs[0].length
+    // jamais moins des deux tiers des plats voulus (moins seulement si le catalogue n'en a pas plus)
+    const min = Math.min(Math.ceil((2 * n) / 3), o.reserve.length)
+    return chercher({ objectif: o.objectif, pas: pasPossibles(ctx.convives, ctx.debut, ctx.depart), budget: ctx.foyer.reglages.budget_max, evaluer }, o.departs, o.reserve, min)
+  }
+
+  const aucune = (raison: Texte) => new HttpError(422, [http.aucuneSemaineTient(raison)])
+
+  // la première sélection qui tient : les aimées et les boîtes d'abord, sinon une autre combinaison, avec des plats qui se congèlent au besoin
+  const semaineProposee = async (m: Membre, ctx: Contexte, semaine: string, cs: Cand[], envie?: string) => {
+    const voulus = await roles(m, ctx, envie)
+    const { plats, role } = composer(cs, nombrePlats(ctx), voulus)
+    const congelables = composer(cs.filter((c) => c.congelable), nombrePlats(ctx), voulus)
+    const r = await rechercher(m, ctx, semaine, { departs: [plats, congelables.plats], reserve: cs, objectif: ctx.objectif, gardees: [] })
+    if ("blocage" in r) throw aucune(r.blocage)
+    const choix = r.choix.map((c) => ({ id: c.plat.id, contenu: contenu(c.plat), portions: c.portions }))
+    const boites = { ...congelables.role, ...role }
+    return { choix, boites: choix.filter((x) => boites[x.id] === "boite").map((x) => x.id) }
   }
 
   const choisir = (semaineId: string, recetteId: string, auteurId: string, portions: number) =>
@@ -129,7 +139,6 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
     // une envie d'un toucher (« réconfortant »…) : les recettes les mieux rangées dessus passent devant, budget et régimes tiennent toujours
     const { envie } = await parse(c.req, z.object({ envie: Envie.optional() }).default({}))
     const proposee = await semaineProposee(m, ctx, week.semaine, await candidats(m, ctx, week, envie), envie)
-    if (!proposee) throw new HttpError(422, [http.aucuneSemaineTient()])
     await db.query("update propositions set portions = 0 where semaine_id = $1", [week.id])
     // une à une : cree_le garde l'ordre des candidates, qui fait celui de la sélection
     for (const x of proposee.choix) await choisir(week.id, x.id, m.id, x.portions)
@@ -147,20 +156,15 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
   }
 
   // Après Découvrir : les plats déjà choisis restent avec leurs portions, les aimées du foyer comblent ce qui manque à l'objectif (le catalogue seulement à défaut)
-  type Gardee = { id: string; contenu: Recette; portions: number }
-  // les plats à ajouter aux gardées pour atteindre l'objectif, dans le budget ; aucun si rien ne tient
+  // les plats à ajouter aux gardées pour atteindre l'objectif, dans le budget ; aucun quand la semaine est déjà complète
   const complement = async (m: Membre, ctx: Contexte, week: Semaine, gardees: Gardee[]) => {
     const reste = ctx.objectif - gardees.reduce((n, g) => n + g.portions, 0)
     const k = Math.min(Math.max(1, nombrePlats(ctx) - gardees.length), Math.floor(reste / ctx.pas))
-    let { pris, reserve } = aimeesDabord(await candidats(m, ctx, week), gardees, k)
-    const verifie = await verifier(m, week.semaine)
-    for (let essai = 0; pris.length && essai < 20; essai++) {
-      const parts = repartir(reste, pris.length, ctx.pas)
-      const ajout = pris.map((v, i) => ({ id: v.id, nom: v.nom, contenu: contenu(v), portions: parts[i] }))
-      if (tient(verifie, ctx, week.semaine, [...gardees, ...ajout])) return ajout
-      pris = alleger(pris, reserve)
-    }
-    return []
+    if (k <= 0) return []
+    const { pris, reserve } = aimeesDabord(await candidats(m, ctx, week), gardees, k)
+    const r = await rechercher(m, ctx, week.semaine, { departs: [pris], reserve: [...pris, ...reserve], objectif: reste, gardees })
+    if ("blocage" in r) throw aucune(r.blocage)
+    return r.choix.map((c) => ({ id: c.plat.id, nom: c.plat.nom, contenu: contenu(c.plat), portions: c.portions }))
   }
 
   app.post("/semaines/:semaine/completer", async (c) => {
