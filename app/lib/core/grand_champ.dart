@@ -165,6 +165,8 @@ Future<String?> demander(
   String? indice,
   String? idChamp,
   String? idAction,
+  String? suffixe,
+  TextInputType? clavier,
   Teinte fond = Teinte.ciel,
   Email email = Email.framboise,
   int? longueurMax,
@@ -173,15 +175,16 @@ Future<String?> demander(
 }) => Navigator.of(context).push<String>(
   MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) => _Demande(titre: titre, label: label, action: action, valeur: valeur, aide: aide, indice: indice, idChamp: idChamp, idAction: idAction, fond: fond, email: email, longueurMax: longueurMax, majuscules: majuscules, verifier: verifier),
+    builder: (_) => _Demande(titre: titre, label: label, action: action, valeur: valeur, aide: aide, indice: indice, idChamp: idChamp, idAction: idAction, suffixe: suffixe, clavier: clavier, fond: fond, email: email, longueurMax: longueurMax, majuscules: majuscules, verifier: verifier),
   ),
 );
 
 class _Demande extends StatefulWidget {
-  const _Demande({required this.titre, required this.label, required this.action, required this.valeur, this.aide, this.indice, this.idChamp, this.idAction, required this.fond, required this.email, this.longueurMax, required this.majuscules, this.verifier});
+  const _Demande({required this.titre, required this.label, required this.action, required this.valeur, this.aide, this.indice, this.idChamp, this.idAction, this.suffixe, this.clavier, required this.fond, required this.email, this.longueurMax, required this.majuscules, this.verifier});
 
   final String titre, label, action, valeur;
-  final String? aide, indice, idChamp, idAction;
+  final String? aide, indice, idChamp, idAction, suffixe;
+  final TextInputType? clavier;
   final Teinte fond;
   final Email email;
   final int? longueurMax;
@@ -224,6 +227,8 @@ class _DemandeState extends State<_Demande> {
         id: widget.idChamp,
         erreur: erreur,
         indice: widget.indice,
+        suffixe: widget.suffixe,
+        clavier: widget.clavier,
         longueurMax: widget.longueurMax,
         majuscules: widget.majuscules,
         onChanged: (_) => erreur == null ? null : setState(() => erreur = null),
