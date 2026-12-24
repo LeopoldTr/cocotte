@@ -3,7 +3,7 @@ import type { Allergene } from "./types.ts"
 // Les mots courants des 14 allergènes, en plus des noms et alias du catalogue (bc/allergenes-texte.ts les cherche tous dans les textes d'une recette).
 // Accents, casse et pluriel final sont ignorés : une forme suffit. Une expression couvre ses mots : « beurre de cajou » n'est pas du beurre.
 // Un plat qui contient l'allergène par définition (satay, houmous, béchamel) compte comme le mot : dans le doute, on bloque.
-const liste = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean)
+export const liste = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean)
 
 export const MOTS: Record<Allergene, string[]> = {
   arachides: liste(`arachide, cacahuète, cacahouète, cacahuette, cacahouette, beurre de cacahouète, beurre de cacahuette, pâte de cacahuète, farine d'arachide, satay, saté, mafé, maafe, kung pao, gong bao, pad thaï, gado gado, fruits secs,
@@ -51,18 +51,19 @@ export const NEUTRES = liste(`
   noix de coco, noix coco, noix muscade, noix pâtissière, noix de veau, noix de porc, noix de bœuf, noix de jambon, noix d'entrecôte, noix de joue, noisette d'agneau, noisette de porc, noisette de veau, noisette de chevreuil,
   taille d'une noix, taille d'une petite noix, taille d'une grosse noix, taille de noix, grosseur d'une noix, volume d'une noix, gros comme une noix, grosse comme une noix, taille d'une noisette, grosseur d'une noisette, couleur noisette, teinte noisette,
   pomme de terre amandine,
-  lait de riz, crème de riz, beurre de cacao, beurre de coco, haricot beurre, laitue beurre, crème de tartre, crème de marron, crème de châtaigne, crème de cassis, agneau de lait, cochon de lait, porcelet de lait, veau de lait, fromage de tête,
+  lait de riz, crème de riz, yaourt de coco, yaourt coco, beurre de cacao, beurre de coco, haricot beurre, laitue beurre, crème de tartre, crème de marron, crème de châtaigne, crème de cassis, agneau de lait, cochon de lait, porcelet de lait, veau de lait, fromage de tête,
   coconut milk, coconut cream, rice milk, cocoa butter, butter bean, butter lettuce, cream of tartar, egg plant, oyster mushroom, rice vinegar,
   blé noir, farine de blé noir, farine de riz, farine de maïs, farine de sarrasin, farine de pois chiche, farine de coco, farine de châtaigne, farine de manioc, farine de tapioca, farine de teff, farine de millet, farine de sorgho, farine de quinoa, farine de lentille,
   pâtes de riz, pâtes de maïs, pâtes de lentilles, pâtes de pois chiches, nouilles de konjac, nouilles de patate douce, spaghetti de courgette, tagliatelles de courgette, tagliatelles de carotte, tagliatelles de légumes, tortilla de maïs,
   semoule de riz, semoule de chou-fleur, sucre semoule, couscous de chou-fleur, taboulé de chou-fleur, taboulé de quinoa, rice flour, corn flour, chickpea flour, coconut flour, rice noodle, corn tortilla,
   pâte de tomate, pâte de piment, pâte de gingembre, pâte d'ail, pâte de tamarin, pâte de datte, pâte de coing, pâte de fruit, pâte d'épices, pâte de harissa,
   grille-pain, couteau à pain, machine à pain, verre à vin, poêle à crêpes,
-  gros bouillon, petit bouillon, premier bouillon,
+  gros bouillon, petit bouillon, premier bouillon, bouillon de cuisson, en mirepoix,
+  obtenir une pâte, former une pâte, réduire en pâte, en semoule, pâte obtenue, riz soufflé, maïs soufflé, quinoa soufflé, sarrasin soufflé, millet soufflé, bo bun, araignée de porc, araignée de bœuf,
   poêlée de légumes, poêlée asiatique,
-  au lieu, dans un lieu, premier lieu, dernier lieu, lieu sec, lieu frais et sec,
+  au lieu, dans un lieu, premier lieu, dernier lieu, lieu sec, lieu frais, lieu frais et sec,
   caviar d'aubergine,
-  un moule, le moule, du moule, au moule, ce moule, chaque moule, petit moule, grand moule, moule à manqué, moule à charnière, moule à tarte, moule à gâteau, moule à cake, moule à muffin, moule à gratin, moule à brioche, moule à pain, moule à pizza, moule à madeleine, moule à quiche, moule à tourte, moule à crumble, moule individuel, moule en silicone, moule antiadhésif`)
+  un moule, le moule, du moule, au moule, ce moule, chaque moule, petit moule, grand moule, moule à manqué, moule à charnière, moule à tarte, moule à gâteau, moule à cake, moule à muffin, moule à gratin, moule à brioche, moule à pain, moule à pizza, moule à madeleine, moule à quiche, moule à tourte, moule à crumble, moule individuel, moule rond, moule carré, moule rectangulaire, huiler les moules, graisser les moules, moule en silicone, moule antiadhésif`)
 
 // Un nom du catalogue qui, à côté de cet ingrédient, dit ce qu'on en fait : le jus d'un citron pressé n'a pas les sulfites de la bouteille
 export const FAITS_MAISON: { ingredients: string[]; termes: string[] }[] = [
@@ -70,20 +71,26 @@ export const FAITS_MAISON: { ingredients: string[]; termes: string[] }[] = [
   { ingredients: ["jambon blanc", "jambon cru"], termes: ["jambon en dés", "dés de jambon", "allumettes de jambon"] },
 ]
 
-// Le nom de l'allergène lui-même : après un produit, « sans » + ce nom vaut pour le produit (« pain sans gluten »)
+// Un mot qui ne sert qu'à dire l'absence : « sans gluten » se croit dans une phrase ordinaire, « sans beurre » non
+export const ETIQUETTES = ["gluten", "lactose"]
+
+// Des plats qui se cuisinent aussi sans l'allergène qu'ils ont d'habitude : « pad thaï sans cacahuètes » se croit, « beurre sans lait » ou « houmous sans sésame » non
+export const PLATS_SANS = liste("pad thaï, kung pao, mayonnaise, aïoli, quiche, crêpe, gaufre, pancake, brioche, gâteau, cake, muffin, cookie, carbonara, tiramisu, béchamel, flan, clafoutis, madeleine, granola, muesli, macaron, kimchi, paella, vinaigrette, curry")
+
+// Le nom de l'allergène lui-même : à côté d'un produit, « sans » + ce nom vaut pour le produit (« pain sans gluten »)
 export const GENERIQUES: Record<Allergene, string[]> = {
-  arachides: ["arachide", "cacahuète"],
-  fruits_a_coque: ["fruit à coque"],
-  lait: ["lait", "laitage", "produit laitier"],
-  oeufs: ["œuf"],
+  arachides: ["arachide", "cacahuète", "peanut"],
+  fruits_a_coque: ["fruit à coque", "nut", "tree nut"],
+  lait: ["lait", "laitage", "produit laitier", "milk", "dairy"],
+  oeufs: ["œuf", "egg"],
   gluten: ["gluten"],
   crustaces: ["crustacé"],
   mollusques: ["mollusque"],
-  poissons: ["poisson"],
-  soja: ["soja"],
-  celeri: ["céleri"],
-  moutarde: ["moutarde"],
-  sesame: ["sésame"],
-  sulfites: ["sulfite"],
+  poissons: ["poisson", "fish"],
+  soja: ["soja", "soy"],
+  celeri: ["céleri", "celery"],
+  moutarde: ["moutarde", "mustard"],
+  sesame: ["sésame", "sesame"],
+  sulfites: ["sulfite", "sulphite"],
   lupin: ["lupin"],
 }

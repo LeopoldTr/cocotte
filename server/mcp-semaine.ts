@@ -4,6 +4,7 @@ import { z } from "zod"
 import { mcp as msg } from "../bc/messages/mcp.ts"
 import type { Langue } from "../bc/messages.ts"
 import { nomDuJourT } from "../bc/calendrier.ts"
+import { allergique } from "../bc/regimes.ts"
 import { DAYS, norm } from "../bc/commun.ts"
 import { HttpError } from "./http.ts"
 import type { Membre } from "./http.ts"
@@ -22,6 +23,9 @@ const JourCuisson = z
     "jour où la recette est cuisinée le soir même au lieu de la session de batch cooking (vacances, séjour à plusieurs, on cuisine chaque soir) : servie à ce dîner puis aux repas suivants, jamais avant, sa conservation comptée depuis ce jour. Seulement quand le foyer a dit quel soir il la cuisine ; null la remet dans la session, absent garde le jour actuel",
   )
 const SemaineApp = z.string().regex(WEEK, "format AAAA-Wss attendu").optional().describe("semaine ISO AAAA-Wss, par défaut la semaine que cible l'application, que son menu soit validé ou non")
+
+// un foyer allergique l'entend à chaque réponse : le contrôle ne voit pas tout
+export const rappelAllergies = (personnes: Parameters<typeof allergique>[0], langue: Langue) => (allergique(personnes) ? [msg.rappelAllergies()[langue]] : [])
 
 type Reponse = Awaited<ReturnType<Semaines["weekResponse"]>>
 type Contexte = { s: Semaines; m: Membre; langue: Langue; semaineApp: (semaine?: string) => Promise<string>; sauf: (f: () => Promise<CallToolResult>) => Promise<CallToolResult> }
@@ -70,6 +74,7 @@ const designe = (p: { recette: { id: string; nom: string } }, n: string) => {
 export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sauf }: Contexte) {
   const { weekView, weekResponse, ensureWeek, fixerPortions, ecarterIdee } = s
   const reponse = async (semaine: string) => weekResponse(m, await weekView(m, semaine), langue)
+  const resumer = async (r: Reponse) => [resume(r, langue), ...rappelAllergies(await s.mangeurs(m.foyer_id), langue)].join("\n")
 
   // une idée par son nom ou son identifiant : ambiguë, elle est refusée ; inconnue, undefined
   const trouver = (week: Awaited<ReturnType<typeof weekView>>, n: string) => {
@@ -94,7 +99,7 @@ export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sa
       inputSchema: { semaine: SemaineApp },
       annotations: { readOnlyHint: true },
     },
-    ({ semaine }) => sauf(async () => texte(resume(await weekResponse(m, await ensureWeek(m, await semaineApp(semaine)), langue), langue))),
+    ({ semaine }) => sauf(async () => texte(await resumer(await weekResponse(m, await ensureWeek(m, await semaineApp(semaine)), langue)))),
   )
 
   serveur.registerTool(
@@ -112,7 +117,7 @@ export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sa
       // un même nom désigné deux fois : le dernier choix l'emporte
       const portions = new Map(choix.flatMap((c) => parNoms(week, [c.nom]).map((p) => [p.recette.id, c] as const)))
       for (const [id, c] of portions) await fixerPortions(m, week.id, id, c.portions, jour(c.jour))
-      return texte(msg.choisiesMaj(portions.size)[langue], resume(await reponse(week.semaine), langue))
+      return texte(msg.choisiesMaj(portions.size)[langue], await resumer(await reponse(week.semaine)))
     }),
   )
 
@@ -127,7 +132,7 @@ export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sa
       const week = await weekView(m, await semaineApp(semaine))
       const idees = parNoms(week, noms)
       for (const p of idees) await ecarterIdee(week.id, { id: p.recette.id, nom: p.recette.nom }, raison ?? "")
-      return texte(msg.ecarteesMaj(idees.map((p) => p.recette.nom))[langue], resume(await reponse(week.semaine), langue))
+      return texte(msg.ecarteesMaj(idees.map((p) => p.recette.nom))[langue], await resumer(await reponse(week.semaine)))
     }),
   )
 
@@ -142,7 +147,7 @@ export function outilsSemaine(serveur: McpServer, { s, m, langue, semaineApp, sa
     ({ semaine }) => sauf(async () => {
       const week = await ensureWeek(m, await semaineApp(semaine))
       const { inchange, ...r } = await valider(s, m, week, langue)
-      return texte((inchange ? msg.planInchange() : msg.planFait(week.menu !== null))[langue], resume(r, langue))
+      return texte((inchange ? msg.planInchange() : msg.planFait(week.menu !== null))[langue], await resumer(r))
     }),
   )
 }

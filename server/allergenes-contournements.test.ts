@@ -1,0 +1,81 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { app, auCatalogue, call, newFoyer, rawDb, recette, repas } from "./fixtures.ts"
+
+// Les contournements rejoués par l'API lors d'une relecture à charge : chacun a laissé planifier un plat pour un allergique
+const S = "2026-W44"
+const etape = (texte: string) => ({ etapes: [{ texte: `Cuire : filet de dinde, riz basmati, tomates, huile d'olive. ${texte}`, min: 30 }] })
+const CAS: [string, string, Record<string, unknown>][] = [
+  ["arachides", "sauf en garniture", { jour_j: "Servir sans cacahuètes, sauf en garniture" }],
+  ["arachides", "à ajouter au service", { jour_j: "Sans cacahuètes : les ajouter au service" }],
+  ["lait", "à ajouter hors du feu", etape("Cuire sans beurre et l'ajouter hors du feu")],
+  ["arachides", "impossible sans", { description: "Impossible sans cacahuètes" }],
+  ["arachides", "ne jamais servir sans", { description: "Ne jamais servir ce plat sans cacahuètes" }],
+  ["arachides", "not peanut-free", { description: "This dish is not peanut-free" }],
+  ["fruits_a_coque", "not nut-free", { rangement: "Warning: not nut-free" }],
+  ["oeufs", "collé au nombre", etape("Ajouter 2œufs battus")],
+  ["arachides", "collé à l'unité", etape("Parsemer de 200gcacahuètes")],
+  ["lait", "collé à l'unité", etape("Verser 20clcrème")],
+  ...(
+    [
+      ["lait", "mozarella, bleu d'Auvergne, maroilles, Philadelphia"],
+      ["arachides", "cacaouètes, Skippy"],
+      ["sesame", "houmos"],
+      ["gluten", "hamburger, hot-dog"],
+      ["oeufs", "sauce gribiche"],
+      ["poissons", "éperlans, rascasse"],
+      ["mollusques", "calamari, supions"],
+      ["crustaces", "paella"],
+      ["sulfites", "prosecco"],
+    ] as const
+  ).flatMap(([a, mots]) => mots.split(", ").map((mot): [string, string, Record<string, unknown>] => [a, mot, { jour_j: `Servir avec ${mot}` }])),
+]
+
+const mcp = async (jeton: string, name: string, args: object) => {
+  const r = await app.request("/mcp", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: `Bearer ${jeton}` },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: { semaine: S, ...args } } }),
+  })
+  const corps = await r.text()
+  return JSON.parse(/^data: (.*)$/m.exec(corps)?.[1] ?? corps).result as { content: { text: string }[]; isError?: boolean }
+}
+const foyerAvec = async (allergenes: string[]) => {
+  const f = await newFoyer("Famille Test", "Lina")
+  await call("PUT", `/membres/${f.membre.id}`, { profil: { allergenes, repas: repas(4) } }, f.jeton)
+  return f
+}
+
+for (const [allergene, cas, champs] of CAS)
+  test(`${allergene}, ${cas}: refused by the assistant's add and by the plan, hidden from discovery, shown on the page`, async () => {
+    await rawDb.query("delete from catalogue_meta")
+    const f = await foyerAvec([allergene])
+    const r = recette("Dinde sautée", "turque", champs)
+    assert.equal((await mcp(f.jeton, "ajouter_recettes", { recettes: [r] })).isError, true)
+    await auCatalogue(r)
+    assert.deepEqual((await call("GET", "/decouvrir", undefined, f.jeton)).body, [])
+    const { body: mienne } = await call("POST", "/recettes", recette("Dinde du foyer", "turque", champs), f.jeton)
+    assert.ok(mienne.etiquettes.allergenes.includes(allergene))
+    await call("PUT", `/semaines/${S}/recettes/${mienne.id}`, { portions: 4 }, f.jeton)
+    assert.equal((await call("POST", `/semaines/${S}/plan`, {}, f.jeton)).status, 409)
+  })
+
+test("a household allergic to gluten can plan the gluten-free pasta bolognese", async () => {
+  const f = await foyerAvec(["gluten"])
+  const { body: r } = await call("POST", "/recettes", recette("Pâtes sans gluten à la bolognaise", "italienne", { description: "Version sans gluten avec des pâtes de maïs", jour_j: "Mélanger les pâtes et la sauce" }), f.jeton)
+  await call("PUT", `/semaines/${S}/recettes/${r.id}`, { portions: 4 }, f.jeton)
+  assert.equal((await call("POST", `/semaines/${S}/plan`, {}, f.jeton)).status, 200)
+})
+
+test("an allergic household is told that the check can miss things, in its language, and nobody else is", async () => {
+  const dit = async (allergenes: string[]) => {
+    const f = await foyerAvec(allergenes)
+    const { body: r } = await call("POST", "/recettes", recette("Dinde au riz", "turque"), f.jeton)
+    const { body: week } = await call("PUT", `/semaines/${S}/recettes/${r.id}`, { portions: 4 }, f.jeton)
+    const textes = [week.apercu.controles.find((c: any) => c.cle === "allergenes").detail]
+    for (const [outil, args] of [["brief_semaine", {}], ["verifier_recettes", { recettes: [recette("Dinde sautée", "turque")] }], ["ajouter_recettes", {}], ["voir_semaine", {}], ["planifier_semaine", {}]] as const) textes.push((await mcp(f.jeton, outil, args)).content[0].text)
+    return textes.map((x) => /ne voit pas tout/.test(x) && /toujours lire la recette et l'étiquette|lis toujours la recette et l'étiquette/.test(x))
+  }
+  assert.deepEqual(await dit(["arachides"]), [true, true, true, true, true, true])
+  assert.deepEqual(await dit([]), [false, false, false, false, false, false])
+})

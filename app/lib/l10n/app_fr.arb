@@ -224,7 +224,7 @@
   "qPersonnesTitre": "Qui mange à la maison ?",
   "qPersonnesIntro": "Toutes les personnes dont on prépare les repas, même sans téléphone : les enfants, ton ou ta partenaire qui pourra rejoindre plus tard.",
   "qRegimesTitre": "Régimes et allergies",
-  "qRegimesIntro": "Les menus en tiennent compte pour chaque personne. Les allergies sont valables pour toute la session de cuisine : un plat où un allergène est repéré est bloqué. Vérifie toujours les étiquettes, des traces sont possibles.",
+  "qRegimesIntro": "Les menus en tiennent compte pour chaque personne. Les allergies sont valables pour toute la session de cuisine : un plat où un allergène est repéré est bloqué. Le contrôle aide, mais ne voit pas tout : lis toujours la recette et l'étiquette, des traces sont possibles.",
   "qJourTitre": "Quel jour cuisines-tu ?",
   "qJourIntro": "Le jour de la session de cuisine : les repas préparés couvrent les 7 jours qui suivent.",
   "qJoursSansPlan": "Des jours sans le plan ?",
@@ -686,7 +686,7 @@
   "champRegime": "Régime",
   "champSansPorc": "Sans porc",
   "champAllergies": "Allergies",
-  "champAllergiesAide": "Valables pour toute la session de cuisine : un plat où un allergène est repéré est bloqué. Vérifie toujours les étiquettes, des traces sont possibles.",
+  "champAllergiesAide": "Valables pour toute la session de cuisine : un plat où un allergène est repéré est bloqué. Le contrôle aide, mais ne voit pas tout : lis toujours la recette et l'étiquette, des traces sont possibles.",
   "champNeMangePas": "Ne mange pas",
   "champNeMangePasAide": "Jamais dans ses repas.",
   "champNomNeMangePas": "{nom} ne mange pas",
@@ -1337,7 +1337,7 @@
       }
     }
   },
-  "recAucunAllergeneN": "Aucun des {n} allergènes réglementaires repéré. Vérifie les étiquettes, des traces sont possibles.",
+  "recAucunAllergeneN": "Aucun des {n} allergènes réglementaires repéré",
   "@recAucunAllergeneN": {
     "placeholders": {
       "n": {
@@ -1345,7 +1345,8 @@
       }
     }
   },
-  "recAucunAllergene": "Aucun allergène réglementaire repéré. Vérifie les étiquettes, des traces sont possibles.",
+  "recAucunAllergene": "Aucun allergène réglementaire repéré",
+  "recRappelAllergenes": "Le contrôle aide, mais ne voit pas tout : lis toujours la recette et l'étiquette, des traces sont possibles.",
   "recAVerifier": "{noms} : vérifie l'étiquette",
   "@recAVerifier": {
     "placeholders": {
@@ -1858,7 +1859,7 @@
       }
     }
   },
-  "couAllergies": "Allergies du foyer : {liste}. Vérifie l'étiquette des produits marqués, des traces sont possibles.",
+  "couAllergies": "Allergies du foyer : {liste}. Vérifie l'étiquette des produits marqués, des traces sont possibles. Le contrôle ne voit pas tout : lis aussi chaque recette.",
   "@couAllergies": {
     "placeholders": {
       "liste": {

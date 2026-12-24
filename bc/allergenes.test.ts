@@ -1,6 +1,8 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { MOTS } from "./allergenes-mots.ts"
+import { FAMILLES } from "./allergenes-familles.ts"
+import { cleDe, lexiqueDe } from "./allergenes-lexique.ts"
 import { allergenesDesTextes, allergenesDuTexte } from "./allergenes-texte.ts"
 import { check } from "./check.ts"
 import { avec, errs, menu, personne, plat, reel } from "./fixtures.ts"
@@ -28,6 +30,7 @@ test("every name and alias of an allergenic catalogue item is found in a sentenc
 
 test("the everyday words of the 14 allergens are found, in French and English", () => {
   assert.deepEqual(ALLERGENES.flatMap((a) => MOTS[a].filter((mot) => !lus(`Servir avec ${mot}.`).includes(a)).map((mot) => `${mot} : ${a}`)), [])
+  assert.deepEqual(FAMILLES.flatMap(({ allergenes, mots }) => mots.flatMap((mot) => allergenes.filter((a) => !lus(`Servir avec ${mot}.`).includes(a)).map((a) => `${mot} : ${a}`))), [])
   const cas: [string, Allergene[]][] = [
     ["Parsemer de cacahuètes", ["arachides"]],
     ["Sprinkle with roasted peanuts", ["arachides"]],
@@ -84,6 +87,18 @@ test("an expression that only contains an allergen's word is not that allergen",
   assert.deepEqual(manques("lait", ["crème végétale", "margarine", "lait sans lactose"]), [])
 })
 
+test("a family's expression never hides the allergen of a word it contains, except the ones known one by one", () => {
+  const { termes } = lexiqueDe(reel)
+  const allergenes = (mots: string[]) => termes.get(mots.join(" "))?.allergenes ?? []
+  const perdus = FAMILLES.flatMap(({ mots }) => mots).flatMap((mot) => {
+    const cle = cleDe(mot).split(" ")
+    const siens = new Set(allergenes(cle))
+    const parties = cle.flatMap((_, i) => cle.slice(i).map((_, n) => cle.slice(i, i + n + 1))).filter((p) => p.length < cle.length)
+    return parties.some((p) => [...allergenes(p)].some((a) => !siens.has(a))) ? [mot] : []
+  })
+  assert.deepEqual(perdus.sort(), ["amande de mer", "bean curd", "brillat-savarin", "pouligny-saint-pierre", "rice pudding", "sauce burger", "sauce nem", "sauce pour nems"])
+})
+
 test("a negation clears a word only when it clearly bears on it", () => {
   const clairs = [
     "sans cacahuètes",
@@ -127,7 +142,7 @@ test("a negation clears a word only when it clearly bears on it", () => {
   ]
   assert.deepEqual(manques("arachides", douteux), [])
   // le nom de l'allergène nié après un produit vaut pour lui, et pour cet allergène seulement
-  assert.deepEqual(vus("lait", ["sans produits laitiers", "sans aucun produit laitier", "crème sans lait"]), [])
+  assert.deepEqual(vus("lait", ["sans produits laitiers", "sans aucun produit laitier"]), [])
   assert.deepEqual(vus("gluten", ["pain sans gluten", "pâtes sans gluten", "sauce soja sans gluten"]), [])
   assert.deepEqual(manques("gluten", ["pain, sans gluten", "farine de blé sans gluten", "pain sans gluten et pain", "pain sans sel", "pain avec ou sans gluten"]), [])
   assert.deepEqual(lus("sauce soja sans gluten"), ["soja"])

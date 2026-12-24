@@ -166,3 +166,6 @@ export function etiquettes(r: RecetteLue, cat: Catalog) {
     }),
   }
 }
+
+// Quelqu'un du foyer est allergique : l'app et l'assistant rappellent alors que le contrôle ne voit pas tout
+export const allergique = (personnes: Pick<Personne, "allergenes">[]) => personnes.some((p) => p.allergenes.length > 0)
