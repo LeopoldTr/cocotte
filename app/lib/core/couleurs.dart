@@ -83,11 +83,11 @@ const _couples = <CouleursRecette>[
 // String.hashCode change d'une version de Dart à l'autre : une somme pondérée, exacte aussi dans le navigateur
 CouleursRecette couleursDe(String id) => _couples[id.codeUnits.fold(7, (h, c) => (h * 31 + c) % 1000003) % _couples.length];
 
-// Les fonds de recettes posées côte à côte (colonnes) ou l'une sous l'autre : deux voisines ne se confondent pas, la seconde prend la teinte suivante ; l'émail ne change jamais.
-List<Teinte> teintesVoisines(List<String> ids, {int colonnes = 1, Teinte? avant}) {
+// Les fonds de recettes posées côte à côte (colonnes) ou l'une sous l'autre : deux voisines ne se confondent pas, la seconde prend la teinte suivante ; aucune ne se fond dans la [page] ; l'émail ne change jamais.
+List<Teinte> teintesVoisines(List<String> ids, {int colonnes = 1, Teinte? page}) {
   final teintes = <Teinte>[];
   for (final (i, id) in ids.indexed) {
-    final prises = {if (i % colonnes > 0) teintes[i - 1], if (i >= colonnes) teintes[i - colonnes] else ?avant};
+    final prises = {?page, if (i % colonnes > 0) teintes[i - 1], if (i >= colonnes) teintes[i - colonnes]};
     var t = couleursDe(id).fond;
     while (prises.contains(t)) {
       t = Teinte.values[(t.index + 1) % Teinte.values.length];

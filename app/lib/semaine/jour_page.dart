@@ -47,7 +47,7 @@ class _JourPageState extends State<JourPage> {
     final theme = Theme.of(context);
     final fond = r.teinte.de(context);
     final plats = [for (final moment in const ['midi', 'soir']) for (final srv in r.a(moment)) (moment, srv)];
-    final teintes = teintesVoisines([for (final (_, srv) in plats) srv.id], avant: r.teinte);
+    final teintes = teintesVoisines([for (final (_, srv) in plats) srv.id], page: r.teinte);
     return Scaffold(
       backgroundColor: fond,
       appBar: AppBar(
