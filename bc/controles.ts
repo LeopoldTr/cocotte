@@ -57,6 +57,7 @@ export function controles(
     textes: string[]
     catalogue: Catalog
     sel_max: number
+    allergique: boolean
   },
   langue: Langue = "fr",
 ): Controle[] {
@@ -86,7 +87,7 @@ export function controles(
       cle: "allergenes",
       ok: !allergies.length,
       titre: msg.allergenes.titre(),
-      detail: joint([allergies.length ? joint(allergies, " ; ") : msg.allergenes.aucun(), ...(etiquettes ? [msg.allergenes.etiquettes(etiquettes)] : [])], " · "),
+      detail: joint([allergies.length ? joint(allergies, " ; ") : msg.allergenes.aucun(), ...(etiquettes ? [msg.allergenes.etiquettes(etiquettes)] : []), ...(o.allergique ? [msg.allergenes.rappel()] : [])], " · "),
     },
     { cle: "equilibre", ok: !equilibre.length, titre: msg.equilibre.titre(), detail: equilibre.length ? joint(equilibre, " · ") : msg.equilibre.ok() },
   ]

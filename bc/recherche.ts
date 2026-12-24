@@ -8,7 +8,7 @@ import { repartir } from "./planning.ts"
 import type { Probleme } from "./problemes.ts"
 import type { Menu } from "./types.ts"
 
-export type Plat = { id: string; congelable: boolean; frigo_jours: number; cout_portion: number }
+export type PlatCandidat = { id: string; congelable: boolean; frigo_jours: number; cout_portion: number }
 export type Choisi<P> = { plat: P; portions: number }
 export type Essai = { menu: Menu; cout: number; bloquantes: Probleme[] }
 export type Recherche<P> = {
@@ -31,7 +31,7 @@ const manquesDe = (e: Essai) => e.bloquantes.length + (e.menu.non_couverts ?? []
 const mieux = <P>(a: Tentative<P>, b: Tentative<P>) => a.manques - b.manques || a.surplus - b.surplus
 const tient = <P>(x: Tentative<P>) => x.manques === 0 && x.surplus === 0
 
-function essayer<P extends Plat>(o: Recherche<P>, plats: P[], parts: number[]): Tentative<P> {
+function essayer<P extends PlatCandidat>(o: Recherche<P>, plats: P[], parts: number[]): Tentative<P> {
   const choix = plats.map((plat, i) => ({ plat, portions: parts[i] }))
   const essai = o.evaluer(choix)
   return { choix, essai, manques: manquesDe(essai), surplus: Math.max(0, essai.cout - o.budget) }
@@ -40,7 +40,7 @@ function essayer<P extends Plat>(o: Recherche<P>, plats: P[], parts: number[]): 
 type Tenter<P> = (plats: P[]) => Tentative<P> | null
 
 // la meilleure répartition de ces plats ; null une fois les essais épuisés
-function evaluateur<P extends Plat>(o: Recherche<P>): Tenter<P> {
+function evaluateur<P extends PlatCandidat>(o: Recherche<P>): Tenter<P> {
   let essais = 0
   return (plats) => {
     let meilleure: Tentative<P> | null = null
@@ -57,14 +57,14 @@ function evaluateur<P extends Plat>(o: Recherche<P>): Tenter<P> {
 const meilleureDe = <P>(a: Tentative<P> | null, b: Tentative<P>) => (a && mieux(a, b) <= 0 ? a : b)
 
 // le plat le plus probablement fautif d'abord : sans plat à un repas, celui qui se garde le moins ; sinon le plus cher
-function fautifs<P extends Plat>(x: Tentative<P>) {
+function fautifs<P extends PlatCandidat>(x: Tentative<P>) {
   const plats = x.choix.map((c) => c.plat).toReversed()
   if (!x.manques) return plats.sort((a, b) => b.cout_portion - a.cout_portion)
   return plats.sort((a, b) => Number(a.congelable) - Number(b.congelable) || a.frigo_jours - b.frigo_jours)
 }
 
 // un plat remplacé : par un congelable d'abord s'il manque des repas, par un moins cher s'il n'y a que le budget
-function* remplacements<P extends Plat>(x: Tentative<P>, reserve: P[]) {
+function* remplacements<P extends PlatCandidat>(x: Tentative<P>, reserve: P[]) {
   const plats = x.choix.map((c) => c.plat)
   const libres = reserve.filter((r) => !plats.includes(r))
   const ordre = x.manques ? libres.toSorted((a, b) => Number(b.congelable) - Number(a.congelable)) : libres
@@ -73,14 +73,14 @@ function* remplacements<P extends Plat>(x: Tentative<P>, reserve: P[]) {
 }
 
 // les sélections voisines : un plat remplacé, sinon retiré
-function* voisines<P extends Plat>(x: Tentative<P>, reserve: P[], min: number) {
+function* voisines<P extends PlatCandidat>(x: Tentative<P>, reserve: P[], min: number) {
   yield* remplacements(x, reserve)
   const plats = x.choix.map((c) => c.plat)
   if (plats.length > min) for (const fautif of fautifs(x)) yield plats.filter((p) => p !== fautif)
 }
 
 // la première voisine strictement meilleure
-function progres<P extends Plat>(x: Tentative<P>, reserve: P[], min: number, tenter: Tenter<P>) {
+function progres<P extends PlatCandidat>(x: Tentative<P>, reserve: P[], min: number, tenter: Tenter<P>) {
   for (const plats of voisines(x, reserve, min)) {
     const y = tenter(plats)
     if (!y) return null
@@ -90,7 +90,7 @@ function progres<P extends Plat>(x: Tentative<P>, reserve: P[], min: number, ten
 }
 
 // descend de voisine en voisine, tant qu'il y en a une meilleure
-function ameliorer<P extends Plat>(depart: Tentative<P>, reserve: P[], min: number, tenter: Tenter<P>) {
+function ameliorer<P extends PlatCandidat>(depart: Tentative<P>, reserve: P[], min: number, tenter: Tenter<P>) {
   let x = depart
   while (!tient(x)) {
     const y = progres(x, reserve, min, tenter)
@@ -100,7 +100,7 @@ function ameliorer<P extends Plat>(depart: Tentative<P>, reserve: P[], min: numb
   return x
 }
 
-function depuis<P extends Plat>(o: Recherche<P>, depart: P[], reserve: P[], min: number) {
+function depuis<P extends PlatCandidat>(o: Recherche<P>, depart: P[], reserve: P[], min: number) {
   const tenter = evaluateur(o)
   const premier = tenter(depart)
   return premier && ameliorer(premier, reserve, min, tenter)
@@ -109,7 +109,7 @@ function depuis<P extends Plat>(o: Recherche<P>, depart: P[], reserve: P[], min:
 const echec = <P>(x: Tentative<P> | null, budget: number) => ({ blocage: x ? blocage(x, budget) : msg.aucuneRecette() })
 
 // Depuis chaque départ, puis ses voisines. Jamais moins de `min` plats : une semaine de un à trois plats énormes n'en est pas une.
-export function chercher<P extends Plat>(o: Recherche<P>, departs: P[][], reserve: P[], min: number): { choix: Choisi<P>[] } | { blocage: Texte } {
+export function chercher<P extends PlatCandidat>(o: Recherche<P>, departs: P[][], reserve: P[], min: number): { choix: Choisi<P>[] } | { blocage: Texte } {
   let meilleure: Tentative<P> | null = null
   for (const depart of departs.filter((d) => d.length >= Math.max(1, min))) {
     const x = depuis(o, depart, reserve, min)

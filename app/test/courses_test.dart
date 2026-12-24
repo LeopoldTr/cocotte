@@ -25,7 +25,7 @@ void main() {
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();
     // les allergies se disent une fois en haut de la liste ; chaque produit emballé porte une mention courte
-    expect(find.text('Allergies du foyer : fruits à coque, arachides. Vérifie l\'étiquette des produits marqués, des traces sont possibles.'), findsOneWidget);
+    expect(find.text('Allergies du foyer : fruits à coque, arachides. Vérifie l\'étiquette des produits marqués, des traces sont possibles. Le contrôle ne voit pas tout : lis aussi chaque recette.'), findsOneWidget);
     final tahini = find.ancestor(of: find.text('tahini'), matching: find.byType(CheckboxListTile));
     expect(find.descendant(of: tahini, matching: find.text('Étiquette à vérifier')), findsOneWidget);
     // une icône avec le texte, pas seulement une couleur

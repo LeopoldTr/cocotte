@@ -60,6 +60,8 @@ class _ValideeState extends State<Validee> {
     final aujourdhui = jourDuPlan(week, s.maintenant) ?? 0;
     final jour = choisi ?? max(aujourdhui, 1);
     final avecRepas = {for (final srv in planning(week['rapport'] as Json?)) srv.jour};
+    // une allergie déclarée après la validation, ou un allergène écrit dans une recette : à lire avant de cuisiner
+    final allergies = List<Json>.from(week['rapport']?['errors'] ?? const []).where((e) => e['code'] == 'allergene');
     final restes = List<Json>.from(week['restes'] ?? const []);
     void choisir(int j) => setState(() => choisi = j.clamp(1, 7));
     Widget marge(Widget w) => Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: w);
@@ -76,6 +78,7 @@ class _ValideeState extends State<Validee> {
         child: ListView(
           padding: sousLaBarre(context, const EdgeInsets.fromLTRB(8, 8, 8, 16)),
           children: [
+            for (final e in allergies) marge(Padding(padding: const EdgeInsets.only(bottom: 8), child: Alerte(e['texte'] as String, icone: LucideIcons.triangleAlert))),
             // avant le jour 1, aujourd'hui appartient au plan d'avant : il n'est pas dans le bandeau
             marge(CarteSession(week)),
             if (aujourdhui == 0) marge(const Aujourdhui()),

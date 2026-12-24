@@ -103,7 +103,7 @@ export function recetteServices(deps: Dependances) {
     ...summary(row.id, row.contenu, langue),
     // les fruits et légumes qui ne sont pas de saison ce mois-ci là où vit le foyer
     hors_saison: horsSaison(row.contenu.ingredients.map((l) => l.nom), data.catalog, mois),
-    etiquettes: etiquettes(row.contenu.ingredients, data.catalog),
+    etiquettes: etiquettes(row.contenu, data.catalog),
     notes,
     // mémo libre du foyer, non daté, distinct des retours hebdomadaires
     memo: row.memo ?? "",

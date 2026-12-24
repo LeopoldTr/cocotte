@@ -225,7 +225,7 @@ test("the preview estimates the organised session and lists the checks to read b
   // préparé dimanche, il tient jusqu'au mercredi : jeudi et vendredi sortent du congélateur
   assert.deepEqual([c.congelateur.ok, c.congelateur.detail], [false, "4 portions à congeler / place pour 2"])
   assert.deepEqual([c.materiel.ok, c.materiel.detail], [true, "cocotte 8 L, plaque 40×30"])
-  assert.deepEqual([c.allergenes.ok, c.allergenes.detail], [true, "aucun allergène interdit"])
+  assert.deepEqual([c.allergenes.ok, c.allergenes.detail], [true, "aucun repéré dans les recettes"])
   assert.equal(c.equilibre.ok, false)
   assert.match(c.equilibre.detail, /^pas de poisson · pas de légumineuses/)
 

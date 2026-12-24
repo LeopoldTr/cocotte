@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { before, test } from "node:test"
 import { PGlite } from "@electric-sql/pglite"
 import { createApp, loadData } from "./app.ts"
-import { FOYERS, type Foyer } from "./banc/foyers.ts"
+import { FOYERS, type FoyerDuBanc } from "./banc/foyers.ts"
 import { manquements, suivies, type Banc, type Manquements, type Semaine } from "./banc/mesures.ts"
 import { RECETTES } from "./banc/recettes.ts"
 import { migrate, type Db } from "./db.ts"
@@ -58,7 +58,7 @@ function client(app: ReturnType<typeof createApp>) {
 }
 type Client = ReturnType<typeof client>
 
-async function inscrire({ session, ok }: Client, foyer: Foyer) {
+async function inscrire({ session, ok }: Client, foyer: FoyerDuBanc) {
   const cree = await ok("POST", "/foyers", { nom: foyer.nom, membre: foyer.membres[0].nom })
   session.jeton = cree.jeton
   const ids = new Map<string, string>()
@@ -83,7 +83,7 @@ async function cuisinerUnSoir({ ok }: Client, semaine: string, proposee: any, jo
 }
 
 // la semaine proposée puis validée, ou pourquoi elle ne l'est pas
-async function valider(c: Client, foyer: Foyer, semaine: string) {
+async function valider(c: Client, foyer: FoyerDuBanc, semaine: string) {
   const proposee = await c.appel("POST", `/semaines/${semaine}/proposer`)
   if (proposee.status !== 200) return { refus: `aucune semaine proposée (${proposee.body.erreurs})` }
   if (foyer.soir) await cuisinerUnSoir(c, semaine, proposee.body, foyer.soir)
@@ -91,11 +91,11 @@ async function valider(c: Client, foyer: Foyer, semaine: string) {
   return plan.status === 200 ? { menu: plan.body.menu, rapport: plan.body.rapport } : { refus: `plan refusé (${plan.body.erreurs})` }
 }
 
-function noter(foyer: Foyer, semaine: string, s: Semaine) {
+function noter(foyer: FoyerDuBanc, semaine: string, s: Semaine) {
   for (const [mesure, xs] of Object.entries(manquements(banc, foyer, s))) manques[mesure as keyof Manquements].push(...xs.map((x: string) => `${foyer.nom}, ${semaine}, ${x}`))
 }
 
-async function jouer(app: ReturnType<typeof createApp>, foyer: Foyer) {
+async function jouer(app: ReturnType<typeof createApp>, foyer: FoyerDuBanc) {
   const c = client(app)
   const { ids, reglages } = await inscrire(c, foyer)
   const semaines: Semaine[] = []

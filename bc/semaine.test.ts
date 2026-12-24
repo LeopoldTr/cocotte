@@ -85,7 +85,7 @@ test("apercuSemaine : coût calibré, durée en batch, jour 1, erreurs bloquante
     budget: 100,
     depart: 3,
     reglages: { session_max_min: 240, congelateur: null, equipement: ["four"], pays: null },
-    data: { catalog, reference, co2: { d: 20 } },
+    allergique: false, data: { catalog, reference, co2: { d: 20 } },
   })
   assert.equal(a.cout, Math.round(verifie.paid * 1.1 * 100) / 100)
   assert.equal(a.session_min, 60)
@@ -125,7 +125,7 @@ test("apercuSemaine : budget dépassé après calibrage, erreur bloquante et rep
     budget,
     depart: 1,
     reglages: { session_max_min: 30, congelateur: 0, equipement: [], pays: "SN" },
-    data: { catalog, reference, co2: {} },
+    allergique: false, data: { catalog, reference, co2: {} },
   })
   assert.ok(a.cout > budget)
   assert.deepEqual(a.erreurs.map((e) => e.code), ["catalogue"])

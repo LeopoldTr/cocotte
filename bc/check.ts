@@ -5,8 +5,10 @@ import { ageAuJour, avantCuisson, garde, partDe } from "./conservation.ts"
 import { soirsMalChoisis } from "./soirs.ts"
 import { EMBALLES, aLaCoupe, achatDe, amount, conseil, cuilleres, dishCost, shopping } from "./courses.ts"
 import { dishNutrition, horsBornes } from "./nutrition.ts"
-import { aVerifier, ecarts } from "./regimes.ts"
+import { aVerifier, ecarts, ecartsRecette } from "./regimes.ts"
+import type { Ecart } from "./regimes.ts"
 import { msgCheck as msg } from "./messages/check.ts"
+import type { Texte } from "./messages.ts"
 import { repasSansPlat } from "./repas.ts"
 import { alerte, enClair, erreur, uniques } from "./problemes.ts"
 import type { Probleme } from "./problemes.ts"
@@ -22,6 +24,11 @@ const MAX_FRIDGE_DAYS = 4
 const VIANDE_MIN = 0.75
 // charcuteries qui parfument un plat de légumineuses sans en être la viande
 const ASSAISONNEMENT = /^(chorizo|lardon|jambon cru|jambon en dés)/
+
+const allergie = ({ motif, article, mention, annule, qui }: Ecart, recette: string): Texte => {
+  if (!mention) return msg.allergene(motif, article, recette, qui)
+  return annule?.length ? msg.allergeneNie(motif, mention, annule, recette, qui) : msg.allergeneEcrit(motif, mention, recette, qui)
+}
 
 export function check(m: Menu, d: Data): Result {
   const schema = menuErrors(m)
@@ -48,10 +55,10 @@ export function check(m: Menu, d: Data): Result {
     const servis = "mangeurs" in r && r.mangeurs ? new Set(r.mangeurs.flat()) : null
     const convives = personnes.filter((p) => !servis || !p.id || servis.has(p.id))
     for (const x of [
-      ...ecarts(r.ingredients, personnes, d.catalog).filter((x) => x.type === "allergene" || x.type === "etiquette"),
+      ...ecartsRecette({ ...r, etapes: (m.session ?? []).filter((st) => st.pour.includes(r.id)) }, personnes, d.catalog).filter((x) => x.type === "allergene" || x.type === "etiquette"),
       ...ecarts(r.ingredients, convives, d.catalog).filter((x) => x.type === "exclu" || x.type === "a_eviter"),
     ]) {
-      if (x.type === "allergene") errors.push(erreur("allergene", msg.allergene(x.motif, x.article, r.nom, x.qui)))
+      if (x.type === "allergene") errors.push(erreur("allergene", allergie(x, r.nom)))
       else if (x.type === "exclu") errors.push(erreur("exclu", msg.exclu(r.nom, x.article, x.qui, x.motif)))
       else if (x.type === "a_eviter") warnings.push(alerte("à éviter", msg.aEviter(r.nom, x.article, x.qui, x.motif)))
       else warnings.push(alerte("étiquette", msg.etiquette(x.motif, x.article, r.nom)))

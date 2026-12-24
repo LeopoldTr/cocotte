@@ -6,6 +6,7 @@ import { echangerT } from "../bc/echange.ts"
 import { bloquantes, nouvellesBloquantes } from "../bc/semaine.ts"
 import { annoterSession } from "../bc/mentions.ts"
 import type { Langue } from "../bc/messages.ts"
+import type { Probleme } from "../bc/problemes.ts"
 import type { Menu } from "../bc/types.ts"
 import { hash, HttpError, parse } from "./http.ts"
 import type { Env, Membre, Minuteur } from "./http.ts"
@@ -32,14 +33,23 @@ export async function valider(s: Semaines, m: Membre, week: Awaited<ReturnType<S
   // revalider sans rien changer garde le déroulé et ce qui est déjà coché ; un plan d'avant le lot 3 n'a pas de signature et compte comme inchangé
   const empreinte = empreinteDe(choix)
   const inchange = memeSelection(week.menu, choix, empreinte, ctx.signature)
-  if (!inchange) await enregistrerPlan(s, m, week.id, { ...s.planifie(ctx, week.semaine, choix), signature: ctx.signature, empreinte })
+  if (inchange) await recontrolerAllergies(s, m, week.menu)
+  else await enregistrerPlan(s, m, week.id, { ...s.planifie(ctx, week.semaine, choix), signature: ctx.signature, empreinte })
   return { ...(await s.weekResponse(m, inchange ? week : await s.weekView(m, week.semaine), langue)), inchange }
+}
+
+const refuser = (erreurs: Probleme[]) => {
+  if (erreurs.length) throw new HttpError(409, erreurs.map((e) => e.textes))
+}
+
+// un plan inchangé ne se rejoue pas, mais il a pu être validé avant que les textes des recettes soient lus
+const recontrolerAllergies = async (s: Semaines, m: Membre, menu: Menu | null) => {
+  if (menu) refuser((await s.verify(m, menu)).errors.filter((e) => e.code === "allergene"))
 }
 
 const enregistrerPlan = async (s: Semaines, m: Membre, semaineId: string, menu: Menu) => {
   const r = await s.verify(m, menu)
-  const erreurs = bloquantes(r.errors)
-  if (erreurs.length) throw new HttpError(409, erreurs.map((e) => e.textes))
+  refuser(bloquantes(r.errors))
   await s.db.query("update semaines set menu = $1::text::jsonb, session_statut = 'prete', session_erreurs = '[]' where id = $2", [JSON.stringify({ ...menu, estime: r.paid }), semaineId])
 }
 
