@@ -43,7 +43,7 @@ class TitreBande extends StatelessWidget {
   final String texte;
 
   @override
-  Widget build(BuildContext context) => Semantics(header: true, child: Text(texte, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.headlineSmall));
+  Widget build(BuildContext context) => Semantics(container: true, header: true, child: Text(texte, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.headlineSmall));
 }
 
 // Les 7 jours en toutes lettres ; id : préfixe des identifiants Maestro (choix-jour-session → choix-jour-session-samedi)

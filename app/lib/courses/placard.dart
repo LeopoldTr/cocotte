@@ -37,7 +37,7 @@ class _BandePlacardState extends State<BandePlacard> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Semantics(header: true, child: Text(t.couPlacardVerifie, textScaler: echelleTitre(context), style: theme.textTheme.titleLarge)),
+              child: Semantics(container: true, header: true, child: Text(t.couPlacardVerifie, textScaler: echelleTitre(context), style: theme.textTheme.titleLarge)),
             ),
             DessinsADeplier(identifier: 'placard', noms: [for (final p in widget.placard) p['nom'] as String], texte: t.couPlacardNombre(widget.placard.length), ouvert: ouvert, onTap: () => setState(() => ouvert = !ouvert)),
             if (ouvert) ...[

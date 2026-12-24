@@ -102,7 +102,7 @@ class _Volet extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(right: 90, bottom: 7),
-                  child: Semantics(header: true, child: Text(titre, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.headlineMedium)),
+                  child: Semantics(container: true, header: true, child: Text(titre, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.headlineMedium)),
                 ),
                 for (final e in enfants) Padding(padding: const EdgeInsets.only(right: 96), child: e),
               ],

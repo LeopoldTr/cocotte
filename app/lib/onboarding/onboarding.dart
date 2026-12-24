@@ -233,7 +233,7 @@ class _OnboardingState extends State<Onboarding> {
                 children: [
                   Text(foyer!['foyer']['nom'], style: theme.textTheme.titleMedium),
                   const SizedBox(height: 4),
-                  Semantics(header: true, child: Text(t.onbQuiEsTu, textScaler: echelleTitre(context), style: theme.textTheme.displayMedium)),
+                  Semantics(container: true, header: true, child: Text(t.onbQuiEsTu, textScaler: echelleTitre(context), style: theme.textTheme.displayMedium)),
                   if (erreur != null) Padding(padding: const EdgeInsets.only(top: 12), child: Semantics(liveRegion: true, child: Mention(erreur!))),
                 ],
               ),
