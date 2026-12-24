@@ -512,6 +512,7 @@
   "recRetirerFavoris": "Remove from favorites",
   "recAjouterFavoris": "Add to favorites",
   "recModifier": "Edit",
+  "recImageIllustration": "Illustrative image",
   "recPrixParPortion": "{prix}/portion",
   "recJourMeme": "to eat the same day",
   "recFrigoJours": "{n, plural, =1{1 day} other{{n} days}} in the fridge",

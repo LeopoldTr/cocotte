@@ -1724,6 +1724,7 @@
   "recRetirerFavoris": "Retirer des favoris",
   "recAjouterFavoris": "Ajouter aux favoris",
   "recModifier": "Modifier",
+  "recImageIllustration": "Image d'illustration",
   "recPrixParPortion": "{prix}/portion",
   "@recPrixParPortion": {
     "placeholders": {

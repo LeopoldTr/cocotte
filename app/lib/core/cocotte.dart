@@ -70,14 +70,30 @@ class CocotteRecette extends StatelessWidget {
   Widget build(BuildContext context) {
     final email = couleursDe(id).email;
     if (fermee) return Cocotte.fermee(email: email, largeur: largeur, angle: angle);
+    return Cocotte(email: email, largeur: largeur, angle: angle, contenu: ContenuRecette(id));
+  }
+}
+
+// Le plat seul, sans son récipient : la photo quand l'API en a une, sinon ses ingrédients dessinés.
+class ContenuRecette extends StatelessWidget {
+  const ContenuRecette(this.id, {super.key});
+
+  final String id;
+
+  // le côté de la petite photo, en pixels
+  static const _petite = 320;
+
+  @override
+  Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    final dessins = IngredientsDessines(ingredientsPrincipaux(s, s.recette(id)));
-    return Cocotte(
-      email: email,
-      largeur: largeur,
-      angle: angle,
-      contenu: Image.network(
-        '${s.api.base}/illustrations/$id.webp',
+    final recette = s.recette(id);
+    final dessins = IngredientsDessines(ingredientsPrincipaux(s, recette));
+    // l'API dit quand une recette n'a pas de photo ; un plat du menu sorti de la bibliothèque, on essaie
+    if (recette != null && recette['photo'] != true) return dessins;
+    final densite = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(
+      builder: (_, c) => Image.network(
+        '${s.api.base}/photos/$id${c.maxWidth * densite <= _petite ? '-petite' : ''}.webp',
         fit: BoxFit.cover,
         excludeFromSemantics: true,
         errorBuilder: (_, _, _) => dessins,

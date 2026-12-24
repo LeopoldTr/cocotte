@@ -193,6 +193,8 @@ class _RecetteDetailState extends State<RecetteDetail> {
                         ),
                       ],
                     ),
+                    // la photo est générée : elle ne prouve rien sur le plat, encore moins sur ses allergènes
+                    if (r['photo'] == true) Text(t.recImageIllustration, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
