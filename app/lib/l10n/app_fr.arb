@@ -10,6 +10,7 @@
   "terminer": "Terminer",
   "prenom": "Prénom",
   "nom": "Nom",
+  "champVide": "Il manque la réponse.",
   "unitePortions": "portions",
   "uniteMin": "min",
   "pasDeConnexion": "Pas de connexion, réessaie plus tard.",

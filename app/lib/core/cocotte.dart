@@ -70,19 +70,26 @@ class CocotteRecette extends StatelessWidget {
   Widget build(BuildContext context) {
     final email = couleursDe(id).email;
     if (fermee) return Cocotte.fermee(email: email, largeur: largeur, angle: angle);
+    return Cocotte(email: email, largeur: largeur, angle: angle, contenu: ContenuRecette(id));
+  }
+}
+
+// Le plat seul, sans son récipient : la photo quand l'API en a une, sinon ses ingrédients dessinés.
+class ContenuRecette extends StatelessWidget {
+  const ContenuRecette(this.id, {super.key});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final dessins = IngredientsDessines(ingredientsPrincipaux(s, s.recette(id)));
-    return Cocotte(
-      email: email,
-      largeur: largeur,
-      angle: angle,
-      contenu: Image.network(
-        '${s.api.base}/illustrations/$id.webp',
-        fit: BoxFit.cover,
-        excludeFromSemantics: true,
-        errorBuilder: (_, _, _) => dessins,
-        frameBuilder: (_, image, frame, synchrone) => synchrone || frame != null ? image : dessins,
-      ),
+    return Image.network(
+      '${s.api.base}/illustrations/$id.webp',
+      fit: BoxFit.cover,
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) => dessins,
+      frameBuilder: (_, image, frame, synchrone) => synchrone || frame != null ? image : dessins,
     );
   }
 }
