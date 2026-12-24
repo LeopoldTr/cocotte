@@ -74,7 +74,7 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DIR: /opt/batch-cooking
           IMAGE: ${{ env.IMAGE }}:${{ github.sha }}
-          HEALTH_URL: https://batch.tripot.dev/sante
+          HEALTH_URL: https://batch.tripot.dev/pret
         run: |
           set -euo pipefail
           trap 'docker logout ghcr.io' EXIT

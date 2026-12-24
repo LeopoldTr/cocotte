@@ -8,8 +8,12 @@ import type { Env } from "./http.ts"
 
 // Santé, référentiel, APK publié, icônes et illustrations : sans jeton
 export function routesStatiques(app: Hono<Env>, { db, icons, releases }: Dependances) {
-  // le healthcheck de l'image et le déploiement s'y fient : 503 sans détail si la base ne répond pas
-  app.get("/sante", async (c) => {
+  // le processus répond : le HEALTHCHECK de l'image s'y fie, et Traefik retire un conteneur `unhealthy`. Sans la base,
+  // sinon sa panne donnerait un 404 sur tout le site
+  app.get("/sante", (c) => c.json({ ok: true }))
+
+  // la base répond : attendu par le déploiement et la supervision, 503 sans détail sinon
+  app.get("/pret", async (c) => {
     const ok = await baseRepond(db)
     return c.json({ ok }, ok ? 200 : 503)
   })
@@ -50,7 +54,7 @@ export function routesStatiques(app: Hono<Env>, { db, icons, releases }: Dependa
   })
 }
 
-// plus court que le --timeout=5s du HEALTHCHECK : une base muette donne un 503, pas une sonde coupée
+// plus court que le --max-time 5 de deploy.sh : une base muette donne un 503, pas une sonde coupée
 const DELAI_BASE = 2000
 
 async function baseRepond(db: Dependances["db"]) {
@@ -60,7 +64,7 @@ async function baseRepond(db: Dependances["db"]) {
     await Promise.race([db.query("select 1"), trop_long])
     return true
   } catch (e) {
-    console.error("sante: la base ne répond pas", e)
+    console.error("pret: la base ne répond pas", e)
     return false
   } finally {
     clearTimeout(minuteur)

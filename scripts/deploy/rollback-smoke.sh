@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Preuve hors prod de deploy.sh : une pile jetable (Postgres en RAM, l'image de ce dépôt) et des images cassées exprès.
-# Ne crée et ne supprime que ce qui porte son nom. `sh scripts/deploy/rollback-smoke.sh`, ~3 min.
+# Ne crée et ne supprime que ce qui porte son nom. `sh scripts/deploy/rollback-smoke.sh`, ~5 min.
 [ -n "${BASH_VERSION:-}" ] || exec bash "$0" "$@"
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -22,7 +22,7 @@ running() { docker inspect -f '{{.Image}}' "$CONTAINER"; }
 id_of() { docker image inspect -f '{{.Id}}' "$1"; }
 deploy() { # deploy <tag> : le journal dans $dir/out, le code de sortie rendu
   local code=0
-  DIR=$dir IMAGE=$repo:$1 HEALTH_URL=$base/sante PULL=never WAIT=60 TRIES=5 \
+  DIR=$dir IMAGE=$repo:$1 HEALTH_URL=$base/pret PULL=never WAIT=60 TRIES=5 \
     bash scripts/deploy/deploy.sh scripts/deploy/compose.smoke.yml >"$dir/out" 2>&1 || code=$?
   grep -E '::error|^déployé|^journal' "$dir/out" || true
   return $code
@@ -55,19 +55,18 @@ echo "--- 2. bonne image"
 deploy bonne || fail "la bonne image n'est pas déployée"
 # après : un déploiement réussi retire les autres tags du dépôt
 image plante <<<"$dockerfile_plante"
-# démarre, sans healthcheck pour le trahir, et répond 503 : seule la sonde le voit
+# vivant pour Docker (/sante répond) mais pas prêt : seule la sonde du déploiement le voit
 image muette <<DOCKERFILE
 FROM $repo:bonne
-HEALTHCHECK NONE
-CMD ["node", "-e", "require('http').createServer((q, r) => { r.statusCode = 503; r.end() }).listen(3000)"]
+CMD ["node", "-e", "require('http').createServer((q, r) => { r.statusCode = q.url === '/sante' ? 200 : 503; r.end() }).listen(3000)"]
 DOCKERFILE
 
 echo "--- 3. base figée"
 docker pause "$CONTAINER-db" >/dev/null
-answer=$(curl -sS --max-time 10 -w ' HTTP %{http_code} en %{time_total}s' "$base/sante")
+answer=$(curl -sS --max-time 10 -w ' HTTP %{http_code} en %{time_total}s' "$base/pret")
 docker unpause "$CONTAINER-db" >/dev/null
 echo "$answer"
-[[ $answer == '{"ok":false} HTTP 503 '* ]] || fail "/sante ne voit pas la base figée"
+[[ $answer == '{"ok":false} HTTP 503 '* ]] || fail "/pret ne voit pas la base figée"
 
 for expected in "plante:n'a pas démarré" "muette:HTTP 503"; do
   broken=${expected%%:*}
@@ -82,3 +81,13 @@ echo "--- 5. l'ancienne image sur la base plus récente"
 token=$(curl -fsS "$base/foyers" -H 'content-type: application/json' -d '{"nom":"Smoke","membre":"Alex"}' | sed -E 's/.*"jeton":"([^"]+)".*/\1/')
 curl -fsS "$base/semaines/2030-W10" -H "authorization: Bearer $token" >/dev/null || fail "l'API ne sert pas la semaine"
 echo "OK : foyer créé et semaine lue avec la migration 999 appliquée"
+
+# en dernier : la base est en RAM, l'arrêter la vide
+echo "--- 6. base arrêtée"
+docker stop "$CONTAINER-db" >/dev/null
+sleep 100 # trois sondes du HEALTHCHECK : assez pour qu'il déclare le conteneur `unhealthy` s'il dépendait de la base
+health=$(docker inspect -f '{{.State.Health.Status}}' "$CONTAINER")
+status() { curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$base$1"; }
+answers="conteneur $health, /sante $(status /sante), /confidentialite $(status /confidentialite), /reference $(status /reference), /pret $(status /pret)"
+echo "$answers"
+[ "$answers" = "conteneur healthy, /sante 200, /confidentialite 200, /reference 200, /pret 503" ] || fail "le site ne tient pas sans la base"
