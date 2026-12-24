@@ -167,6 +167,26 @@ void main() {
     expect(find.text('Langue'), findsOneWidget);
   });
 
+  testWidgets('without a network, the words of the server come back in a language already read here', (tester) async {
+    telephoneAnglais(tester);
+    FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
+    var coupe = false;
+    final serveur = fakeServer([]);
+    final client = MockClient((r) async {
+      if (coupe) throw http.ClientException('hors ligne');
+      if (r.url.path != '/reference') return relayer(serveur, r);
+      return json({...referentielFixture, 'rayons_noms': [{'cle': 'Boucherie', 'libelle': r.headers['accept-language'] == 'en' ? 'Meat' : 'Boucherie'}]});
+    });
+    await ouvrir(tester, client);
+    await tester.tap(find.byKey(const ValueKey('onglet-foyer')));
+    await tester.pumpAndSettle();
+    await toucher(tester, 'langue-en');
+    expect(etat(tester).referentiel.rayon('Boucherie'), 'Meat');
+    coupe = true;
+    await toucher(tester, 'langue-fr');
+    expect(etat(tester).referentiel.rayon('Boucherie'), 'Boucherie');
+  });
+
   testWidgets('the refusal of a proposal, an error of the welcome screens: nothing already said stays in the other language', (tester) async {
     telephoneAnglais(tester);
     await ouvrir(tester, MockClient((_) async => throw http.ClientException('hors ligne')), code: 'ABCDEFGH');

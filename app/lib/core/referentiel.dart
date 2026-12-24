@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/l10n.dart';
 import 'api.dart';
 import 'cache.dart';
 
@@ -37,15 +38,17 @@ class Referentiel {
   static List<Json> _liste(Json json, String cle) => List<Json>.from(json[cle] ?? const []);
 }
 
-// Lu une fois par lancement et gardé pour le hors-ligne ; sans réseau, celui du dernier lancement (frais : false)
+// Lu une fois par lancement et par langue, gardé pour le hors-ligne ; sans réseau (frais : false), le dernier reçu dans cette langue, à défaut dans l'autre
 Future<(Referentiel, bool)> chargerReferentiel(Api api) async {
   final prefs = await SharedPreferences.getInstance();
+  final cle = 'cache-reference-$langue';
   try {
     final json = await api.get('/reference') as Json;
     await ecrireCache(prefs, 'cache-reference', json);
+    await ecrireCache(prefs, cle, json);
     return (Referentiel(json), true);
   } on Exception {
-    final cache = lireCache(prefs, 'cache-reference') as Json?;
+    final cache = (lireCache(prefs, cle) ?? lireCache(prefs, 'cache-reference')) as Json?;
     return (cache == null ? Referentiel.vide : Referentiel(cache), false);
   }
 }
