@@ -15,6 +15,7 @@ class LigneArticle extends StatelessWidget {
     required this.coche,
     required this.onTap,
     this.quantite = '',
+    this.attente,
     this.details = const [],
     this.verifier = const [],
     this.tete,
@@ -24,6 +25,8 @@ class LigneArticle extends StatelessWidget {
   final String nom, quantite;
   final bool coche;
   final VoidCallback onTap;
+  // coché sans réseau : à la place du prix, sur une ligne au plus
+  final String? attente;
   // ce qui se lit en petit sous le nom : prix, besoin, qui l'a coché
   final List<String> details;
   // les allergènes à chercher sur l'étiquette
@@ -71,6 +74,7 @@ class LigneArticle extends StatelessWidget {
                               padding: const EdgeInsets.only(top: 3),
                               child: Semantics(label: t.couEtiquetteLu(verifier.join(', ')), excludeSemantics: true, child: Mention(t.couEtiquetteDe(verifier.join(', ')))),
                             ),
+                          if (attente != null) Text(attente!, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium?.copyWith(height: 1.2)),
                           for (final d in details) Text(d, style: theme.textTheme.bodyMedium?.copyWith(height: 1.2)),
                         ],
                       ),

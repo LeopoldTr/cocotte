@@ -182,10 +182,8 @@ void main() {
     expect(corps, isEmpty);
 
     horsLigne = false;
-    // la bannière hors ligne a poussé la liste vers le bas
-    await tester.ensureVisible(find.text('Réessayer'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Réessayer'));
+    // une seule fois pour toute la liste, sur la bande du bas
+    await tester.tap(find.text('Réessayer').hitTestable());
     await tester.pumpAndSettle();
     expect(corps, [
       {

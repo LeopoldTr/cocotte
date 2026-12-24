@@ -13,6 +13,11 @@ mixin Coches<T extends StatefulWidget> on State<T> {
   List<Json> _enAttente = [];
   // une coche reste « en attente » le temps de la requête ; « hors ligne » seulement après un échec
   bool horsLigne = false;
+  // cochés sans réseau : barrés à leur place, même une fois envoyés, jusqu'à ce qu'on quitte la liste ; elle ne bouge pas sous le doigt
+  final enPlace = <String>{};
+
+  // une coche n'est pas partie : la page garde sa ligne là où elle est
+  void echouee(String nom) => enPlace.add(nom);
 
   Map<String, Json> enAttente(String semaine) => {
     for (final o in _enAttente)
@@ -44,10 +49,18 @@ mixin Coches<T extends StatefulWidget> on State<T> {
           _enAttente.removeAt(0);
           horsLigne = false;
         });
+        s.enLigne();
         await _sauverAttente();
       } on Exception catch (e) {
         if (e is! ApiError) s.signalerHorsLigne();
-        if (mounted) setState(() => horsLigne = true);
+        if (mounted) {
+          setState(() {
+            horsLigne = true;
+            for (final o in _enAttente) {
+              echouee(o['nom'] as String);
+            }
+          });
+        }
         return; // toujours hors ligne : on réessaiera au prochain chargement ou tirage
       }
     }

@@ -51,12 +51,16 @@ class ListeCourses {
 
 // Un article du rapport : quantité de rayon (agrégée) par défaut, ou celle d'une seule recette.
 class LigneCourse extends StatelessWidget {
-  const LigneCourse(this.c, {super.key, required this.etat, this.quantite, required this.moi, required this.onTap, required this.onReessayer, required this.onRepasser, required this.onNoter});
+  const LigneCourse(this.c, {super.key, required this.etat, this.quantite, required this.moi, required this.onTap, this.hauteur, required this.onRepasser, required this.onNoter});
 
   final Json c;
   final EtatArticle etat;
   final String? quantite, moi;
-  final VoidCallback onTap, onReessayer, onRepasser, onNoter;
+  // coché sans réseau : la hauteur d'avant, gardée pour ne pas pousser les suivants ; la date se note depuis le message ou dans le panier
+  final double? hauteur;
+  // avec la hauteur de la ligne touchée
+  final ValueChanged<double> onTap;
+  final VoidCallback onRepasser, onNoter;
 
   @override
   Widget build(BuildContext context) {
@@ -64,30 +68,31 @@ class LigneCourse extends StatelessWidget {
     final nom = c['nom'] as String;
     final ref = AppScope.of(context).referentiel;
     final EtatArticle(:coche, :par, :horsLigne, :diff, :peremption) = etat;
-    return LigneArticle(
+    final enPlace = hauteur != null;
+    final ligne = LigneArticle(
       nom: nom,
       coche: coche,
-      onTap: onTap,
+      onTap: () => onTap(context.size!.height),
       quantite: quantite ?? achatDe(c),
+      attente: quantite == null && horsLigne ? t.couHorsLigneSync : null,
       verifier: [for (final a in List<String>.from(c['verifier'] ?? const [])) ref.allergene(a)],
       details: [
         // par recette, l'article n'est pas acheté à ce prix-là (conditionnement, prorata trompeur) : pas de prix par ligne
-        if (quantite == null)
+        if (quantite == null && !horsLigne)
           [
             if (c['surplus'] == true) t.couIlEnFaut((c['besoin'] as String).replaceAll(RegExp(r' \(.*\)'), '')),
             if (c['cout'] case final num prix) euros(prix),
           ].join(', '),
         ?diff,
-        if (par != null && par != moi) t.couCochePar(par),
-        if (horsLigne) t.couHorsLigneSync,
+        if (par != null && par != moi && !enPlace) t.couCochePar(par),
         if (!coche && !seGarde(c)) quandAcheter(c),
       ],
       dessous: [
-        if (horsLigne) LienSouligne(t.semReessayer, onTap: onReessayer),
         if (c['placard'] == true && !coche) LienSouligne(t.couJenAiDeja, key: ValueKey('deja-${repere(nom)}'), id: 'deja-${repere(nom)}', onTap: onRepasser),
-        if (coche && perissable(c)) PeremptionLigne(c: c, peremption: peremption, onNoter: onNoter),
+        if (coche && perissable(c) && !enPlace) PeremptionLigne(c: c, peremption: peremption, onNoter: onNoter),
       ],
     );
+    return enPlace ? ConstrainedBox(constraints: BoxConstraints(minHeight: hauteur!), child: ligne) : ligne;
   }
 }
 

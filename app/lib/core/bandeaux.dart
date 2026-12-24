@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
 import 'bande.dart';
+import 'mots.dart';
 import 'weeks.dart';
 
 // Au-dessus de l'onglet affiché, sur toute la largeur : ce qui touche toute l'app, réseau absent ou nouvelle version.
@@ -33,7 +34,7 @@ class _Bandeau extends StatelessWidget {
                 children: [
                   Text(titre, style: theme.textTheme.titleMedium),
                   for (final l in lignes) Text(l, style: theme.textTheme.bodyMedium),
-                  if (actions.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: actions)),
+                  if (actions.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: actions)),
                 ],
               ),
             ),
@@ -44,20 +45,35 @@ class _Bandeau extends StatelessWidget {
   }
 }
 
-// Sans réseau, l'app montre la dernière copie : de quand elle date, et dans Courses, qu'on peut continuer à cocher.
+// Sans réseau, l'app montre la dernière copie, et dit de quand elle date.
 class BandeauHorsLigne extends StatelessWidget {
-  const BandeauHorsLigne(this.le, {super.key, required this.courses});
+  const BandeauHorsLigne(this.le, {super.key});
 
   final DateTime le;
-  final bool courses;
+
+  @override
+  Widget build(BuildContext context) => _Bandeau(
+    icone: LucideIcons.cloudOff,
+    titre: context.t.horsLigneTitre,
+    lignes: [context.t.horsLigneDonnees(jours[le.weekday - 1], heureComplete(le))],
+  );
+}
+
+// Le même dans Courses, posé sur le bas de la liste : court, il ne doit pas la cacher ; en grand texte, le titre et l'action seulement.
+class BandeauCoursesHorsLigne extends StatelessWidget {
+  const BandeauCoursesHorsLigne({super.key, required this.onReessayer});
+
+  final VoidCallback onReessayer;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t;
+    final grand = MediaQuery.textScalerOf(context).scale(10) > 13;
     return _Bandeau(
       icone: LucideIcons.cloudOff,
-      titre: courses ? t.horsLigneTitreCourses : t.horsLigneTitre,
-      lignes: [if (courses) t.horsLigneCourses, t.horsLigneDonnees(jours[le.weekday - 1], heureComplete(le))],
+      titre: grand ? t.horsLigneTitre : t.horsLigneTitreCourses,
+      lignes: [if (!grand) t.horsLigneCourses],
+      actions: [LienSouligne(t.semReessayer, id: 'courses-reessayer', onTap: onReessayer)],
     );
   }
 }

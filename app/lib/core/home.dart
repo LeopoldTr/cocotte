@@ -159,8 +159,8 @@ class _HomeState extends State<Home> {
               child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (tab != 0 && s.loading && s.me != null) const LinearProgressIndicator(),
-                if (s.horsLigne != null) BandeauHorsLigne(s.horsLigne!, courses: tab == Onglet.courses.index),
+                // Courses le pose elle-même, sans pousser sa liste
+                if (s.horsLigne != null && tab != Onglet.courses.index) BandeauHorsLigne(s.horsLigne!),
                 if (_maj case final int build)
                   BandeauMaj(
                     onPlusTard: () {
@@ -180,15 +180,20 @@ class _HomeState extends State<Home> {
                   },
                 ),
                 Expanded(
-                  child: IndexedStack(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [IndexedStack(
                     index: tab,
                     children: [
                       SemainePage(onValide: () => setState(() => tab = 1), retour: _retourSemaine),
-                      CoursesPage(onChoisir: () => setState(() => tab = 0)),
+                      CoursesPage(onChoisir: () => setState(() => tab = 0), affichee: tab == Onglet.courses.index),
                       const RecettesPage(),
                       const FoyerPage(),
                     ],
                   ),
+                  // par-dessus, pour ne pas pousser la page le temps d'un chargement
+                  if (tab != 0 && s.loading && s.me != null) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator()),
+                  ]),
                 ),
               ],
             ),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/api.dart';
+import '../core/bandeaux.dart';
 import '../core/ecran_vide.dart';
 import '../core/pictos.dart';
 import '../core/state.dart';
@@ -23,10 +24,12 @@ import 'rayon.dart';
 import 'repli.dart';
 
 class CoursesPage extends StatefulWidget {
-  const CoursesPage({super.key, this.onChoisir});
+  const CoursesPage({super.key, this.onChoisir, this.affichee = true});
 
   // sans liste, l'écran mène au choix des plats
   final VoidCallback? onChoisir;
+  // l'onglet est à l'écran
+  final bool affichee;
 
   @override
   State<CoursesPage> createState() => _CoursesPageState();
@@ -39,6 +42,12 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
   // les rayons dont on regarde ce qui est déjà pris
   final _ouverts = <String>{};
   double _reserve = 0;
+  // cochés et déjà repliés : un envoi qui échoue ensuite ne les fait pas revenir
+  final _replies = <String>{};
+  // celle de chaque ligne avant d'être cochée
+  final _hauteurs = <String, double>{};
+  // sa place reste en bas de la liste après le retour du réseau, sinon une liste défilée jusqu'en bas se recale
+  bool _bandeau = false;
   final _defilement = ScrollController();
   // vue mémorisée : « rayon » (par défaut) ou « recette »
   String _vue = 'rayon';
@@ -53,7 +62,7 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
     });
     Future.delayed(repliDuree, () {
       if (!mounted) return;
-      setState(() => _partants.remove(nom));
+      if (_partants.remove(nom)) setState(() => _replies.add(nom));
       // mesuré une fois la ligne sortie de la liste
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) setState(_resserrer);
@@ -74,6 +83,32 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
     final m = _defilement.position;
     final utile = max(0.0, m.pixels - (m.maxScrollExtent - _reserve));
     _reserve = utile < m.viewportDimension / 2 ? utile : 0;
+  }
+
+  @override
+  void echouee(String nom) {
+    if (_replies.contains(nom)) return;
+    _partants.remove(nom);
+    super.echouee(nom);
+  }
+
+  // on ne regarde plus la liste, ou on la recharge : ce qui attendait sur place peut partir
+  void _ranger() {
+    enPlace.clear();
+    _bandeau = false;
+  }
+
+  // ce qui attend part d'abord ; sans rien en attente, on relit la liste
+  Future<void> _reessayer() async {
+    final s = AppScope.of(context);
+    await synchroniser();
+    if (mounted && !horsLigne && s.horsLigne != null) await s.refresh();
+  }
+
+  @override
+  void didUpdateWidget(covariant CoursesPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.affichee && !widget.affichee) _ranger();
   }
 
   @override
@@ -98,6 +133,7 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
   Future<void> _choisirVue(String vue) async {
     setState(() {
       _vue = vue;
+      _ranger();
       _reserve = 0;
     });
     await (await SharedPreferences.getInstance()).setString('courses-vue', vue);
@@ -111,7 +147,10 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
     await cocher(s, c['nom'] as String, {'coche': true, 'achat': achatDe(c), 'peremption': p});
   }
 
-  void _toucher(AppState s, Json c, bool coche, VoidCallback? onCocher) {
+  void _toucher(AppState s, Json c, bool coche, double hauteur, VoidCallback? onCocher) {
+    _replies.remove(c['nom']);
+    if (!coche) _hauteurs[c['nom'] as String] = hauteur;
+    if (!coche && s.horsLigne != null) enPlace.add(c['nom'] as String);
     if (!coche) onCocher?.call();
     cocher(s, c['nom'] as String, {'coche': !coche, 'achat': achatDe(c)});
     if (coche || !perissable(c)) return;
@@ -122,6 +161,22 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
 
   @override
   Widget build(BuildContext context) {
+    final horsLe = AppScope.of(context).horsLigne;
+    final hors = horsLe != null;
+    if (AppScope.of(context).listeCourses?['rapport'] == null) {
+      return Column(children: [if (horsLe != null) BandeauHorsLigne(horsLe), Expanded(child: _liste(context))]);
+    }
+    if (hors) _bandeau = true;
+    // posé sur le bas de la liste, qui lui garde sa place : ni son arrivée ni son départ ne la déplacent
+    return Stack(
+      children: [
+        Positioned.fill(child: _liste(context)),
+        if (hors) Positioned(left: 0, right: 0, bottom: 0, child: BandeauCoursesHorsLigne(onReessayer: _reessayer)),
+      ],
+    );
+  }
+
+  Widget _liste(BuildContext context) {
     final s = AppScope.of(context);
     final t = context.t;
     final rapport = s.listeCourses?['rapport'] as Json?;
@@ -146,11 +201,11 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
     // seule source de vérité pour le décompte, partagée avec le nombre de l'onglet Courses (articlesRestants)
     final (:panier, :restant) = comptageArticles(articles, (c) => liste.etat(c).coche, liste.ajouts);
     // un article qui vient d'être coché reste affiché le temps de se replier ; coché sans réseau, il reste, barré, jusqu'à son envoi
-    bool affiche(Json c) => seGarde(c) && (_partants.contains(c['nom']) || !liste.etat(c).coche || liste.etat(c).horsLigne);
+    bool affiche(Json c) => seGarde(c) && (_partants.contains(c['nom']) || !liste.etat(c).coche || enPlace.contains(c['nom']));
     Map<String, Groupe> groupes(bool Function(Json) garde, bool coches) =>
         grouper(articles, garde, parRecette: parRecette, rayons: s.referentiel.rayons, ajouts: [for (final a in liste.ajouts) if ((a['coche'] == true) == coches) a], sansRayon: t.couSansRayon);
     final aPrendre = groupes(affiche, false);
-    final pris = groupes((c) => liste.etat(c).coche && !liste.etat(c).horsLigne && !_partants.contains(c['nom']), true);
+    final pris = groupes((c) => liste.etat(c).coche && !enPlace.contains(c['nom']) && !_partants.contains(c['nom']), true);
     final titres = ordreDesGroupes(aPrendre.keys, pris.keys, grouper(articles, (_) => true, parRecette: parRecette, rayons: s.referentiel.rayons, ajouts: liste.ajouts, sansRayon: t.couSansRayon).keys);
     final allergies = {for (final a in [...articles, ...liste.placardChezNous]) ...List<String>.from(a['verifier'] ?? const [])};
 
@@ -163,8 +218,8 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
         etat: e,
         quantite: it.quantite,
         moi: s.me?['membre']?['nom'] as String?,
-        onTap: () => _toucher(s, c, e.coche, onCocher),
-        onReessayer: synchroniser,
+        onTap: (hauteur) => _toucher(s, c, e.coche, hauteur, onCocher),
+        hauteur: enPlace.contains(c['nom']) ? _hauteurs[c['nom']] ?? 0 : null,
         onRepasser: () => cocher(s, c['nom'] as String, {'coche': false, 'acheter': false}),
         onNoter: () => _noterPeremption(s, c, e.peremption),
       );
@@ -206,6 +261,7 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
       onRefresh: () async {
         await s.refresh();
         await synchroniser();
+        if (mounted && s.horsLigne == null) setState(_ranger);
       },
       child: NotificationListener<ScrollUpdateNotification>(
         onNotification: (n) => _ajusterReserve(n.metrics),
@@ -232,6 +288,7 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
             if (apres.isNotEmpty) attente('plus-tard', t.couPlusTard, t.couPlusTardTexte, apres, Teinte.ciel),
             if (avant.isNotEmpty) attente('avant-courses', t.couAvantCourses, t.couAvantCoursesTexte, avant, Teinte.lavande),
             SizedBox(height: _reserve),
+            if (_bandeau) Visibility(visible: false, maintainSize: true, maintainAnimation: true, maintainState: true, child: BandeauCoursesHorsLigne(onReessayer: _reessayer)),
           ],
         ),
       ),

@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:batch_cooking/core/api.dart';
 import 'package:batch_cooking/core/ui.dart';
+import 'package:batch_cooking/courses/achats.dart';
 import 'package:batch_cooking/courses/ligne.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -78,14 +81,17 @@ Json coursesPleines({Iterable<String> pris = const ['carotte', 'oignon jaune', '
 // [horsLigne] : les coches ne partent plus
 MockClient serveurCourses(Json semaine, {bool Function()? horsLigne}) {
   final reste = fakeServer([]);
+  var semaineServeur = semaine;
   return MockClient((r) async {
     if (r.method == 'PUT' && r.url.path.startsWith('/semaines/2026-W40/courses/')) {
       if (horsLigne?.call() ?? false) throw http.ClientException('hors ligne');
-      return json({'nom': Uri.decodeComponent(r.url.pathSegments.last), 'coche': true, 'achat': '1 kg', 'acheter': false, 'par': 'Alex'});
+      final reponse = {'nom': r.url.pathSegments.last, 'coche': (jsonDecode(r.body) as Json)['coche'], 'achat': '1 kg', 'acheter': false, 'par': 'Alex'};
+      semaineServeur = mergerCoche(semaineServeur, reponse);
+      return json(reponse);
     }
     return switch ('${r.method} ${r.url.path}') {
       'GET /moi' => json(moiFixture()),
-      'GET /semaines/2026-W40' => json(semaine),
+      'GET /semaines/2026-W40' => json(semaineServeur),
       'GET /recettes' => json([recette, satay]),
       'GET /catalogue' => json([
         for (final MapEntry(key: nom, value: icone) in _icones.entries) {'nom': nom, 'alias': <String>[], 'unite': 'g', 'cat': 'legume', 'prix': 3, 'rayon': 'Épicerie', 'placard': false, 'icone': icone},

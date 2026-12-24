@@ -171,7 +171,7 @@ void main() {
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();
     // au magasin, on peut continuer à cocher
-    expect(find.text('Coche quand même : tout partira au retour.'), findsOneWidget);
+    expect(find.text('Coche quand même : tout partira au retour.').hitTestable(), findsOneWidget);
     expect(find.text('Encore\n1 article'), findsOneWidget);
     expect(find.text('tomate'), findsOneWidget);
   });
