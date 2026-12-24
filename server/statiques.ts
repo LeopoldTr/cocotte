@@ -18,8 +18,8 @@ export function routesStatiques(app: Hono<Env>, { db, icons, releases }: Dependa
     return c.json({ ok }, ok ? 200 : 503)
   })
 
-  // les vocabulaires de l'app (équipements, régimes, allergènes, pays, rayons…) : gardés en cache hors ligne
-  app.get("/reference", (c) => c.json(referentiel()))
+  // les vocabulaires de l'app (équipements, régimes, allergènes, pays, rayons…) : dans la langue de l'app, gardés en cache hors ligne
+  app.get("/reference", (c) => c.json(referentiel(c.get("langue"))))
 
   // Dernier APK publié par la CI : l'app compare son numéro de build et propose la mise à jour.
   app.get("/app/version", (c) => {

@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import { referentiel } from "../bc/referentiel.ts"
 import { RAYONS } from "../bc/types.ts"
 import { loadData } from "./app.ts"
-import { call, rawDb } from "./fixtures.ts"
+import { app, call, rawDb } from "./fixtures.ts"
 import { Personne, Reglages } from "./schemas.ts"
 
 const cles = (l: { cle: string }[]) => l.map((x) => x.cle)
@@ -17,6 +17,18 @@ test("the reference is public and lists every vocabulary of the app", async () =
   assert.deepEqual(ref.equipements.find((e: { cle: string }) => e.cle === "robot_cuiseur"), { cle: "robot_cuiseur", libelle: "Robot cuiseur", exemples: "Thermomix, Monsieur Cuisine…" })
   assert.equal(ref.allergenes.length, 14)
   assert.equal(ref.rayons[0], "Fruits et légumes")
+})
+
+test("an English app reads the reference in English, with the same keys", async () => {
+  const r = await app.request("/reference", { headers: { "accept-language": "en-GB" } })
+  const en = (await r.json()) as ReturnType<typeof referentiel>
+  const fr = referentiel()
+  for (const k of ["equipements", "regimes", "allergenes", "pays", "lieux_courses"] as const) assert.deepEqual(cles(en[k]), cles(fr[k]))
+  assert.deepEqual(en.rayons, fr.rayons)
+  const nom = Object.fromEntries(en.allergenes.map((a) => [a.cle, a.libelle]))
+  assert.deepEqual([nom.arachides, nom.crustaces, nom.fruits_a_coque], ["peanuts", "crustaceans", "tree nuts"])
+  assert.equal(en.regimes[1].aide, "Pescatarian: fish, no meat")
+  assert.equal(en.pays.find((p) => p.cle === "DE")?.nom, "Germany")
 })
 
 test("the validation accepts exactly the keys of the reference", () => {

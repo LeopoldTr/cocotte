@@ -1,0 +1,32 @@
+import type { Equipement, LIEUX_COURSES } from "../referentiel.ts"
+import type { Pays } from "../saisons.ts"
+import type { Regime } from "../types.ts"
+
+// Le référentiel lu par une app en anglais ; les rayons, comme les ingrédients, restent en français
+export const EQUIPEMENTS_EN: Record<Equipement, { libelle: string; exemples: string | null }> = {
+  four: { libelle: "Oven", exemples: null },
+  micro_ondes: { libelle: "Microwave", exemples: null },
+  airfryer: { libelle: "Air fryer", exemples: null },
+  robot_cuiseur: { libelle: "Cooking robot", exemples: "Thermomix, Monsieur Cuisine…" },
+  autocuiseur: { libelle: "Pressure cooker", exemples: "Cookeo, Instant Pot" },
+  mijoteuse: { libelle: "Slow cooker", exemples: null },
+  mixeur: { libelle: "Hand blender", exemples: null },
+  blender: { libelle: "Blender", exemples: null },
+  robot_patissier: { libelle: "Stand mixer", exemples: null },
+  plancha: { libelle: "Plancha", exemples: null },
+  cuiseur_vapeur: { libelle: "Steamer", exemples: null },
+}
+
+export const REGIMES_EN: Record<Regime, { court: string; resume: string; aide: string }> = {
+  omnivore: { court: "Everything", resume: "eats everything", aide: "Eats everything" },
+  pescetarien: { court: "Fish", resume: "pescatarian", aide: "Pescatarian: fish, no meat" },
+  vegetarien: { court: "Veggie", resume: "vegetarian", aide: "Vegetarian: no meat, no fish" },
+  vegetalien: { court: "Vegan", resume: "vegan", aide: "Vegan: nothing from animals" },
+}
+
+export const LIEUX_COURSES_EN: Record<keyof typeof LIEUX_COURSES, { libelle: string; resume: string }> = {
+  marche: { libelle: "Market", resume: "at the market" },
+  supermarche: { libelle: "Supermarket", resume: "at the supermarket" },
+  drive: { libelle: "Click and collect", resume: "by click and collect" },
+  mixte: { libelle: "A bit of everything", resume: "market and supermarket" },
+}

@@ -1,3 +1,6 @@
+import type { Langue } from "./messages.ts"
+import { EQUIPEMENTS_EN, LIEUX_COURSES_EN, REGIMES_EN } from "./messages/referentiel.ts"
+import { ALLERGENE_EN } from "./messages/regimes.ts"
 import { ALLERGENE_NOM } from "./regimes.ts"
 import { PAYS } from "./saisons.ts"
 import { ALLERGENES, RAYONS, type Regime } from "./types.ts"
@@ -40,11 +43,16 @@ export const LIEUX_COURSES = {
 
 export const cles = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]]
 
-export const referentiel = () => ({
-  equipements: Object.entries(EQUIPEMENTS).map(([cle, e]) => ({ cle, ...e })),
-  regimes: Object.entries(REGIMES_LIBELLES).map(([cle, r]) => ({ cle, ...r })),
-  allergenes: ALLERGENES.map((cle) => ({ cle, libelle: ALLERGENE_NOM[cle] })),
-  pays: Object.entries(PAYS).map(([cle, p]) => ({ cle, nom: p.nom })),
-  lieux_courses: Object.entries(LIEUX_COURSES).map(([cle, l]) => ({ cle, ...l })),
-  rayons: [...RAYONS],
-})
+const paysEn = new Intl.DisplayNames("en", { type: "region" })
+
+export const referentiel = (langue: Langue = "fr") => {
+  const en = langue === "en"
+  return {
+    equipements: cles(EQUIPEMENTS).map((cle) => ({ cle, ...(en ? EQUIPEMENTS_EN : EQUIPEMENTS)[cle] })),
+    regimes: cles(REGIMES_LIBELLES).map((cle) => ({ cle, ...(en ? REGIMES_EN : REGIMES_LIBELLES)[cle] })),
+    allergenes: ALLERGENES.map((cle) => ({ cle, libelle: (en ? ALLERGENE_EN : ALLERGENE_NOM)[cle] })),
+    pays: cles(PAYS).map((cle) => ({ cle, nom: en ? (paysEn.of(cle) ?? cle) : PAYS[cle].nom })),
+    lieux_courses: cles(LIEUX_COURSES).map((cle) => ({ cle, ...(en ? LIEUX_COURSES_EN : LIEUX_COURSES)[cle] })),
+    rayons: [...RAYONS],
+  }
+}
