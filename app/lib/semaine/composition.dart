@@ -16,7 +16,8 @@ class _Scene extends StatelessWidget {
   // dessinée dans [largeur] × hauteur, d'un bord à l'autre
   final Widget Function(double largeur) scene;
   final double Function(double largeur) hauteur;
-  final String titre, texte;
+  final String titre;
+  final String? texte;
   final List<Widget> actions;
 
   @override
@@ -51,7 +52,7 @@ class _Scene extends StatelessWidget {
                           spacing: 8,
                           children: [
                             Semantics(header: true, child: Text(titre, textScaler: echelleTitre(context), style: theme.textTheme.displayMedium)),
-                            Text(texte, style: theme.textTheme.bodyLarge),
+                            if (texte case final texte?) Text(texte, style: theme.textTheme.bodyLarge),
                           ],
                         ),
                       ),
@@ -118,7 +119,8 @@ class CompositionEnCours extends StatelessWidget {
 class CompositionImpossible extends StatelessWidget {
   const CompositionImpossible({super.key, required this.raison, required this.rienNeTient, required this.reglage, required this.onAssistant, required this.onReessayer, required this.onChoisir});
 
-  final String raison;
+  // null : écrite dans l'autre langue, réessayer la redonne
+  final String? raison;
   // le serveur n'a trouvé aucune semaine qui tienne avec les favoris et le catalogue
   final bool rienNeTient;
   // [raison] nomme un réglage du foyer à changer
@@ -152,7 +154,11 @@ class CompositionImpossible extends StatelessWidget {
         ],
       ),
       titre: rienNeTient ? t.semRienNeTient : t.semPasDeSemaine,
-      texte: reglage ? t.semRienNeTientDetail(majuscule(raison)) : majuscule(raison),
+      texte: switch (raison) {
+        null => null,
+        final r when reglage => t.semRienNeTientDetail(majuscule(r)),
+        final r => majuscule(r),
+      },
       actions: [
         if (rienNeTient)
           Semantics(identifier: 'idees-assistant-vide', child: FilledButton(onPressed: onAssistant, child: Text(t.semDemanderAssistant, textAlign: TextAlign.center)))

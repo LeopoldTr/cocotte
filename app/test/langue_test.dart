@@ -179,8 +179,10 @@ void main() {
 
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
     final serveur = serveurPlan(semaineVide('2026-W40'));
+    var demandes = 0;
     await ouvrir(tester, MockClient((r) async {
       if (!r.url.path.endsWith('/proposer')) return relayer(serveur, r);
+      demandes++;
       final raison = r.headers['accept-language'] == 'fr' ? 'le budget est trop bas' : 'the budget is too low';
       return json({'erreurs': [raison], 'raison': raison}, 422);
     }));
@@ -191,6 +193,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('onglet-semaine')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Le budget est trop bas'), findsNothing);
+    // rien ne part tout seul : proposer remet à zéro ce qu'un autre téléphone a pu choisir entre-temps
+    expect(demandes, 1);
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('The budget is too low'), findsOneWidget);
   });
 

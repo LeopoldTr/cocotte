@@ -50,6 +50,8 @@ class _ChoixState extends State<Choix> {
   bool rienNeTient = false;
   // le serveur a nommé le réglage qui bloque
   bool reglageEnCause = false;
+  // celle de la dernière demande : un refus écrit dans l'autre langue ne se montre pas
+  String langueDemandee = '';
   // la proposition est arrivée : une semaine relue vide ensuite est une lecture partie avant elle
   bool _proposee = false;
   bool validation = false;
@@ -64,20 +66,6 @@ class _ChoixState extends State<Choix> {
       // une semaine vide s'ouvre sur une semaine complète proposée, sans bouton à chercher
       if ((widget.week['propositions'] as List).isEmpty && !s.proposees.contains(widget.week['semaine'])) proposer();
     });
-  }
-
-  String? _langueLue;
-
-  // le refus de la proposition est écrit dans l'autre langue : une semaine encore vide se redemande
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final avant = _langueLue;
-    _langueLue = context.t.localeName;
-    if (avant == null || avant == _langueLue || erreurProposition == null) return;
-    erreurProposition = null;
-    rienNeTient = false;
-    if ((widget.week['propositions'] as List).isEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? proposer(envie) : null);
   }
 
   @override
@@ -101,6 +89,7 @@ class _ChoixState extends State<Choix> {
     setState(() {
       envie = nouvelle;
       proposition = true;
+      langueDemandee = t.localeName;
       erreurProposition = null;
       rienNeTient = false;
     });
@@ -197,11 +186,12 @@ class _ChoixState extends State<Choix> {
     final week = widget.week;
     if (proposition) return CompositionEnCours(budget: week['budget'] as num);
     if (erreurProposition case final raison?) {
+      final lisible = langueDemandee == t.localeName;
       return Column(
         children: [
           // le repas du jour reste lisible pendant qu'on prépare la semaine d'après
           const AujourdhuiAilleurs(),
-          Expanded(child: CompositionImpossible(raison: raison, rienNeTient: rienNeTient, reglage: reglageEnCause, onAssistant: ideesDeLAssistant, onReessayer: proposer, onChoisir: () => setState(() => erreurProposition = null))),
+          Expanded(child: CompositionImpossible(raison: lisible ? raison : null, rienNeTient: lisible && rienNeTient, reglage: reglageEnCause, onAssistant: ideesDeLAssistant, onReessayer: proposer, onChoisir: () => setState(() => erreurProposition = null))),
         ],
       );
     }
