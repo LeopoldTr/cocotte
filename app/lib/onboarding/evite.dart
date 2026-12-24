@@ -197,7 +197,7 @@ class EnteteAssiette extends StatelessWidget {
                           child: Align(
                             alignment: Alignment.bottomLeft,
                             heightFactor: 1,
-                            child: Semantics(header: true, child: Text(titre, textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.1), style: theme.textTheme.displaySmall)),
+                            child: Semantics(container: true, header: true, child: Text(titre, textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.1), style: theme.textTheme.displaySmall)),
                           ),
                         ),
                         if (texte != null) Padding(padding: const EdgeInsets.only(top: 14), child: Text(texte!, style: theme.textTheme.bodyLarge)),

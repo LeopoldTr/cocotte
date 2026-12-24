@@ -81,7 +81,7 @@ class PageEtape extends StatelessWidget {
                 Container(
                   constraints: const BoxConstraints(minHeight: 78),
                   padding: const EdgeInsets.only(right: 92),
-                  child: Semantics(header: true, child: Text(titre, textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15), style: theme.textTheme.displaySmall)),
+                  child: Semantics(container: true, header: true, child: Text(titre, textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15), style: theme.textTheme.displaySmall)),
                 ),
                 if (intro != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(intro!, style: theme.textTheme.bodyLarge)),
               ],

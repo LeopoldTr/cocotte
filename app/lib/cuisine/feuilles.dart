@@ -38,7 +38,7 @@ Future<void> ouvrirIngredients(BuildContext context, Json plat, Json? recette, {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Semantics(header: true, child: Text(sheet.t.cuiIngredientsPour(portionsDe(plat['portions'] as num)), textScaler: echelleTitre(sheet), style: Theme.of(sheet).textTheme.headlineSmall)),
+              child: Semantics(container: true, header: true, child: Text(sheet.t.cuiIngredientsPour(portionsDe(plat['portions'] as num)), textScaler: echelleTitre(sheet), style: Theme.of(sheet).textTheme.headlineSmall)),
             ),
             // le mémo du foyer, rappelé ici : « moins de sel », « doubler l'ail »...
             if (memo.isNotEmpty)

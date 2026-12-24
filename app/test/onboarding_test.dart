@@ -35,6 +35,8 @@ void main() {
     await tester.tap(find.text('Créer le foyer'));
     await tester.pumpAndSettle();
     expect(find.text('Indique ton prénom'), findsOneWidget);
+    // un nœud à elle seule : TalkBack annonce l'erreur sans relire la page
+    expect(find.bySemanticsLabel('Indique ton prénom'), findsOneWidget);
     expect(calls, isEmpty);
 
     // l'erreur s'en va dès qu'on tape

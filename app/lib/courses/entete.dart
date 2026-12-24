@@ -36,6 +36,7 @@ class EnteteCourses extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Semantics(
+                    container: true,
                     header: true,
                     identifier: 'courses-titre',
                     child: Text(restants == 0 ? t.couToutAchete : t.couTitre(restants), textScaler: echelleTitre(context), style: theme.textTheme.displaySmall),

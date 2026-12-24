@@ -25,7 +25,7 @@ class SessionTerminee extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8,
             children: [
-              Semantics(header: true, child: Text(t.cuiSessionTerminee, textScaler: echelleTitre(context), style: textes.displaySmall)),
+              Semantics(container: true, header: true, child: Text(t.cuiSessionTerminee, textScaler: echelleTitre(context), style: textes.displaySmall)),
               Text(t.cuiRangerTexte, style: textes.bodyLarge),
             ],
           ),

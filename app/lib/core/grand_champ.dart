@@ -92,7 +92,9 @@ class GrandChamp extends StatelessWidget {
           ),
         ),
         if (erreur != null)
+          // son propre nœud : TalkBack annonce l'erreur seule, pas la page entière
           Semantics(
+            container: true,
             liveRegion: true,
             child: ColoredBox(
               color: encre,
@@ -144,7 +146,7 @@ class PageQuestion extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Semantics(header: true, child: Text(titre, textScaler: echelleTitre(context), style: theme.textTheme.displayMedium)),
+                            Semantics(container: true, header: true, child: Text(titre, textScaler: echelleTitre(context), style: theme.textTheme.displayMedium)),
                             const SizedBox(height: 16),
                             ...enfants,
                           ],

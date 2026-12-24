@@ -33,7 +33,7 @@ class BandeRayon extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Semantics(header: true, identifier: identifiant, child: Text(titre, textScaler: echelleTitre(context), style: theme.textTheme.headlineSmall)),
+              child: Semantics(container: true, header: true, identifier: identifiant, child: Text(titre, textScaler: echelleTitre(context), style: theme.textTheme.headlineSmall)),
             ),
             if (aide != null) Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 4), child: Text(aide!, style: theme.textTheme.bodyMedium)),
             for (final l in lignes) Repli(key: l.cle, replie: l.replie, child: l.child),
