@@ -244,10 +244,10 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     if (abandonne) return;
     if (avecRecettes) await ecrireCache(prefs, cle('cache-recettes'), recettes);
     if (abandonne) return;
-    // une voisine pas encore relue garde sa copie enregistrée
+    // une voisine pas encore relue garde sa copie enregistrée, où qu'elle soit : le vendredi, l'active d'hier devient la précédente
     final avant = semainePassee == null || suivante == null ? lireCache(prefs, cle('cache')) as Json? : null;
-    Json? voisine(Json? w, String champ, String id) => w ?? (avant?[champ]?['semaine'] == id ? avant![champ] as Json : null);
-    await ecrireCache(prefs, cle('cache'), {'le': (_donneesDu = DateTime.now()).toIso8601String(), 'me': me, 'week': week, 'semainePassee': voisine(semainePassee, 'semainePassee', shiftWeek(semaine, -1)), 'suivante': voisine(suivante, 'suivante', prochaine)});
+    Json? voisine(Json? w, String id) => w ?? [avant?['week'], avant?['semainePassee'], avant?['suivante']].where((s) => s?['semaine'] == id).firstOrNull as Json?;
+    await ecrireCache(prefs, cle('cache'), {'le': (_donneesDu = DateTime.now()).toIso8601String(), 'me': me, 'week': week, 'semainePassee': voisine(semainePassee, shiftWeek(semaine, -1)), 'suivante': voisine(suivante, prochaine)});
   }
 
   // relue toutes les 8 s en cuisine : c'est souvent elle qui découvre la première que le réseau manque, ou qu'il est revenu

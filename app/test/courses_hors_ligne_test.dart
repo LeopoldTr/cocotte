@@ -304,4 +304,22 @@ void main() {
     await relecture;
     expect((s.horsLigne != null, s.week!['temoin']), (true, true));
   });
+
+  test('on the day the week changes, a network lost halfway keeps the plan being eaten', () async {
+    final serveur = serveurCourses(coursesPleines());
+    AppState etat(Future<http.Response> Function(http.Request) repondre, DateTime jour) =>
+        AppState(Api(client: MockClient(repondre), jeton: 'tok'), espace: 'e1', onLogout: () {}, today: jour);
+    final samedi = etat((r) => relayer(serveur, r), DateTime(2026, 9, 26));
+    await samedi.refresh();
+    final vendredi = etat((r) async {
+      if (r.url.path.startsWith('/semaines/') && !r.url.path.endsWith('W41')) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        throw http.ClientException('hors ligne');
+      }
+      return relayer(serveur, r);
+    }, DateTime(2026, 10, 2));
+    await vendredi.refresh();
+    expect((samedi.semaine, vendredi.semaine), ('2026-W40', '2026-W41'));
+    expect(vendredi.semainePassee?['semaine'], '2026-W40');
+  });
 }
