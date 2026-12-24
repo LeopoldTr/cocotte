@@ -52,6 +52,8 @@ export const lieux = {
 // Les phrases d'une recette qui pose problème à un mangeur (alertes de l'idée)
 export const phrasesAlertes = {
   allergie: (qui: string, motif: Texte, articles: Texte) => t(`allergie ${de(qui)} : ${motif.fr} (${articles.fr})`, `${qui}'s allergy: ${motif.en} (${articles.en})`),
+  // après le mot et sa place, dans la parenthèse de l'allergie
+  sansNonCru: (annule: Texte[]) => t(`son « sans » n'est pas cru à cause de ${annule.map((x) => x.fr).join(" et de ")}`, `its “without” is not trusted because of ${annule.map((x) => x.en).join(" and ")}`),
   neLaMangeraPas: (qui: string, motifs: Texte[]) =>
     t(
       `${qui} ne la mangera pas (${motifs.map((x) => x.fr).join(", ")}) : un autre plat lui sera servi`,

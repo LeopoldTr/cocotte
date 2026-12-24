@@ -32,9 +32,10 @@ const nettoyer = (brut: string) => brut.normalize("NFC").replace(/[\u00ad\u200b-
 const COUPE = /(?:[^\p{L}\p{N}\s'’-]|\s-\s|\n)+/u
 const PHRASE = /(?:[.!?…]+(?=\s|$)|\n)+/u
 
-function lire(brut: string, lexique: Lexique): Lecture {
+// contexte : ce que le texte permet de croire ; allergenes-annule.ts le force pour savoir ce qui serait cru sans la phrase en cause
+export const contexteLu = (brut: string, lexique: Lexique): Contexte => contexteDe(nettoyer(brut), motsDe(nettoyer(brut), lexique), lexique)
+export function lire(brut: string, lexique: Lexique, ctx = contexteLu(brut, lexique)): Lecture {
   const texte = nettoyer(brut)
-  const ctx = contexteDe(texte, motsDe(texte, lexique), lexique)
   const lues = texte.split(PHRASE).flatMap((phrase) => phrase.split(COUPE).flatMap((p) => lireProposition(p, ctx, /gluten/i.test(phrase), lexique)))
   return { mentions: lues, double: autreVersion(texte, texte.split(COUPE), lexique), sansGluten: lues.filter((x) => x.allergene === "gluten" && x.excuse === "garanti").map((x) => x.cle) }
 }
@@ -59,7 +60,7 @@ const verifie = (cat: Catalog, nom: string) => {
 }
 
 // Les textes d'une recette et où ils sont ; le nom d'un ingrédient ne compte que si le catalogue vérifié ne dit pas déjà ses allergènes
-function textesDe(r: RecetteLue, cat: Catalog): [Texte, string][] {
+export function textesDe(r: RecetteLue, cat: Catalog): [Texte, string][] {
   const champs: [Texte, string | undefined][] = [
     [lieux.nom(), r.nom],
     [lieux.description(), r.description],
@@ -78,7 +79,7 @@ const faitsMaison = (r: RecetteLue, cat: Catalog) => {
   return new Set(FAITS_MAISON.filter((f) => f.ingredients.some((x) => siens.has(x))).flatMap((f) => f.termes.map(cleDe)))
 }
 
-export type MentionRecette = { allergene: Allergene; mot: string; ou: Texte[] }
+export type MentionRecette = { allergene: Allergene; mot: string; cle: string; ou: Texte[] }
 
 // Chaque allergène que les textes d'une recette nomment : le mot, et tous les endroits à corriger
 export function allergenesDesTextes(r: RecetteLue, cat: Catalog): MentionRecette[] {
@@ -93,6 +94,7 @@ export function allergenesDesTextes(r: RecetteLue, cat: Catalog): MentionRecette
   return [...Map.groupBy(mentions.filter((x) => !faits.has(x.cle) && !excusee(x)), (x) => `${x.allergene}|${x.cle}`).values()].map((xs) => ({
     allergene: xs[0].allergene,
     mot: xs[0].mot,
+    cle: xs[0].cle,
     ou: [...new Map(xs.map((x) => [x.ou.fr, x.ou])).values()],
   }))
 }

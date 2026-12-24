@@ -16,6 +16,12 @@ export const msgCheck = {
       `${motif.fr} : ${mention.fr} (${recette}) — ${qui}. Écarte cette recette, ou corrige-la : retire l'aliment, pas seulement le mot ; si c'est autre chose, écris son nom complet`,
       `${motif.en}: ${mention.en} (${recette}) — ${qui}. Leave this recipe out, or fix it: remove the food, not just the word; if it is something else, write its full name`,
     ),
+  // la recette dit « sans … », mais une autre phrase empêche de le croire : c'est elle qu'il faut montrer
+  allergeneNie: (motif: Texte, mention: Texte, annule: Texte[], recette: string, qui: string) =>
+    t(
+      `${motif.fr} : ${mention.fr} (${recette}) — ${qui}. La recette dit « sans », mais ce n'est pas cru à cause de ${annule.map((x) => x.fr).join(" et de ")}. Si personne n'a cet aliment dans son assiette, enlève ou reformule ${annule.length > 1 ? "ces phrases" : "cette phrase"} ; sinon, écarte cette recette`,
+      `${motif.en}: ${mention.en} (${recette}) — ${qui}. The recipe says “without”, but that is not trusted because of ${annule.map((x) => x.en).join(" and ")}. If nobody has this food on their plate, remove or reword ${annule.length > 1 ? "these sentences" : "this sentence"}; otherwise, leave this recipe out`,
+    ),
   exclu: (recette: string, article: string, qui: string, motif: Texte) => t(`${recette} : ${article} — ${qui} ${motif.fr}`, `${recette}: ${article} — ${qui} ${motif.en}`),
   aEviter: (recette: string, article: string, qui: string, motif: Texte) => t(`${recette} : ${article} — ${qui} ${motif.fr}`, `${recette}: ${article} — ${qui} ${motif.en}`),
   etiquette: (motif: Texte, article: string, recette: string) => t(`${motif.fr} : ${article} (${recette}) — vérifier l'étiquette`, `${motif.en}: ${article} (${recette}) — check the label`),

@@ -56,10 +56,10 @@ const CAS: [string, string, Record<string, unknown>][] = [
   ).flatMap(([a, mots]) => mots.split(", ").map((mot): [string, string, Record<string, unknown>] => [a, mot, { jour_j: `Servir avec ${mot}` }])),
 ]
 
-const mcp = async (jeton: string, name: string, args: object) => {
+const mcp = async (jeton: string, name: string, args: object, langue = "fr") => {
   const r = await app.request("/mcp", {
     method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: `Bearer ${jeton}` },
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: `Bearer ${jeton}`, "accept-language": langue },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: { semaine: S, ...args } } }),
   })
   const corps = await r.text()
@@ -109,4 +109,23 @@ test("an allergic household is told that the check can miss things, in its langu
   }
   assert.deepEqual(await dit(["arachides"]), [true, true, true, true, true, true])
   assert.deepEqual(await dit([]), [false, false, false, false, false, false])
+})
+
+test("the app and the assistant both show the sentence that cancels « sans gluten », where it is and what to do, in the reader's language", async () => {
+  const f = await foyerAvec(["gluten"])
+  const r = recette("Pâtes sans gluten à la bolognaise", "italienne", { description: "Parfait pour les enfants" })
+  const { body: mienne } = await call("POST", "/recettes", r, f.jeton)
+  await call("PUT", `/semaines/${S}/recettes/${mienne.id}`, { portions: 4 }, f.jeton)
+  const attendu = {
+    fr: ["à cause de « Parfait pour les enfants » dans la description", "enlève ou reformule cette phrase ; sinon, écarte cette recette"],
+    en: ["because of “Parfait pour les enfants” in the description", "remove or reword this sentence; otherwise, leave this recipe out"],
+  }
+  for (const langue of ["fr", "en"] as const) {
+    const headers = { authorization: `Bearer ${f.jeton}`, "accept-language": langue }
+    const week = (await (await app.request(`/semaines/${S}`, { headers })).json()) as any
+    const refus = await app.request(`/semaines/${S}/plan`, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: "{}" })
+    const app_ = week.apercu.erreurs.filter((e: any) => e.code === "allergene").map((e: any) => e.texte).join("\n")
+    const lus = { apercu: app_, plan: await refus.text(), verifier: (await mcp(f.jeton, "verifier_recettes", { recettes: [r] }, langue)).content[0].text, ajouter: (await mcp(f.jeton, "ajouter_recettes", { recettes: [r] }, langue)).content[0].text }
+    assert.deepEqual(Object.entries(lus).flatMap(([ou, texte]) => attendu[langue].filter((x) => !texte.includes(x)).map((x) => `${langue}, ${ou} : ${x}`)), [])
+  }
 })
