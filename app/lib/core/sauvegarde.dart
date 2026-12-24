@@ -33,6 +33,7 @@ extension _Sauvegarde on AppState {
     week = w?['semaine'] == semaine ? w : null;
     semainePassee = w?['semaine'] == shiftWeek(semaine, -1) ? w : c['semainePassee'];
     suivante = (c['suivante'] as Json?)?['semaine'] == prochaine ? c['suivante'] : null;
+    if (_prendreLaSuivante()) suivante = null;
     horsLigne = _donneesDu = DateTime.parse(c['le']);
   }
 }

@@ -24,11 +24,15 @@ extension Chargement on AppState {
 
   // Validée alors qu'il ne reste rien à cuisiner sur l'active, la suivante devient l'active sans attendre le vendredi.
   Future<void> _avancer() async {
-    if (!avanceeTot(week, suivante)) return;
+    if (_prendreLaSuivante()) await _loadSuivante();
+  }
+
+  bool _prendreLaSuivante() {
+    if (!avanceeTot(week, suivante)) return false;
     semainePassee = week;
     week = suivante;
     semaine = prochaine;
-    await _loadSuivante();
+    return true;
   }
 
   // De quoi connaître ses rappels sans l'afficher : ni recettes ni catalogue ; hors ligne, ce que ce téléphone en gardait.

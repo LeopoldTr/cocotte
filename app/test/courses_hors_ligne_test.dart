@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/courses.dart';
 import 'fixtures/goldens.dart';
+import 'fixtures/semaines.dart';
 import 'fixtures/serveur.dart';
 
 void main() {
@@ -318,8 +319,42 @@ void main() {
       }
       return relayer(serveur, r);
     }, DateTime(2026, 10, 2));
+    // l'app restée ouverte garde encore l'avant-dernière semaine en mémoire
+    vendredi.semainePassee = samedi.semainePassee;
     await vendredi.refresh();
     expect((samedi.semaine, vendredi.semaine), ('2026-W40', '2026-W41'));
     expect(vendredi.semainePassee?['semaine'], '2026-W40');
+  });
+
+  test('without a network, a next week validated early stays the active one', () async {
+    final serveur = serveurCourses(coursesPleines());
+    final w41 = {...coursesPleines(), 'semaine': '2026-W41', 'debut': '2026-10-05'};
+    var coupe = false;
+    AppState etat() => AppState(
+      Api(
+        client: MockClient((r) async {
+          if (coupe && !r.url.path.endsWith('W40') && r.url.path.startsWith('/semaines/')) {
+            await Future<void>.delayed(const Duration(milliseconds: 50));
+            throw http.ClientException('hors ligne');
+          }
+          return switch (r.url.path) {
+            '/semaines/2026-W40' => json(semaineVide('2026-W40')),
+            '/semaines/2026-W41' => json(w41),
+            _ => relayer(serveur, r),
+          };
+        }),
+        jeton: 'tok',
+      ),
+      espace: 'e1',
+      onLogout: () {},
+      today: DateTime(2026, 9, 26),
+    );
+    final avant = etat();
+    await avant.refresh();
+    expect(avant.semaine, '2026-W41');
+    coupe = true;
+    final apres = etat();
+    await apres.refresh();
+    expect((apres.semaine, apres.week?['semaine']), ('2026-W41', '2026-W41'));
   });
 }
