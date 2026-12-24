@@ -102,11 +102,12 @@ appId: dev.tripot.batch_cooking
     element: { id: "courses-ajout" }
     direction: UP
 - tapOn: { id: "vue-recette" }
+# une viande : deux des cinq plats en ont toujours une, quels que soient ceux de la semaine
 - scrollUntilVisible:
-    element: { id: "article-oignon-jaune", index: 0 }
+    element: { id: "article-(filet-de-dinde|blanc-de-poulet|cuisse-de-poulet|bœuf-haché-5-%)", index: 0 }
     centerElement: true
     visibilityPercentage: 100
-- tapOn: { id: "article-oignon-jaune", index: 0 }
+- tapOn: { id: "article-(filet-de-dinde|blanc-de-poulet|cuisse-de-poulet|bœuf-haché-5-%)", index: 0 }
 - scrollUntilVisible:
     element: { id: "courses-ajout" }
     direction: UP

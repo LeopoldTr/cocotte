@@ -58,6 +58,8 @@ class EnteteRecette extends StatelessWidget {
               Semantics(container: true, header: true, child: Text(r['nom'] as String, textScaler: echelleTitre(context), style: theme.textTheme.displaySmall?.copyWith(fontSize: 34))),
               if (description.isNotEmpty) Text(description, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyLarge),
               Text('${t.recMetaBande(duree(dureeRecette(r)), euros(r['cout_portion'] as num))}, ${jours == 0 ? t.recJourMeme : t.recJoursAuFrigo(jours)}', style: theme.textTheme.titleMedium),
+              // la photo est générée : elle ne prouve rien sur le plat, encore moins sur ses allergènes
+              if (r['photo'] == true) Text(t.recImageIllustration, style: theme.textTheme.bodyMedium),
               for (final a in allergies)
                 if (a.presents.isEmpty) Text(constatAllergie(a), style: fait),
               if (aime != null) Text(aime, style: fait),

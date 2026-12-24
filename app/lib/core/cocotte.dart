@@ -80,16 +80,25 @@ class ContenuRecette extends StatelessWidget {
 
   final String id;
 
+  // le côté de la petite photo, en pixels
+  static const _petite = 320;
+
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    final dessins = IngredientsDessines(ingredientsPrincipaux(s, s.recette(id)));
-    return Image.network(
-      '${s.api.base}/illustrations/$id.webp',
-      fit: BoxFit.cover,
-      excludeFromSemantics: true,
-      errorBuilder: (_, _, _) => dessins,
-      frameBuilder: (_, image, frame, synchrone) => synchrone || frame != null ? image : dessins,
+    final recette = s.recette(id);
+    final dessins = IngredientsDessines(ingredientsPrincipaux(s, recette));
+    // l'API dit quand une recette n'a pas de photo ; un plat du menu sorti de la bibliothèque, on essaie
+    if (recette != null && recette['photo'] != true) return dessins;
+    final densite = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(
+      builder: (_, c) => Image.network(
+        '${s.api.base}/photos/$id${c.maxWidth * densite <= _petite ? '-petite' : ''}.webp',
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+        errorBuilder: (_, _, _) => dessins,
+        frameBuilder: (_, image, frame, synchrone) => synchrone || frame != null ? image : dessins,
+      ),
     );
   }
 }
