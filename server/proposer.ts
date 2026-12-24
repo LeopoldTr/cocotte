@@ -64,7 +64,7 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
   const tient = (verifie: (menu: Menu) => Result, ctx: Contexte, semaine: string, choix: Gardee[]) => {
     const menu = planifie(ctx, semaine, choix.map(choisie))
     const r = verifie(menu)
-    return r.paid <= ctx.foyer.reglages.budget_max && bloquantes(r.errors).length === 0 && menu.non_couverts?.length === 0
+    return r.paid <= ctx.budget && bloquantes(r.errors).length === 0 && menu.non_couverts?.length === 0
   }
 
   const contenu = (v: Vue): Recette => ({
@@ -110,7 +110,7 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
     const n = o.departs[0].length
     // jamais moins des deux tiers des plats voulus (moins seulement si le catalogue n'en a pas plus)
     const min = Math.min(Math.ceil((2 * n) / 3), o.reserve.length)
-    return chercher({ objectif: o.objectif, pas: pasPossibles(ctx.convives, ctx.debut, ctx.depart), budget: ctx.foyer.reglages.budget_max, evaluer }, o.departs, o.reserve, min)
+    return chercher({ objectif: o.objectif, pas: pasPossibles(ctx.convives, ctx.debut, ctx.depart), budget: ctx.budget, evaluer }, o.departs, o.reserve, min)
   }
 
   const aucune = (raison: Texte) => new HttpError(422, [http.aucuneSemaineTient(raison)], raison)

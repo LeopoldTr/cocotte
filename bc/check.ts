@@ -154,7 +154,7 @@ export function check(m: Menu, d: Data): Result {
       for (const j of new Set(p.jours)) {
         if (j + dec <= prep.frigo_jours) continue
         if (!prep.congelable) errors.push(erreur("conservation", msg.prepTropTard(prep.nom, p.nom, jourDuPlanT(j), prep.frigo_jours)))
-        else if (frais(p, j)) freeze.push(`${prep.nom} (part ${p.nom}) : ${jourDuPlan(j)} → congeler après la session, sortir au frigo ${jourDuPlan(j - 1)} soir`)
+        else if (frais(p, j)) freeze.push(`${prep.nom} (portion ${p.nom}) : ${jourDuPlan(j)} → congeler après la session, sortir au frigo ${jourDuPlan(j - 1)} soir`)
       }
     }
   }

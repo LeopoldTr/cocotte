@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/langue.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
 import '../foyer/grille_repas.dart';
@@ -28,7 +29,7 @@ class _BienvenueState extends State<Bienvenue> {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          EnteteAssiette(membre: moi, fond: Teinte.lavande, titre: t.qBienvenue(moi['nom']), texte: t.qBienvenueTexte),
+          EnteteAssiette(membre: moi, fond: Teinte.lavande, titre: t.qBienvenue(moi['nom']), texte: t.qBienvenueTexte, enTete: const LienLangue()),
           Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 24), child: RegimeAllergies(moi)),
           Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 10), child: TitreBande(t.qTesRepas)),
           GrilleRepas(moi),

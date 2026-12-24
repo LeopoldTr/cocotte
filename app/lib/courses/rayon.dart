@@ -11,9 +11,10 @@ typedef LigneRayon = ({Key cle, bool replie, Widget child});
 
 // Un rayon, ou une recette, sur sa bande : ce qui reste à prendre, puis ce qui est déjà dans le panier, en dessins, déplié d'un toucher.
 class BandeRayon extends StatelessWidget {
-  const BandeRayon({super.key, required this.titre, required this.teinte, required this.lignes, required this.pris, required this.nomsPris, required this.ouvert, required this.onOuvrir, this.aide, this.identifiant});
+  const BandeRayon({super.key, required this.titre, String? nom, required this.teinte, required this.lignes, required this.pris, required this.nomsPris, required this.ouvert, required this.onOuvrir, this.aide, this.identifiant}) : nom = nom ?? titre;
 
-  final String titre;
+  // titre sert aux identifiants, nom s'affiche dans la langue de l'app
+  final String titre, nom;
   final Teinte teinte;
   final List<LigneRayon> lignes, pris;
   final List<String> nomsPris;
@@ -33,7 +34,7 @@ class BandeRayon extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Semantics(container: true, header: true, identifier: identifiant, child: Text(titre, textScaler: echelleTitre(context), style: theme.textTheme.headlineSmall)),
+              child: Semantics(container: true, header: true, identifier: identifiant, child: Text(nom, textScaler: echelleTitre(context), style: theme.textTheme.headlineSmall)),
             ),
             if (aide != null) Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 4), child: Text(aide!, style: theme.textTheme.bodyMedium)),
             for (final l in lignes) Repli(key: l.cle, replie: l.replie, child: l.child),

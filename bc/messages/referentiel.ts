@@ -1,8 +1,8 @@
 import type { Equipement, LIEUX_COURSES } from "../referentiel.ts"
 import type { Pays } from "../saisons.ts"
-import type { Regime } from "../types.ts"
+import type { RAYONS, Regime } from "../types.ts"
 
-// Le référentiel lu par une app en anglais ; les rayons, comme les ingrédients, restent en français
+// Le référentiel lu par une app en anglais ; les ingrédients restent en français, comme les recettes
 export const EQUIPEMENTS_EN: Record<Equipement, { libelle: string; exemples: string | null }> = {
   four: { libelle: "Oven", exemples: null },
   micro_ondes: { libelle: "Microwave", exemples: null },
@@ -29,4 +29,17 @@ export const LIEUX_COURSES_EN: Record<keyof typeof LIEUX_COURSES, { libelle: str
   supermarche: { libelle: "Supermarket", resume: "at the supermarket" },
   drive: { libelle: "Click and collect", resume: "by click and collect" },
   mixte: { libelle: "A bit of everything", resume: "market and supermarket" },
+}
+
+export const RAYONS_EN: Record<(typeof RAYONS)[number], string> = {
+  "Fruits et légumes": "Fruit and vegetables",
+  Boulangerie: "Bakery",
+  Boucherie: "Butcher",
+  Poissonnerie: "Fishmonger",
+  Crèmerie: "Dairy",
+  Frais: "Chilled",
+  Épicerie: "Dry goods",
+  "Épicerie du monde": "World foods",
+  Épices: "Spices",
+  Surgelés: "Frozen",
 }

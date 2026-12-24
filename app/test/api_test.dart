@@ -27,6 +27,7 @@ void main() {
     await expectLater(api.post('/foyers', {'nom': ''}), throwsA(isA<ApiError>().having((e) => e.erreurs, 'erreurs', ['nom : trop court'])));
     expect(seen.headers['authorization'], 'Bearer abc');
     expect(seen.headers['accept-language'], 'fr');
+    expect(seen.headers['x-decalage'], '${DateTime.now().timeZoneOffset.inMinutes}');
     expect(jsonDecode(seen.body), {'nom': ''});
   });
 

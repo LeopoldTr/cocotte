@@ -16,10 +16,10 @@ void main() {
   // la langue retenue vit dans Intl.defaultLocale : on la rend au français pour la suite
   tearDown(() => Intl.defaultLocale = null);
 
-  testWidgets('an English phone picks, confirms and reads the week in English', (tester) async {
+  testWidgets('an app set to English picks, confirms and reads the week in English', (tester) async {
     tester.view.physicalSize = const Size(1200, 3000);
     addTearDown(tester.view.reset);
-    tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+    SharedPreferences.setMockInitialValues({'langue': 'en'});
     await tester.pumpWidget(BatchApp(client: fakeServer(<String>[]), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
     expect(find.text('No week fits'), findsOneWidget);

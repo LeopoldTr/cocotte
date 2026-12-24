@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/api.dart';
 import 'core/home.dart';
+import 'core/langue.dart';
 import 'core/rappels.dart';
 import 'core/state.dart';
 import 'core/theme.dart';
@@ -11,9 +13,6 @@ import 'core/ui.dart';
 import 'foyer/foyer.dart';
 import 'l10n/l10n.dart';
 import 'onboarding/onboarding.dart';
-
-// la langue forcée du build de vérification (scripts/verif) ; vide : celle du téléphone
-const _langueForcee = String.fromEnvironment('LOCALE');
 
 // le navigateur n'a pas de notifications programmées : ni rappels du soir ni sonnerie de minuteur app fermée
 void main() => runApp(BatchApp(rappels: kIsWeb ? null : Rappels(), codeInvitation: kIsWeb ? Uri.base.queryParameters['code'] : null));
@@ -56,7 +55,7 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
   void initState() {
     super.initState();
     _reveil = AppLifecycleListener(onResume: _suivreLeMoment);
-    Espaces.lire().then((e) async {
+    _lireLangue().then((_) => Espaces.lire()).then((e) async {
       _espaces = e;
       _applique = _foyerDuMoment;
       if (_applique case final id? when id != e.actif) await e.activer(id);
@@ -70,6 +69,21 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
       }
       setState(() => ready = true);
     });
+  }
+
+  // avant la première requête : le serveur répond dans cette langue ; rien de choisi, le français, quelle que soit celle du téléphone
+  Future<void> _lireLangue() async {
+    final prefs = await SharedPreferences.getInstance();
+    resoudreLangue(Locale(prefs.getString('langue') ?? 'fr'), langues);
+  }
+
+  // Un réglage de ce téléphone, pas du foyer : l'écran change tout de suite, même sans réseau, puis ce qui vient du serveur.
+  bool _choisirLangue(LangueChoisie choix) {
+    if (choix.code == langue) return true;
+    setState(() => resoudreLangue(Locale(choix.code), langues));
+    SharedPreferences.getInstance().then((prefs) => prefs.setString('langue', choix.code));
+    state?.changerLangue();
+    return true;
   }
 
   @override
@@ -225,26 +239,28 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Cocotte',
-      navigatorKey: _navigateur,
-      scaffoldMessengerKey: _messager,
-      debugShowCheckedModeBanner: false,
-      theme: theme(Brightness.light),
-      darkTheme: theme(Brightness.dark),
-      themeMode: ThemeMode.system,
-      // la langue du téléphone ; une autre que le français ou l'anglais retombe sur le français
-      locale: _langueForcee.isEmpty ? null : Locale(_langueForcee),
-      supportedLocales: langues,
-      localeResolutionCallback: resoudreLangue,
-      builder: kIsWeb ? (context, child) => LargeurTelephone(child: child!) : null,
-      localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
-      home: !ready
-          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
-          : state == null
-          ? Onboarding(api: api, onReady: login, code: widget.codeInvitation)
-          // chaque foyer repart de zéro : onglet, coches en attente et pages ouvertes ne passent pas de l'un à l'autre
-          : AppScope(state: state!, child: Home(key: ValueKey(state!.espace))),
+    return NotificationListener<LangueChoisie>(
+      onNotification: _choisirLangue,
+      child: MaterialApp(
+        title: 'Cocotte',
+        navigatorKey: _navigateur,
+        scaffoldMessengerKey: _messager,
+        debugShowCheckedModeBanner: false,
+        theme: theme(Brightness.light),
+        darkTheme: theme(Brightness.dark),
+        themeMode: ThemeMode.system,
+        locale: Locale(langue),
+        supportedLocales: langues,
+        localeResolutionCallback: resoudreLangue,
+        builder: kIsWeb ? (context, child) => LargeurTelephone(child: child!) : null,
+        localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
+        home: !ready
+            ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+            : state == null
+            ? Onboarding(api: api, onReady: login, code: widget.codeInvitation)
+            // chaque foyer repart de zéro : onglet, coches en attente et pages ouvertes ne passent pas de l'un à l'autre
+            : AppScope(state: state!, child: Home(key: ValueKey(state!.espace))),
+      ),
     );
   }
 }

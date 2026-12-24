@@ -303,5 +303,47 @@
     "Épicerie du monde",
     "Épices",
     "Surgelés"
+  ],
+  "rayons_noms": [
+    {
+      "cle": "Fruits et légumes",
+      "libelle": "Fruits et légumes"
+    },
+    {
+      "cle": "Boulangerie",
+      "libelle": "Boulangerie"
+    },
+    {
+      "cle": "Boucherie",
+      "libelle": "Boucherie"
+    },
+    {
+      "cle": "Poissonnerie",
+      "libelle": "Poissonnerie"
+    },
+    {
+      "cle": "Crèmerie",
+      "libelle": "Crèmerie"
+    },
+    {
+      "cle": "Frais",
+      "libelle": "Frais"
+    },
+    {
+      "cle": "Épicerie",
+      "libelle": "Épicerie"
+    },
+    {
+      "cle": "Épicerie du monde",
+      "libelle": "Épicerie du monde"
+    },
+    {
+      "cle": "Épices",
+      "libelle": "Épices"
+    },
+    {
+      "cle": "Surgelés",
+      "libelle": "Surgelés"
+    }
   ]
 }

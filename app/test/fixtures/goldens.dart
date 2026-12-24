@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Un golden se compare par blocs de 8 × 8 pixels : macOS et la CI Linux ne lissent pas pareil le bord des lettres,
 // et seule la moyenne d'un bloc dit si quelque chose a vraiment changé.
@@ -95,4 +96,6 @@ void ecran(WidgetTester tester, Size taille, {bool sombre = false, double texte 
     ..platformBrightnessTestValue = sombre ? Brightness.dark : Brightness.light
     ..localesTestValue = [Locale(langue)];
   addTearDown(tester.platformDispatcher.clearAllTestValues);
+  // un MaterialApp nu suit le téléphone, l'app entière la langue choisie dessus
+  if (langue != 'fr') SharedPreferences.setMockInitialValues({'langue': langue});
 }

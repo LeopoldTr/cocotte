@@ -106,7 +106,7 @@ void main() {
                 Text('Dimanche on cuisine', style: t.displayLarge),
                 Text('Fruits et légumes', style: t.headlineSmall),
                 Text('Demain midi', style: t.titleMedium),
-                Text('Œufs à la coque, 12,50 € la part', style: t.bodyLarge),
+                Text('Œufs à la coque, 12,50 € la portion', style: t.bodyLarge),
                 FilledButton(onPressed: () {}, child: const Text('Créer notre foyer')),
                 OutlinedButton(onPressed: () {}, child: const Text('Pas dans la liste')),
                 TextButton(onPressed: () {}, child: const Text('Rejoindre un foyer')),

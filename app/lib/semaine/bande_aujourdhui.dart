@@ -58,8 +58,10 @@ class BandeAujourdhui extends StatelessWidget {
           plusieurs ? [majuscule(nomCourt(srv.plat)), ...srv.mangeurs.map((id) => r.s.membre(id)?['nom'] ?? id)].join(', ') : portionsDe(srv.parts),
           style: style,
         ),
-      if (repas.any(r.cuisineeCeJour)) Text(t.semACuisinerCeSoir, style: style) else if (!plusieurs && repas.isNotEmpty && r.consigne(repas.first) != null) Text(r.consigne(repas.first)!, maxLines: 3, overflow: TextOverflow.ellipsis, style: style),
+      if (repas.any(r.cuisineeCeJour)) Text(t.semACuisinerCeSoir, style: style),
     ];
+    // en entier et sur toute la largeur : c'est elle qu'on suit, pas un aperçu
+    final consigne = plusieurs || repas.isEmpty || repas.any(r.cuisineeCeJour) ? null : r.consigne(repas.first);
     final suite = [
       if (avantMidi && soir.isNotEmpty) LigneIcone(LucideIcons.moon, t.semCeMoment(t.semCeSoir, soir.map((srv) => nomCourt(srv.plat)).toSet().join(', '))),
       for (final m in [if (avantMidi) 'midi', 'soir'])
@@ -85,6 +87,7 @@ class BandeAujourdhui extends StatelessWidget {
               LayoutBuilder(
                 builder: (context, c) => texteAgrandi(context) || ids.isEmpty ? _empile(context, titre, details, ids, c.maxWidth) : _cote(context, titre, details, ids, c.maxWidth),
               ),
+              if (consigne != null) Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 14), child: Text(consigne, style: theme.textTheme.bodyLarge)),
               if (suite.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 12), child: Column(children: suite)),
             ],
           ),

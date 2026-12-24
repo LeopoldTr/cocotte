@@ -294,7 +294,7 @@ test("a freezable prep served from the fridge past its shelf life goes to the fr
   const m = menu({ plats: [plat({ jours: [3] })], preparations: [{ ...roast({ a: 1 }), frigo_jours: 2 }] })
   const r = check(m, data())
   assert.deepEqual(r.errors.map(enClair).filter((e) => e.startsWith("[conservation]")), [])
-  assert.match(r.out, /Légumes rôtis \(part Dinde au riz\) : mercredi → congeler après la session, sortir au frigo mardi soir/)
+  assert.match(r.out, /Légumes rôtis \(portion Dinde au riz\) : mercredi → congeler après la session, sortir au frigo mardi soir/)
   const fresh = menu({ plats: [plat({ jours: [3] })], preparations: [{ ...roast({ a: 1 }), frigo_jours: 2, congelable: false }] })
   assert.equal(errs(fresh, "[conservation]").length, 1)
 })

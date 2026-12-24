@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../cuisine/attente.dart';
 import '../l10n/l10n.dart';
 import 'agenda.dart';
 import 'api.dart';
@@ -48,6 +49,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   final List<AppState> Function()? autres;
   List<AppState> get ailleurs => autres?.call() ?? const [];
   final DateTime? _today;
+  late final etapes = EtapesEnAttente(this);
   // vient de rejoindre le foyer : son profil passe avant les menus
   bool bienvenue = false;
   @override
@@ -115,7 +117,8 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   Map<String, String> icones = {};
   Map<String, Json> articles = {};
   Referentiel referentiel = Referentiel.vide;
-  bool _referentielFrais = false;
+  // celle du référentiel reçu depuis le lancement
+  String? _langueReferentiel;
   bool loading = true;
   // le foyer quitté ou oublié : ses requêtes encore en route ne programment, n'annoncent ni n'enregistrent plus rien
   @override
@@ -146,10 +149,14 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     '${me!['foyer']['code']}',
   );
 
+  @override
   DateTime get maintenant => heure(_today);
 
   // la même horloge pour main.dart, qui choisit le foyer avant qu'un état existe
   static DateTime heure(DateTime? aujourdhui) => aujourdhui ?? DateTime.now();
+
+  // les minutes à ajouter à UTC là où est ce téléphone
+  static int get decalage => DateTime.now().timeZoneOffset.inMinutes;
 
   // ce qu'attrape chaque terme « ne mange pas » ou « préfère éviter » ; un échec se retente au prochain affichage
   final Map<String, Future<List<String>>> _correspondances = {};
@@ -179,8 +186,10 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     if (!abandonne) await ecrireCache(prefs, cle('cache-icones'), icones);
   }
 
+  @override
   Future<void> refresh() async {
     if (api.jeton == null) return;
+    final demandee = langue;
     semaine = _aPreparer;
     rappelsCoupes = (await SharedPreferences.getInstance()).getBool('rappels-coupes') ?? false;
     loading = true;
@@ -192,7 +201,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
           _moi().then((m) => me = m),
           api.get('/recettes').then((r) => recettes = List<Json>.from(r as List)),
           if (catalogue.isEmpty) loadCatalogue(),
-          if (!_referentielFrais) chargerReferentiel(api).then((r) => (referentiel = r.$1, _referentielFrais = r.$2)),
+          if (_langueReferentiel != demandee) chargerReferentiel(api).then((r) => (referentiel = r.$1, _langueReferentiel = r.$2 ? demandee : null)),
         ]);
         if (abandonne) return;
         await _chargerSemaines();
@@ -205,6 +214,8 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
       await _restaurer();
     }
     if (abandonne) return;
+    // la langue a changé pendant la lecture : ces textes sont dans l'autre
+    if (langue != demandee) return refresh();
     loading = false;
     notifyListeners();
     programmerRappels();
@@ -214,6 +225,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   bool rappelsCoupes = false;
 
   // aussi après une dépense notée ou des réglages changés : la notification des courses suit la semaine
+  @override
   void programmerRappels() {
     if (abandonne) return;
     rappels?.programmer(rappelsCoupes ? const [] : rappelsDesFoyers);

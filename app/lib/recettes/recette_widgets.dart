@@ -9,6 +9,7 @@ import '../core/state.dart';
 import '../core/theme.dart';
 import '../cuisine/gestes.dart';
 import '../l10n/l10n.dart';
+import 'allergies.dart';
 import 'doses.dart';
 
 // Collée en bas de la fiche : les parts règlent les doses affichées ; dans la semaine à préparer, elles règlent aussi la sélection.
@@ -141,9 +142,7 @@ class LigneIngredient extends StatelessWidget {
     final article = s.articles[nom];
     final piece = l['unite'] == 'piece' ? (article?['poids_piece'] as num?) : null;
     final dose = quantite(l, facteur: facteur, gParCs: article?['g_par_cs']);
-    // ce qui, dans cet ingrédient, est interdit à quelqu'un du foyer
-    final evites = {for (final m in s.membres) ...List<String>.from(m['profil']?['allergenes'] ?? const [])};
-    final presents = [for (final a in List<String>.from(article?['allergenes'] ?? const [])) if (evites.contains(a)) a];
+    final presents = allergenesEvites(s, nom);
     final grand = MediaQuery.textScalerOf(context).scale(10) > 13;
     final quantiteVue = Text(dose, textScaler: echelleTitre(context), style: theme.textTheme.titleLarge?.copyWith(fontSize: 22));
     final nomVu = Wrap(

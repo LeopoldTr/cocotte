@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/cocotte.dart';
+import '../core/langue.dart';
 import '../core/theme.dart';
 import '../l10n/l10n.dart';
 
@@ -67,6 +68,7 @@ class Accueil extends StatelessWidget {
                   child: Text(t.onbRejoindreFoyer, textAlign: TextAlign.center),
                 ),
               ),
+              const Center(child: LienLangue()),
             ],
           ),
         ),

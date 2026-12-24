@@ -97,7 +97,7 @@ MockClient serveurCuisine({List<Json>? minuteurs, List<Json>? etapes, bool finie
     'minuteurs': finie ? <Object>[] : minuteurs ?? [minuteur('m1', 'chili', 2, const Duration(minutes: 12, seconds: 40))],
     'etiquettes': [
       for (final MapEntry(key: id, value: (nom, _)) in _plats.entries)
-        {'plat': id, 'nom': nom, 'frigo': 'à finir mercredi 30 septembre au soir', 'congelateur': id == 'chili' ? '2 parts congelées le 27 septembre' : null},
+        {'plat': id, 'nom': nom, 'frigo': 'à finir mercredi 30 septembre au soir', 'congelateur': id == 'chili' ? '2 portions congelées le 27 septembre' : null},
     ],
   };
   final reste = serveurPlan(semaine);

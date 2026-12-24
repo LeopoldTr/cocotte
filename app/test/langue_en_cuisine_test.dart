@@ -17,10 +17,10 @@ void main() {
   // la langue retenue vit dans Intl.defaultLocale : on la rend au français pour la suite
   tearDown(() => Intl.defaultLocale = null);
 
-  testWidgets('an English phone cooks in English: card, steps, timer, hand-over to the next recipe', (tester) async {
+  testWidgets('an app set to English cooks in English: card, steps, timer, hand-over to the next recipe', (tester) async {
     tester.view.physicalSize = const Size(1200, 3600);
     addTearDown(tester.view.reset);
-    tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+    SharedPreferences.setMockInitialValues({'langue': 'en'});
     final today = DateTime(2026, 9, 26);
     final rappels = FakeRappels()..alarmesExactes = false;
     final session = [

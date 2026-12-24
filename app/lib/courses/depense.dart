@@ -20,7 +20,7 @@ Future<bool> saisirDepense(BuildContext context, {required String semaine, num? 
     context,
     titre: t.depenseTitre,
     label: t.couDepenseTotal,
-    aide: s.reglages['budget_max'] == null ? null : t.couDepenseAide(euros(s.reglages['budget_max'] as num)),
+    aide: s.budget == null ? null : (s.sejour?.repasDuBudget == null ? t.couDepenseAide : t.couDepenseAideSejour)(euros(s.budget!)),
     action: t.enregistrer,
     valeur: actuelle == null ? '' : decimal(actuelle, 2),
     suffixe: '€',

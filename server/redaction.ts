@@ -65,8 +65,8 @@ export function redactionServices(s: Semaines) {
       restes,
       repas: ctx.creneaux,
       portions: objectif,
-      budget: foyer.reglages.budget_max,
-      reglages: (({ equipement, lieu_courses, jours_off, jour_courses, pret, pays, ...r }) => r)(foyer.reglages),
+      budget: ctx.budget,
+      reglages: (({ equipement, lieu_courses, jours_off, jour_courses, pret, pays, ...r }) => ({ ...r, budget_max: ctx.budget }))(foyer.reglages),
       equipement: foyer.reglages.equipement,
       lieu_courses: foyer.reglages.lieu_courses,
       contraintes: contraintes(ctx.convives, data.catalog),
@@ -142,7 +142,7 @@ export function redactionServices(s: Semaines) {
   // On retire la plus chère tant que ça ne passe pas ; rien ne passe → la semaine reste à choisir.
   const preremplir = async (m: Membre, ctx: Contexte, week: { id: string; semaine: string }, nouvelles: { id: string; contenu: Recette }[], recentes: string[]) => {
     const { objectif, pas, convives } = ctx
-    const budget = ctx.foyer.reglages.budget_max
+    const budget = ctx.budget
     const aimees = await db.query<{ id: string; contenu: Recette }>(
       `select r.id, r.contenu from recettes r join notes n on n.recette_id = r.id where r.foyer_id = $1
        group by r.id having bool_or(n.note = 'top') and not bool_or(n.note = 'bof') order by max(n.semaine)`,

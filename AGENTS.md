@@ -2,7 +2,7 @@
 
 Guidance for coding agents. This is the only copy: `CLAUDE.md` imports it, and `.agents/skills/*` are symlinks to `.claude/skills/*`.
 
-Household batch-cooking planner: a TypeScript API (`server/`) on top of a menu-checking core (`bc.ts`), and a Flutter Android client (`app/`). Domain vocabulary, identifiers, API routes, JSON fields and comments are in French — keep it that way. Text shown to users exists in French (the source language) and English: the API answers errors in the language of `Accept-Language` (French by default; write them with `t(fr, en)`, `bc/messages.ts`), the app follows the phone (`app/lib/l10n/app_fr.arb` and `app_en.arb`, read through `context.t`). Recipes and the MCP writing instructions stay in French.
+Household batch-cooking planner: a TypeScript API (`server/`) on top of a menu-checking core (`bc.ts`), and a Flutter Android client (`app/`). Domain vocabulary, identifiers, API routes, JSON fields and comments are in French — keep it that way. Text shown to users exists in French (the source language) and English: the API answers errors in the language of `Accept-Language` (French by default; write them with `t(fr, en)`, `bc/messages.ts`), the app opens in French whatever the phone language and keeps the « Langue » chosen on this phone, in Foyer or on the welcome screens (`app/lib/l10n/app_fr.arb` and `app_en.arb`, read through `context.t`). Recipes and the MCP writing instructions stay in French.
 
 ## Commands
 

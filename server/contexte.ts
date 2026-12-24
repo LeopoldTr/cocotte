@@ -2,7 +2,7 @@ import { http } from "../bc/messages/http.ts"
 import { createHash } from "node:crypto"
 import { besoins, planifier } from "../bc/planning.ts"
 import { ecarts, ecartsRecette } from "../bc/regimes.ts"
-import { convivesDe, premierCreneau, premierServi, prochainCreneau, repasDe } from "../bc/sejours.ts"
+import { budgetDuPlan, convivesDe, jourIci, premierCreneau, premierServi, prochainCreneau, repasDe } from "../bc/sejours.ts"
 import type { Habitue } from "../bc/sejours.ts"
 import type { Catalog, Mangeur, Reference } from "../bc/types.ts"
 import type { CiqualFood } from "../scripts/ciqual.ts"
@@ -92,12 +92,18 @@ export function foyerServices(deps: Dependances) {
   const personneNePeut = (r: Recette, convives: Mangeur[]) => convives.some((p) => p.repas.some(Boolean)) && convives.filter((p) => p.repas.some(Boolean)).every((p) => ecarts(r.ingredients, [p], data.catalog).some((e) => e.type === "exclu"))
   const mangeable = (r: Recette, convives: Mangeur[]) => !ecartsRecette(r, convives, data.catalog).some((e) => e.type === "allergene") && !personneNePeut(r, convives)
 
-  // Le premier créneau à servir : le prochain repas pas encore passé à Paris, 0 avant le jour 1 du plan, 14 une fois le plan fini
-  const debutDe = (semaine: string, depart: number) => Math.min(14, Math.max(0, prochainCreneau(now()) - premierCreneau(semaine, depart)))
+  // Le premier créneau à servir : le prochain repas pas encore passé, 0 avant le jour 1 du plan, 14 une fois le plan fini
+  const debutDe = (prochain: number, semaine: string, depart: number) => Math.min(14, Math.max(0, prochain - premierCreneau(semaine, depart)))
+
+  // la maison se compte à l'heure de Paris, un séjour à celle du téléphone qui le regarde
+  const momentDe = (sejour: object | null, m: Membre) => {
+    const decalage = sejour ? m.decalage : undefined
+    return { prochain: prochainCreneau(now(), decalage), aujourdhui: jourIci(now(), decalage) }
+  }
 
   // une maison vide en début de semaine ne se sert qu'au retour ; un séjour part de son jour d'arrivée, cuisiné la veille
-  const debutServi = (hs: Habitue[], semaine: string, depart: number, sejour: object | null) => {
-    const debut = debutDe(semaine, depart)
+  const debutServi = (hs: Habitue[], prochain: number, semaine: string, depart: number, sejour: object | null) => {
+    const debut = debutDe(prochain, semaine, depart)
     const servi = premierServi(hs, semaine, depart, debut)
     return sejour && servi < 2 ? debut : servi
   }
@@ -107,7 +113,8 @@ export function foyerServices(deps: Dependances) {
     const [foyer, hs] = await Promise.all([foyerOf(m), habitues(m.foyer_id)])
     const depart = (foyer.reglages.jour_session % 7) + 1
     const convives = convivesDe(hs, semaine, depart)
-    const debut = debutServi(hs, semaine, depart, foyer.sejour)
+    const { prochain, aujourdhui } = momentDe(foyer.sejour, m)
+    const debut = debutServi(hs, prochain, semaine, depart, foyer.sejour)
     const signature = createHash("sha256")
       // sans jour off, la signature reste celle des plans d'avant : ils ne passent pas pour changés
       .update(JSON.stringify([foyer.reglages.jour_session, ...(foyer.reglages.jours_off.length ? [[...foyer.reglages.jours_off].sort()] : []), convives.map((p) => [p.id, p.part, p.repas, p.regime, p.sans_porc, p.exclus, p.allergenes, p.micro_ondes])]))
@@ -115,12 +122,12 @@ export function foyerServices(deps: Dependances) {
       .slice(0, 16)
     const besoin = besoins(convives, debut, depart)
     // tout le monde est ailleurs : rien à cuisiner ; un foyer sans absence garde l'objectif d'avant, 1 au moins
-    const personne = besoin.creneaux === 0 && besoins(hs, debutDe(semaine, depart), depart).creneaux > 0
-    return { foyer, habitues: hs, convives, debut, depart, signature, ...besoin, ...(personne ? { objectif: 0 } : {}), personne }
+    const personne = besoin.creneaux === 0 && besoins(hs, debutDe(prochain, semaine, depart), depart).creneaux > 0
+    return { foyer, budget: budgetDuPlan(foyer.reglages.budget_max, foyer.sejour), habitues: hs, convives, prochain, aujourdhui, debut, depart, signature, ...besoin, ...(personne ? { objectif: 0 } : {}), personne }
   }
   type Contexte = Awaited<ReturnType<typeof contexte>>
   const planifie = (ctx: Contexte, semaine: string, choix: Choix[]) =>
-    planifier({ semaine, budget: ctx.foyer.reglages.budget_max, choix, personnes: ctx.convives, debut: ctx.debut, depart: ctx.depart, catalogue: data.catalog })
+    planifier({ semaine, budget: ctx.budget, choix, personnes: ctx.convives, debut: ctx.debut, depart: ctx.depart, catalogue: data.catalog })
 
   // Le profil d'une personne, et dans la même écriture celui de ses fiches de séjours pas encore finis : une allergie ajoutée à la maison y arrive.
   // Fini à Paris, il peut rester un repas à prendre plus à l'ouest : l'allergie arrive encore un jour. Un séjour annulé suit aussi : il peut reprendre. Ce que la fiche du séjour a en propre (une allergie dite sur place, ses repas) reste.

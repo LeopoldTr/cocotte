@@ -16,8 +16,8 @@ void main() {
   // la langue retenue vit dans Intl.defaultLocale : on la rend au français pour la suite
   tearDown(() => Intl.defaultLocale = null);
 
-  testWidgets('an English phone gets the English onboarding', (tester) async {
-    tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+  testWidgets('an app set to English gets the English onboarding', (tester) async {
+    SharedPreferences.setMockInitialValues({'langue': 'en'});
     await tester.pumpWidget(BatchApp(client: fakeServer(<String>[]), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
     expect(find.textContaining('all week we'), findsOneWidget);
@@ -31,10 +31,10 @@ void main() {
     expect(find.text('Cocotte'), findsNothing);
   });
 
-  testWidgets('an English phone gets the English household tab, with English numbers and dates', (tester) async {
+  testWidgets('an app set to English gets the English household tab, with English numbers and dates', (tester) async {
     tester.view.physicalSize = const Size(1200, 9000);
     addTearDown(tester.view.reset);
-    tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+    SharedPreferences.setMockInitialValues({'langue': 'en'});
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
     await tester.pumpWidget(BatchApp(client: fakeServer(<String>[]), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();

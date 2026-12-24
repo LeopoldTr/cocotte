@@ -61,7 +61,7 @@ export const msgCheck = {
   serviAvantCuisson: (plat: string, jour: Texte, cuisson: Texte) =>
     t(`${plat} : servi ${jour.fr} mais cuisiné ${cuisson.fr} soir`, `${plat}: served ${jour.en} but cooked ${cuisson.en} evening`),
   prepTropTard: (prep: string, plat: string, jour: Texte, garde: number) =>
-    t(`${prep} : part ${plat} servie ${jour.fr} mais ne tient que ${garde} j`, `${prep}: share for ${plat} served ${jour.en} but keeps only ${garde} ${garde > 1 ? "days" : "day"}`),
+    t(`${prep} : portion ${plat} servie ${jour.fr} mais ne tient que ${garde} j`, `${prep}: share for ${plat} served ${jour.en} but keeps only ${garde} ${garde > 1 ? "days" : "day"}`),
   portionsDeTrop: (plat: string, trop: number) => t(`${plat} : ${short(trop)} portion${s(trop)} de trop`, `${plat}: ${point(short(trop))} extra portion${s(trop)}`),
   rienPour: (quand: Texte, sans: Texte) => t(`${quand.fr} : rien pour ${sans.fr}`, `${quand.en}: nothing for ${sans.en}`),
   rienDePrevu: (quand: Texte, noms: string) => t(`${quand.fr} : rien de prévu pour ${noms}`, `${quand.en}: nothing planned for ${noms}`),

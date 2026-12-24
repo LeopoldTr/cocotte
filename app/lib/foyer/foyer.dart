@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
 import '../core/bande.dart';
 import '../core/crans.dart';
+import '../core/langue.dart';
 import '../core/mots.dart';
 import '../core/pictos.dart';
 import '../core/state.dart';
@@ -142,6 +145,17 @@ class FoyerPage extends StatelessWidget {
             ),
             if (grand) ...demies else IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final d in demies) Expanded(child: d)])),
             _BandeSujet(id: 'foyer-assistant', fond: Teinte.menthe.de(context), picto: Picto.recettes, titre: t.foyTonAssistant, texte: t.foyTonAssistantTexte, large: true, onTap: () => ouvrirAssistant(context)),
+            BandeReglage(
+              t.foyLangue,
+              enfants: [
+                ChoixMots(
+                  [for (final MapEntry(key: code, value: nom) in nomsLangues.entries) (valeur: code, texte: nom, id: 'langue-$code', lu: null)],
+                  choisis: {t.localeName},
+                  onChoisir: (code) => LangueChoisie(code).dispatch(context),
+                ),
+                Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.foyLangueTexte, style: Theme.of(context).textTheme.bodyMedium)),
+              ],
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               child: Wrap(
@@ -168,19 +182,21 @@ class _Budget extends StatelessWidget {
     final s = AppScope.of(context);
     final t = context.t;
     final theme = Theme.of(context);
-    final detail = t.foyBudgetPour(portionsParSemaine(s.membres, joursOffDe(s.reglages)));
+    final parSemaine = portionsParSemaine(s.membres, joursOffDe(s.reglages));
+    final repas = s.sejour?.repasDuBudget;
+    final detail = repas == null ? t.foyBudgetPour(parSemaine) : t.foyBudgetSejour(max(1, (parSemaine * repas / 14).round()));
     return Bande(
       couleur: Teinte.pois.de(context),
       marge: const EdgeInsets.fromLTRB(20, 12, 6, 12),
       child: Crans(
         id: 'budget',
-        valeur: (s.reglages['budget_max'] as num?)?.round() ?? 100,
+        valeur: s.budget ?? 100,
         pas: 5,
         min: 1,
         max: 1000,
-        question: t.foyerBudgetSemaine,
+        question: repas == null ? t.foyerBudgetSemaine : t.foyerBudgetSejour,
         suffixe: '€',
-        onValide: (n) => s.regler({'budget_max': n}),
+        onValide: s.reglerBudget,
         builder: (context, c) => Row(
           children: [
             Expanded(

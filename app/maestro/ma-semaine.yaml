@@ -36,13 +36,27 @@ appId: dev.tripot.batch_cooking
 - assertVisible: { id: "cuisson-lundi", checked: true }
 - back
 - assertVisible: "(?s).*Cuisiné lundi soir.*"
-# une recette aux arachides choisie pour Lina (creer-foyer.yaml) : une bande dit pourquoi en haut, sans [catégorie], « C'est bon » reste grisé, et la bande retire le plat
+# la fiche d'une recette aux arachides, pour Lina (creer-foyer.yaml) : l'allergène en tête des ingrédients, et un autre plat plutôt que l'ajout
+- tapOn: { id: "onglet-recettes" }
+- scrollUntilVisible:
+    element: { id: "bibliotheque-nouilles-saut.*" }
+- tapOn: { id: "bibliotheque-nouilles-saut.*" }
+- assertVisible: "(?s).*Contient : arachides.*"
+- assertNotVisible: { id: "selection-ajouter" }
+- tapOn: { id: "voir-autre-plat" }
+- assertVisible: { id: "bibliotheque-nouilles-saut.*" }
+# le plat choisi avant que l'allergie soit connue : on la retire, on ajoute le plat, on la remet
+- runFlow:
+    file: allergie-lina.yaml
+# une bande dit pourquoi en haut, sans [catégorie], « C'est bon » reste grisé, et la bande retire le plat
 - tapOn: { id: "onglet-recettes" }
 - scrollUntilVisible:
     element: { id: "bibliotheque-nouilles-saut.*" }
 - tapOn: { id: "bibliotheque-nouilles-saut.*" }
 - tapOn: { id: "selection-ajouter" }
 - back
+- runFlow:
+    file: allergie-lina.yaml
 - tapOn: { id: "onglet-semaine" }
 - scrollUntilVisible:
     element: { id: "bloque-retirer" }

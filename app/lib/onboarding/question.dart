@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/cocotte.dart';
 import '../core/theme.dart';
+import '../core/langue.dart';
 import '../foyer/changer.dart';
 import '../l10n/l10n.dart';
 
@@ -61,14 +62,23 @@ class PageEtape extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(right: 124),
-            child: Row(
+            // en grand texte, la langue passe à la ligne
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (onRetour == null) const SizedBox(width: 20) else Padding(padding: const EdgeInsets.only(left: 4), child: IconButton(tooltip: context.t.qEtapePrecedente, icon: const Icon(LucideIcons.arrowLeft), onPressed: onRetour)),
-                Flexible(child: Text(context.t.qEtapeSur(rang, total), style: theme.textTheme.titleMedium)),
-                const SizedBox(width: 4),
-                // un foyer à moitié décrit n'empêche pas de revenir aux autres
-                const BoutonFoyers(),
-                const SizedBox(height: 48),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (onRetour == null) const SizedBox(width: 20) else Padding(padding: const EdgeInsets.only(left: 4), child: IconButton(tooltip: context.t.qEtapePrecedente, icon: const Icon(LucideIcons.arrowLeft), onPressed: onRetour)),
+                    Flexible(child: Text(context.t.qEtapeSur(rang, total), style: theme.textTheme.titleMedium)),
+                    const SizedBox(width: 4),
+                    // un foyer à moitié décrit n'empêche pas de revenir aux autres
+                    const BoutonFoyers(),
+                    const SizedBox(width: 8, height: 48),
+                  ],
+                ),
+                // Foyer, où la langue se choisit, n'est pas encore ouvert
+                if (onRetour == null) const Padding(padding: EdgeInsets.only(left: 20), child: LienLangue()),
               ],
             ),
           ),

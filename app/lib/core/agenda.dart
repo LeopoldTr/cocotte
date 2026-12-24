@@ -32,6 +32,12 @@ extension Agenda on AppState {
     _ => debutDuPlan(s, departDe(jourSession)),
   };
 
+  // le jour où l'on cuisine cette semaine, tant qu'il n'est pas passé : un séjour prévu au dernier moment se cuisine sur place
+  String? jourDeSession(Json w) {
+    final j = dateDuJour(w, 0);
+    return j.isBefore(DateTime(maintenant.year, maintenant.month, maintenant.day)) ? null : jours[j.weekday - 1];
+  }
+
   int? get jourCourses => (reglages['jour_courses'] as num?)?.toInt();
 
   // 19 h le jour des courses de la semaine cible, au retour du magasin : seulement pour un plan validé dont la dépense manque

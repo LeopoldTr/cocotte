@@ -40,7 +40,7 @@ String achatDe(Json c) => (c['achat'] as String?) ?? '';
 }
 
 // Le texte envoyé par « Partager la liste » : ce qui reste à acheter, par rayon
-String listeAPartager(List<Json> courses, List<Json> placard, List<Json> ajouts) {
+String listeAPartager(List<Json> courses, List<Json> placard, List<Json> ajouts, {required String Function(String) rayon}) {
   final rayons = <String, List<String>>{};
   for (final c in courses) {
     rayons.putIfAbsent(c['rayon'] as String, () => []).add('${c['nom']} (${c['achat']})');
@@ -49,7 +49,7 @@ String listeAPartager(List<Json> courses, List<Json> placard, List<Json> ajouts)
   for (final a in ajouts) {
     rayons.putIfAbsent(a['rayon'] as String? ?? traduction.couPerso, () => []).add(a['nom'] as String);
   }
-  return rayons.entries.map((e) => '${e.key}\n${e.value.map((l) => '- $l').join('\n')}').join('\n\n');
+  return rayons.entries.map((e) => '${rayon(e.key)}\n${e.value.map((l) => '- $l').join('\n')}').join('\n\n');
 }
 
 // PUT ne renvoie que la ligne modifiée ({nom, coche, acheter, achat, par, peremption…}) : on la fusionne dans une copie de la semaine.

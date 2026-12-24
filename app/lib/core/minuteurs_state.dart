@@ -8,6 +8,9 @@ mixin _Minuteurs on ChangeNotifier {
   Rappels? get rappels;
   bool get abandonne;
   void setWeek(Json w);
+  DateTime get maintenant;
+  void programmerRappels();
+  Future<void> refresh();
 
   List<Json> get minuteurs => List<Json>.from(week?['minuteurs'] ?? const []);
 
@@ -29,6 +32,15 @@ mixin _Minuteurs on ChangeNotifier {
       _programmes.remove(id);
       unawaited(r.annulerMinuteur(id));
     }
+  }
+
+  // Les notifications déjà programmées se réécrivent dans la nouvelle langue, puis les textes du serveur se relisent.
+  Future<void> changerLangue() {
+    _programmes.clear();
+    _synchroniserAlarmes(maintenant);
+    notifyListeners();
+    programmerRappels();
+    return refresh();
   }
 
   Future<void> demarrerMinuteur(String nom, num minutes, {String? plat, int? etape}) async {

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../l10n/l10n.dart';
 import 'api.dart';
 import 'state.dart';
@@ -32,6 +34,9 @@ class Sejour {
 
   int get premier => creneau(debut.jour, debut.moment);
   int get dernier => creneau(fin.jour, fin.moment);
+
+  // les repas que paie son budget quand il tient dans un seul plan, comme budgetDuPlan de bc/sejours.ts ; null : un budget par semaine
+  int? get repasDuBudget => dernier < creneau(debut.jour, 'midi') + 14 ? dernier - premier + 1 : null;
 
   EtatSejour etat(DateTime maintenant) {
     if (annule) return EtatSejour.annule;
@@ -76,6 +81,14 @@ String? foyerApplique(List<Espace> espaces, int c, String? actif) {
 typedef Rappel = (DateTime, String, String);
 
 extension FoyerDuMoment on AppState {
+  // l'API garde le budget d'une semaine pleine ; un court séjour montre et règle celui de ses repas
+  int get _repasDuBudget => sejour?.repasDuBudget ?? 14;
+  int? get budget => switch (reglages['budget_max'] as num?) {
+    final parSemaine? => max(1, (parSemaine * _repasDuBudget / 14).round()),
+    _ => null,
+  };
+  Future<void> reglerBudget(int n) => regler({'budget_max': n * 14 / _repasDuBudget});
+
   // les séjours de ce téléphone à venir ou en cours, hors celui affiché, du plus proche au plus lointain
   List<Espace> get sejoursOuverts => [
     for (final e in selecteur?.espaces ?? const <Espace>[])

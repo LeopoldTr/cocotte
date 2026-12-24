@@ -50,6 +50,8 @@ class _ChoixState extends State<Choix> {
   bool rienNeTient = false;
   // le serveur a nommé le réglage qui bloque
   bool reglageEnCause = false;
+  // celle de la dernière demande : un refus écrit dans l'autre langue ne se montre pas
+  String langueDemandee = '';
   // la proposition est arrivée : une semaine relue vide ensuite est une lecture partie avant elle
   bool _proposee = false;
   bool validation = false;
@@ -87,6 +89,7 @@ class _ChoixState extends State<Choix> {
     setState(() {
       envie = nouvelle;
       proposition = true;
+      langueDemandee = t.localeName;
       erreurProposition = null;
       rienNeTient = false;
     });
@@ -182,12 +185,14 @@ class _ChoixState extends State<Choix> {
     final theme = Theme.of(context);
     final week = widget.week;
     if (proposition) return CompositionEnCours(budget: week['budget'] as num);
-    if (erreurProposition case final raison?) {
+    final lisible = langueDemandee == t.localeName;
+    // illisible, il ne cache pas une semaine remplie entre-temps sur un autre téléphone : réessayer la remplacerait
+    if (erreurProposition case final raison? when lisible || (week['propositions'] as List).isEmpty) {
       return Column(
         children: [
           // le repas du jour reste lisible pendant qu'on prépare la semaine d'après
           const AujourdhuiAilleurs(),
-          Expanded(child: CompositionImpossible(raison: raison, rienNeTient: rienNeTient, reglage: reglageEnCause, onAssistant: ideesDeLAssistant, onReessayer: proposer, onChoisir: () => setState(() => erreurProposition = null))),
+          Expanded(child: CompositionImpossible(raison: lisible ? raison : null, rienNeTient: lisible && rienNeTient, reglage: reglageEnCause, onAssistant: ideesDeLAssistant, onReessayer: proposer, onChoisir: () => setState(() => erreurProposition = null))),
         ],
       );
     }
@@ -260,7 +265,7 @@ class _ChoixState extends State<Choix> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 6,
                     children: [
-                      Semantics(header: true, child: Text(t.semOnCuisineQuoi(jours[dateDuJour(week, 0).weekday - 1]), textScaler: echelleTitre(context), style: theme.textTheme.displaySmall)),
+                      Semantics(header: true, child: Text(switch (s.jourDeSession(week)) { final jour? => t.semOnCuisineQuoi(jour), _ => t.semOnCuisineQuoiSansJour }, textScaler: echelleTitre(context), style: theme.textTheme.displaySmall)),
                       for (final a in allergies) Text(t.semAllergiePlatsChoisis(a['titre'] as String, (a['detail'] as String).replaceFirst(RegExp(r'\.$'), '')), style: theme.textTheme.bodyLarge),
                     ],
                   ),

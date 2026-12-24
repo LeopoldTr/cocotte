@@ -45,7 +45,7 @@ export function outilsSejours(serveur: McpServer, { s, sejours, m, langue, sauf 
     },
     () => sauf(async () => {
       const es = await sejours.espaces(m)
-      const applique = sejours.applique(es, m.foyer_id)
+      const applique = sejours.applique(es, m)
       return texte(es.map((e) => ligne(e, applique)))
     }),
   )

@@ -60,7 +60,7 @@ abstract interface class Selecteur {
   Future<void> prevoir(Json reponse);
 }
 
-// les données enregistrées propres à un foyer ; la vue des courses, les rappels coupés ou la mise à jour repoussée sont du téléphone
+// les données enregistrées propres à un foyer ; la langue, la vue des courses, les rappels coupés ou la mise à jour repoussée sont du téléphone
 const clesEspace = ['cache', 'cache-recettes', 'cache-icones', 'evenement-vu', 'questionnaire-etape', 'courses-attente', 'cuisine-attente', 'depense-plus-tard'];
 
 // le numéro du foyer qui préfixe une donnée enregistrée (e3/cache → 3)

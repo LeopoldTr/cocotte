@@ -37,22 +37,46 @@ class CuisinePage extends StatefulWidget {
   State<CuisinePage> createState() => _CuisinePageState();
 }
 
-class _CuisinePageState extends State<CuisinePage> with AttenteHorsLigne {
+class _CuisinePageState extends State<CuisinePage> {
   Timer? poll;
+  EtapesEnAttente? _attente;
   final Set<int> _enEnvoi = {};
 
   @override
   void initState() {
     super.initState();
-    chargerAttente();
-    // l'avancée de l'autre relue toutes les 8 s
-    poll = Timer.periodic(const Duration(seconds: 8), (_) => AppScope.of(context).loadWeek().catchError((_) {}));
+    // l'avancée de l'autre relue toutes les 8 s, après l'envoi de ce qui attend
+    poll = Timer.periodic(const Duration(seconds: 8), (_) => _synchroniser());
     WakelockPlus.enable().catchError((_) {}); // pas de plugin sous flutter test
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_attente != null) return;
+    _attente = AppScope.of(context).etapes
+      ..addListener(_relireAttente)
+      ..onRefus = _direRefus;
+    unawaited(_synchroniser());
+  }
+
+  void _direRefus(String erreur) => ScaffoldMessenger.of(context).showSnackBar(snack(erreur));
+
+  void _relireAttente() => setState(() {});
+
+  Future<void> _synchroniser() async {
+    // page fermée entre-temps, Semaine montre quand même ce qui vient de partir
+    final s = AppScope.of(context);
+    await _attente!.envoyer();
+    await s.loadWeek().catchError((_) {});
   }
 
   @override
   void dispose() {
     poll?.cancel();
+    _attente?.removeListener(_relireAttente);
+    // rouverte pendant qu'elle se fermait, la cuisine a déjà donné le sien
+    if (_attente?.onRefus == _direRefus) _attente?.onRefus = null;
     WakelockPlus.disable().catchError((_) {});
     super.dispose();
   }
@@ -67,7 +91,7 @@ class _CuisinePageState extends State<CuisinePage> with AttenteHorsLigne {
       minuteurs: s.minuteurs,
       moi: s.me?['membre']?['nom'] as String?,
       horloge: () => s.maintenant,
-      enAttente: (n) => enAttentePour(s, n),
+      enAttente: (n) => _attente!.pour(n),
     );
     final platActifId = (a.plat(s.platCuisine) != null ? s.platCuisine : null) ?? a.proposee() ?? a.plats.firstOrNull?['id'] as String?;
     final plat = a.plat(platActifId);
@@ -106,7 +130,7 @@ class _CuisinePageState extends State<CuisinePage> with AttenteHorsLigne {
           onVue: voir,
           // lié à son étape : la barre du bas ne propose plus de le relancer
           onMinuteur: (local, min) => _demarrer(s, traduction.cuiMinuteurNom(plat['nom'] as String, local + 1), min, plat: id, etape: globaux[local] + 1),
-          onSynchroniser: () => unawaited(synchroniser()),
+          onSynchroniser: () => unawaited(_synchroniser()),
         );
       }
       barre = _barre(s, a, plat, globaux, vue, voir, choisir);
@@ -249,13 +273,14 @@ class _CuisinePageState extends State<CuisinePage> with AttenteHorsLigne {
 
   Future<bool> _envoyer(AppState s, int i, bool valeur) async {
     setState(() => _enEnvoi.add(i));
-    final ok = await appel(s, i + 1, {'fait': valeur});
-    if (ok) await s.loadWeek().catchError((_) {});
+    final ok = await _attente!.ajouter(i + 1, {'fait': valeur});
+    // la relecture avant de rendre la main : l'étape reste faite à l'écran
+    await s.loadWeek().catchError((_) {});
     if (mounted) setState(() => _enEnvoi.remove(i));
     return ok;
   }
 
-  // La vue avance tout de suite ; l'envoi au serveur se fait en arrière-plan (erreur affichée par appel() si ça échoue).
+  // La vue avance tout de suite ; l'envoi au serveur se fait en arrière-plan (erreur affichée par onRefus si ça échoue).
   void _terminer(AppState s, Avancee a, List<int> globaux, int vue, String platId) {
     final i = globaux[vue];
     final messenger = ScaffoldMessenger.of(context);

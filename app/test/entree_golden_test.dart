@@ -86,9 +86,9 @@ void main() {
     await capturer(tester, 'entree-bienvenue');
   });
 
-  Future<void> question(WidgetTester tester, int n) async {
+  Future<void> question(WidgetTester tester, int n, String langue) async {
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
-    SharedPreferences.setMockInitialValues({'questionnaire-etape': n - 1});
+    SharedPreferences.setMockInitialValues({'questionnaire-etape': n - 1, 'langue': langue});
     await tester.pumpWidget(BatchApp(client: serveurEntree(), today: samedi));
     await tester.pumpAndSettle();
   }
@@ -103,7 +103,7 @@ void main() {
     ]) {
       testWidgets('question $n$suffixe', (tester) async {
         ecran(tester, taille, sombre: sombre, texte: texte, langue: langue);
-        await question(tester, n);
+        await question(tester, n, langue);
         await capturer(tester, 'question-$n$suffixe');
       });
     }

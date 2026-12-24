@@ -6,7 +6,7 @@ appId: dev.tripot.batch_cooking
 - tapOn: { id: "onglet-recettes" }
 - assertVisible: { id: "bibliotheque-dinde-au-riz-et-aux-carottes" }
 - tapOn: { id: "filtres" }
-- assertVisible: "La part coûte au plus"
+- assertVisible: "La portion coûte au plus"
 - tapOn: { id: "filtres-regime-vegetarien" }
 - assertVisible: { id: "filtres-voir" }
 - tapOn: { id: "filtres-voir" }

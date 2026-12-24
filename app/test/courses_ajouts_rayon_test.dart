@@ -64,7 +64,8 @@ void main() {
         {'nom': 'Champignons de Paris 400 g', 'rayon': 'Fruits et légumes'},
         {'nom': 'pain', 'rayon': null},
       ],
+      rayon: (r) => r == 'Fruits et légumes' ? 'Fruit and vegetables' : r,
     );
-    expect(texte, 'Fruits et légumes\n- tomate (1 kg)\n- Champignons de Paris 400 g\n\nPerso\n- pain');
+    expect(texte, 'Fruit and vegetables\n- tomate (1 kg)\n- Champignons de Paris 400 g\n\nPerso\n- pain');
   });
 }

@@ -139,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('4 sur 8'), findsOneWidget);
     // 10 repas pour un adulte, 10 demi-portions pour un enfant
-    expect(find.text('15 parts par semaine, à\u00a02'), findsOneWidget);
+    expect(find.text('15 portions par semaine, à\u00a02'), findsOneWidget);
 
     expect(find.text('Alex, tu manges où\u00a0?'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('repas-de-emma')));
@@ -155,7 +155,7 @@ void main() {
       },
     });
     // 10 + 5 × ½ = 12,5
-    expect(find.text('13 parts par semaine, à\u00a02'), findsOneWidget);
+    expect(find.text('13 portions par semaine, à\u00a02'), findsOneWidget);
 
     // un repas passe de maison à à emporter, puis à dehors
     await tester.tap(find.byKey(const ValueKey('repas-de-alex')));
@@ -180,7 +180,7 @@ void main() {
       null,
     ]);
     expect(find.text('Pour réchauffer sur place'), findsOneWidget);
-    expect(find.text('13 parts par semaine, à\u00a02'), findsOneWidget);
+    expect(find.text('13 portions par semaine, à\u00a02'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('micro-ondes-non')));
     await tester.pumpAndSettle();
     expect(corps.last, {
@@ -191,7 +191,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('repas-lundi-midi')));
     await tester.pumpAndSettle();
     // 9 + 2,5 = 11,5
-    expect(find.text('12 parts par semaine, à\u00a02'), findsOneWidget);
+    expect(find.text('12 portions par semaine, à\u00a02'), findsOneWidget);
     expect(find.text('Pour réchauffer sur place'), findsNothing);
 
     await tester.tap(find.text('Suivant'));

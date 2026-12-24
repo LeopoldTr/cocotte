@@ -3,12 +3,12 @@ import { http } from "../bc/messages/http.ts"
 import { z } from "zod"
 import { rayonAjout } from "../bc/ajouts.ts"
 import { calibrage } from "../bc/calibrage.ts"
-import { jourDuPlan, jourParis } from "../bc/calendrier.ts"
+import { jourDuPlan } from "../bc/calendrier.ts"
 import { avantDepart, changements } from "../bc/changements.ts"
 import { check } from "../bc/check.ts"
 import { annoterSession } from "../bc/mentions.ts"
 import { alertesT } from "../bc/regimes.ts"
-import { absentsDe, convivesDe, premierCreneau, prochainCreneau } from "../bc/sejours.ts"
+import { absentsDe, budgetDuPlan, convivesDe, premierCreneau } from "../bc/sejours.ts"
 import { rendre } from "../bc/messages.ts"
 import type { Langue } from "../bc/messages.ts"
 import { vue } from "../bc/problemes.ts"
@@ -80,7 +80,7 @@ export function semaineServices(s: Foyers & Recettes) {
   // Une semaine existe dès qu'on la regarde : il n'y a plus rien à déclarer avant de choisir.
   const ensureWeek = async (m: Membre, semaine: string) => {
     const foyer = await foyerOf(m)
-    await db.query("insert into semaines (foyer_id, semaine, budget) values ($1, $2, $3) on conflict (foyer_id, semaine) do nothing", [m.foyer_id, semaine, foyer.reglages.budget_max])
+    await db.query("insert into semaines (foyer_id, semaine, budget) values ($1, $2, $3) on conflict (foyer_id, semaine) do nothing", [m.foyer_id, semaine, budgetDuPlan(foyer.reglages.budget_max, foyer.sejour)])
     return weekView(m, semaine)
   }
 
@@ -122,7 +122,7 @@ export function semaineServices(s: Foyers & Recettes) {
   const changementsDe = (menu: Menu | null, ctx: Contexte) => {
     if (!menu || !foyerChange(menu, ctx.signature)) return []
     const depart = menu.depart ?? 1
-    return changements(menu, convivesDe(ctx.habitues, menu.semaine, depart), new Map(ctx.habitues.map((h) => [h.id, h.nom])), prochainCreneau(now()) - premierCreneau(menu.semaine, depart))
+    return changements(menu, convivesDe(ctx.habitues, menu.semaine, depart), new Map(ctx.habitues.map((h) => [h.id, h.nom])), ctx.prochain - premierCreneau(menu.semaine, depart))
   }
 
   // Les semaines importées sans quantités n'ont pas de rapport : elles servent seulement d'historique.
@@ -142,11 +142,11 @@ export function semaineServices(s: Foyers & Recettes) {
     const plan = choix.length ? planifie(ctx, w.semaine, choix) : null
     const verifie = plan && verifiee(plan)
     const couvre = couverts(plan, ctx.creneaux, ctx.convives)
-    const budget = w.menu?.params.budget || ctx.foyer.reglages.budget_max
+    const budget = w.menu?.params.budget || ctx.budget
     const rapport = w.menu && menuErrors(w.menu).length === 0 ? verifiee(w.menu) : null
     const depart = departDuPlan(w.menu, ctx.depart)
     // sans date choisie, le jour habituel des courses avant la session, sinon aujourd'hui
-    const achat = w.date_courses ?? achatParDefaut(rapport && w.menu, ctx.foyer.reglages.jour_courses, jourParis(now()))
+    const achat = w.date_courses ?? achatParDefaut(rapport && w.menu, ctx.foyer.reglages.jour_courses, ctx.aujourdhui)
     const cuissons = rapport && w.menu ? cuissonsDesArticles(w.menu, data.catalog, data.reference) : new Map()
     const conservation = <L extends { nom: string }>(lignes: L[]) => conservationDesCourses(lignes, { cuissons, cat: data.catalog, ref: data.reference, achat })
     const courses = rapport && conservation(rapport.courses)
@@ -158,7 +158,7 @@ export function semaineServices(s: Foyers & Recettes) {
       absents: absentsDe(ctx.habitues, w.semaine, depart),
       changements: changementsDe(w.menu, ctx).map((x) => ({ ...x, textes: rendre(x.textes, langue) })),
       // ce qu'il reste au frigo quand toute la maison part
-      avant_depart: rapport && courses && w.menu && !ctx.foyer.sejour ? avantDepart({ menu: w.menu, rapport: { ...rapport, courses }, coches: cochees, achat, habitues: ctx.habitues, prochain: prochainCreneau(now()), catalogue: data.catalog }) : null,
+      avant_depart: rapport && courses && w.menu && !ctx.foyer.sejour ? avantDepart({ menu: w.menu, rapport: { ...rapport, courses }, coches: cochees, achat, habitues: ctx.habitues, prochain: ctx.prochain, catalogue: data.catalog }) : null,
       // les ingrédients des étapes marqués à la lecture : une session déjà en base les gagne sans être replanifiée
       menu: w.menu && annoterSession(w.menu, data.catalog, data.reference),
       // relues à chaque lecture : une idée déjà choisie suit les profils du moment

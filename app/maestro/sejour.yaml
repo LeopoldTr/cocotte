@@ -2,8 +2,10 @@
 # Part de Foyer, où finit assistant.yaml, et y finit.
 appId: dev.tripot.batch_cooking
 ---
+# assistant.yaml laisse la page en bas, plus loin que les séjours
 - scrollUntilVisible:
     element: { id: "prevoir-sejour" }
+    direction: UP
     centerElement: true
 - tapOn: { id: "prevoir-sejour" }
 - takeScreenshot: sejour-1-prevoir
@@ -53,13 +55,13 @@ appId: dev.tripot.batch_cooking
 - assertVisible: "La mer, semaine du .*"
 - takeScreenshot: sejour-7-semaine-sejour
 
-# arriver dès le midi, puis tout annuler
+# repartir le soir, puis tout annuler (l'arrivée ne bouge pas : avancée à demain midi, le séjour serait déjà en cours une fois le dîner passé)
 - tapOn: { id: "onglet-foyer" }
 - scrollUntilVisible:
     element: { id: "changer-dates" }
     centerElement: true
 - tapOn: { id: "changer-dates" }
-- tapOn: { id: "sejour-debut-midi" }
+- tapOn: { id: "sejour-fin-soir" }
 - tapOn: { id: "enregistrer-sejour" }
 - runFlow:
     when:

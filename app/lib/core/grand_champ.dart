@@ -111,7 +111,7 @@ class GrandChamp extends StatelessWidget {
 
 // Une question en plein écran : la couleur d'une bande, une cocotte qui dépasse du coin, la question, la réponse, une action au-dessus du clavier.
 class PageQuestion extends StatelessWidget {
-  const PageQuestion({super.key, required this.titre, required this.enfants, required this.action, this.fond = Teinte.ciel, this.cocotte = const Cocotte.fermee(email: Email.framboise, largeur: 210, angle: -30), this.retour = true});
+  const PageQuestion({super.key, required this.titre, required this.enfants, required this.action, this.fond = Teinte.ciel, this.cocotte = const Cocotte.fermee(email: Email.framboise, largeur: 210, angle: -30), this.retour = true, this.enTete});
 
   final String titre;
   final List<Widget> enfants;
@@ -119,6 +119,8 @@ class PageQuestion extends StatelessWidget {
   final Teinte fond;
   final Widget cocotte;
   final bool retour;
+  // à côté de la flèche
+  final Widget? enTete;
 
   @override
   Widget build(BuildContext context) {
@@ -137,9 +139,15 @@ class PageQuestion extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.only(bottom: 16),
                     children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(padding: const EdgeInsets.only(left: 4, top: 4), child: retour ? IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, icon: const BackButtonIcon(), onPressed: () => Navigator.maybePop(context)) : const SizedBox(height: 48)),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4, top: 4),
+                        child: Row(
+                          spacing: 12,
+                          children: [
+                            retour ? IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, icon: const BackButtonIcon(), onPressed: () => Navigator.maybePop(context)) : const SizedBox(height: 48),
+                            ?enTete,
+                          ],
+                        ),
                       ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 44, 20, 0),

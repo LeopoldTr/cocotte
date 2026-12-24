@@ -18,6 +18,12 @@ List<Allergie> allergiesDuFoyer(AppState s, Json? r) {
   ];
 }
 
+// Ce qui, dans cet ingrédient, est interdit à quelqu'un du foyer
+List<String> allergenesEvites(AppState s, String ingredient) {
+  final evites = {for (final m in s.membres) ...List<String>.from(m['profil']?['allergenes'] ?? const [])};
+  return [for (final a in List<String>.from(s.articles[ingredient]?['allergenes'] ?? const [])) if (evites.contains(a)) a];
+}
+
 // « Lina », « Lina et Sam », « Lina, Sam et Camille »
 String enumerer(List<String> noms) => noms.length < 2 ? noms.join() : traduction.recEtJoint(noms.sublist(0, noms.length - 1).join(', '), noms.last);
 

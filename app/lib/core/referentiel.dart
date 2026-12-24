@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/l10n.dart';
 import 'api.dart';
 import 'cache.dart';
 
@@ -11,7 +12,8 @@ class Referentiel {
       allergenes = {for (final a in _liste(json, 'allergenes')) a['cle'] as String: a['libelle'] as String},
       pays = {for (final p in _liste(json, 'pays')) p['cle'] as String: p['nom'] as String},
       lieuxCourses = {for (final l in _liste(json, 'lieux_courses')) l['cle'] as String: (libelle: l['libelle'] as String, resume: l['resume'] as String)},
-      rayons = List<String>.from(json['rayons'] ?? const []);
+      rayons = List<String>.from(json['rayons'] ?? const []),
+      _nomsRayons = {for (final r in _liste(json, 'rayons_noms')) r['cle'] as String: r['libelle'] as String};
 
   // pas encore chargé ni en cache : les codes s'affichent tels quels
   static final vide = Referentiel(const {});
@@ -26,20 +28,27 @@ class Referentiel {
   // dans l'ordre d'un parcours de magasin
   final List<String> rayons;
 
+  final Map<String, String> _nomsRayons;
+
+  // un titre qui n'est pas un rayon (« Perso ») reste tel quel
+  String rayon(String cle) => _nomsRayons[cle] ?? cle;
+
   String allergene(String code) => allergenes[code] ?? code;
 
   static List<Json> _liste(Json json, String cle) => List<Json>.from(json[cle] ?? const []);
 }
 
-// Lu une fois par lancement et gardé pour le hors-ligne ; sans réseau, celui du dernier lancement (frais : false)
+// Lu une fois par lancement et par langue, gardé pour le hors-ligne ; sans réseau (frais : false), le dernier reçu dans cette langue, à défaut dans l'autre
 Future<(Referentiel, bool)> chargerReferentiel(Api api) async {
   final prefs = await SharedPreferences.getInstance();
+  final cle = 'cache-reference-$langue';
   try {
     final json = await api.get('/reference') as Json;
     await ecrireCache(prefs, 'cache-reference', json);
+    await ecrireCache(prefs, cle, json);
     return (Referentiel(json), true);
   } on Exception {
-    final cache = lireCache(prefs, 'cache-reference') as Json?;
+    final cache = (lireCache(prefs, cle) ?? lireCache(prefs, 'cache-reference')) as Json?;
     return (cache == null ? Referentiel.vide : Referentiel(cache), false);
   }
 }

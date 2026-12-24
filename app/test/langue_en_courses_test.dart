@@ -21,7 +21,7 @@ void main() {
   Future<void> ouvrirCoursesEn(WidgetTester tester, Map<String, Object?> semaine) async {
     tester.view.physicalSize = const Size(1200, 3600);
     addTearDown(tester.view.reset);
-    tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+    SharedPreferences.setMockInitialValues({'langue': 'en'});
     final serveur = fakeServer([]);
     await tester.pumpWidget(
       BatchApp(
@@ -40,7 +40,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('an English phone reads the grocery list in English, with shared ticks and changed amounts', (tester) async {
+  testWidgets('an app set to English reads the grocery list in English, with shared ticks and changed amounts', (tester) async {
     await ouvrirCoursesEn(tester, {
       ...semaineAvecCourses(),
       'cochees': [
@@ -73,7 +73,7 @@ void main() {
     expect(find.text('Tap what you\'re missing: it joins the list.'), findsOneWidget);
   });
 
-  testWidgets('an English phone is asked for the grocery total in English once everything is bought', (tester) async {
+  testWidgets('an app set to English is asked for the grocery total in English once everything is bought', (tester) async {
     await ouvrirCoursesEn(tester, {
       ...semaineAvecCourses(),
       'cochees': [

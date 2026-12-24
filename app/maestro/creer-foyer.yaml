@@ -8,6 +8,11 @@ env:
     clearState: true
 - assertVisible: "(?s).*la semaine on.*"
 - assertNotVisible: "J'ai un jeton"
+# le téléphone est en anglais, l'app en français ; qui ne le lit pas change la langue ici, et revient
+- tapOn: { id: "changer-langue" }
+- assertVisible: "Create our household"
+- tapOn: { id: "changer-langue" }
+- assertVisible: "Créer notre foyer"
 - tapOn: { id: "accueil-creer" }
 
 # le prénom est obligatoire, et l'erreur s'efface dès qu'on tape
@@ -63,7 +68,7 @@ env:
 # 4. repas : le total suit les repas de chacun, le dimanche sans Cocotte n'y est pas
 - assertVisible: "4 sur 8"
 - assertVisible: ".*, tu manges où.*"
-- assertVisible: ".*parts par semaine.*"
+- assertVisible: ".*portions par semaine.*"
 - tapOn: { id: "repas-lundi-midi" }
 - assertVisible: { id: "repas-lundi-midi", text: "(?s).*à emporter.*" }
 - tapOn: { id: "repas-de-sam" }
@@ -135,5 +140,19 @@ env:
 - scrollUntilVisible:
     element: "(?s).*Choisis le menu de la semaine prochaine.*"
 - back
+# la langue change tout de suite, et tient après un redémarrage
+- scrollUntilVisible:
+    element: { id: "langue-en" }
+    centerElement: true
+- tapOn: { id: "langue-en" }
+- assertVisible: "Language"
+- launchApp
+- tapOn: { id: "onglet-foyer" }
+- scrollUntilVisible:
+    element: { id: "langue-fr" }
+    centerElement: true
+- assertVisible: "Language"
+- tapOn: { id: "langue-fr" }
+- assertVisible: "Langue"
 - back
 - assertVisible: { id: "plat-.*" }

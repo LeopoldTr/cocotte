@@ -32,10 +32,10 @@ const LA_BAS = { equipement: [], contenants: "", lieu: "", jours_off: [], jour_c
 export function sejourServices(s: Semaines) {
   const { db, now, foyerOf, mangeurs, evenement, contexte, changementsDe } = s
 
-  const verifierDates = (d: Dates) => {
+  const verifierDates = (m: Membre, d: Dates) => {
     if (creneauDe(d.fin) < creneauDe(d.debut)) throw new HttpError(400, [msg.finAvantDebut()])
     if (creneauDe(d.fin) - creneauDe(d.debut) >= JOURS_MAX * 2) throw new HttpError(400, [msg.tropLong()])
-    if (creneauDe(d.fin) < prochainCreneau(now())) throw new HttpError(400, [msg.dejaPasse()])
+    if (creneauDe(d.fin) < prochainCreneau(now(), m.decalage)) throw new HttpError(400, [msg.dejaPasse()])
   }
 
   // Tous les foyers de la personne, celui-ci compris, du plus ancien au plus récent ; seul un compte partagé en ouvre un autre
@@ -45,7 +45,7 @@ export function sejourServices(s: Semaines) {
        from membres moi join membres a on a.id = moi.id or a.compte = moi.compte join foyers f on f.id = a.foyer_id where moi.id = $1 order by f.cree_le, f.id`,
       [m.id],
     )
-    const prochain = prochainCreneau(now())
+    const prochain = prochainCreneau(now(), m.decalage)
     return rows.map(({ id, nom, code, membre, personnes, ...l }) => {
       const lu = lireSejour(id, l)
       return { id, nom, code, membre, personnes, sejour: lu && { debut: lu.debut, fin: lu.fin, etat: etatDe(lu, prochain) } }
@@ -55,8 +55,8 @@ export function sejourServices(s: Semaines) {
   const datesValables = ({ id, sejour }: Espace) => (sejour && sejour.etat !== "annule" ? [{ id, ...sejour }] : [])
 
   // Le foyer du prochain repas : le séjour en cours, sinon la maison (celle affichée, ou la plus ancienne)
-  const applique = (es: Espace[], ici: string) => {
-    const enCours = es.find((e) => e.id === sejourDu(es.flatMap(datesValables), prochainCreneau(now()))?.id)
+  const applique = (es: Espace[], { foyer_id: ici, decalage }: Membre) => {
+    const enCours = es.find((e) => e.id === sejourDu(es.flatMap(datesValables), prochainCreneau(now(), decalage))?.id)
     const maisons = es.filter((e) => !e.sejour)
     const [choisi] = [enCours, maisons.find((e) => e.id === ici), maisons[0]].filter((e) => e !== undefined)
     return choisi?.id ?? ici
@@ -83,7 +83,7 @@ export function sejourServices(s: Semaines) {
   const creer = async (m: Membre, body: z.infer<typeof NouveauSejour>) => {
     const maison = await foyerOf(m)
     if (maison.sejour) throw new HttpError(409, [msg.depuisLaMaison()])
-    verifierDates(body)
+    verifierDates(m, body)
     const partants = await ceuxQuiPartent(m, body.membres)
     const invites = body.invites.map((p) => ({ nom: p.nom, profil: { ...PROFIL_SEJOUR, ...p.profil }, preferences: { exclus: [], a_eviter: [], aime: [], notes: "", ...p.preferences } }))
     const parts = [...partants.map((x) => x.part), ...invites.map((x) => x.profil.part)].reduce((a, b) => a + b, 0)
@@ -177,7 +177,7 @@ export function sejourServices(s: Semaines) {
 
   // Donner ou changer les dates ; un séjour annulé reprend. Le jour 1 du plan ne suit l'arrivée que tant que rien n'est choisi.
   const dater = async (m: Membre, body: z.infer<typeof Dater>, langue: Langue) => {
-    verifierDates(body)
+    verifierDates(m, body)
     if (!(await foyerOf(m)).sejour) await peutEtreDate(m)
     await associer(m, body.personnes)
     await db.query(
@@ -211,7 +211,7 @@ export function routesSejours(app: Hono<Env>, s: Semaines, sejours: Sejours) {
     const m = c.get("membre")
     const tous = await espaces(m)
     const vus = tous.map(({ membre: _, ...e }) => e)
-    return c.json({ espaces: vus.filter((e) => e.id !== m.foyer_id), ici: vus.find((e) => e.id === m.foyer_id), applique: applique(tous, m.foyer_id) })
+    return c.json({ espaces: vus.filter((e) => e.id !== m.foyer_id), ici: vus.find((e) => e.id === m.foyer_id), applique: applique(tous, m) })
   })
 
   app.post("/moi/sejours", async (c) => c.json(await creer(c.get("membre"), await parse(c.req, NouveauSejour)), 201))
