@@ -46,3 +46,4 @@ app.*.map.json
 
 # gen-l10n (flutter pub get, test, build)
 /lib/l10n/app_localizations*.dart
+test/failures/

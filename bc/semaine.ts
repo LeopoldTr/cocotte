@@ -1,3 +1,4 @@
+import { allergiesDuFoyer } from "./allergies.ts"
 import { debutDuPlan, mondayOf } from "./calendrier.ts"
 import { menuCo2, niveauCo2 } from "./co2.ts"
 import { round2 } from "./commun.ts"
@@ -8,12 +9,14 @@ import type { Cuissons } from "./peremption.ts"
 import type { Choix } from "./planning.ts"
 import { EQUIPEMENTS } from "./referentiel.ts"
 import type { Equipement } from "./referentiel.ts"
+import { allergique } from "./regimes.ts"
 import { horsSaison, moisSaison } from "./saisons.ts"
 import type { Pays } from "./saisons.ts"
 import type { Langue } from "./messages.ts"
 import { vue } from "./problemes.ts"
 import type { Probleme } from "./problemes.ts"
-import type { Catalog, Menu, Moment, Reference, Result } from "./types.ts"
+import type { RecetteLue } from "./allergenes-texte.ts"
+import type { Catalog, Menu, Moment, Personne, Reference, Result } from "./types.ts"
 
 export type Couverts = { servis: number; total: number; manquants: { jour: number; moment: Moment; noms: string[] }[] }
 type Donnees = { catalog: Catalog; reference: Reference; co2: Record<string, number> }
@@ -51,12 +54,12 @@ export function apercuSemaine(o: {
   plan: Menu
   verifie: Result
   facteur: number
-  choix: Pick<Choix, "ingredients" | "etapes">[]
+  choix: (RecetteLue & Pick<Choix, "id" | "nom">)[]
   couverts: Couverts
   budget: number
   depart: number
   reglages: ReglagesApercu
-  allergique: boolean
+  personnes: Personne[]
   data: Donnees
   langue?: Langue
 }) {
@@ -73,6 +76,10 @@ export function apercuSemaine(o: {
     erreurs: bloquantes(apercu.errors).map((e) => vue(e, langue)),
     // les soirs de cuisson mal choisis : à lire, jamais bloquant
     alertes: apercu.warnings.filter((e) => e.code === "soir").map((e) => vue(e, langue)),
+    // les allergies du foyer face aux plats choisis : les plats à retirer se montrent avant tout le reste
+    allergies: allergiesDuFoyer(o.choix, o.personnes, o.data.catalog, langue),
+    // les articles emballés dont l'étiquette est à lire en magasin
+    etiquettes: [...apercu.courses, ...apercu.placard].filter((x) => x.verifier.length).length,
     couverts: o.couverts,
     depart: o.depart,
     debut_plan: jourUn(o.semaine, o.depart),
@@ -92,7 +99,7 @@ export function apercuSemaine(o: {
       textes: o.choix.flatMap((r) => (r.etapes ?? []).map((e) => e.texte)),
       catalogue: o.data.catalog,
       sel_max: o.data.reference.nutrition.sel_max,
-      allergique: o.allergique,
+      allergique: allergique(o.personnes),
     }, langue),
   }
 }
@@ -126,4 +133,4 @@ export function casesCochees(cases: Case[], rapport: Rapport | null, cuissons: M
 export const peremptionDe = (peremption: string | null, c: Cuissons | undefined, courses: string | null = null) => ({ peremption, peremption_courte: !!peremption && peremptionCourte(peremption, c, courses) })
 
 // ce qu'on écrit sur chaque boîte en fin de session
-export const etiquettesBoites = (menu: Menu, catalog: Catalog) => boites(menu, catalog).plats.map(({ plat, nom, frigo, congelateur }) => ({ plat, nom, frigo, congelateur }))
+export const etiquettesBoites = (menu: Menu, catalog: Catalog) => boites(menu, catalog).plats.map(({ plat, nom, frigo, limite, congelateur }) => ({ plat, nom, frigo, limite, congelateur }))

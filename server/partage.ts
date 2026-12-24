@@ -88,7 +88,7 @@ export async function ajouterAuCatalogue(db: Db, data: AppData, brute: Recette, 
 export const equipementDuFoyer = (e: Equipement[]): Equipement[] => (e.length ? e : ["four"])
 
 export function routesPartage(app: Hono<Env>, s: Semaines) {
-  const { db, now, contexte, mangeable, visibleRecipe, recettesVues } = s
+  const { db, now, foyerOf, mangeurs, mangeable, visibleRecipe, recettesVues } = s
 
   // le ❤ de la fiche et les cartes de Découvrir, valables hors de toute semaine
   app.put("/recettes/:id/avis", async (c) => {
@@ -115,9 +115,10 @@ export function routesPartage(app: Hono<Env>, s: Semaines) {
     const m = c.get("membre")
     const n = z.coerce.number().int().min(1).max(30).default(10).safeParse(c.req.query("n"))
     if (!n.success) throw new HttpError(400, [http.nEntre()])
-    const ctx = await contexte(m, isoWeek(now()))
-    const equipement = equipementDuFoyer(ctx.foyer.reglages.equipement)
-    const mois = moisSaison(mondayOf(isoWeek(now())).getUTCMonth() + 1, ctx.foyer.reglages.pays)
+    // les habitués, même en voyage cette semaine : on découvre pour les prochaines
+    const [foyer, convives] = await Promise.all([foyerOf(m), mangeurs(m.foyer_id)])
+    const equipement = equipementDuFoyer(foyer.reglages.equipement)
+    const mois = moisSaison(mondayOf(isoWeek(now())).getUTCMonth() + 1, foyer.reglages.pays)
     const rows = await db.query<{ id: string; contenu: Recette; convaincre: boolean; saison: boolean }>(
       `select r.id, r.contenu,
          exists (select 1 from avis a join membres mb on mb.id = a.membre_id where a.recette_id = r.id and mb.foyer_id = $2 and a.avis = 'aime')
@@ -133,7 +134,7 @@ export function routesPartage(app: Hono<Env>, s: Semaines) {
     // les goûts appris du foyer retrient chaque groupe (à convaincre, de saison), une carte sur cinq reste au hasard
     const { affinite } = await goutDuFoyer(db, m.foyer_id)
     const groupe = (r: (typeof rows)[number]) => 2 * Number(!r.convaincre) + Number(!r.saison)
-    const ids = ordonner(rows.filter((r) => mangeable(r.contenu, ctx.convives)), groupe, (r) => affinite(r.id))
+    const ids = ordonner(rows.filter((r) => mangeable(r.contenu, convives)), groupe, (r) => affinite(r.id))
       .slice(0, n.data)
       .map((r) => r.id)
     const vues = new Map((await recettesVues(m, ids, c.get("langue"))).map((r) => [r.id, r]))

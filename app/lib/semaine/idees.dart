@@ -3,7 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
+import '../core/feuille.dart';
+import '../core/grand_champ.dart';
+import '../core/mots.dart';
 import '../core/state.dart';
+import '../core/theme.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
@@ -17,43 +21,26 @@ List<String> _raisons(AppLocalizations t) => [t.semRaisonEpice, t.semRaisonLong,
 Future<void> pasPourNous(BuildContext context, Json r) async {
   final s = AppScope.of(context);
   final t = context.t;
-  final raison = await showModalBottomSheet<String>(
-    context: context,
-    showDragHandle: true,
-    builder: (sheet) => ListView(
-      shrinkWrap: true,
-      children: [for (final x in _raisons(t)) ListTile(title: Text(x), onTap: () => Navigator.pop(sheet, x))],
+  final raison = await feuille<String>(
+    context,
+    couleur: Teinte.radis.de(context),
+    builder: (feuille) => Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Semantics(header: true, namesRoute: true, child: Text(t.semPourquoiPas, textScaler: echelleTitre(feuille), style: Theme.of(feuille).textTheme.headlineLarge)),
+          Text(t.semPourquoiPasDetail(r['nom'] as String), style: Theme.of(feuille).textTheme.bodyLarge),
+          ChoixMots([for (final x in _raisons(t)) (valeur: x, texte: x, id: null, lu: null)], choisis: const <String>{}, onChoisir: (x) => Navigator.pop(feuille, x)),
+        ],
+      ),
     ),
   );
   if (raison == null || !context.mounted) return;
-  var texte = raison;
-  if (raison == t.semRaisonAutre) {
-    final saisie = await _saisirRaison(context);
-    if (saisie == null || saisie.isEmpty || !context.mounted) return;
-    texte = saisie;
-  }
+  final texte = raison == t.semRaisonAutre ? await demander(context, titre: t.semPourquoiPas, label: t.semRaison, action: t.semOk, idChamp: 'raison', idAction: 'raison-ok', fond: Teinte.radis, email: Email.sapin, longueurMax: 200) : raison;
+  if (texte == null || !context.mounted) return;
   await run(context, () async => s.setWeek(await s.api.delete('/semaines/${s.cible}/recettes/${r['id']}', {'raison': texte}) as Json));
-}
-
-Future<String?> _saisirRaison(BuildContext context) async {
-  final controller = TextEditingController();
-  final texte = await showDialog<String>(
-    context: context,
-    builder: (dialog) => AlertDialog(
-      title: Text(dialog.t.semPourquoiPas),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        decoration: InputDecoration(hintText: dialog.t.semRaison),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(dialog), child: Text(dialog.t.annuler)),
-        FilledButton(onPressed: () => Navigator.pop(dialog, controller.text.trim()), child: Text(dialog.t.semOk)),
-      ],
-    ),
-  );
-  // pas de dispose() ici : la boîte de dialogue anime encore sa sortie quand ce code reprend, et utiliserait un contrôleur détruit
-  return texte;
 }
 
 // Retrait sans confirmation, annulable depuis le SnackBar : les portions réglées ne se perdent pas pour un toucher de trop.
@@ -77,8 +64,8 @@ Future<void> bibliotheque(BuildContext context, int Function(String) portions, F
   // le SnackBar « Ajoutée » attend que la feuille soit bien fermée : affiché pendant la transition, son délai ne se déclenche jamais
   final choisi = await showModalBottomSheet<String>(
     context: context,
-    showDragHandle: true,
     isScrollControlled: true,
+    useSafeArea: true,
     // la feuille est une autre route : les miniatures y relisent l'API par AppScope
     builder: (sheet) => AppScope(
       state: s,
@@ -90,8 +77,8 @@ Future<void> bibliotheque(BuildContext context, int Function(String) portions, F
           builder: (_, controller) {
             final entete = [
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(t.semToutesRecettes, style: Theme.of(sheet).textTheme.titleLarge),
+                padding: const EdgeInsets.fromLTRB(0, 24, 0, 16),
+                child: Semantics(header: true, namesRoute: true, child: Text(t.semToutesRecettes, textScaler: echelleTitre(sheet), style: Theme.of(sheet).textTheme.headlineLarge)),
               ),
               TextField(
                 controller: recherche,

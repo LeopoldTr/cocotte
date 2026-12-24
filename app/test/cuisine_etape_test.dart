@@ -1,6 +1,8 @@
+import 'package:batch_cooking/core/cocotte.dart';
 import 'package:batch_cooking/core/icones.dart';
 import 'package:batch_cooking/cuisine/cuisine_page.dart';
 import 'package:batch_cooking/cuisine/etape.dart';
+import 'package:batch_cooking/cuisine/recette_cuisine.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,7 +52,8 @@ void main() {
     // le minuteur tourne pour cette étape : ni puce ni « Lancer » pour en démarrer un second
     expect(find.text('Minuteur 5 min'), findsNothing);
     expect(find.text('Lancer 20 min'), findsNothing);
-    expect(find.text('Dinde tomate étape 1'), findsOneWidget);
+    // le compte à rebours se lit sous la cocotte de la recette, et en grand dans celle de l'étape
+    expect(find.text('5:00'), findsNWidgets(2));
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -67,14 +70,14 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('etape-point-1')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Étape 1 sur 2'), findsOneWidget);
-    // « Faite » : une puce avec sa coche, pas seulement une couleur
-    expect(find.descendant(of: find.byType(PuceFaite), matching: find.text('Faite')), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Annuler'), findsOneWidget);
+    // « Faite » : une coche et le mot, pas seulement une couleur
+    expect(find.descendant(of: find.byType(EtapeFaite), matching: find.text('Faite')), findsOneWidget);
+    expect(find.bySemanticsIdentifier('etape-defaire'), findsOneWidget);
     handle.dispose();
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('an ingredient marked by the server shows its icon inline before its name, and the step text stops growing at 150 %', (tester) async {
+  testWidgets('an ingredient marked by the server is drawn in the pot, and the step text stops growing at 150 %', (tester) async {
     final handle = tester.ensureSemantics();
     await ouvrir(
       tester,
@@ -89,9 +92,8 @@ void main() {
       ],
     );
     final carte = find.byType(EtapeCuisine);
-    expect(find.descendant(of: carte, matching: find.byType(FoodIcon)), findsOneWidget);
-    expect(find.descendant(of: carte, matching: find.byType(CircleAvatar)), findsNothing);
-    // l'icône est décorative : TalkBack lit la phrase telle qu'écrite
+    expect(find.descendant(of: find.byType(RecetteCuisine), matching: find.byType(IngredientsDessines)), findsOneWidget);
+    // le dessin est décoratif : TalkBack lit la phrase telle qu'écrite
     expect(tester.getSemantics(find.descendant(of: carte, matching: find.byType(RichText)).first).label, 'Couper le poivron rouge en lamelles.');
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -106,11 +108,11 @@ void main() {
     await ouvrir(tester);
     final barre = find.byType(AppBar);
     expect(find.descendant(of: barre, matching: find.text('Dinde tomate')), findsOneWidget);
-    expect(find.descendant(of: barre, matching: find.widgetWithText(TextButton, 'Ingrédients')), findsOneWidget);
+    expect(find.descendant(of: barre, matching: find.text('Ingrédients')), findsOneWidget);
     // le retour seul, plus d'icône d'action
     expect(find.descendant(of: barre, matching: find.byType(IconButton)), findsOneWidget);
     expect(find.descendant(of: barre, matching: find.byType(BackButton)), findsOneWidget);
-    expect(find.descendant(of: barre, matching: find.byType(IllustrationRecette)), findsNothing);
+    expect(find.descendant(of: barre, matching: find.byType(CocotteRecette)), findsNothing);
     expect(find.byTooltip('Toutes les étapes'), findsNothing);
     expect(find.byTooltip('Voir la recette'), findsNothing);
     expect(find.descendant(of: find.byType(CuisinePage), matching: find.byType(RefreshIndicator)), findsNothing);

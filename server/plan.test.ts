@@ -115,8 +115,8 @@ test("each dish comes with its box label: use-by date from the fridge, freezing 
   const week = (await call("GET", "/semaines/2026-W46", undefined, f.jeton)).body
   // session le dimanche 8 novembre ; la dinde tient 3 j au frigo, le reste part au congélateur
   assert.deepEqual(week.etiquettes, [
-    { plat: week.menu.plats[0].id, nom: "Dinde A", frigo: "à consommer avant le mercredi 11 novembre au soir", congelateur: "congelé le dimanche 8 novembre, à sortir la veille du jour prévu" },
-    { plat: week.menu.plats[1].id, nom: "Dinde B", frigo: "à consommer avant le mercredi 11 novembre au soir", congelateur: "congelé le dimanche 8 novembre, à sortir la veille du jour prévu" },
+    { plat: week.menu.plats[0].id, nom: "Dinde A", frigo: "à consommer avant le mercredi 11 novembre au soir", limite: "2026-11-11", congelateur: "congelé le dimanche 8 novembre, à sortir la veille du jour prévu" },
+    { plat: week.menu.plats[1].id, nom: "Dinde B", frigo: "à consommer avant le mercredi 11 novembre au soir", limite: "2026-11-11", congelateur: "congelé le dimanche 8 novembre, à sortir la veille du jour prévu" },
   ])
   assert.deepEqual((await call("GET", "/semaines/2026-W47", undefined, f.jeton)).body.etiquettes, [])
 })

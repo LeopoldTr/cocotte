@@ -7,8 +7,9 @@
 | Words that name an allergen (cheeses, fish, breads, sauces…) | `bc/allergenes-familles.ts` (picked by hand) | Open Food Facts taxonomies (`allergens`, `ingredients`, `categories`, commit `30e84b56`), completed with the Ciqual table | ODbL 1.0 |
 | Ordinary words one letter away from an allergen | `bc/allergenes-fautes.ts` | FrequencyWords by Hermit Dave, from OpenSubtitles 2018 | CC BY-SA 4.0 |
 | Seasonal fruit and vegetables | `saison` field of `data/ingredients.json` | ADEME, Impact CO2 calendar | Licence Ouverte / Open Licence 2.0 (Etalab) |
-| Nunito font | `app/assets/fonts/` | Vernon Adams and contributors | SIL Open Font License 1.1 (`app/assets/fonts/OFL.txt`) |
-| Food icons, illustrations, pictograms, mascot | `app/assets/food-icons/`, `illustrations/`, `pictos/`, `mascotte/` | Made for this project with an image model, prompts in `data/style/` | same license as the code (AGPL v3) |
+| Bagel Fat One font (Latin subset) | `app/assets/fonts/` | The Bagel Fat Project Authors | SIL Open Font License 1.1 (`app/assets/fonts/BagelFatOne-OFL.txt`) |
+| Figtree font | `app/assets/fonts/` | The Figtree Project Authors | SIL Open Font License 1.1 (`app/assets/fonts/Figtree-OFL.txt`) |
+| Food icons, pictograms | `app/assets/food-icons/`, `pictos/` | Made for this project with an image model, prompts in `data/style/` | same license as the code (AGPL v3) |
 | Ingredient catalogue (prices, units, shelves, aliases) | `data/ingredients.json`, `data/reference.json` | Written for this project | same license as the code (AGPL v3) |
 
 Etalab's Licence Ouverte requires crediting the source: "Ciqual, ANSES" and "Agribalyse, ADEME", with the date of the data.

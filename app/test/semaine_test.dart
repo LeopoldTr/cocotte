@@ -1,15 +1,14 @@
 import 'dart:convert';
 
-import 'package:batch_cooking/core/pictos.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fixtures/semaines.dart';
+import 'fixtures/plan.dart';
 import 'fixtures/serveur.dart';
 
 void main() {
@@ -32,32 +31,32 @@ void main() {
     ScaffoldMessenger.of(tester.element(find.byType(NavigationBar))).hideCurrentSnackBar();
     await tester.pumpAndSettle();
     const route = 'PUT /semaines/2026-W40/recettes/r1';
-    expect(find.text('Cuisinée à la session'), findsOneWidget);
-    expect(tester.getSize(find.byTooltip('Quand la cuisiner : Dinde tomate')).height, greaterThanOrEqualTo(48));
-    await tester.tap(find.byTooltip('Quand la cuisiner : Dinde tomate'));
-    await tester.pumpAndSettle();
+    expect(find.textContaining('Cuisiné '), findsNothing);
+    await ouvrirFeuille(tester, 'Dinde tomate');
+    expect(tester.getSize(find.byKey(const ValueKey('cuisson-session'))).height, greaterThanOrEqualTo(48));
     // le plan de la semaine 40 commence lundi : mardi est son jour 2
-    await tester.tap(find.text('Mardi soir'));
+    await tester.tap(find.byKey(const ValueKey('cuisson-mardi')));
     await tester.pumpAndSettle();
+    await fermerFeuille(tester);
     expect(corps.last, {route: {'portions': 4, 'jour': 2}});
-    expect(find.text('Cuisinée mardi soir'), findsOneWidget);
+    expect(find.descendant(of: carte('Dinde tomate'), matching: find.text('Cuisiné mardi soir')), findsOneWidget);
     await tester.tap(find.byTooltip('Ajouter des portions : Dinde tomate'));
     await tester.pumpAndSettle();
     expect(corps.last, {route: {'portions': 6}});
-    expect(find.text('Cuisinée mardi soir'), findsOneWidget);
-    await tester.tap(find.byTooltip('Quand la cuisiner : Dinde tomate'));
+    expect(find.descendant(of: carte('Dinde tomate'), matching: find.text('Cuisiné mardi soir')), findsOneWidget);
+    await ouvrirFeuille(tester, 'Dinde tomate');
+    await tester.tap(find.byKey(const ValueKey('cuisson-session')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('À la session'));
-    await tester.pumpAndSettle();
+    await fermerFeuille(tester);
     expect(corps.last, {route: {'portions': 6, 'jour': null}});
-    expect(find.text('Cuisinée à la session'), findsOneWidget);
-    // un soir où personne ne dîne : l'alerte du serveur s'affiche sous la carte
+    expect(find.textContaining('Cuisiné '), findsNothing);
+    // un soir où personne ne dîne : l'alerte du serveur s'affiche sur sa tuile
     const alerte = 'Dinde tomate : cuisinée dimanche soir, mais personne ne dîne à la maison ce soir-là';
     expect(find.text(alerte), findsNothing);
-    await tester.tap(find.byTooltip('Quand la cuisiner : Dinde tomate'));
+    await ouvrirFeuille(tester, 'Dinde tomate');
+    await tester.tap(find.byKey(const ValueKey('cuisson-dimanche')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Dimanche soir'));
-    await tester.pumpAndSettle();
+    await fermerFeuille(tester);
     expect(corps.last, {route: {'portions': 6, 'jour': 7}});
     expect(find.text(alerte), findsOneWidget);
   });
@@ -78,14 +77,17 @@ void main() {
     // le SnackBar « Ajoutée » couvrirait sinon la barre collée en bas
     ScaffoldMessenger.of(tester.element(find.byType(NavigationBar))).hideCurrentSnackBar();
     await tester.pumpAndSettle();
-    expect(find.text('4/20 portions · 112 € (+13 €) · ≈ 1\u00a0h\u00a035 en batch'), findsOneWidget);
+    expect(find.text('4 portions sur 20'), findsOneWidget);
+    expect(find.text('1 plat, 112,40\u00a0€'), findsOneWidget);
+    expect(find.text('13\u00a0€ au-dessus de ton budget'), findsOneWidget);
     await tester.tap(find.byTooltip('Ajouter des portions : Dinde tomate'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('6/20 portions'), findsOneWidget);
+    expect(find.text('6 portions sur 20'), findsOneWidget);
 
-    await tester.tap(find.text('Valider'));
+    await tester.tap(find.text('C\'est bon'));
     await tester.pumpAndSettle();
-    expect(find.text('Avant de valider'), findsOneWidget);
+    expect(find.text('Dimanche, un plat au feu'), findsOneWidget);
+    expect(find.text('6 portions sur 20 pour 112,40\u00a0€, et 1\u00a0h\u00a035 de cuisine'), findsOneWidget);
     await tester.ensureVisible(find.text('Valider la semaine'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Valider la semaine'));
@@ -102,20 +104,18 @@ void main() {
     expect(find.text('Courses'), findsWidgets);
     await tester.tap(find.text('Semaine').last);
     await attendre();
-    // 6 portions sur 3 repas midi (lundi, mardi, jeudi) ; le bandeau s'ouvre sur lundi
-    expect(find.textContaining('Dinde tomate · 2 portions'), findsOneWidget);
-    expect(picto(Picto.congelateur), findsNothing);
+    // 6 portions sur 3 repas midi (lundi, mardi, jeudi) ; une bande par jour
+    expect(find.text('midi dinde tomate'), findsNWidgets(3));
+    await ouvrirLeJour(tester, 'lundi');
+    expect(find.text('2 portions'), findsOneWidget);
+    expect(find.text('Au congélateur'), findsNothing);
     // le jeudi seul dépasse la garde de 3 j : un flocon, et mercredi soir le rappel pour le sortir
-    await tester.tap(find.bySemanticsLabel(RegExp('^Jeudi ')).first);
-    // le fondu démarre, puis s'achève : l'ancien jour quitte l'arbre
-    await tester.pump();
-    await attendre();
-    expect(find.textContaining('Dinde tomate · 2 portions'), findsOneWidget);
-    expect(picto(Picto.congelateur), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel(RegExp('^Mercredi ')).first);
-    await tester.pump();
-    await attendre();
+    await ouvrirLeJour(tester, 'jeudi');
+    expect(find.text('2 portions'), findsOneWidget);
+    expect(find.text('Au congélateur'), findsOneWidget);
+    await ouvrirLeJour(tester, 'mercredi');
     expect(find.text('À sortir du congélateur le soir'), findsOneWidget);
+    await retourSemaine(tester);
     expect(find.text('Déroulé de cuisine en préparation'), findsNothing);
     // revalider depuis « Modifier la sélection » revient à Ma semaine sans passer par « Voir »
     await tester.ensureVisible(find.text('Modifier la sélection'));
@@ -127,7 +127,7 @@ void main() {
     expect(find.text('Modifier la sélection'), findsOneWidget);
     await tester.tap(find.text('Modifier la sélection'));
     await attendre();
-    await tester.tap(find.widgetWithText(FilledButton, 'Valider'));
+    await tester.tap(find.widgetWithText(FilledButton, 'C\'est bon'));
     await attendre();
     await attendre();
     await tester.tap(find.text('Valider la semaine'));
@@ -143,7 +143,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('an idea card flags a low or high carbon footprint and out-of-season produce, and says nothing without the fields', (tester) async {
+  testWidgets('a dish sheet flags a low or high carbon footprint and out-of-season produce, and says nothing without the fields', (tester) async {
     final dinde = {...recette, 'co2_niveau': 'eleve', 'hors_saison': ['asperge verte']};
     final tofu = {...satay, 'co2_niveau': 'faible', 'hors_saison': <String>[]};
     final soupe = {...satay, 'id': 'r3', 'nom': 'Soupe ancienne'};
@@ -159,38 +159,44 @@ void main() {
       fiches: [dinde, tofu, soupe],
     );
     for (final (nom, present, absent) in [
-      ('Dinde tomate', ['CO2 élevé', 'Hors saison'], ['CO2 faible']),
-      ('Tofu satay', ['CO2 faible'], ['CO2 élevé', 'Hors saison']),
-      ('Soupe ancienne', <String>[], ['CO2 faible', 'CO2 élevé', 'Hors saison']),
+      ('Dinde tomate', ['CO2 élevé', 'hors saison'], ['CO2 faible']),
+      ('Tofu satay', ['CO2 faible'], ['CO2 élevé', 'hors saison']),
+      ('Soupe ancienne', <String>[], ['CO2', 'hors saison']),
     ]) {
+      await ouvrirFeuille(tester, nom);
       for (final e in present) {
-        expect(find.descendant(of: carte(nom), matching: find.text(e)), findsOneWidget, reason: '$nom $e');
+        expect(find.textContaining(e), findsOneWidget, reason: '$nom $e');
       }
       for (final e in absent) {
-        expect(find.descendant(of: carte(nom), matching: find.text(e)), findsNothing, reason: '$nom $e');
+        expect(find.textContaining(e), findsNothing, reason: '$nom $e');
       }
+      await fermerFeuille(tester);
     }
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('an idea card tells its diet, heat, fridge life and allergens, and what does not suit the household', (tester) async {
+  testWidgets('a dish sheet tells its diet, heat, fridge life and allergens, and what does not suit the household', (tester) async {
     final handle = tester.ensureSemantics();
     await ouvrirAvec(tester, semaineAvecAlertes());
-    for (final etiquette in ['Vegan', 'Piquant', 'frigo 2 j', 'arachides', 'soja', 'fruits à coque']) {
-      expect(find.descendant(of: carte('Tofu satay'), matching: find.text(etiquette)), findsOneWidget, reason: etiquette);
-    }
-    // vegan dit déjà végé ; « se congèle », vrai de presque tout, ne départage rien
-    expect(find.text('Végé'), findsNothing);
-    expect(find.textContaining('se congèle'), findsNothing);
-    expect(find.descendant(of: carte('Dinde tomate'), matching: find.text('frigo 3 j')), findsOneWidget);
+    // ce qui ne convient pas se lit sur la tuile, avant de l'ajouter
     expect(find.descendant(of: carte('Tofu satay'), matching: find.text('allergie d\'Emma : arachides')), findsOneWidget);
-    // TalkBack ne lit pas « arachides » seul
-    expect(find.bySemanticsLabel(RegExp('contient : arachides')), findsOneWidget);
     await accessible(tester);
+    await ouvrirFeuille(tester, 'Tofu satay');
+    // vegan dit déjà végé ; « se congèle », vrai de presque tout, ne départage rien
+    expect(find.text('Vegan, piquant, 2 jours au frigo'), findsOneWidget);
+    expect(find.textContaining('se congèle'), findsNothing);
+    expect(find.textContaining('Contient : arachides'), findsOneWidget);
+    for (final allergene in ['soja', 'fruits à coque']) {
+      expect(find.textContaining(allergene), findsWidgets, reason: allergene);
+    }
+    await accessible(tester);
+    await fermerFeuille(tester);
+    await ouvrirFeuille(tester, 'Dinde tomate');
+    expect(find.textContaining('3 jours au frigo'), findsOneWidget);
     handle.dispose();
   });
 
-  testWidgets('a chosen idea that does not suit someone stays in the list and says why Valider is greyed out', (tester) async {
+  testWidgets('a chosen idea that does not suit someone stays in the list, and the band at the top says why the week cannot be confirmed and removes it', (tester) async {
     final semaine = semaineAvecAlertes();
     // le satay est choisi aussi, avec une simple préférence : absent des erreurs du serveur, il ne bloque rien
     (semaine['propositions'] as List)[1] = {
@@ -201,12 +207,12 @@ void main() {
     };
     await ouvrirAvec(tester, semaine);
     expect(find.descendant(of: carte('Dinde tomate'), matching: find.text('Marie est végétarienne : filet de dinde')), findsOneWidget);
-    expect(find.descendant(of: carte('Dinde tomate'), matching: find.text('Valider reste grisé tant que cette recette est choisie.')), findsOneWidget);
     expect(find.descendant(of: carte('Tofu satay'), matching: find.text('Alex préfère éviter : piment')), findsOneWidget);
-    expect(find.text('Valider reste grisé tant que cette recette est choisie.'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Valider')).onPressed, isNull);
-    // seul geste pour retirer une recette choisie : une vraie cible, pas l'icône de 28 dp
-    expect(tester.getSize(find.byTooltip('Retirer de la sélection : Dinde tomate')), const Size(48, 48));
+    expect(find.text('Ce plat bloque la semaine'), findsOneWidget);
+    expect(find.text('1 plat à retirer d\'abord'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'C\'est bon')).onPressed, isNull);
+    expect(find.text('Retirer ce plat'), findsOneWidget);
+    expect(find.text('Remplacer'), findsOneWidget);
   });
 
   testWidgets('an empty week offers the assistant, and the ideas it added show up when we come back', (tester) async {
@@ -233,9 +239,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Dinde tomate'), findsNothing);
-    await tester.tap(find.text('Idées de ton assistant'));
+    await tester.tap(find.text('Demander à ton assistant'));
     await tester.pumpAndSettle();
-    expect(find.text('Connecter ton assistant'), findsWidgets);
+    expect(find.text('Ton assistant'), findsWidgets);
     // l'assistant a ajouté ses recettes par le MCP pendant qu'on était sur sa page
     ajoutees = true;
     final avant = recettesLues;
@@ -274,14 +280,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Tofu satay'), findsOneWidget);
-    // la carte choisie au-dessus porte son soir de cuisson : celle-ci passe sous la barre
-    await tester.ensureVisible(find.descendant(of: carte('Tofu satay'), matching: find.byIcon(LucideIcons.ellipsisVertical)));
+    await ouvrirFeuille(tester, 'Tofu satay');
+    await tester.tap(find.text('Pas pour nous'));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: carte('Tofu satay'), matching: find.byIcon(LucideIcons.ellipsisVertical)));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Pas pour nous…'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Trop épicé'));
+    await tester.tap(find.text('Trop épicé').last);
     await tester.pumpAndSettle();
     expect(corps.last, {
       'DELETE /semaines/2026-W40/recettes/r2': {'raison': 'Trop épicé'},
@@ -289,16 +291,18 @@ void main() {
     expect(find.text('Tofu satay'), findsNothing);
   });
 
-  // repliés par défaut (une seule ligne) : le détail d'un reste prenait sinon toute la place avant le jour en cours
-  testWidgets('les restes de la semaine sont repliés derrière un titre, et le détail apparaît au toucher', (tester) async {
+  testWidgets('les restes de la semaine tiennent en une bande, et leur détail sur la page du congélateur', (tester) async {
     await ouvrirAvec(tester, semaineAvecCourses());
     expect(find.text('4 restes à finir'), findsOneWidget);
-    expect(find.text('riz basmati · 700 g'), findsNothing);
+    expect(find.textContaining('riz basmati'), findsNothing);
+    expect(find.text('Modifier la sélection'), findsOneWidget);
     await tester.tap(find.text('4 restes à finir'));
     await tester.pumpAndSettle();
-    expect(find.text('riz basmati · 700 g'), findsOneWidget);
-    expect(find.text('au frigo, jusqu\'à la date, 3 jours une fois ouvert'), findsOneWidget);
-    // « Modifier la sélection » reste joignable, replié ou non
-    expect(find.text('Modifier la sélection'), findsOneWidget);
+    // rien de congelé dans ce plan : la page le dit, et ne passe pas pour un inventaire
+    expect(find.text('Rien au congélateur'), findsOneWidget);
+    expect(find.textContaining('pas l\'inventaire'), findsOneWidget);
+    expect(find.text('700 g'), findsOneWidget);
+    expect(find.textContaining('riz basmati'), findsOneWidget);
+    expect(find.textContaining('au frigo, jusqu\'à la date, 3 jours une fois ouvert'), findsOneWidget);
   });
 }

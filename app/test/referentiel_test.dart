@@ -35,11 +35,11 @@ void main() {
     addTearDown(tester.view.reset);
     final serveur = fakeServer([]);
     await ouvrirFoyer(tester, MockClient((r) async => r.url.path == '/reference' ? json(renomme) : relayer(serveur, r)));
-    expect(find.byTooltip('Adulte · sans viande ni poisson · 10 repas par semaine'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Marie\. .*sans viande ni poisson.*10.repas par semaine$')), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await ouvrirFoyer(tester, MockClient((_) async => throw http.ClientException('hors ligne')));
-    expect(find.byTooltip('Adulte · sans viande ni poisson · 10 repas par semaine'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Marie\. .*sans viande ni poisson.*10.repas par semaine$')), findsOneWidget);
   });
 
   testWidgets('without any reference yet, a profile hides the diet and allergy choices instead of breaking', (tester) async {
@@ -47,12 +47,12 @@ void main() {
     addTearDown(tester.view.reset);
     final serveur = fakeServer([]);
     await ouvrirFoyer(tester, MockClient((r) async => r.url.path == '/reference' ? json({'erreurs': ['indisponible']}, 500) : relayer(serveur, r)));
-    await tester.tap(find.text('Alex (toi)'));
+    await tester.tap(find.byKey(const ValueKey('personne-alex')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Sans porc'), findsOneWidget);
-    expect(find.text('Régime'), findsNothing);
-    expect(find.text('Allergies'), findsNothing);
+    expect(find.text('sans porc'), findsOneWidget);
+    expect(find.text('végé'), findsNothing);
+    expect(find.byTooltip('Modifier les allergies de Alex'), findsNothing);
   });
 
   test('the shopping groups follow the shelf order of the reference, an unknown shelf last', () {

@@ -47,7 +47,7 @@ void main() {
 
     await tester.tap(find.text('Start 15 min timer'));
     await tester.pumpAndSettle();
-    expect(find.text('Dinde tomate step 1'), findsOneWidget);
+    expect(find.text('15:00'), findsOneWidget);
     expect(find.text('Switching to Salade grecque'), findsOneWidget);
     expect(find.text('Stay'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));

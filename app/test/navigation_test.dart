@@ -10,7 +10,6 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fixtures/foyer.dart';
 import 'fixtures/semaines.dart';
@@ -112,15 +111,15 @@ void main() {
     expect(find.text('Nos plats'), findsOneWidget);
     expect(find.text('Lundi'), findsNothing);
 
-    await tester.tap(find.byTooltip('Aimé : Dinde tomate'));
+    await tester.tap(find.byKey(const ValueKey('aime-r1')));
     await tester.pumpAndSettle();
     expect(corps, [
       {
         'PUT /recettes/r1/note': {'semaine': '2026-W39', 'note': 'top'},
       },
     ]);
-    // la note posée reste visible : le pouce est sélectionné
-    expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, LucideIcons.thumbsUp)).isSelected, isTrue);
+    // la note posée reste visible : le mot est retenu
+    expect(tester.getSemantics(find.byKey(const ValueKey('aime-r1'))), isSemantics(label: 'Aimé : Dinde tomate', isChecked: true));
 
     await tester.tap(find.byTooltip('Semaine suivante'));
     await tester.pumpAndSettle();
@@ -168,10 +167,12 @@ void main() {
     });
     await tester.pumpWidget(BatchApp(client: MockClient((_) async => throw http.ClientException('hors ligne')), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    expect(find.text('Pas de connexion · données de samedi, 10\u00a0h\u00a042'), findsOneWidget);
+    expect(find.text('Ce que tu vois date de samedi, 10\u00a0h\u00a042.'), findsOneWidget);
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();
-    expect(find.text('1 article à acheter · 3,20\u00a0€'), findsOneWidget);
+    // au magasin, on peut continuer à cocher
+    expect(find.text('Coche quand même : tout partira au retour.').hitTestable(), findsOneWidget);
+    expect(find.text('Encore\n1 article'), findsOneWidget);
     expect(find.text('tomate'), findsOneWidget);
   });
 

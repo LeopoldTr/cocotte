@@ -5,9 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:lucide_icons_flutter/lucide_icons_600.dart';
 
-import '../courses/achats.dart';
+import '../courses/article.dart';
 import '../courses/courses.dart';
 import '../courses/depense.dart';
 import '../cuisine/cuisine_page.dart';
@@ -15,14 +14,18 @@ import '../cuisine/minuteurs.dart';
 import '../foyer/changer.dart';
 import '../foyer/foyer.dart';
 import '../l10n/l10n.dart';
+import '../onboarding/bienvenue.dart';
 import '../onboarding/questionnaire.dart';
 import '../recettes/decouvrir.dart';
 import '../recettes/recettes_page.dart';
+import '../semaine/attente.dart';
 import '../semaine/semaine_page.dart';
 import 'api.dart';
+import 'bandeaux.dart';
+import 'barre.dart';
 import 'rappels.dart';
 import 'state.dart';
-import 'weeks.dart';
+import 'theme.dart';
 
 // Numéro de build injecté par la CI (--dart-define=BUILD) ; 0 pour un build local, qui ne propose pas de mise à jour.
 const appBuild = int.fromEnvironment('BUILD');
@@ -55,6 +58,8 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   int tab = 0;
+  // le build à proposer, tant qu'on n'y a pas répondu
+  int? _maj;
   final _retourSemaine = RetourSemaine();
   // Android garde l'app en arrière-plan des jours : on revérifie à chaque retour au premier plan.
   late final AppLifecycleListener _lifecycle;
@@ -98,29 +103,7 @@ class _HomeState extends State<Home> {
     final s = AppScope.of(context);
     final build = await majAProposer(s.api, appBuild);
     if (build == null || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context)..clearMaterialBanners();
-    messenger.showMaterialBanner(
-      MaterialBanner(
-        leading: const Icon(LucideIcons.download),
-        content: Text(context.t.majDisponible),
-        actions: [
-          TextButton(
-            onPressed: () {
-              messenger.hideCurrentMaterialBanner();
-              plusTard(build);
-            },
-            child: Text(context.t.plusTard),
-          ),
-          FilledButton(
-            onPressed: () {
-              messenger.hideCurrentMaterialBanner();
-              launchUrl(Uri.parse('${s.api.base}/app/batch-cooking.apk'), mode: LaunchMode.externalApplication);
-            },
-            child: Text(context.t.mettreAJour),
-          ),
-        ],
-      ),
-    );
+    setState(() => _maj = build);
   }
 
   @override
@@ -133,6 +116,7 @@ class _HomeState extends State<Home> {
     if (s.premiersGouts) return Decouvrir(taille: 15, onFini: s.finirPremiersGouts);
     // onglet autre que Semaine → Semaine ; modification en cours sur Semaine → on l'annule ; sinon comportement normal (quitter l'app)
     // ValueListenableBuilder : canPop doit suivre _retourSemaine sans que tout Home se reconstruise à chaque changement
+    final titre = s.titreSemaine(s.affichee);
     return ValueListenableBuilder<VoidCallback?>(
       valueListenable: _retourSemaine,
       builder: (context, retour, enfant) => PopScope(
@@ -148,27 +132,46 @@ class _HomeState extends State<Home> {
         child: enfant!,
       ),
       child: Scaffold(
-      extendBody: true,
       // seule Semaine garde une barre, pour choisir la semaine : ailleurs le titre redirait l'onglet actif de la barre du bas
       appBar: tab != 0 ? null : AppBar(
-        centerTitle: true,
-        // le foyer affiché, et les autres de ce téléphone au toucher
-        leading: const BoutonFoyers(),
-        title: _TitreSemaine(s),
-        // la même largeur à droite qu'à gauche : en grand texte, le titre reste centré
-        actions: const [SizedBox(width: kToolbarHeight)],
-        bottom: s.loading && s.me != null ? const PreferredSize(preferredSize: Size.fromHeight(4), child: LinearProgressIndicator()) : null,
+        titleSpacing: 20,
+        // en grand texte, le titre passe sur deux lignes
+        // et sur trois quand il nomme aussi le foyer, pour que la date reste entière
+        toolbarHeight: MediaQuery.textScalerOf(context).scale(10) > 11 ? (titre.length > 24 ? 100 : 76) : 56,
+        title: Text(titre, maxLines: titre.length > 24 ? 3 : 2, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.onSurface)),
+        actions: [
+          // le foyer affiché, et les autres de ce téléphone au toucher
+          const BoutonFoyers(),
+          // ‹ › : des semaines passées jusqu'à la suivante de l'active, pas au-delà
+          Semantics(identifier: 'semaine-precedente', child: IconButton(tooltip: context.t.semainePrecedente, icon: const Icon(LucideIcons.chevronLeft), onPressed: s.semainePrecedente)),
+          Semantics(identifier: 'semaine-suivante', child: IconButton(tooltip: context.t.semaineSuivante, icon: const Icon(LucideIcons.chevronRight), onPressed: s.affichee == s.prochaine || s.finDuSejour ? null : s.semaineSuivante)),
+          const SizedBox(width: 6),
+        ],
+        bottom: s.loading ? const PreferredSize(preferredSize: Size.fromHeight(4), child: LinearProgressIndicator()) : null,
       ),
+      // la table du foyer monte jusqu'en haut de l'écran
+      backgroundColor: tab == Onglet.foyer.index ? Teinte.radis.de(context) : null,
       body: s.loading && s.me == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const SemaineEnAttente()
           // dans le corps et non sous l'AppBar : à hauteur libre, le grand texte n'écrase plus la barre du haut
           : SafeArea(
               bottom: false,
               child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (tab != 0 && s.loading && s.me != null) const LinearProgressIndicator(),
-                if (s.horsLigne != null) _HorsLigne(s.horsLigne!),
+                // Courses le pose elle-même, sans pousser sa liste
+                if (s.horsLigne != null && tab != Onglet.courses.index) BandeauHorsLigne(s.horsLigne!),
+                if (_maj case final int build)
+                  BandeauMaj(
+                    onPlusTard: () {
+                      plusTard(build);
+                      setState(() => _maj = null);
+                    },
+                    onInstaller: () {
+                      setState(() => _maj = null);
+                      launchUrl(Uri.parse('${s.api.base}/app/batch-cooking.apk'), mode: LaunchMode.externalApplication);
+                    },
+                  ),
                 // les minuteurs de la session restent visibles hors de la cuisine ; les toucher y ramène, sur leur recette
                 BandeauMinuteurs(
                   onOuvrir: (m) {
@@ -177,115 +180,33 @@ class _HomeState extends State<Home> {
                   },
                 ),
                 Expanded(
-                  child: IndexedStack(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [IndexedStack(
                     index: tab,
                     children: [
                       SemainePage(onValide: () => setState(() => tab = 1), retour: _retourSemaine),
-                      const CoursesPage(),
+                      CoursesPage(onChoisir: () => setState(() => tab = 0), affichee: tab == Onglet.courses.index),
                       const RecettesPage(),
                       const FoyerPage(),
                     ],
                   ),
+                  // par-dessus, pour ne pas pousser la page le temps d'un chargement
+                  if (tab != 0 && s.loading && s.me != null) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator()),
+                  ]),
                 ),
               ],
             ),
             ),
-      // barre flottante en pilule : SafeArea absorbe le geste système pour que NavigationBar ne le rajoute pas
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.only(bottom: 12),
-        child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Material(
-        shape: const StadiumBorder(),
-        clipBehavior: Clip.antiAlias,
-        elevation: 3,
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        // l'indicateur de l'onglet actif ne touche pas le bord arrondi de la pilule
-        child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: NavigationBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        selectedIndex: tab,
-        onDestinationSelected: (i) {
+      bottomNavigationBar: BarreOnglets(
+        actif: Onglet.values[tab],
+        noms: {Onglet.semaine: context.t.ongletSemaine, Onglet.courses: context.t.ongletCourses, Onglet.recettes: context.t.ongletRecettes, Onglet.foyer: context.t.ongletFoyer},
+        restants: articlesRestants(s.listeCourses, s.cochesDe(s.semaineCourses)),
+        onChoisir: (o) {
           // en entrant, l'autre téléphone a pu changer le foyer ; en sortant, l'objectif et le budget suivent les profils
-          if (i != tab && (i == 3 || tab == 3)) s.refresh();
-          setState(() => tab = i);
+          if (o.index != tab && (o == Onglet.foyer || tab == Onglet.foyer.index)) s.refresh();
+          setState(() => tab = o.index);
         },
-        destinations: [
-          Semantics(identifier: 'onglet-semaine', child: NavigationDestination(icon: const Icon(LucideIcons.calendarDays), selectedIcon: const Icon(LucideIcons600.calendarDays), label: context.t.ongletSemaine)),
-          Semantics(
-            identifier: 'onglet-courses',
-            child: NavigationDestination(
-              icon: Badge(
-                isLabelVisible: articlesRestants(s.listeCourses) > 0,
-                label: Text('${articlesRestants(s.listeCourses)}'),
-                child: const Icon(LucideIcons.shoppingBasket),
-              ),
-              selectedIcon: Badge(
-                isLabelVisible: articlesRestants(s.listeCourses) > 0,
-                label: Text('${articlesRestants(s.listeCourses)}'),
-                child: const Icon(LucideIcons600.shoppingBasket),
-              ),
-              label: context.t.ongletCourses,
-            ),
-          ),
-          Semantics(identifier: 'onglet-recettes', child: NavigationDestination(icon: const Icon(LucideIcons.bookOpen), selectedIcon: const Icon(LucideIcons600.bookOpen), label: context.t.ongletRecettes)),
-          Semantics(identifier: 'onglet-foyer', child: NavigationDestination(icon: const Icon(LucideIcons.house), selectedIcon: const Icon(LucideIcons600.house), label: context.t.ongletFoyer)),
-        ],
-      ),
-      ),
-      ),
-      ),
-      ),
-      ),
-    );
-  }
-}
-
-// ‹ › : la semaine affichée, des semaines passées jusqu'à la suivante de l'active, pas au-delà.
-class _TitreSemaine extends StatelessWidget {
-  const _TitreSemaine(this.s);
-
-  final AppState s;
-
-  @override
-  Widget build(BuildContext context) {
-    final derniere = s.affichee == s.prochaine;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Semantics(identifier: 'semaine-precedente', child: IconButton(tooltip: context.t.semainePrecedente, icon: const Icon(LucideIcons.chevronLeft), onPressed: s.semainePrecedente)),
-        // en grand texte, le titre rétrécit un peu plutôt que de perdre le mois
-        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(semaineDu(s.affichee, s.debutDe(s.affichee))))),
-        Semantics(identifier: 'semaine-suivante', child: IconButton(tooltip: context.t.semaineSuivante, icon: const Icon(LucideIcons.chevronRight), onPressed: derniere ? null : s.semaineSuivante)),
-      ],
-    );
-  }
-}
-
-class _HorsLigne extends StatelessWidget {
-  const _HorsLigne(this.le);
-
-  final DateTime le;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    return Semantics(
-      liveRegion: true,
-      child: ColoredBox(
-        color: theme.colorScheme.surfaceContainerHighest,
-        child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          children: [
-            Icon(LucideIcons.cloudOff, size: 18, color: style?.color),
-            const SizedBox(width: 8),
-            Expanded(child: Text(context.t.horsLigne(jours[le.weekday - 1], heureComplete(le)), style: style)),
-          ],
-        ),
       ),
       ),
     );

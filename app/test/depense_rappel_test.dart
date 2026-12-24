@@ -1,4 +1,5 @@
 import 'package:batch_cooking/core/api.dart';
+import 'package:batch_cooking/core/grand_champ.dart';
 import 'package:batch_cooking/core/state.dart';
 import 'package:batch_cooking/core/weeks.dart';
 import 'package:batch_cooking/courses/depense.dart';
@@ -135,7 +136,7 @@ void main() {
     await ouvrir(tester, DateTime(2026, 9, 27, 21), rappels: rappels);
     rappels.depenseDemandee.value = '2026-W40';
     await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Combien as-tu dépensé ?')), findsOneWidget);
+    expect(find.descendant(of: find.byType(PageQuestion), matching: find.text('Combien as-tu dépensé ?')), findsOneWidget);
     expect(rappels.depenseDemandee.value, isNull);
   });
 
@@ -151,7 +152,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Ajouter des portions : Dinde tomate'));
       await tester.pumpAndSettle();
-      expect(find.text('Coût ajusté sur tes dépenses (×1,12)'), attendu);
+      ScaffoldMessenger.of(tester.element(find.byType(NavigationBar))).hideCurrentSnackBar();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('C\'est bon'));
+      await tester.pumpAndSettle();
+      expect(find.text('Coût ajusté sur tes dépenses (×1,12).'), attendu);
     }
   });
 }

@@ -24,18 +24,9 @@ export async function relier(db: Db, a: string, b: string) {
 const compteDe = async (db: Db, membre: string) =>
   (await db.query<{ compte: string }>("update membres set compte = coalesce(compte, gen_random_uuid()) where id = $1 returning compte", [membre]))[0].compte
 
-// Les autres foyers de la personne : la liste, un jeton pour ce téléphone dans l'un d'eux, un foyer de plus
+// Les autres foyers de la personne (listés par server/sejours.ts) : un jeton pour ce téléphone dans l'un d'eux, un foyer de plus
 export function routesComptes(app: Hono<Env>, foyers: Foyers) {
   const { db } = foyers
-
-  app.get("/moi/espaces", async (c) => {
-    const espaces = await db.query<{ id: string; nom: string; code: string }>(
-      `select f.id, f.nom, f.code from membres moi join membres a on a.compte = moi.compte and a.id <> moi.id
-       join foyers f on f.id = a.foyer_id where moi.id = $1 order by f.cree_le`,
-      [c.get("membre").id],
-    )
-    return c.json({ espaces })
-  })
 
   // le téléphone qui le demande prend la fiche de la personne dans ce foyer : son ancien téléphone y est déconnecté
   app.post("/moi/espaces/:foyer", async (c) => {

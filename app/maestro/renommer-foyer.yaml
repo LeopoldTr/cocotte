@@ -2,8 +2,12 @@
 appId: dev.tripot.batch_cooking
 ---
 - tapOn: { id: "onglet-foyer" }
+# assistant.yaml laisse la page en bas : le nom est tout en haut
+- scrollUntilVisible:
+    element: { id: "renommer-foyer" }
+    direction: UP
 - tapOn: { id: "renommer-foyer" }
-- assertVisible: "Renommer le foyer"
+- assertVisible: "Comment s'appelle ton foyer.*"
 # le nom actuel est présélectionné : on tape par-dessus
 - inputText: "Chez Lou 42"
 - hideKeyboard

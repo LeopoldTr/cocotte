@@ -3,12 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
 import '../core/home.dart';
-import '../core/pictos.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
 import '../recettes/recette_detail.dart';
+import 'absences.dart';
+import 'attente.dart';
 import 'choix.dart';
 import 'validee.dart';
 
@@ -68,12 +69,11 @@ class _SemainePageState extends State<SemainePage> {
       final vue = s.semaineVue;
       if (vue == null) {
         return s.chargementVue
-            ? const Center(child: CircularProgressIndicator())
+            ? const SemaineEnAttente()
             : Padding(
                 padding: const EdgeInsets.all(16),
                 child: EmptyCard(
                   t.semSemaineIntrouvable,
-                  pose: Pose.oups,
                   action: Semantics(identifier: 'revenir-semaine', child: TextButton(onPressed: s.revenir, child: Text(t.semRevenir))),
                 ),
               );
@@ -92,17 +92,18 @@ class _SemainePageState extends State<SemainePage> {
     final week = s.semaineDe(s.affichee);
     if (week == null) {
       return s.loading || s.chargementVue
-          ? const SizedBox()
+          ? const SemaineEnAttente()
           : Padding(
               padding: const EdgeInsets.all(16),
               child: EmptyCard(
                 t.semSemaineErreur,
-                pose: Pose.oups,
                 action: TextButton(onPressed: s.refresh, child: Text(t.semReessayer)),
               ),
             );
     }
     if (week['menu'] != null && modifier != week['semaine']) return Validee(week, key: ValueKey(week['semaine']), onModifier: () => _entrerModification(week));
+    // personne ne mange ici de la semaine : rien à proposer
+    if (week['menu'] == null && week['objectif'] == 0) return const SemaineSansPersonne();
     // une clé par semaine : passer de l'active à la suivante ne garde pas les portions en cours de l'autre
     return Choix(
       week,
@@ -133,18 +134,7 @@ String? grille(Json membre, int weekday, String moment) {
 Future<bool> confirmerRecalcul(BuildContext context, Json? menu) async {
   final faites = List<Json>.from(menu?['session'] ?? const []).where((e) => e['fait'] == true).length;
   if (faites == 0) return true;
-  return await showDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: Text(dialog.t.semRecalculerTitre),
-          content: Text(dialog.t.semRecalculerTexte(faites)),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(dialog.t.annuler)),
-            FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(dialog.t.semRecalculer)),
-          ],
-        ),
-      ) ??
-      false;
+  return confirmer(context, titre: context.t.semRecalculerTitre, texte: context.t.semRecalculerTexte(faites), action: context.t.semRecalculer);
 }
 
 void ouvrirRecette(BuildContext context, String id, {num? portions, void Function(int)? onPortions, int pas = 2}) {

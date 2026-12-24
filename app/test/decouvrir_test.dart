@@ -52,21 +52,21 @@ void main() {
     );
     await ouvrirDecouvrir(tester, client);
     expect(calls, contains('GET /decouvrir?n=10'));
-    expect(find.text('1 sur 3'), findsOneWidget);
+    expect(find.text('Découvrir, 1 sur 3'), findsOneWidget);
     expect(find.text('Marie aime'), findsOneWidget);
     // trois réponses légendées, chacune un bouton lu par TalkBack
     for (final r in ['Passer', 'J\'aime', 'Cette semaine']) {
-      expect(find.byTooltip(r), findsOneWidget);
+      expect(find.text(r), findsOneWidget);
     }
     await accessible(tester);
 
-    await tester.tap(find.byTooltip('Passer'));
+    await tester.tap(find.text('Passer'));
     await tester.pumpAndSettle();
     // glisser vers la droite : j'aime
     await tester.drag(find.text('Gratin de courge'), const Offset(600, 0));
     await tester.pumpAndSettle();
     expect(find.text('Marie aime'), findsNothing);
-    await tester.tap(find.byTooltip('Cette semaine'));
+    await tester.tap(find.text('Cette semaine'));
     await tester.pumpAndSettle();
     expect(corps, [
       {'PUT /recettes/c1/avis': {'avis': 'passe'}},
@@ -85,9 +85,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Filtres'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Seulement les aimées'));
+    await tester.scrollUntilVisible(find.text('seulement les aimés'), 200, scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Seulement les aimées'));
+    await tester.tap(find.text('seulement les aimés'));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining(RegExp(r'^Voir \d')));
     await tester.pumpAndSettle();
@@ -113,20 +113,20 @@ void main() {
     // sous le seuil, la carte revient : aucune réponse
     await tester.drag(find.text('Gratin de courge'), const Offset(60, 0));
     await tester.pumpAndSettle();
-    expect(find.text('1 sur 2'), findsOneWidget);
+    expect(find.text('Découvrir, 1 sur 2'), findsOneWidget);
     expect(calls.where((c) => c.contains('/avis')), isEmpty);
-    IconButton annuler() => tester.widget<IconButton>(find.ancestor(of: find.byIcon(LucideIcons.undo2), matching: find.byType(IconButton)));
-    expect(annuler().onPressed, isNull);
+    InkWell annuler() => tester.widget<InkWell>(find.ancestor(of: find.byIcon(LucideIcons.undo2), matching: find.byType(InkWell)));
+    expect(annuler().onTap, isNull);
 
-    await tester.tap(find.byTooltip('Cette semaine'));
+    await tester.tap(find.text('Cette semaine'));
     await tester.pumpAndSettle();
-    expect(find.text('2 sur 2'), findsOneWidget);
-    await tester.tap(find.byTooltip('Annuler'));
+    expect(find.text('Découvrir, 2 sur 2'), findsOneWidget);
+    await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
-    expect(find.text('1 sur 2'), findsOneWidget);
+    expect(find.text('Découvrir, 1 sur 2'), findsOneWidget);
     // l'annulation attend l'envoi de la réponse : DELETE après PUT, jamais l'inverse
     expect(calls, containsAllInOrder(['PUT /recettes/c2/avis', 'PUT /semaines/2026-W40/recettes/c2', 'DELETE /recettes/c2/avis', 'PUT /semaines/2026-W40/recettes/c2']));
-    expect(annuler().onPressed, isNull);
+    expect(annuler().onTap, isNull);
   });
 
   testWidgets('a full session of 10 cards ends with « Encore 10 », which deals the next ones', (tester) async {
@@ -139,13 +139,13 @@ void main() {
     );
     await ouvrirDecouvrir(tester, client);
     for (var i = 0; i < 10; i++) {
-      await tester.tap(find.byTooltip('Passer'));
+      await tester.tap(find.text('Passer'));
       await tester.pumpAndSettle();
     }
     expect(find.text('Session terminée : tes goûts sont notés.'), findsOneWidget);
     await tester.tap(find.text('Encore 10'));
     await tester.pumpAndSettle();
-    expect(find.text('1 sur 10'), findsOneWidget);
+    expect(find.text('Découvrir, 1 sur 10'), findsOneWidget);
     expect(calls.where((c) => c.startsWith('GET /decouvrir')).length, 2);
   });
 
@@ -167,22 +167,21 @@ void main() {
       semaine: semaineAvecCourses(),
     );
     await ouvrirDecouvrir(tester, client);
-    expect(find.byTooltip('Cette semaine'), findsNothing);
-    await tester.tap(find.byTooltip('J\'aime'));
+    expect(find.text('Cette semaine'), findsNothing);
+    await tester.tap(find.text('J\'aime'));
     await tester.pumpAndSettle();
     expect(find.text('Premier match du foyer !'), findsOneWidget);
     expect(find.textContaining('Tout le foyer aime « Curry de pois chiches »'), findsOneWidget);
     await tester.tap(find.text('Super'));
     await tester.pumpAndSettle();
     // Marie n'a pas encore vu le gratin : un seul « J'aime », pas de match
-    await tester.tap(find.byTooltip('J\'aime'));
+    await tester.tap(find.text('J\'aime'));
     await tester.pumpAndSettle();
     expect(find.text('Premier match du foyer !'), findsNothing);
 
     await tester.tap(find.text('Retour aux recettes'));
     await tester.pumpAndSettle();
-    expect(find.text('du foyer'), findsOneWidget);
-    expect(find.byWidgetPredicate((w) => w is Text && w.semanticsLabel == 'Aimée par tout le foyer'), findsOneWidget);
+    expect(find.text('Tout le foyer aime'), findsOneWidget);
     expect(find.text('Alex aime'), findsOneWidget);
   });
 
@@ -197,7 +196,7 @@ void main() {
       routes: {'POST /semaines/2026-W41/completer': (_) => json({...semaineChoisie([gratin]), 'semaine': '2026-W41', 'ajoutees': ['Gratin de courge']})},
     );
     await ouvrirDecouvrir(tester, client);
-    await tester.tap(find.byTooltip('Passer'));
+    await tester.tap(find.text('Passer'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
@@ -205,7 +204,7 @@ void main() {
 
     await tester.tap(find.text('Découvrir des recettes'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('J\'aime'));
+    await tester.tap(find.text('J\'aime'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();

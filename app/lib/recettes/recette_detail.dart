@@ -4,9 +4,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lucide_icons_flutter/lucide_icons_600.dart';
 
 import '../core/api.dart';
-import '../core/icones.dart';
-import '../core/pictos.dart';
 import '../core/state.dart';
+import '../core/theme.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
@@ -14,7 +13,7 @@ import 'avis_foyer.dart';
 import 'doses.dart';
 import 'recette_co2.dart';
 import 'recette_editor.dart';
-import 'recette_memo.dart';
+import 'recette_entete.dart';
 import 'recette_onglets.dart';
 import 'recette_widgets.dart';
 
@@ -36,6 +35,21 @@ class _RecetteDetailState extends State<RecetteDetail> {
   int? portions;
   // modifier une recette du catalogue en fait une copie au foyer, d'un autre id : la fiche la suit
   late String id = widget.id;
+  final _defilement = ScrollController();
+  final _nomPasse = ValueNotifier(false);
+
+  @override
+  void initState() {
+    super.initState();
+    _defilement.addListener(() => _nomPasse.value = _defilement.offset > 260);
+  }
+
+  @override
+  void dispose() {
+    _defilement.dispose();
+    _nomPasse.dispose();
+    super.dispose();
+  }
 
   Future<void> _modifier(Json r) async {
     final s = AppScope.of(context);
@@ -65,15 +79,14 @@ class _RecetteDetailState extends State<RecetteDetail> {
       );
     }
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
     final n = r['nutrition'] as Json;
     final base = r['portions'] as int;
-    final prevu = widget.prevu;
     // la sélection de l'écran d'origine vise l'ancien id : la copie se choisit directement
     final onPortions = widget.onPortions == null || id == widget.id ? widget.onPortions : (int n) => run(context, () => s.choisir(s.cible, id, n));
     final aime = s.monAvis(r) == 'aime';
-    final p = portions ?? prevu ?? base;
+    // dans la semaine à préparer, les parts sont celles de la sélection : les régler ici les règle là-bas
+    final choisies = onPortions == null ? 0 : (List<Json>.from(s.semaineDe(s.cible)?['propositions'] ?? const []).where((p) => p['recette']['id'] == id).firstOrNull?['portions'] as int?) ?? 0;
+    final p = choisies > 0 ? choisies : portions ?? widget.prevu ?? base;
     // on ne note qu'un plat au menu d'un plan commencé, sur cette semaine-là
     final mangee =
         [s.week, s.semainePassee]
@@ -93,159 +106,119 @@ class _RecetteDetailState extends State<RecetteDetail> {
           });
     final incomplet = List<String>.from(r['sans_ciqual'] ?? const []);
     final kcal = n['kcal'] as num;
-    final jours = r['frigo_jours'] as int;
     // absentes d'un serveur plus ancien
     final etiquettes = r['etiquettes'] as Json?;
+    final piquant = etiquettes?['piquant'] == true;
+    // le régime le plus strict suffit : vegan dit déjà végétarien et sans porc
+    final regime = etiquettes?['vegetalien'] == true
+        ? t.recVegan
+        : etiquettes?['vegetarien'] == true
+        ? t.recRegVegetarien
+        : etiquettes?['sans_porc'] == true
+        ? t.recRegSansPorc
+        : null;
+    final horsSaison = List<String>.from(r['hors_saison'] ?? const []);
+    final faits = [
+      t.recCuisineDe('${r['cuisine']}'),
+      if (regime != null || piquant) [?regime, if (piquant) t.recPiquant].join(', '),
+      majuscule(r['congelable'] == true ? t.recSeCongele : t.recNeSeCongelePas),
+      if (horsSaison.isNotEmpty) t.recHorsSaisonNoms(horsSaison.join(', ')),
+    ];
     final atouts = [
-      // le régime le plus strict suffit : vegan dit déjà végétarien et sans porc
-      if (etiquettes?['vegetalien'] == true)
-        (Picto.vegetal, t.recVegan)
-      else if (etiquettes?['vegetarien'] == true)
-        (Picto.vegetal, t.recRegVegetarien)
-      else if (etiquettes?['sans_porc'] == true)
-        (Picto.sansPorc, t.recRegSansPorc),
-      if (etiquettes?['piquant'] == true) (Picto.piment, t.recPiquant),
-      if (kcal > 0 && (n['proteines'] as num) * 4 / kcal >= .2) (Picto.proteines, t.recRicheProteines),
-      if (kcal > 0 && (n['fibres'] as num) / kcal * 100 >= 3) (Picto.fibres, t.recRicheFibres),
-      if (incomplet.isEmpty && (n['sel'] as num) <= 1) (Picto.peuSale, t.recPeuSale),
+      if (kcal > 0 && (n['proteines'] as num) * 4 / kcal >= .2) t.recRicheProteines,
+      if (kcal > 0 && (n['fibres'] as num) / kcal * 100 >= 3) t.recRicheFibres,
+      if (incomplet.isEmpty && (n['sel'] as num) <= 1) t.recPeuSale,
     ];
     final allergenesPresents = [for (final a in List<String>.from(etiquettes?['allergenes'] ?? const [])) s.referentiel.allergene(a)];
-    final description = r['description'] as String? ?? '';
     // un enfant (part 0,5) mange une demi-portion : ses repères ne sont pas ceux d'un adulte
     final enfants = s.membres.any((m) => (m['profil']?['part'] as num?) == 0.5);
     final alertesNutrition = textes(r['alertes_nutrition']);
-    final jourJ = r['jour_j'] as String? ?? '';
     final tabs = [
-      Semantics(identifier: 'fiche-ingredients', button: true, child: Tab(text: t.recOngletIngredients)),
-      Semantics(identifier: 'fiche-etapes', button: true, child: Tab(text: t.recOngletEtapes)),
-      Semantics(identifier: 'fiche-nutrition', button: true, child: Tab(text: t.recOngletNutrition)),
+      Semantics(identifier: 'fiche-ingredients', button: true, child: Tab(height: 52, text: t.recOngletIngredients)),
+      Semantics(identifier: 'fiche-etapes', button: true, child: Tab(height: 52, text: t.recOngletEtapes)),
+      Semantics(identifier: 'fiche-nutrition', button: true, child: Tab(height: 52, text: t.recOngletNutrition)),
     ];
+    final fond = couleursDe(id).fond.de(context);
     return Scaffold(
       appBar: AppBar(
-        // TalkBack annonce la fiche par son titre à l'ouverture
-        title: Text(r['nom'] as String),
+        backgroundColor: fond,
+        // TalkBack annonce la fiche par son titre à l'ouverture ; à l'œil, il n'apparaît qu'une fois le grand nom passé
+        title: ValueListenableBuilder(valueListenable: _nomPasse, builder: (_, passe, nom) => passe ? nom! : Semantics(label: r['nom'] as String, child: const SizedBox(width: 1, height: 1)), child: Text(r['nom'] as String)),
         actions: [
           // le favori du membre, à tout moment, hors de toute semaine
           Semantics(
             identifier: 'favori',
             child: IconButton(
               isSelected: aime,
+              // aimée : le cœur s'allume sur une pastille d'encre, un trait plus épais ne se verrait pas
+              color: aime ? theme.colorScheme.surface : theme.colorScheme.onSurface,
+              style: aime ? IconButton.styleFrom(backgroundColor: theme.colorScheme.onSurface) : null,
               tooltip: aime ? t.recRetirerFavoris : t.recAjouterFavoris,
               icon: const Icon(LucideIcons.heart),
-              selectedIcon: const Icon(LucideIcons600.heart),
+              selectedIcon: const Icon(LucideIcons600.heart, size: 22),
               onPressed: () => _favori(r, aime),
             ),
           ),
-          IconButton(tooltip: t.recModifier, icon: const Icon(LucideIcons.pencil), onPressed: () => _modifier(r)),
+          IconButton(tooltip: t.recModifier, color: theme.colorScheme.onSurface, icon: const Icon(LucideIcons.pencil), onPressed: () => _modifier(r)),
         ],
       ),
-      bottomNavigationBar: onPortions == null
-          ? null
-          : BarreSelection(
-              nom: r['nom'] as String,
-              portions:
-                  (List<Json>.from(
-                            s.semaineDe(s.cible)?['propositions'] ?? const [],
-                          ).where((p) => p['recette']['id'] == id).firstOrNull?['portions']
-                          as int?) ??
-                  0,
-              pas: widget.pas,
-              onPortions: onPortions,
-            ),
+      bottomNavigationBar: BarreParts(
+        nom: r['nom'] as String,
+        p: p,
+        pas: onPortions == null ? 1 : widget.pas,
+        choisie: choisies > 0,
+        prevue: widget.prevu != null && p == widget.prevu,
+        onChanged: (v) => choisies > 0 ? onPortions!(v) : setState(() => portions = v),
+        onAjouter: onPortions == null ? null : () => onPortions(p),
+        onRetirer: () {
+          // les doses affichées restent celles qu'on lisait
+          setState(() => portions = p);
+          onPortions!(0);
+        },
+      ),
       body: DefaultTabController(
         length: tabs.length,
         child: NestedScrollView(
+          controller: _defilement,
           // SliverOverlapAbsorber/Injector : sans eux, le TabBarView partage son scroll vertical avec le
           // header de façon incohérente et le swipe horizontal entre onglets cesse de répondre.
           headerSliverBuilder: (context, _) => [
             SliverOverlapAbsorber(
               handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-              sliver: SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // en-tête allégé, description comprise : il doit tenir au-dessus de la TabBar sans scroller sur un petit écran (360×640)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8, bottom: 12),
-                      child: LayoutBuilder(builder: (_, c) => IllustrationRecette(id, largeur: c.maxWidth, ratio: 2)),
-                    ),
-                    Semantics(header: true, child: Text(r['nom'] as String, style: theme.textTheme.headlineSmall)),
-                    if (description.isNotEmpty) Text(description, maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
-                    const SizedBox(height: 4),
-                    // une ligne de méta : ces faits ne sont pas des actions, donc pas de chips
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(padding: const EdgeInsets.only(top: 1, right: 8), child: Drapeau(r['cuisine'], size: 16)),
-                        Expanded(
-                          child: Text(
-                            [
-                              r['cuisine'],
-                              t.recPrixParPortion(euros(r['cout_portion'] as num)),
-                              jours == 0 ? t.recJourMeme : t.recFrigoJours(jours),
-                              r['congelable'] == true ? t.recSeCongele : t.recNeSeCongelePas,
-                            ].join(' · '),
-                            style: muted,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        // un fait, pas une action : du texte simple, lu seul
-                        Semantics(
-                          container: true,
-                          child: Text.rich(
-                            TextSpan(
-                              text: '${incomplet.isEmpty ? '' : '≥ '}${kcal.round()}',
-                              style: theme.textTheme.titleLarge?.copyWith(color: scheme.primary, fontWeight: FontWeight.w600),
-                              children: [TextSpan(text: t.recKcalParPortion, style: muted)],
-                            ),
-                            semanticsLabel: incomplet.isEmpty ? t.recKcalLu(kcal.round()) : t.recKcalLuMin(kcal.round()),
-                          ),
-                        ),
-                        if (r['avis_foyer'] != null) BadgeFoyer(r),
-                        if (r['co2_portion'] != null) Etiquette(t.recCo2Ligne(decimal(r['co2_portion'] as num, 1)), lu: t.recCo2Lu(decimal(r['co2_portion'] as num, 1))),
-                        if ((r['hors_saison'] as List?)?.isNotEmpty == true) Etiquette(t.recHorsSaison),
-                        for (final (icon, label) in atouts) Etiquette(label, icone: icon),
-                        // le détail de chaque alerte vit sous l'onglet Nutrition : ici, une seule puce qui y amène
-                        if (alertesNutrition.isNotEmpty)
-                          ActionChip(
-                            avatar: Icon(LucideIcons.triangleAlert, color: scheme.error, size: 18),
-                            label: Text(t.recAlertesNutrition(alertesNutrition.length)),
-                            onPressed: () => DefaultTabController.of(context).animateTo(2),
-                          ),
-                      ],
-                    ),
-                    // le mémo (« moins de sel, doubler l'ail ») parle de préparation : visible sous tout onglet, replié sur une ligne
-                    EncartMemo(recetteId: id, memo: r['memo'] as String? ?? ''),
-                  ],
+              sliver: SliverToBoxAdapter(child: EnteteRecette(r, id: id, alertes: alertesNutrition.length)),
+            ),
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: OngletsFixes(
+                TabBar(
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  dividerHeight: 0,
+                  indicator: UnderlineTabIndicator(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: theme.colorScheme.onSurface, width: 5)),
+                  indicatorSize: TabBarIndicatorSize.label,
+                  labelColor: theme.colorScheme.onSurface,
+                  unselectedLabelColor: theme.colorScheme.onSurface,
+                  labelStyle: theme.textTheme.titleLarge,
+                  unselectedLabelStyle: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                  tabs: tabs,
                 ),
               ),
-              ),
             ),
-            SliverPersistentHeader(pinned: true, delegate: OngletsFixes(TabBar(tabs: tabs))),
           ],
           body: TabBarView(
             children: [
               IngredientsOnglet(
                 ingredients: List<Json>.from(r['ingredients']),
-                p: p,
-                base: base,
-                prevu: prevu,
-                onPortions: (v) => setState(() => portions = v),
-                etiquettes: etiquettes,
+                facteur: p / base,
+                faits: faits,
                 phraseAllergenes: etiquettes == null ? null : phraseAllergenes(allergenesPresents, List<String>.from(etiquettes['inconnus'] ?? const []), reglementaires: s.referentiel.allergenes.length),
               ),
-              EtapesOnglet(etapes: List<Json>.from(r['etapes']), p: p, base: base, rangement: r['rangement'] as String?, jourJ: jourJ),
+              EtapesOnglet(etapes: List<Json>.from(r['etapes']), p: p, base: base, rangement: r['rangement'] as String?, jourJ: r['jour_j'] as String? ?? ''),
               NutritionOnglet(
                 n: n,
+                atouts: atouts,
                 alertesNutrition: alertesNutrition,
                 incomplet: incomplet,
                 enfants: enfants,

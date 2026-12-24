@@ -1,12 +1,12 @@
 import { http } from "../bc/messages/http.ts"
 import { existsSync, readFileSync } from "node:fs"
-import type { Hono } from "hono"
+import type { Context, Hono } from "hono"
 import { referentiel } from "../bc/referentiel.ts"
 import type { Dependances } from "./contexte.ts"
 import { HttpError } from "./http.ts"
 import type { Env } from "./http.ts"
 
-// Santé, référentiel, APK publié, icônes et illustrations : sans jeton
+// Santé, référentiel, APK publié, icônes, illustrations et photos : sans jeton
 export function routesStatiques(app: Hono<Env>, { db, icons, releases }: Dependances) {
   // le processus répond : le HEALTHCHECK de l'image s'y fie, et Traefik retire un conteneur `unhealthy`. Sans la base,
   // sinon sa panne donnerait un 404 sur tout le site
@@ -18,8 +18,8 @@ export function routesStatiques(app: Hono<Env>, { db, icons, releases }: Dependa
     return c.json({ ok }, ok ? 200 : 503)
   })
 
-  // les vocabulaires de l'app (équipements, régimes, allergènes, pays, rayons…) : gardés en cache hors ligne
-  app.get("/reference", (c) => c.json(referentiel()))
+  // les vocabulaires de l'app (équipements, régimes, allergènes, pays, rayons…) : dans la langue de l'app, gardés en cache hors ligne
+  app.get("/reference", (c) => c.json(referentiel(c.get("langue"))))
 
   // Dernier APK publié par la CI : l'app compare son numéro de build et propose la mise à jour.
   app.get("/app/version", (c) => {
@@ -45,12 +45,20 @@ export function routesStatiques(app: Hono<Env>, { db, icons, releases }: Dependa
     return c.body(readFileSync(path), 200, { "content-type": "image/webp", "cache-control": "public, max-age=604800" })
   })
 
-  // peinte à la création de la recette (ou rattrapée au démarrage) : absente, l'app garde son repli
-  app.get("/illustrations/:fichier", async (c) => {
-    const id = UUID.exec(c.req.param("fichier"))?.[1]
-    const [r] = id ? await db.query<{ image: Uint8Array }>("select image from illustrations where recette_id = $1", [id]) : []
+  // l'image d'une recette, en base : absente, l'app garde son repli
+  const image = async (c: Context<Env>, colonne: string, id = "00000000-0000-0000-0000-000000000000") => {
+    const [r] = await db.query<{ image: Uint8Array }>(`select ${colonne} where recette_id = $1`, [id])
     if (!r) throw new HttpError(404, [http.illustration()])
     return c.body(new Uint8Array(r.image), 200, { "content-type": "image/webp", "cache-control": "public, max-age=604800" })
+  }
+
+  // peinte à la gouache, pour les apps d'avant les cocottes
+  app.get("/illustrations/:fichier", (c) => image(c, "image from illustrations", ILLUSTRATION.exec(c.req.param("fichier"))?.[1]))
+
+  // la photo générée du plat, <id>.webp pour la fiche ou <id>-petite.webp pour les listes
+  app.get("/photos/:fichier", (c) => {
+    const [, id, petite] = PHOTO.exec(c.req.param("fichier")) ?? []
+    return image(c, petite ? "petite as image from photos" : "grande as image from photos", id)
   })
 }
 
@@ -71,4 +79,5 @@ async function baseRepond(db: Dependances["db"]) {
   }
 }
 
-const UUID = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.webp$/
+const ILLUSTRATION = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.webp$/
+const PHOTO = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(-petite)?\.webp$/

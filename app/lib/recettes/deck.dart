@@ -9,7 +9,7 @@ import '../core/api.dart';
 import '../core/theme.dart';
 import '../l10n/l10n.dart';
 
-// La pile de Découvrir : la carte du dessus suit le doigt (rotation, légère perspective, tampon), les deux suivantes attendent dessous.
+// La pile de Découvrir : la page du dessus suit le doigt (rotation, légère perspective, tampon), la suivante attend dessous.
 // Swipe et boutons partent par la même animation ; onReponse n'est appelé qu'une fois la carte sortie.
 class Deck extends StatefulWidget {
   const Deck({super.key, required this.cartes, required this.i, required this.carte, required this.onReponse, this.semaine = false});
@@ -158,44 +158,27 @@ class DeckState extends State<Deck> with SingleTickerProviderStateMixin {
         .whenComplete(() => _retour = false);
   }
 
-  // 0 → 1 à mesure que la carte du dessus approche du seuil : la suivante monte d'autant
+  // 0 → 1 à mesure que la page du dessus approche du seuil
   double get _avance => _taille.width == 0 ? 0 : (_pos.distance / _seuil).clamp(0, 1).toDouble();
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
-      _taille = Size(c.maxWidth, c.maxHeight - 24);
+      _taille = c.biggest;
       final cartes = widget.cartes;
-      final p = _avance;
       return Stack(
-        clipBehavior: Clip.none,
         children: [
-          for (var k = math.min(2, cartes.length - widget.i - 1); k >= 1; k--) _derriere(cartes[widget.i + k], k - p),
+          if (widget.i + 1 < cartes.length) _derriere(cartes[widget.i + 1]),
           if (widget.i < cartes.length) _dessus(cartes[widget.i]),
         ],
       );
     },
   );
 
-  // rang 1 : juste dessous ; la carte monte vers 0 pendant le geste
-  Widget _derriere(Json r, double rang) => Positioned(
+  // la page suivante, entière sous celle du dessus : on la découvre en la tirant
+  Widget _derriere(Json r) => Positioned.fill(
     key: ValueKey(r['id']),
-    left: 0,
-    right: 0,
-    top: 0,
-    height: _taille.height,
-    child: ExcludeSemantics(
-      child: IgnorePointer(
-        child: Transform.translate(
-          offset: Offset(0, 12 * rang),
-          child: Transform.scale(
-            scale: 1 - .05 * rang,
-            alignment: Alignment.bottomCenter,
-            child: RepaintBoundary(child: widget.carte(r)),
-          ),
-        ),
-      ),
-    ),
+    child: ExcludeSemantics(child: IgnorePointer(child: RepaintBoundary(child: widget.carte(r)))),
   );
 
   Widget _dessus(Json r) {
@@ -229,16 +212,11 @@ class DeckState extends State<Deck> with SingleTickerProviderStateMixin {
       fit: StackFit.expand,
       children: [
         RepaintBoundary(child: widget.carte(r)),
-        if (reponse != null && force > 0) _Teinte(reponse, force),
         if (reponse != null && force > 0) _Tampon(reponse, force),
       ],
     );
-    return Positioned(
+    return Positioned.fill(
       key: ValueKey(r['id']),
-      left: 0,
-      right: 0,
-      top: 0,
-      height: _taille.height,
       child: Semantics(
         customSemanticsActions: {
           CustomSemanticsAction(label: t.recJaime): () => lancer('aime'),
@@ -260,12 +238,10 @@ class DeckState extends State<Deck> with SingleTickerProviderStateMixin {
             child: Transform(
               transform: matrice,
               alignment: Alignment.center,
-              // la carte se soulève à mesure qu'on la tire : l'ombre et l'échelle montent avec le geste
-              child: Transform.scale(
-                scale: reduit ? 1 : 1 + .02 * p,
-                child: DecoratedBox(
+              // la page se détache à mesure qu'on la tire : ses coins s'arrondissent, son ombre monte
+              child: DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: Arrondi.grand,
+                    borderRadius: Arrondi.grand * p,
                     boxShadow: [
                       if (p > 0)
                         BoxShadow(
@@ -275,9 +251,8 @@ class DeckState extends State<Deck> with SingleTickerProviderStateMixin {
                         ),
                     ],
                   ),
-                  child: carte,
+                  child: ClipRRect(borderRadius: Arrondi.grand * p, child: carte),
                 ),
-              ),
             ),
           ),
         ),
@@ -286,36 +261,7 @@ class DeckState extends State<Deck> with SingleTickerProviderStateMixin {
   }
 }
 
-Color _couleur(ColorScheme c, String reponse) => switch (reponse) {
-  'aime' => c.primary,
-  'semaine' => c.tertiary,
-  _ => c.onSurfaceVariant,
-};
-
-// un voile et un bord de la couleur de la réponse, sur toute la carte
-class _Teinte extends StatelessWidget {
-  const _Teinte(this.reponse, this.force);
-
-  final String reponse;
-  final double force;
-
-  @override
-  Widget build(BuildContext context) {
-    final couleur = _couleur(Theme.of(context).colorScheme, reponse);
-    return IgnorePointer(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: Arrondi.grand,
-          // le voile gris de « Passer » ferait paraître la carte désactivée : bord et tampon seulement
-          color: reponse == 'passe' ? null : couleur.withValues(alpha: .08 * force),
-          border: Border.all(color: couleur.withValues(alpha: force), width: 2),
-        ),
-      ),
-    );
-  }
-}
-
-// le tampon posé sur la carte : « J'aime » à gauche, « Passer » à droite, « Cette semaine » au centre en safran
+// le tampon posé sur la page : la réponse en toutes lettres, sur l'encre ; à gauche pour j'aime, à droite pour passer
 class _Tampon extends StatelessWidget {
   const _Tampon(this.reponse, this.force);
 
@@ -325,40 +271,32 @@ class _Tampon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final c = theme.colorScheme;
-    final semaine = reponse == 'semaine';
-    final couleur = semaine ? c.onTertiaryContainer : _couleur(c, reponse);
     final t = context.t;
     final (texte, alignement, angle) = switch (reponse) {
-      'aime' => (t.recTamponAime, Alignment.topLeft, -12.0),
-      'semaine' => (t.recTamponSemaine, Alignment.topCenter, -6.0),
-      _ => (t.recTamponPasser, Alignment.topRight, 12.0),
+      'aime' => (t.recJaime, Alignment.topLeft, -12.0),
+      'semaine' => (t.recCetteSemaine, Alignment.topCenter, -6.0),
+      _ => (t.recPasser, Alignment.topRight, 12.0),
     };
     return IgnorePointer(
       child: ExcludeSemantics(
         child: Align(
           alignment: alignement,
-          // en grand texte, « CETTE SEMAINE » rétrécit au lieu de déborder de la carte
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Padding(
-              padding: const EdgeInsets.all(24),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(context).top + 84, 24, 24),
+            // en grand texte, « Cette semaine » rétrécit au lieu de déborder de la page
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
               child: Opacity(
                 opacity: force,
                 child: Transform.rotate(
                   angle: angle * _rad,
                   child: Transform.scale(
                     scale: .8 + .2 * force,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: semaine ? c.tertiaryContainer : c.surface.withValues(alpha: .85),
-                        border: Border.all(color: couleur, width: 4),
-                        borderRadius: Arrondi.petit,
-                      ),
-                      child: Text(
-                        texte,
-                        style: theme.textTheme.headlineMedium?.copyWith(color: couleur, fontWeight: FontWeight.w800, letterSpacing: 1.5),
+                    child: ColoredBox(
+                      color: theme.colorScheme.onSurface,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+                        child: Text(texte, style: theme.textTheme.displayMedium?.copyWith(color: theme.colorScheme.surface)),
                       ),
                     ),
                   ),

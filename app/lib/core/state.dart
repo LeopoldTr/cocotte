@@ -10,13 +10,16 @@ import 'cache.dart';
 import 'espaces.dart';
 import 'rappels.dart';
 import 'referentiel.dart';
+import 'sejours.dart';
 import 'ui.dart';
 import 'weeks.dart';
 
 export 'agenda.dart';
 export 'espaces.dart';
 export 'referentiel.dart';
+export 'sejours.dart';
 
+part 'chargement.dart';
 part 'avis.dart';
 part 'sauvegarde.dart';
 part 'edition_foyer.dart';
@@ -25,7 +28,7 @@ part 'minuteurs_state.dart';
 const _garderJour = Object();
 
 class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
-  AppState(this.api, {required this.espace, required this.onLogout, this.selecteur, this.rappels, this.partager = partagerTexte, this.onEvenement, DateTime? today})
+  AppState(this.api, {required this.espace, required this.onLogout, this.selecteur, this.rappels, this.partager = partagerTexte, this.onEvenement, this.autres, DateTime? today})
     : _today = today,
       semaine = targetWeek(today ?? DateTime.now());
 
@@ -41,6 +44,9 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   final Future<void> Function(String texte) partager;
   // le plus récent des événements des autres membres depuis le dernier passage
   final void Function(Json evenement)? onEvenement;
+  // les autres foyers dont les rappels comptent (séjours à venir, maison quittée), chargés sans être affichés
+  final List<AppState> Function()? autres;
+  List<AppState> get ailleurs => autres?.call() ?? const [];
   final DateTime? _today;
   // vient de rejoindre le foyer : son profil passe avant les menus
   bool bienvenue = false;
@@ -88,6 +94,19 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     _courses = id;
     notifyListeners();
   }
+  // Les coches de Courses qui attendent leur envoi, dans l'ordre : la liste et le nombre de l'onglet les comptent déjà
+  List<Json> coches = const [];
+
+  void attendre(List<Json> ops) {
+    coches = ops;
+    notifyListeners();
+  }
+
+  Map<String, Json> cochesDe(String semaine) => {
+    for (final o in coches)
+      if (o['semaine'] == semaine) o['nom'] as String: o['body'] as Json,
+  };
+
   // une proposition automatique par semaine et par lancement : l'utilisateur relance lui-même ensuite
   final Set<String> proposees = {};
   @override
@@ -107,6 +126,9 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     api.jeton = null;
   }
 
+  // ses premier et dernier repas ; null à la maison
+  Sejour? get sejour => Sejour.lire(me?['foyer']?['sejour']);
+
   Json get reglages => (me?['foyer']?['reglages'] as Json?) ?? const {};
 
   // 1 lundi … 7 dimanche ; le plan commence le lendemain
@@ -124,7 +146,10 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     '${me!['foyer']['code']}',
   );
 
-  DateTime get maintenant => _today ?? DateTime.now();
+  DateTime get maintenant => heure(_today);
+
+  // la même horloge pour main.dart, qui choisit le foyer avant qu'un état existe
+  static DateTime heure(DateTime? aujourdhui) => aujourdhui ?? DateTime.now();
 
   // ce qu'attrape chaque terme « ne mange pas » ou « préfère éviter » ; un échec se retente au prochain affichage
   final Map<String, Future<List<String>>> _correspondances = {};
@@ -150,11 +175,13 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
           for (final n in [c['nom'], ...List<String>.from(c['alias'])]) n as String: c['icone'] as String,
     };
     notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    if (!abandonne) await ecrireCache(prefs, cle('cache-icones'), icones);
   }
 
   Future<void> refresh() async {
     if (api.jeton == null) return;
-    semaine = targetWeek(maintenant, depart: departDe(jourSession));
+    semaine = _aPreparer;
     rappelsCoupes = (await SharedPreferences.getInstance()).getBool('rappels-coupes') ?? false;
     loading = true;
 
@@ -168,15 +195,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
           if (!_referentielFrais) chargerReferentiel(api).then((r) => (referentiel = r.$1, _referentielFrais = r.$2)),
         ]);
         if (abandonne) return;
-        semaine = targetWeek(maintenant, depart: departDe(jourSession));
-        await _loadTrois();
-        // le plan visé a déjà commencé et sa session est passée : sans menu (foyer tout neuf, semaine oubliée),
-        // le planifier n'a plus de sens, on prépare le suivant ; « ‹ » ramène sur celui en cours
-        if (week case final w? when w['menu'] == null && !maintenant.isBefore(debutPlan(w))) {
-          semaine = shiftWeek(semaine, 1);
-          await _loadTrois();
-        }
-        await _avancer();
+        await _chargerSemaines();
       });
       horsLigne = null;
       await _sauver(avecRecettes: true);
@@ -197,7 +216,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   // aussi après une dépense notée ou des réglages changés : la notification des courses suit la semaine
   void programmerRappels() {
     if (abandonne) return;
-    rappels?.programmer(rappelsCoupes ? const [] : rappelsAVenir);
+    rappels?.programmer(rappelsCoupes ? const [] : rappelsDesFoyers);
     rappels?.programmerDepense(rappelsCoupes ? null : rappelDepense, semaine, dateSemaine(semaine, debutDe(semaine)));
   }
 
@@ -225,7 +244,14 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     if (abandonne) return;
     if (avecRecettes) await ecrireCache(prefs, cle('cache-recettes'), recettes);
     if (abandonne) return;
-    await ecrireCache(prefs, cle('cache'), {'le': (_donneesDu = DateTime.now()).toIso8601String(), 'me': me, 'week': week, 'semainePassee': semainePassee, 'suivante': suivante});
+    // une voisine pas encore relue garde sa copie enregistrée, où qu'elle soit : le vendredi, l'active d'hier devient la précédente
+    Json? voisine(Json? w, String id) {
+      if (w?['semaine'] == id) return w;
+      final avant = lireCache(prefs, cle('cache')) as Json?;
+      return [avant?['week'], avant?['semainePassee'], avant?['suivante']].where((s) => s?['semaine'] == id).firstOrNull as Json?;
+    }
+
+    await ecrireCache(prefs, cle('cache'), {'le': (_donneesDu = DateTime.now()).toIso8601String(), 'me': me, 'week': week, 'semainePassee': voisine(semainePassee, shiftWeek(semaine, -1)), 'suivante': voisine(suivante, prochaine)});
   }
 
   // relue toutes les 8 s en cuisine : c'est souvent elle qui découvre la première que le réseau manque, ou qu'il est revenu
@@ -255,23 +281,8 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     notifyListeners();
   }
 
-  Future<void> _loadSemainePassee() async => semainePassee = await api.get('/semaines/${shiftWeek(semaine, -1)}') as Json;
-
-  Future<void> _loadSuivante() async => suivante = await api.get('/semaines/$prochaine') as Json;
-
-  Future<void> _loadTrois() => Future.wait([loadWeek(), _loadSemainePassee(), _loadSuivante()]);
-
   // l'active ou la suivante, relue du serveur
   Future<void> charger(String id) async => id == semaine ? loadWeek() : setWeek(await api.get('/semaines/$id') as Json);
-
-  // Validée alors qu'il ne reste rien à cuisiner sur l'active, la suivante devient l'active sans attendre le vendredi.
-  Future<void> _avancer() async {
-    if (!avanceeTot(week, suivante)) return;
-    semainePassee = week;
-    week = suivante;
-    semaine = prochaine;
-    await _loadSuivante();
-  }
 
   // ‹ › : navigue vers une semaine passée ou la suivante sans toucher à l'active (semaine) ; GET /semaines/:s la crée au besoin
   Future<void> voir(String cible) async {

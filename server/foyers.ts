@@ -7,11 +7,12 @@ import type { Foyers } from "./contexte.ts"
 import { hash, HttpError, newJeton, parse, problemesZod, union } from "./http.ts"
 import type { Env } from "./http.ts"
 import { deconnecterAssistants } from "./oauth.ts"
+import { garderAllergies } from "./presences.ts"
 import { DEFAULT_REGLAGES, Personne, Preferences, Reglages, text } from "./schemas.ts"
 
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 // ponytail: collision de code ignorée (32^8 combinaisons), la contrainte unique la rendrait visible
-const newCode = () => Array.from({ length: 8 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("")
+export const codeInvitation = () => Array.from({ length: 8 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("")
 // un code se dicte : « 7tuk 9d6t » ou « 7TUK-9D6T » valent 7TUK9D6T
 const Code = text.transform((s) => s.toUpperCase().replace(/[\s-]/g, ""))
 
@@ -20,7 +21,7 @@ const Code = text.transform((s) => s.toUpperCase().replace(/[\s-]/g, ""))
 export async function creerFoyer({ db, addMember }: Foyers, membre: string, nom = `Foyer de ${membre}`, compte: string | null = null) {
   const [foyer] = await db.query<{ id: string; nom: string; code: string }>("insert into foyers (nom, code, reglages) values ($1, $2, $3::text::jsonb) returning id, nom, code", [
     nom,
-    newCode(),
+    codeInvitation(),
     JSON.stringify(DEFAULT_REGLAGES),
   ])
   return { foyer, ...(await addMember(foyer.id, membre, compte)) }
@@ -49,6 +50,8 @@ export function routesFoyers(app: Hono<Env>, foyers: Foyers) {
       const jeton = newJeton()
       const [membre] = await db.query<{ id: string; nom: string }>("update membres set jeton_hash = $1, compte = null where id = $2 and foyer_id = $3 returning id, nom", [hash(jeton), body.membre, foyer.id])
       if (!membre) throw new HttpError(404, [http.membre()])
+      // l'assistant de son ancien téléphone part avec lui
+      await deconnecterAssistants(db, membre.id)
       await evenement(foyer.id, membre.nom, "reclame")
       return c.json({ foyer, membre, jeton }, 201)
     }
@@ -89,7 +92,9 @@ export function routesMembres(app: Hono<Env>, { db, evenement, foyerOf, fiches, 
     const [fiche] = z.uuid().safeParse(id).success ? await fiches(m, id) : []
     if (!fiche) throw new HttpError(404, [http.membre()])
     if (!fiche.modifiable) throw new HttpError(403, [http.profilPropre()])
-    await modifier(id, await parse(c.req, Personne))
+    const body = await parse(c.req, Personne)
+    await garderAllergies(db, id, body)
+    await modifier(id, body)
     return c.json((await fiches(m, id))[0])
   })
 
@@ -122,7 +127,7 @@ export function routesMembres(app: Hono<Env>, { db, evenement, foyerOf, fiches, 
 
   app.put("/moi/preferences", async (c) => {
     const preferences = await parse(c.req, Preferences)
-    await db.query("update membres set preferences = $1::text::jsonb where id = $2", [JSON.stringify(preferences), c.get("membre").id])
+    await modifier(c.get("membre").id, { preferences })
     return c.json({ preferences })
   })
 
@@ -160,7 +165,7 @@ export function routesMembres(app: Hono<Env>, { db, evenement, foyerOf, fiches, 
 
   app.post("/foyer/code", async (c) => {
     const m = c.get("membre")
-    const code = newCode()
+    const code = codeInvitation()
     await db.query("update foyers set code = $1 where id = $2", [code, m.foyer_id])
     await evenement(m.foyer_id, m.nom, "code")
     return c.json({ code })

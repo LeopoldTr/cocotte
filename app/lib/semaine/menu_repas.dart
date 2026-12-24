@@ -1,117 +1,125 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
-import '../core/icones.dart';
+import '../core/cocotte.dart';
+import '../core/feuille.dart';
 import '../core/state.dart';
+import '../core/theme.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
-import 'proposition.dart';
+import 'feuille_plat.dart';
+import 'remplacer.dart';
 import 'semaine_page.dart';
 
 // Le menu d'un plat du plan validé : sa fiche, échanger son repas avec un autre (un dîner dehors mardi…), ou, pas encore commencé, le remplacer ou le retirer.
 // creneaux : le planning servi ; premierJour : les jours passés ne se proposent pas.
-Future<void> menuRepas(BuildContext context, Json week, Service srv, List<Service> creneaux, int premierJour) async {
+Future<void> menuRepas(BuildContext context, Json week, Service srv, List<Service> creneaux, int premierJour, Teinte teinte) async {
   final s = AppScope.of(context);
   final t = context.t;
   final semaine = week['semaine'] as String;
   // une étape cochée en cuisine : le plat est commencé, le reste de la session en dépend
   final commence = List<Json>.from(week['menu']['session'] ?? const []).any((e) => (e['pour'] as List).contains(srv.id) && e['fait'] == true);
-  final pasCommence = commence ? null : Text(t.semPasCommence);
-  final dejaCommence = commence ? Text(t.semDejaCommence) : null;
-  String repas(int jour, String moment) => '${nomDuJour(week, jour)} ${momentTexte(moment)}';
-  final fiche = s.recette(srv.id) == null ? null : () => ouvrirRecette(context, srv.id, portions: portionsCuisinees(week['menu'], srv.id) ?? srv.parts);
-  final action = await showModalBottomSheet<String>(
-    context: context,
-    showDragHandle: true,
-    // la feuille est une autre route : l'illustration y lit l'état
-    builder: (sheet) => AppScope(
-      state: s,
-      child: ListView(
-        shrinkWrap: true,
-        children: [
-          ListTile(
-            leading: IllustrationRecette(srv.id, largeur: 48),
-            title: Text(srv.plat),
-            subtitle: Text(repas(srv.jour, srv.moment)),
-            trailing: fiche == null ? null : const Icon(LucideIcons.chevronRight),
-            onTap: fiche == null ? null : () => Navigator.pop(sheet, 'fiche'),
-          ),
-          const Divider(),
-          Semantics(
-            identifier: 'echanger-repas',
-            child: ListTile(leading: const Icon(LucideIcons.arrowUpDown), title: Text(t.semEchangerAutre), onTap: () => Navigator.pop(sheet, 'echanger')),
-          ),
-          Semantics(
-            identifier: 'remplacer-plat',
-            child: ListTile(
-              enabled: !commence,
-              leading: const Icon(LucideIcons.refreshCw),
-              title: Text(t.semRemplacerPlat),
-              subtitle: dejaCommence ?? pasCommence,
-              onTap: () => Navigator.pop(sheet, 'remplacer'),
-            ),
-          ),
-          Semantics(
-            identifier: 'retirer-plat',
-            child: ListTile(
-              enabled: !commence,
-              leading: const Icon(LucideIcons.calendarX),
-              title: Text(t.semRetirerSemaine),
-              subtitle: dejaCommence,
-              onTap: () => Navigator.pop(sheet, 'retirer'),
-            ),
-          ),
-        ],
-      ),
+  String repas(int jour, String moment) => '${jourDe(week, jour)} ${momentTexte(moment)}';
+  final action = await feuille<String>(
+    context,
+    couleur: teinte.de(context),
+    builder: (feuille) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        EnteteFeuille(id: srv.id, titre: srv.plat, details: [majuscule(repas(srv.jour, srv.moment)), portionsDe(srv.parts)]),
+        const SizedBox(height: 16),
+        if (s.recette(srv.id) != null) ActionFeuille(LucideIcons.bookOpen, t.semVoirRecette, id: 'voir-recette', onTap: () => Navigator.pop(feuille, 'fiche')),
+        ActionFeuille(LucideIcons.arrowUpDown, t.semEchangerAutre, id: 'echanger-repas', onTap: () => Navigator.pop(feuille, 'echanger')),
+        if (!commence) ...[
+          ActionFeuille(LucideIcons.refreshCw, t.semRemplacerPlat, id: 'remplacer-plat', onTap: () => Navigator.pop(feuille, 'remplacer')),
+          ActionFeuille(LucideIcons.minus, t.semRetirerSemaine, id: 'retirer-plat', onTap: () => Navigator.pop(feuille, 'retirer')),
+        ] else
+          Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 8), child: Text(t.semDejaCommence, style: Theme.of(feuille).textTheme.bodyLarge)),
+      ],
     ),
   );
   if (!context.mounted) return;
-  if (action == 'fiche') return fiche!();
-  if (action == 'remplacer') return remplacer(context, semaine, {'id': srv.id, 'nom': srv.plat}, appliquer: (par) => s.api.put('/semaines/$semaine/plan/plats/${srv.id}', {'par': par}));
-  if (action == 'retirer') return _retirer(context, semaine, srv);
-  if (action != 'echanger') return;
+  switch (action) {
+    case 'fiche':
+      ouvrirRecette(context, srv.id, portions: portionsCuisinees(week['menu'], srv.id) ?? srv.parts);
+    case 'remplacer':
+      await remplacer(context, semaine, {'id': srv.id, 'nom': srv.plat}, appliquer: (par) => s.api.put('/semaines/$semaine/plan/plats/${srv.id}', {'par': par}));
+    case 'retirer':
+      await _retirer(context, semaine, srv);
+    case 'echanger':
+      await _echanger(context, week, srv, creneaux, premierJour, repas);
+  }
+}
 
-  final autres = <(int, String), List<String>>{};
+Future<void> _echanger(BuildContext context, Json week, Service srv, List<Service> creneaux, int premierJour, String Function(int, String) repas) async {
+  final s = AppScope.of(context);
+  final t = context.t;
+  final semaine = week['semaine'] as String;
+  final autres = <(int, String), List<Service>>{};
   for (final x in creneaux) {
     if (x.jour < premierJour || (x.jour == srv.jour && x.moment == srv.moment)) continue;
-    (autres[(x.jour, x.moment)] ??= []).add(x.plat);
+    (autres[(x.jour, x.moment)] ??= []).add(x);
   }
-  final cible = await showModalBottomSheet<(int, String)>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (sheet) => DraggableScrollableSheet(
-      expand: false,
-      builder: (_, controller) => ListView(
-        controller: controller,
+  final cible = await feuille<(int, String)>(
+    context,
+    couleur: Theme.of(context).colorScheme.surface,
+    builder: (feuille) {
+      final theme = Theme.of(feuille);
+      final teintes = teintesVoisines([for (final xs in autres.values) xs.first.id]);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(t.semEchangerAvec(repas(srv.jour, srv.moment)), style: Theme.of(sheet).textTheme.titleMedium),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+            child: Semantics(header: true, namesRoute: true, child: Text(t.semEchangerAvec(repas(srv.jour, srv.moment)), textScaler: echelleTitre(feuille), style: theme.textTheme.headlineLarge)),
           ),
-          for (final MapEntry(key: (jour, moment), value: plats) in autres.entries)
+          for (final (i, MapEntry(key: (jour, moment), value: plats)) in autres.entries.indexed)
             Semantics(
               key: ValueKey('echange-${jourId(week, jour)}-$moment'),
               identifier: 'echange-${jourId(week, jour)}-$moment',
-              child: ListTile(title: Text(repas(jour, moment)), subtitle: Text(plats.join(' · ')), onTap: () => Navigator.pop(sheet, (jour, moment))),
+              button: true,
+              child: Material(
+                color: teintes[i].de(feuille),
+                child: InkWell(
+                  onTap: () => Navigator.pop(feuille, (jour, moment)),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 6, 8, 6),
+                    child: Row(
+                      spacing: 12,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(majuscule(repas(jour, moment)), style: theme.textTheme.titleLarge),
+                              Text({for (final x in plats) x.plat}.join(', '), style: theme.textTheme.bodyMedium),
+                            ],
+                          ),
+                        ),
+                        CocotteRecette(plats.first.id, largeur: 88),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
         ],
-      ),
-    ),
+      );
+    },
   );
   if (cible == null || !context.mounted) return;
   final a = {'jour': srv.jour, 'moment': srv.moment};
   final b = {'jour': cible.$1, 'moment': cible.$2};
   final messenger = ScaffoldMessenger.of(context);
   await run(context, () async {
-    await s.valider(week['semaine'] as String, {'a': a, 'b': b});
+    await s.valider(semaine, {'a': a, 'b': b});
     // échanger est sa propre annulation
     messenger.showSnackBar(
       snack(
-        t.semRepasEchanges(repas(srv.jour, srv.moment), repas(cible.$1, cible.$2)),
-        annuler: () => s.valider(week['semaine'] as String, {'a': a, 'b': b}).catchError((_) => false),
+        t.semRepasEchanges(majuscule(repas(srv.jour, srv.moment)), repas(cible.$1, cible.$2)),
+        annuler: () => s.valider(semaine, {'a': a, 'b': b}).catchError((_) => false),
       ),
     );
   });
@@ -121,18 +129,7 @@ Future<void> menuRepas(BuildContext context, Json week, Service srv, List<Servic
 Future<void> _retirer(BuildContext context, String semaine, Service srv) async {
   final s = AppScope.of(context);
   final t = context.t;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (dialog) => AlertDialog(
-      title: Text(t.semRetirerPlatTitre(srv.plat)),
-      content: Text(t.semRetirerPlatTexte),
-      actions: [
-        Semantics(identifier: 'garder-plat', child: TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(t.semGarder))),
-        Semantics(identifier: 'confirmer-retirer', child: TextButton(onPressed: () => Navigator.pop(dialog, true), child: Text(t.retirer))),
-      ],
-    ),
-  );
-  if (ok != true || !context.mounted) return;
+  if (!await confirmer(context, titre: t.semRetirerPlatTitre(srv.plat), texte: t.semRetirerPlatTexte, action: t.retirer, garder: t.semLeGarder) || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
   await run(context, () async {
     s.setWeek(await s.api.delete('/semaines/$semaine/plan/plats/${srv.id}') as Json);

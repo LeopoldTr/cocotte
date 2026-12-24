@@ -14,7 +14,7 @@ class EmpreinteCo2 extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t;
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodyLarge;
     final niveau = switch (r['co2_niveau']) {
       'faible' => t.recNiveauFaible,
       'eleve' => t.recNiveauEleve,
@@ -22,14 +22,12 @@ class EmpreinteCo2 extends StatelessWidget {
     };
     final sans = List<String>.from(r['sans_co2'] ?? const []);
     final horsSaison = List<String>.from(r['hors_saison'] ?? const []);
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Column(
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             '${(sans.isEmpty ? t.recCo2Ligne : t.recCo2LigneMin)(decimal(r['co2_portion'] as num, 1))}$niveau',
-            style: theme.textTheme.bodyMedium,
+            style: theme.textTheme.titleMedium,
           ),
           Text(t.recCo2Reperes, style: muted),
           if (sans.isNotEmpty) Text(t.recCo2SansValeur(sans.join(', ')), style: muted),
@@ -42,7 +40,6 @@ class EmpreinteCo2 extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
+      );
   }
 }

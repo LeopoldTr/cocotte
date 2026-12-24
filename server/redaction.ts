@@ -16,6 +16,7 @@ import type { ContexteSemaine as Contexte } from "./contexte.ts"
 import { besoinsPrompt, contraintes, retours, userPrompt } from "./consignes.ts"
 import { HttpError, problemesZod } from "./http.ts"
 import type { Membre } from "./http.ts"
+import { exigerQuelquun } from "./presences.ts"
 import { Recette } from "./schemas.ts"
 import type { Semaines } from "./semaines.ts"
 
@@ -34,6 +35,7 @@ export function redactionServices(s: Semaines) {
     await ensureWeek(m, semaine)
     const week = await weekView(m, semaine)
     const ctx = await contexte(m, semaine)
+    exigerQuelquun(ctx)
     const nombre = demande.nombre ?? Math.min(7, Math.ceil(ctx.objectif / 5))
     const { foyer, objectif } = ctx
     // les restes de la semaine d'avant, d'après son rapport : seulement ce que le foyer a coché comme acheté, un plan n'est pas des courses faites

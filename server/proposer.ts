@@ -1,12 +1,14 @@
 import type { Hono } from "hono"
 import type { Langue } from "../bc/messages.ts"
 import { http } from "../bc/messages/http.ts"
+import { exigerQuelquun } from "./presences.ts"
 import { z } from "zod"
 import { etapesIncoherentes } from "../bc/autonomie.ts"
 import { pasPossibles } from "../bc/planning.ts"
 import { chercher } from "../bc/recherche.ts"
 import { aEssayer, classer, composer } from "../bc/proposition.ts"
 import type { Candidat, Role } from "../bc/proposition.ts"
+import { lisible } from "../bc/problemes.ts"
 import type { Menu, Result } from "../bc/types.ts"
 import type { Texte } from "../bc/messages.ts"
 import type { ContexteSemaine as Contexte } from "./contexte.ts"
@@ -111,7 +113,7 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
     return chercher({ objectif: o.objectif, pas: pasPossibles(ctx.convives, ctx.debut, ctx.depart), budget: ctx.foyer.reglages.budget_max, evaluer }, o.departs, o.reserve, min)
   }
 
-  const aucune = (raison: Texte) => new HttpError(422, [http.aucuneSemaineTient(raison)])
+  const aucune = (raison: Texte) => new HttpError(422, [http.aucuneSemaineTient(raison)], raison)
 
   // la première sélection qui tient : les aimées et les boîtes d'abord, sinon une autre combinaison, avec des plats qui se congèlent au besoin
   const semaineProposee = async (m: Membre, ctx: Contexte, semaine: string, cs: Cand[], envie?: string) => {
@@ -136,6 +138,7 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
     const m = c.get("membre")
     const week = await ensureWeek(m, weekParam(c.req.param("semaine")))
     const ctx = await contexte(m, week.semaine)
+    exigerQuelquun(ctx)
     // une envie d'un toucher (« réconfortant »…) : les recettes les mieux rangées dessus passent devant, budget et régimes tiennent toujours
     const { envie } = await parse(c.req, z.object({ envie: Envie.optional() }).default({}))
     const proposee = await semaineProposee(m, ctx, week.semaine, await candidats(m, ctx, week, envie), envie)
@@ -171,7 +174,7 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
   const refuserAllergies = async (m: Membre, ctx: Contexte, semaine: string, gardees: Gardee[]) => {
     const { errors } = (await verifier(m, semaine))(planifie(ctx, semaine, gardees.map(choisie)))
     const allergies = errors.filter((e) => e.code === "allergene")
-    if (allergies.length) throw new HttpError(422, allergies.map((e) => e.textes))
+    if (allergies.length) throw new HttpError(422, allergies.map(lisible))
   }
 
   app.post("/semaines/:semaine/completer", async (c) => {
@@ -179,6 +182,7 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
     const week = await weekView(m, (await ensureWeek(m, weekParam(c.req.param("semaine")))).semaine)
     const gardees = week.propositions.filter((p) => p.portions > 0).map((p) => ({ id: p.recette.id, contenu: p.recette as Recette, portions: p.portions }))
     const ctx = await contexte(m, week.semaine)
+    exigerQuelquun(ctx)
     await refuserAllergies(m, ctx, week.semaine, gardees)
     const ajout = await complement(m, ctx, week, gardees)
     for (const x of ajout) await choisir(week.id, x.id, m.id, x.portions)

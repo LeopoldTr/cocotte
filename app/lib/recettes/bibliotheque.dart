@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/cocotte.dart';
 import '../core/api.dart';
 import '../core/icones.dart';
 import '../core/ui.dart';
@@ -30,7 +31,7 @@ class RecetteTile extends StatelessWidget {
     key: ValueKey('bibliotheque-${repere(r['nom'])}'),
     identifier: 'bibliotheque-${repere(r['nom'])}',
     child: ListTile(
-    leading: IllustrationRecette(r['id'] as String, largeur: 56),
+    leading: CocotteRecette(r['id'] as String, largeur: 72),
     title: Text.rich(
       TextSpan(
         children: [

@@ -70,7 +70,7 @@ void main() {
       expect(s.semainePassee?['semaine'], '2026-W40');
       expect(s.suivante?['semaine'], '2026-W42');
       // aujourd'hui se lit toujours dans la semaine en cours de consommation
-      expect(s.menuDu(DateTime(2026, 9, 29)), isNotNull);
+      expect(s.planDu(DateTime(2026, 9, 29)), isNotNull);
     });
 
     test('moves to next week when it is validated and the running week has no menu', () async {
@@ -97,24 +97,21 @@ void main() {
     });
   });
 
-  testWidgets('the week title is centered, and stays on screen at 200 % text', (tester) async {
+  testWidgets('the week title and its arrows stay on screen at 200 % text', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
-    // le libellé le plus long : « Semaine du 28 sept. » ; semaine validée, la saisie d'une envie déborde déjà à 200 % sur main
     await tester.pumpWidget(BatchApp(client: fakeServer([], withWeek: true), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    expect(tester.widget<AppBar>(find.byType(AppBar)).centerTitle, isTrue);
     final titre = find.text('Semaine du 28 sept.');
     expect(titre, findsOneWidget);
-    final precedente = tester.getCenter(find.byTooltip('Semaine précédente'));
-    final suivante = tester.getCenter(find.byTooltip('Semaine suivante'));
-    expect((precedente.dx + suivante.dx) / 2, moreOrLessEquals(180, epsilon: 1));
     expect(tester.getRect(titre).left, greaterThanOrEqualTo(0));
-    expect(tester.getRect(titre).right, lessThanOrEqualTo(360));
+    expect(tester.getRect(titre).right, lessThanOrEqualTo(tester.getRect(find.byTooltip('Semaine précédente')).left));
+    expect(tester.getRect(titre).bottom, lessThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom));
+    expect(tester.getRect(find.byTooltip('Semaine suivante')).right, lessThanOrEqualTo(360));
   });
 
   testWidgets('next week is chosen and validated from Semaine while this one is cooked, and Courses offers both lists', (tester) async {
@@ -159,7 +156,7 @@ void main() {
     expect(calls, contains('PUT /semaines/2026-W41/recettes/r1'));
     ScaffoldMessenger.of(tester.element(find.byType(NavigationBar))).hideCurrentSnackBar();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Valider'));
+    await tester.tap(find.text('C\'est bon'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Valider la semaine'));
     await tester.pumpAndSettle();
@@ -173,9 +170,9 @@ void main() {
 
     await tester.tap(find.text('Courses').last);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Semaine du 28 sept.'), findsOneWidget);
-    await tester.tap(find.text('Semaine du 5 oct.'));
+    expect(find.bySemanticsIdentifier('courses-semaine-active'), findsOneWidget);
+    await tester.tap(find.bySemanticsIdentifier('courses-semaine-suivante'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Semaine du 5 oct.')).selected, isTrue);
+    expect(tester.getSemantics(find.bySemanticsIdentifier('courses-semaine-suivante')), isSemantics(isChecked: true));
   });
 }

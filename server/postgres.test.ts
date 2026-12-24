@@ -40,6 +40,15 @@ test("the postgres driver round-trips json columns", { skip: !url }, async () =>
     }
     const ecartee = await call("DELETE", `/semaines/2026-W41/recettes/${r.id}`, { raison: "Pas envie" }, f.jeton)
     assert.deepEqual([ecartee.status, ecartee.body.ecartees, ecartee.body.generation_statut], [200, [{ nom: "Dinde", raison: "Pas envie" }], null])
+    // un séjour : dates et listes d'identifiants passent par le vrai pilote, et une allergie de la maison y arrive
+    const t = (await call("POST", "/moi/sejours", { nom: "Le chalet", debut: { jour: "2026-10-07", moment: "soir" }, fin: { jour: "2026-10-09", moment: "midi" } }, f.jeton)).body
+    assert.deepEqual([t.foyer.sejour.debut, (await call("GET", "/semaines/2026-W41", undefined, f.jeton)).body.objectif], [{ jour: "2026-10-07", moment: "soir" }, 12])
+    await call("PUT", `/membres/${f.membre.id}`, { profil: { allergenes: ["lait"] } }, f.jeton)
+    const la = (await call("GET", "/moi", undefined, t.jeton)).body
+    assert.deepEqual(la.membres.map((m: { nom: string; profil: { allergenes: string[] } }) => [m.nom, m.profil.allergenes]), [["Alex", ["lait"]], ["Sam", []]])
+    assert.equal((await call("PUT", `/membres/${t.membre.id}`, { profil: { allergenes: [] } }, t.jeton)).status, 409)
+    const annule = await call("POST", "/foyer/sejour/annuler", {}, t.jeton)
+    assert.deepEqual([annule.status, annule.body.sejour.annule], [200, true])
   } finally {
     await db.close()
   }

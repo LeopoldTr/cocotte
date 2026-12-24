@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
+import '../core/grand_champ.dart';
 import '../core/state.dart';
+import '../core/theme.dart';
 import '../core/ui.dart';
 import '../l10n/l10n.dart';
 
@@ -12,10 +13,21 @@ void mergerAjout(AppState s, Json ajout) {
   s.setWeek({...s.listeCourses!, 'ajouts': ajouts});
 }
 
-Future<void> ajouterAjout(BuildContext context, AppState s, TextEditingController champ) async {
-  final nom = champ.text.trim();
-  if (nom.isEmpty) return;
-  champ.clear();
+// Sur sa propre page, un grand champ ; le serveur range l'article dans son rayon quand il le connaît
+Future<void> ajouterAjout(BuildContext context, AppState s) async {
+  final t = context.t;
+  final nom = await demander(
+    context,
+    titre: t.couAjouterArticle,
+    label: t.couArticle,
+    aide: t.couAjouterArticleAide,
+    action: t.ajouter,
+    idChamp: 'champ-article',
+    idAction: 'courses-ajouter',
+    fond: Teinte.pois,
+    email: Email.cobalt,
+  );
+  if (nom == null || !context.mounted) return;
   await run(context, () async => mergerAjout(s, await s.api.post('/semaines/${s.semaineCourses}/courses/ajouts', {'nom': nom}) as Json));
 }
 
@@ -30,29 +42,3 @@ Future<void> supprimerAjout(BuildContext context, AppState s, Json a) => run(con
   void remettre() => run(context, () async => mergerAjout(s, await s.api.post('/semaines/${s.semaineCourses}/courses/ajouts', {'nom': a['nom']}) as Json));
   messenger.showSnackBar(snack(t.couSupprime(a['nom'] as String), annuler: remettre));
 });
-
-class ChampAjout extends StatelessWidget {
-  const ChampAjout({super.key, required this.controller, required this.onAjouter});
-
-  final TextEditingController controller;
-  final VoidCallback onAjouter;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        child: Semantics(
-          identifier: 'courses-ajout',
-          child: TextField(
-            controller: controller,
-            decoration: InputDecoration(labelText: context.t.couAjouterArticle, isDense: true),
-            onSubmitted: (_) => onAjouter(),
-          ),
-        ),
-      ),
-      const SizedBox(width: 8),
-      Semantics(identifier: 'courses-ajouter', child: IconButton(tooltip: context.t.couAjouterArticleTip, icon: const Icon(LucideIcons.plus), onPressed: onAjouter)),
-    ],
-  );
-}

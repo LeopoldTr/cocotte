@@ -39,27 +39,24 @@ void main() {
     await tester.pumpWidget(BatchApp(client: client, today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
     expect(calls, contains('POST /semaines/2026-W40/proposer'));
-    expect(find.text('Semaine proposée : 2 plats. Remplace ceux qui ne te tentent pas.'), findsOneWidget);
-    // chaque plat choisi propose « Remplacer », lu avec le nom du plat
-    expect(find.descendant(of: carte('Curry de pois chiches'), matching: find.text('Remplacer')), findsOneWidget);
-    expect(find.bySemanticsLabel('Remplacer : Gratin de courge'), findsOneWidget);
-    // une recette aimée par un seul du foyer se reconnaît dans la semaine
-    expect(find.descendant(of: carte('Gratin de courge'), matching: find.text('Marie aime')), findsOneWidget);
-    expect(find.descendant(of: carte('Curry de pois chiches'), matching: find.textContaining('aime')), findsNothing);
+    expect(find.text('Semaine proposée : 2 plats. Touche un plat pour le remplacer.'), findsOneWidget);
     await accessible(tester);
+    // une recette aimée par un seul du foyer se reconnaît sur sa feuille
+    await ouvrirFeuille(tester, 'Gratin de courge');
+    expect(find.text('Marie aime'), findsOneWidget);
+    await fermerFeuille(tester);
 
-    await tester.tap(find.descendant(of: carte('Curry de pois chiches'), matching: find.text('Remplacer')));
-    await tester.pumpAndSettle();
+    await remplacerPlat(tester, 'Curry de pois chiches');
     expect(find.text('Remplacer Curry de pois chiches'), findsOneWidget);
     await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Soupe de lentilles')));
     await tester.pumpAndSettle();
     expect(corps.last, {'POST /semaines/2026-W40/remplacer/c1': {'par': 'c3'}});
     expect(find.text('Curry de pois chiches remplacée par Soupe de lentilles'), findsOneWidget);
-    expect(find.descendant(of: carte('Soupe de lentilles'), matching: find.text('Remplacer')), findsOneWidget);
-    expect(find.descendant(of: carte('Curry de pois chiches'), matching: find.text('Remplacer')), findsNothing);
+    expect(carte('Soupe de lentilles'), findsOneWidget);
+    expect(carte('Curry de pois chiches'), findsNothing);
   });
 
-  testWidgets('a craving chip recomposes the proposed week, and « Plus léger » re-sorts the replacements', (tester) async {
+  testWidgets('a craving word recomposes the proposed week, and « Plus léger » re-sorts the replacements', (tester) async {
     tester.view.physicalSize = const Size(1200, 6000);
     addTearDown(tester.view.reset);
     final calls = <String>[];
@@ -82,17 +79,16 @@ void main() {
     );
     await tester.pumpWidget(BatchApp(client: client, today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    expect(find.text('Envie de quoi cette semaine ?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Réconfortant'));
+    expect(find.text('Envie de'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('envie-reconfortant')));
     await tester.pumpAndSettle();
     expect(corps.last, {'POST /semaines/2026-W40/proposer': {'envie': 'reconfortant'}});
-    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Réconfortant')).selected, isTrue);
+    expect(tester.getSemantics(find.byKey(const ValueKey('envie-reconfortant'))), isSemantics(isChecked: true));
     await accessible(tester);
 
-    await tester.tap(find.descendant(of: carte('Curry de pois chiches'), matching: find.text('Remplacer')));
-    await tester.pumpAndSettle();
+    await remplacerPlat(tester, 'Curry de pois chiches');
     expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('Gratin de courge')), findsOneWidget);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Plus léger'));
+    await tester.tap(find.byKey(const ValueKey('direction-frais_leger')));
     await tester.pumpAndSettle();
     expect(calls.where((c) => c.startsWith('GET /semaines/2026-W40/remplacer/c1')), ['GET /semaines/2026-W40/remplacer/c1', 'GET /semaines/2026-W40/remplacer/c1?envie=frais_leger']);
     expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('Soupe de lentilles')), findsOneWidget);
@@ -113,7 +109,7 @@ void main() {
     );
     await tester.pumpWidget(BatchApp(client: client, today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    expect(find.text('Semaine proposée : 2 plats, dont 2 plats pour les boîtes. Remplace ceux qui ne te tentent pas.'), findsOneWidget);
+    expect(find.text('Semaine proposée : 2 plats, dont 2 plats pour les boîtes. Touche un plat pour le remplacer.'), findsOneWidget);
   });
 
   testWidgets('a dish with no alternative that fits says so', (tester) async {
@@ -128,8 +124,7 @@ void main() {
     );
     await tester.pumpWidget(BatchApp(client: client, today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: carte('Curry de pois chiches'), matching: find.text('Remplacer')));
-    await tester.pumpAndSettle();
+    await remplacerPlat(tester, 'Curry de pois chiches');
     expect(find.text('Aucune autre recette ne tient dans ta semaine.'), findsOneWidget);
   });
 
@@ -139,19 +134,20 @@ void main() {
     // le faux serveur répond 422 à proposer : une seule recette au foyer
     await tester.pumpWidget(BatchApp(client: serveurCatalogue(calls, [], routes: {'GET /semaines/2026-W40': (_) => json(ajoutees ? semaineAvecAlertes() : semaineVide('2026-W40'))}), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    expect(find.text('aucune semaine ne tient avec tes recettes et le catalogue : demande des idées à ton assistant'), findsOneWidget);
+    expect(find.text('Aucune semaine ne tient'), findsOneWidget);
     expect(find.text('Pas encore d\'idées pour cette semaine.'), findsNothing);
-    await tester.tap(find.text('Idées de ton assistant'));
+    await tester.tap(find.text('Demander à ton assistant'));
     await tester.pumpAndSettle();
-    expect(find.text('Connecter ton assistant'), findsWidgets);
+    expect(find.text('Ton assistant'), findsWidgets);
+    await tester.scrollUntilVisible(find.textContaining('2026-W40'), 200, scrollable: find.byType(Scrollable).last);
     expect(find.textContaining('Demande-lui les recettes de la semaine du'), findsOneWidget);
     expect(find.textContaining('2026-W40'), findsOneWidget);
     ajoutees = true;
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.textContaining('aucune semaine ne tient'), findsNothing);
+    expect(find.text('Aucune semaine ne tient'), findsNothing);
     expect(find.text('Dinde tomate'), findsOneWidget);
-    expect(find.text('Idées de ton assistant'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Idées de ton assistant'), 200, scrollable: find.byType(Scrollable).first);
   });
 
   testWidgets('a week that already has ideas is not proposed over', (tester) async {

@@ -9,11 +9,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../l10n/l10n.dart';
 import 'api.dart';
-import 'pictos.dart';
+import 'cocotte.dart';
 import 'state.dart';
+import 'theme.dart';
 import 'weeks.dart';
 
-// la barre de navigation flotte sur les onglets (Scaffold.extendBody) : la fin d'une liste d'onglet remonte au-dessus
+// en plein écran, la fin d'une liste remonte au-dessus du geste système ; dans un onglet, la barre du bas l'absorbe déjà
 EdgeInsets sousLaBarre(BuildContext context, EdgeInsets p) => p.copyWith(bottom: p.bottom + MediaQuery.paddingOf(context).bottom);
 
 Future<void> partagerTexte(String texte) => SharePlus.instance.share(ShareParams(text: texte));
@@ -67,42 +68,75 @@ Future<void> run(BuildContext context, Future<void> Function() action) async {
   }
 }
 
-// Une question avant une action qu'on ne défait pas ; vrai si l'utilisateur confirme.
-Future<bool> confirmer(BuildContext context, {required String titre, required String texte, required String action}) async =>
-    await showDialog<bool>(
+// Une question avant une action qu'on ne défait pas ; vrai si l'utilisateur confirme. Une feuille d'où dépasse une cocotte vide ; garder est le choix mis en avant.
+Future<bool> confirmer(BuildContext context, {required String titre, required String texte, required String action, String? garder}) async =>
+    await showModalBottomSheet<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(titre),
-        content: Text(texte),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t.annuler)),
-          Semantics(identifier: 'confirmer', child: FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(action))),
-        ],
-      ),
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Teinte.radis.de(context),
+      clipBehavior: Clip.none,
+      builder: (context) {
+        final theme = Theme.of(context);
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            const Positioned(top: -76, right: -34, child: Cocotte(email: Email.sapin, largeur: 178, angle: -24)),
+            SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 30, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(padding: const EdgeInsets.only(right: 128), child: Semantics(header: true, namesRoute: true, child: Text(titre, textScaler: echelleTitre(context), style: theme.textTheme.headlineLarge))),
+                    // sous le ventre de la cocotte
+                    const SizedBox(height: 14),
+                    Text(texte, style: theme.textTheme.bodyLarge),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        runSpacing: 4,
+                        children: [
+                          Semantics(identifier: 'confirmer', child: TextButton(style: TextButton.styleFrom(minimumSize: const Size(64, 56), textStyle: theme.textTheme.titleLarge), onPressed: () => Navigator.pop(context, true), child: Text(action))),
+                          Semantics(identifier: 'garder', child: FilledButton(onPressed: () => Navigator.pop(context, false), child: Text(garder ?? context.t.annuler))),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     ) ==
     true;
 
+// Rien à montrer, un échec ou une fin : une cocotte vide, ou couvercle posé quand c'est fini, et ce qu'on peut faire.
 class EmptyCard extends StatelessWidget {
-  const EmptyCard(this.message, {super.key, this.action, this.pose = Pose.repos});
+  const EmptyCard(this.message, {super.key, this.action, this.fini = false});
 
   final String message;
   final Widget? action;
-  // l'humeur de Cocotte : oups pour un échec, cherche pour une recherche vide, bravo pour une fin
-  final Pose pose;
+  final bool fini;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            Cocotte(pose),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
-            if (action != null) ...[const SizedBox(height: 12), action!],
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        children: [
+          fini ? const Cocotte.fermee(email: Email.sapin, largeur: 160) : const Cocotte(email: Email.sapin, largeur: 160),
+          const SizedBox(height: 16),
+          Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
+          if (action != null) ...[const SizedBox(height: 12), action!],
+        ],
       ),
     );
   }

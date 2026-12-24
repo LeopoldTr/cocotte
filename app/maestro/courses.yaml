@@ -2,19 +2,19 @@
 # Une ligne d'article se vise par id: article-<nom en kebab-case> (repere() de core/ui.dart).
 appId: dev.tripot.batch_cooking
 ---
-# un article perso : ajouté, puis coché, il rejoint « Dans le panier »
+# un article perso : ajouté depuis sa page, puis coché, il passe dans ce qui est déjà pris de sa bande, « Et aussi »
 - tapOn: { id: "courses-ajout" }
 - inputText: "pain"
 - hideKeyboard
 - tapOn: { id: "courses-ajouter" }
-- assertVisible: { id: "article-pain" }
-- tapOn: { id: "article-pain" }
-# la section « Dans le panier » est repliée en bas de la liste
+# la dernière bande ne peut pas toujours se centrer : la date des courses, juste après, la dégage de la barre de navigation
 - scrollUntilVisible:
-    element: { id: "panier" }
-    centerElement: true
+    element: { id: "date-courses" }
     visibilityPercentage: 100
-- tapOn: { id: "panier" }
+- tapOn: { id: "article-pain" }
+- scrollUntilVisible:
+    element: { id: "pris-et-aussi" }
+- tapOn: { id: "pris-et-aussi" }
 - scrollUntilVisible:
     element: { id: "article-pain" }
 
@@ -32,40 +32,42 @@ appId: dev.tripot.batch_cooking
     visibilityPercentage: 100
 - assertVisible:
     id: "article-champignons-de-paris-400-g"
-    below: "Fruits et légumes"
+    above: "(Boulangerie|Boucherie|Poissonnerie|Crèmerie|Frais|Épicerie.*|Épices|Surgelés)" # la bande suivante, selon la semaine : le titre de son rayon peut être sorti par le haut
 
-# le placard : une ligne passée « À acheter » quitte la carte Placard et devient une ligne cochable normale, dans son rayon
+# le placard : un article qui manque quitte le placard et devient une ligne cochable normale, dans son rayon
 - scrollUntilVisible:
     element: { id: "placard" }
     direction: UP
 - tapOn: { id: "placard" }
-- copyTextFrom: ".*articles? à acheter.*"
 - tapOn: { id: "placard-.*", index: 0 }
-- assertNotVisible: "${maestro.copiedText}"
-# la ligne rejoint son rayon, rendu après la carte Placard
+# la ligne rejoint son rayon, rendu après le placard
 - scrollUntilVisible:
     element: { id: "deja-.*" }
     direction: DOWN
     centerElement: true
     visibilityPercentage: 100
-# l'action « J'en ai déjà » est un bouton séparé de la case : elle quitte la liste sans être cochée, et revient dans la carte Placard
+# l'action « J'en ai déjà » est séparée de la ligne : l'article quitte la liste sans être coché, et revient dans le placard
 - tapOn: { id: "deja-.*", index: 0 }
 - scrollUntilVisible:
     element: { id: "placard" }
     direction: UP
-- tapOn: { id: "placard" }
+- runFlow:
+    when:
+      notVisible: { id: "placard-.*" }
+    commands:
+      - tapOn: { id: "placard" }
 - assertVisible: { id: "placard-.*" }
 
-# bascule « Par recette » : même liste, groupée par plat ; retour « Par rayon »
+# bascule « par recette » : même liste, groupée par plat ; retour « par rayon »
 - scrollUntilVisible:
-    element: { id: "vue-recette" }
+    element: { id: "courses-ajout" }
     direction: UP
 - tapOn: { id: "vue-recette" }
-- assertVisible: ".*articles? à acheter.*"
+- assertVisible: "(?s)Encore.*articles?"
 - tapOn: { id: "vue-rayon" }
-- assertVisible: ".*articles? à acheter.*"
+- assertVisible: "(?s)Encore.*articles?"
 
-# coche sur plusieurs rayons, bascule de vue, puis décoche depuis le panier : la liste ne se vide jamais (téléphone, build 153)
+# coche sur plusieurs rayons, bascule de vue, puis décoche : la liste ne se vide jamais (téléphone, build 153)
 - runFlow:
     when:
       visible: { id: "placard-.*" }
@@ -74,7 +76,7 @@ appId: dev.tripot.batch_cooking
 - scrollUntilVisible:
     element: { id: "courses-ajout" }
     direction: UP
-- copyTextFrom: "\\d+ sur \\d+"
+- copyTextFrom: ".*\\d+ sur \\d+ dans le panier"
 # la barre de navigation flotte sur le bas de la liste : une ligne à moitié dessous prendrait le toucher pour un onglet
 - scrollUntilVisible:
     element: { id: "article-carotte" }
@@ -96,44 +98,41 @@ appId: dev.tripot.batch_cooking
     centerElement: true
     visibilityPercentage: 100
 - tapOn: { id: "article-(riz-basmati|riz-thaï|quinoa|lentilles-corail|lentilles-vertes|lait-de-coco|pois-chiches-en-conserve|haricots-rouges-en-conserve)" }
-- tapOn: { id: "vue-recette" }
-# la vue par recette garde le défilement de la vue par rayon : on repart du haut
 - scrollUntilVisible:
     element: { id: "courses-ajout" }
     direction: UP
+- tapOn: { id: "vue-recette" }
+# une viande : deux des cinq plats en ont toujours une, quels que soient ceux de la semaine
 - scrollUntilVisible:
-    element: { id: "article-oignon-jaune", index: 0 }
+    element: { id: "article-(filet-de-dinde|blanc-de-poulet|cuisse-de-poulet|bœuf-haché-5-%)", index: 0 }
     centerElement: true
     visibilityPercentage: 100
-- tapOn: { id: "article-oignon-jaune", index: 0 }
+- tapOn: { id: "article-(filet-de-dinde|blanc-de-poulet|cuisse-de-poulet|bœuf-haché-5-%)", index: 0 }
+- scrollUntilVisible:
+    element: { id: "courses-ajout" }
+    direction: UP
 - tapOn: { id: "vue-rayon" }
 - assertNotVisible: "${maestro.copiedText}"
-# des lignes de la liste à l'écran, pas seulement l'en-tête (une ligne d'article tient sur plusieurs lignes)
-- assertVisible: "(?s)[^\n]+\n.*\\d+[,.]\\d\\d.€.*"
+# le rayon garde sa place ; ce qui est pris s'y déplie
 - scrollUntilVisible:
-    element: { id: "panier" }
-# le panier peut être resté déplié depuis plus haut : on ne le déplie que s'il est réduit (l'état se lit dans le libellé fusionné)
-- runFlow:
-    when:
-      visible: "(?s)Dans le panier \\(\\d+\\).*Réduit.*"
-    commands:
-      - tapOn: { id: "panier" }
+    element: { id: "pris-fruits-et-légumes" }
+    centerElement: true
+    visibilityPercentage: 100
+- tapOn: { id: "pris-fruits-et-légumes" }
 - scrollUntilVisible:
     element: { id: "article-carotte" }
     centerElement: true
     visibilityPercentage: 100
-# le panier est groupé comme la liste : l'en-tête de rayon de la carotte est dans le panier
-- assertVisible: { id: "panier-groupe" }
-- assertVisible: "Fruits et légumes"
 - tapOn: { id: "article-carotte" }
-- tapOn: { id: "vue-recette" }
-- tapOn: { id: "vue-rayon" }
 - scrollUntilVisible:
     element: { id: "courses-ajout" }
     direction: UP
-- assertVisible: { id: "article-carotte" }
+- tapOn: { id: "vue-recette" }
+- tapOn: { id: "vue-rayon" }
+- scrollUntilVisible:
+    element: { id: "article-carotte" }
 
-# péremption : un article frais coché propose de noter la date lue sur l'emballage, relue sous sa ligne dans le panier
+# péremption : un article frais coché propose de noter la date lue sur l'emballage, relue sous sa ligne parmi ce qui est pris
 - scrollUntilVisible:
     element: { id: "courses-ajout" }
     direction: UP
@@ -145,23 +144,15 @@ appId: dev.tripot.batch_cooking
 - assertVisible: ".*dans le panier : noter sa date de péremption.*"
 - tapOn: "Noter" # texte : action de SnackBar, SnackBarAction ne prend pas d'identifiant
 - tapOn: "OK" # texte : bouton du sélecteur de date de Flutter, sans identifiant
+# le rayon est resté déplié depuis plus haut
 - scrollUntilVisible:
-    element: { id: "panier" }
-- runFlow:
-    when:
-      visible: "(?s)Dans le panier \\(\\d+\\).*Réduit.*"
-    commands:
-      - tapOn: { id: "panier" }
-- scrollUntilVisible:
-    element: { id: "peremption-.*" }
+    element: "(?s).*À consommer avant le.*"
     centerElement: true
-    visibilityPercentage: 100
-- assertVisible: "(?s).*À consommer avant le.*"
 
 # la date des courses avancée de trois semaines : le frais ne tiendrait pas, il attend à part avec la date au plus tôt où l'acheter
 - scrollUntilVisible:
     element: { id: "date-courses" }
-    direction: UP
+    centerElement: true
 - tapOn: { id: "date-courses" }
 - tapOn: "Passer à la saisie" # texte : bouton du sélecteur de date de Flutter, sans identifiant
 - eraseText

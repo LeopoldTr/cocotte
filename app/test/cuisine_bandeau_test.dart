@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:batch_cooking/core/api.dart';
+import 'package:batch_cooking/core/state.dart';
 import 'package:batch_cooking/cuisine/bande_recettes.dart';
 import 'package:batch_cooking/cuisine/minuteurs.dart';
 import 'package:batch_cooking/cuisine/session.dart';
@@ -55,7 +57,7 @@ void main() {
     String label(int n) => tester.getSemantics(find.byKey(ValueKey('cuisine-recette-$n'))).label;
     expect(label(1), 'Dinde tomate, étapes faites : 1 sur 2, avec Marie');
     expect(label(2), 'Salade grecque, étapes faites : 0 sur 1');
-    expect(find.text('M'), findsOneWidget);
+    expect(find.text('Marie'), findsOneWidget);
     expect(tester.getSize(find.byKey(const ValueKey('cuisine-recette-1'))).height, greaterThanOrEqualTo(48));
     await tester.tap(find.byKey(const ValueKey('cuisine-recette-1')));
     await tester.pumpAndSettle();
@@ -89,27 +91,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('15:00'), findsOneWidget);
     expect(tester.widget<Text>(find.text('15:00')).style?.fontFeatures, contains(const FontFeature.tabularFigures()));
-    expect(find.text('Dinde tomate étape 1'), findsOneWidget);
     // plus de petite croix : l'annulation passe par l'appui long
     expect(find.byType(InputChip), findsNothing);
     expect(titre('Salade grecque'), findsOneWidget);
-    await tester.tap(find.text('Dinde tomate étape 1'));
+    await tester.tap(find.byKey(const ValueKey('cuisine-recette-1')));
     await tester.pumpAndSettle();
     expect(titre('Dinde tomate'), findsOneWidget);
 
-    await tester.longPress(find.text('Dinde tomate étape 1'));
+    await tester.longPress(find.byKey(const ValueKey('cuisine-recette-1')));
     await tester.pumpAndSettle();
     expect(find.text('Minuteur annulé'), findsOneWidget);
-    expect(find.text('Dinde tomate étape 1'), findsNothing);
+    expect(find.text('15:00'), findsNothing);
     await tester.tap(find.widgetWithText(SnackBarAction, 'Annuler'));
     await tester.pumpAndSettle();
-    expect(find.text('Dinde tomate étape 1'), findsOneWidget);
+    expect(find.text('15:00'), findsWidgets);
     final relance = corps.where((c) => c.containsKey('POST /semaines/2026-W40/minuteurs')).last.values.single as Map;
     expect([relance['plat'], relance['etape'], relance['minutes']], ['dinde', 1, 15]);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a rung timer stays red without blinking, and « Arrêter » finishes its step and brings its recipe back', (tester) async {
+  testWidgets('a rung timer stays without blinking, and « Arrêter » finishes its step and brings its recipe back', (tester) async {
     final serveur = fakeServer([], withWeek: true, today: today);
     await ouvrir(
       tester,
@@ -158,16 +159,16 @@ void main() {
       plats: plats,
       minuteurs: const [],
       moi: null,
-      maintenant: today,
+      horloge: () => today,
       enAttente: (_) => const {},
     );
     expect(a.proposee(), 'dinde');
     final soirs = {1: 'dimanche soir', 5: 'jeudi soir'};
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
+        home: AppScope(state: AppState(Api(), espace: 'e', onLogout: () {}, today: today), child: Scaffold(
           body: BandeRecettes(a: a, actif: 'dinde', onChoisir: (_) {}, quand: (p) => soirs[p['jour_cuisson']]),
-        ),
+        )),
       ),
     );
     String label(int n) => tester.getSemantics(find.byKey(ValueKey('cuisine-recette-$n'))).label;

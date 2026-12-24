@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fixtures/foyer.dart';
 import 'fixtures/semaines.dart';
 import 'fixtures/etapes.dart';
+import 'fixtures/plan.dart';
 import 'fixtures/serveur.dart';
 
 // un nœud tapable a un rôle s'il porte un flag que TalkBack sait annoncer (bouton, lien, champ, slider,
@@ -114,7 +115,9 @@ void main() {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(BatchApp(client: semaineAvecPlanning(<String>[]), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    expect(find.text('Dinde tomate · 4 portions'), findsOneWidget);
+    await verifierEcran(tester);
+    await ouvrirLeJour(tester, 'lundi');
+    expect(find.text('4 portions'), findsOneWidget);
     await verifierEcran(tester);
     handle.dispose();
   });
@@ -159,10 +162,7 @@ void main() {
     await tester.tap(find.text('Dinde tomate'));
     await tester.pumpAndSettle();
     expect(find.byType(SemainePage), findsOneWidget);
-    await tester.tap(find.byTooltip('Voir la recette, pas pour nous…'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Voir la recette'));
-    await tester.pumpAndSettle();
+    await ouvrirFiche(tester, 'Dinde tomate');
     expect(find.byType(RecetteDetail), findsOneWidget);
     await verifierEcran(tester);
     handle.dispose();
@@ -181,10 +181,10 @@ void main() {
     await tester.tap(find.text('Rejoindre un foyer'));
     await tester.pumpAndSettle();
     await verifierEcran(tester);
-    await tester.enterText(find.widgetWithText(TextField, 'Code d\'invitation'), 'ABCDEFGH');
-    await tester.tap(find.text('Continuer'));
+    await tester.enterText(find.byType(TextField), 'ABCDEFGH');
+    await tester.tap(find.text('Entrer'));
     await tester.pumpAndSettle();
-    expect(find.text('Qui es-tu ?'), findsOneWidget);
+    expect(find.text('Quelle assiette est la tienne\u00a0?'), findsOneWidget);
     await verifierEcran(tester);
     await tester.tap(find.text('Emma'));
     await tester.pumpAndSettle();
@@ -200,7 +200,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(BatchApp(client: fakeServer([], moi: nouveauFoyer([alex(), emma()])), today: DateTime(2026, 9, 26)));
       await tester.pumpAndSettle();
-      expect(find.text('Étape $etape/8'), findsOneWidget);
+      expect(find.text('$etape sur 8'), findsOneWidget);
       await verifierEcran(tester);
       handle.dispose();
     });

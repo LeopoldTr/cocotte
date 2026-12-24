@@ -82,9 +82,6 @@ String jourDe(Json week, int jour) => jours[dateDuJour(week, jour).weekday - 1];
 
 String jourId(Json week, int jour) => joursId[dateDuJour(week, jour).weekday - 1];
 
-// « Mardi », pour un titre ou un début de phrase
-String nomDuJour(Json week, int jour) => majuscule(jourDe(week, jour));
-
 // « 18 oct. » ou « Oct 18 » : le jour 1 du plan quand on le connaît, sinon le lundi
 String dateSemaine(String week, [DateTime? debut]) => DateFormat.MMMd(langue).format(debut ?? mondayOf(week));
 

@@ -34,7 +34,7 @@ void main() {
     expect(targetWeek(DateTime(2026, 10, 25), depart: 3), '2026-W44');
     final semaine = {'semaine': '2026-W43', 'depart': 7, 'debut_plan': '2026-10-18'};
     expect([jourDuPlan(semaine, DateTime(2026, 10, 17)), jourDuPlan(semaine, DateTime(2026, 10, 18, 23)), jourDuPlan(semaine, DateTime(2026, 10, 24))], [null, 1, 7]);
-    expect([nomDuJour(semaine, 1), jourDe(semaine, 2), jourDe(semaine, 0)], ['Dimanche', 'lundi', 'samedi']);
+    expect([jourDe(semaine, 1), jourDe(semaine, 2), jourDe(semaine, 0)], ['dimanche', 'lundi', 'samedi']);
     expect(semaineDu('2026-W43', debutPlan(semaine)), 'Semaine du 18 oct.');
     // une réponse d'avant debut_plan commence lundi
     expect(debutPlan({'semaine': '2026-W43'}), DateTime(2026, 10, 19));

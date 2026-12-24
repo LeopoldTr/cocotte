@@ -12,4 +12,6 @@ const db = postgresDb(DATABASE_URL)
 await migrate(db)
 await semerCatalogue(db, data)
 await db.close()
-await demarrer({ url: DATABASE_URL, port: Number(PORT), data, releases: RELEASES_DIR })
+const serveur = await demarrer({ url: DATABASE_URL, port: Number(PORT), data, releases: RELEASES_DIR })
+// Maestro laisse passer 5 s entre deux gestes : la connexion que Node ferme à cet instant ferait échouer l'envoi suivant de l'app
+if ("keepAliveTimeout" in serveur) serveur.keepAliveTimeout = 120_000

@@ -8,11 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'etapes.dart';
 import 'foyer.dart';
 import 'semaines.dart';
+
+export 'choix.dart';
 
 // une requête reçue par un MockClient est déjà finalisée : on en envoie une copie au faux serveur
 Future<http.Response> relayer(MockClient serveur, http.Request r) async =>
@@ -373,19 +374,3 @@ Future<void> ouvrirAvec(WidgetTester tester, Map<String, Object?> semaine, {List
 }
 
 Finder picto(Picto p) => find.byWidgetPredicate((w) => w is PictoImage && w.picto == p);
-
-Finder carte(String nom) => find.ancestor(of: find.text(nom), matching: find.byType(Card));
-
-// les deux actions secondaires d'une carte d'idée partagent un seul bouton (more_vert) : ouvrir son menu, puis choisir l'entrée
-Future<void> ouvrirFiche(WidgetTester tester, String nom) async {
-  await tester.tap(find.descendant(of: carte(nom), matching: find.byIcon(LucideIcons.ellipsisVertical)));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('Voir la recette'));
-  await tester.pumpAndSettle();
-}
-
-// « Toutes nos recettes » ferme la liste de Semaine : sous la carte de la semaine proposée, elle peut sortir de l'écran
-Future<void> toutesNosRecettes(WidgetTester tester) async {
-  await tester.scrollUntilVisible(find.text('Toutes nos recettes'), 200, scrollable: find.descendant(of: find.byType(RefreshIndicator), matching: find.byType(Scrollable)).first);
-  await tester.tap(find.text('Toutes nos recettes'));
-}

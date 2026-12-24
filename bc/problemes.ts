@@ -36,8 +36,11 @@ export const alerte = (code: Code, textes: Texte): Probleme => ({ code, bloquant
 // « [code] texte » : la forme lue par le LLM (réglée au banc) et affichée par la CLI
 export const enClair = (p: Probleme) => `[${p.code}] ${p.texte}`
 
+// ce que l'utilisateur lit : une virgule à la place du tiret long, gardé pour le LLM et la CLI
+export const lisible = (p: Probleme): Texte => ({ fr: p.textes.fr.replaceAll(" — ", ", "), en: p.textes.en.replaceAll(" — ", ", ") })
+
 // la forme que l'API renvoie : le texte dans la langue demandée
-export const vue = (p: Probleme, langue: Langue) => ({ code: p.code, bloquante: p.bloquante, texte: p.textes[langue] })
+export const vue = (p: Probleme, langue: Langue) => ({ code: p.code, bloquante: p.bloquante, texte: lisible(p)[langue] })
 export const enClairDans = (p: Probleme, langue: Langue) => `[${p.code}] ${p.textes[langue]}`
 
 export const uniques = (ps: Probleme[]) => [...new Map(ps.map((p) => [enClair(p), p])).values()]

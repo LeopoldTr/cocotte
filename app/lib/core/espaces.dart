@@ -5,13 +5,22 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
+import 'sejours.dart';
 
 // Un foyer connu de ce téléphone : son jeton d'appareil, et de quoi le montrer dans le sélecteur.
 class Espace {
-  Espace({required this.id, required this.jeton, this.nom = '', this.foyer, this.code});
+  Espace({required this.id, required this.jeton, this.nom = '', this.foyer, this.code, this.sejour, this.personnes = const []});
 
   factory Espace.lire(Map<String, dynamic> e) =>
-      Espace(id: e['id'] as String, jeton: e['jeton'] as String, nom: e['nom'] as String? ?? '', foyer: e['foyer'] as String?, code: e['code'] as String?);
+      Espace(
+        id: e['id'] as String,
+        jeton: e['jeton'] as String,
+        nom: e['nom'] as String? ?? '',
+        foyer: e['foyer'] as String?,
+        code: e['code'] as String?,
+        sejour: Sejour.lire(e['sejour']),
+        personnes: List<String>.from(e['personnes'] as List? ?? const []),
+      );
 
   // identifiant local : il préfixe les données que ce téléphone garde pour ce foyer
   final String id;
@@ -19,8 +28,22 @@ class Espace {
   String nom;
   String? foyer;
   String? code;
+  // gardées avec lui : au lancement, sans réseau, elles disent quel foyer ouvrir ; null pour une maison
+  Sejour? sejour;
+  List<String> personnes;
 
-  Json get json => {'id': id, 'jeton': jeton, 'nom': nom, 'foyer': foyer, 'code': code};
+  Json get json => {'id': id, 'jeton': jeton, 'nom': nom, 'foyer': foyer, 'code': code, if (sejour != null) 'sejour': sejour!.json, if (personnes.isNotEmpty) 'personnes': personnes};
+
+  // ce que le serveur en dit ; une clé absente (ancienne réponse) ne change rien. Rend true si quelque chose a changé.
+  bool lire(Json f) {
+    final avant = jsonEncode(json);
+    nom = f['nom'] as String? ?? nom;
+    code = f['code'] as String? ?? code;
+    foyer = f['id'] as String? ?? foyer;
+    if (f.containsKey('sejour')) sejour = Sejour.lire(f['sejour']);
+    if (f['personnes'] case final List<dynamic> p) personnes = p.cast<String>();
+    return jsonEncode(json) != avant;
+  }
 
   String cle(String cle) => '$id/$cle';
 }
@@ -33,10 +56,12 @@ abstract interface class Selecteur {
   Future<void> basculer(String id);
   Future<void> oublier(String id);
   void ajouter({required bool creer, String? code});
+  // un séjour prévu depuis la maison affichée : il rejoint la liste, la maison reste à l'écran
+  Future<void> prevoir(Json reponse);
 }
 
 // les données enregistrées propres à un foyer ; la vue des courses, les rappels coupés ou la mise à jour repoussée sont du téléphone
-const clesEspace = ['cache', 'cache-recettes', 'evenement-vu', 'questionnaire-etape', 'courses-attente', 'cuisine-attente', 'depense-plus-tard'];
+const clesEspace = ['cache', 'cache-recettes', 'cache-icones', 'evenement-vu', 'questionnaire-etape', 'courses-attente', 'cuisine-attente', 'depense-plus-tard'];
 
 // le numéro du foyer qui préfixe une donnée enregistrée (e3/cache → 3)
 int? _numero(String cle) => switch (RegExp(r'^e(\d+)/').firstMatch(cle)) {
@@ -139,7 +164,9 @@ class Espaces {
       foyer: foyer['id'] as String?,
       nom: foyer['nom'] as String? ?? connu?.nom ?? '',
       code: foyer['code'] as String? ?? connu?.code,
-    );
+      sejour: connu?.sejour,
+      personnes: connu?.personnes ?? const [],
+    )..lire(foyer);
     final apres = [for (final x in liste) identical(x, connu) ? e : x, if (connu == null) e];
     final affiche = afficher ? e.id : actif;
     final ecartesApres = {...ecartes}..remove(foyer['id']);
@@ -160,20 +187,24 @@ class Espaces {
 
   Future<bool>? _synchro;
 
-  // Les autres foyers de la personne s'ajoutent avec un jeton pour ce téléphone ; rend true si la liste a grandi.
+  // Les autres foyers de la personne s'ajoutent avec un jeton pour ce téléphone, les connus reprennent leurs dates ; rend true si la liste a changé.
   Future<bool> synchroniser(Api api) => _synchro ??= _synchroniser(api).whenComplete(() => _synchro = null);
 
   Future<bool> _synchroniser(Api api) async {
-    var ajoute = false;
-    for (final f in ((await api.get('/moi/espaces') as Json)['espaces'] as List).cast<Json>()) {
+    var change = false;
+    final reponse = await api.get('/moi/espaces') as Json;
+    for (final f in [...(reponse['espaces'] as List).cast<Json>(), ?reponse['ici'] as Json?]) {
+      if (liste.where((e) => e.foyer == f['id']).firstOrNull case final e?) change = e.lire(f) || change;
       if (_connu(f['id'])) continue;
       final r = await api.post('/moi/espaces/${f['id']}') as Json;
       // rejoint ou oublié pendant la demande : la liste du téléphone a déjà tranché
       if (_connu(f['id'])) continue;
       await ajouter(r['jeton'] as String, r['foyer'] as Json, afficher: false);
-      ajoute = true;
+      liste.last.lire(f);
+      change = true;
     }
-    return ajoute;
+    if (change) await _ecrire();
+    return change;
   }
 
   Future<void> activer(String id) async {
@@ -184,12 +215,7 @@ class Espaces {
   // le nom ou le code ont pu changer depuis un autre téléphone : le sélecteur suit /moi
   Future<void> suivre(String id, Json foyer) async {
     final e = liste.where((e) => e.id == id).firstOrNull;
-    if (e == null || (e.nom == foyer['nom'] && e.code == foyer['code'] && e.foyer == foyer['id'])) return;
-    e
-      ..nom = foyer['nom'] as String
-      ..code = foyer['code'] as String?
-      ..foyer = foyer['id'] as String?;
-    await _ecrire();
+    if (e != null && e.lire(foyer)) await _ecrire();
   }
 
   // oublier un foyer efface son jeton et ses données de ce téléphone ; le premier des autres prend la place
