@@ -66,6 +66,7 @@ void preparerGoldens(String fichier) {
       ('Figtree', 'assets/fonts/Figtree.ttf'),
       ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
       ('packages/lucide_icons_flutter/Lucide', 'packages/lucide_icons_flutter/assets/lucide.ttf'),
+      ('packages/lucide_icons_flutter/Lucide600', 'packages/lucide_icons_flutter/assets/build_font/LucideVariable-w600.ttf'),
     ]) {
       await (FontLoader(famille)..addFont(rootBundle.load(chemin))).load();
     }
