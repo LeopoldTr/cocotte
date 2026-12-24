@@ -14,18 +14,10 @@ extension Agenda on AppState {
     return null;
   }
 
-  Json? menuDu(DateTime d) => planDu(d)?.$1['menu'];
-
   // tous les plats servis à ce créneau, avec leur service (portions, mangeurs, congelé) — calculé par bc.ts
   List<Service> repas(DateTime d, String moment) {
     final (w, jour) = planDu(d) ?? (null, 0);
     return [for (final srv in planning(w?['rapport'])) if (srv.jour == jour && srv.moment == moment) srv];
-  }
-
-  // les recettes cuisinées le soir de ce jour plutôt qu'à la session
-  Set<String> cuisineesLe(DateTime d) {
-    final (w, jour) = planDu(d) ?? (null, 0);
-    return {for (final p in List<Json>.from(w?['menu']?['plats'] ?? const [])) if (p['jour_cuisson'] == jour) p['id'] as String};
   }
 
   // les services congelés du lendemain, avec leurs seules portions : on les sort ce soir

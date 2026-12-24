@@ -206,7 +206,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsIdentifier('continuer'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Je ne suis pas dans la liste'));
+    await tester.tap(find.text('Pas dans la liste'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Zoé');
     await tester.pumpAndSettle();

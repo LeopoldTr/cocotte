@@ -32,7 +32,7 @@ void main() {
   });
 
   testWidgets('an English phone gets the English household tab, with English numbers and dates', (tester) async {
-    tester.view.physicalSize = const Size(1200, 6000);
+    tester.view.physicalSize = const Size(1200, 9000);
     addTearDown(tester.view.reset);
     tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});

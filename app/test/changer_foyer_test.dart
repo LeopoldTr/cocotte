@@ -215,7 +215,7 @@ void main() {
   });
 
   testWidgets('signing out of the shown household brings the other one, not the welcome screen', (tester) async {
-    tester.view.physicalSize = const Size(1200, 6000);
+    tester.view.physicalSize = const Size(1200, 9000);
     addTearDown(tester.view.reset);
     FlutterSecureStorage.setMockInitialValues(deuxFoyers());
     await tester.pumpWidget(BatchApp(client: parJeton({'tok': a, 'arcs': b}, b), today: today));

@@ -70,7 +70,7 @@ void main() {
       expect(s.semainePassee?['semaine'], '2026-W40');
       expect(s.suivante?['semaine'], '2026-W42');
       // aujourd'hui se lit toujours dans la semaine en cours de consommation
-      expect(s.menuDu(DateTime(2026, 9, 29)), isNotNull);
+      expect(s.planDu(DateTime(2026, 9, 29)), isNotNull);
     });
 
     test('moves to next week when it is validated and the running week has no menu', () async {

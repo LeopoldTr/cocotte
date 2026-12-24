@@ -94,21 +94,6 @@ class ContenuRecette extends StatelessWidget {
   }
 }
 
-// La cocotte d'une recette en grand, posée sur le fond de la recette : l'en-tête d'une fiche ou d'une carte.
-class FondRecette extends StatelessWidget {
-  const FondRecette(this.id, {super.key});
-
-  final String id;
-
-  @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: couleursDe(id).fond.de(context),
-    child: LayoutBuilder(
-      builder: (_, c) => Center(child: CocotteRecette(id, largeur: min(c.maxWidth * .9, c.maxHeight * .92 * 270 / 220))),
-    ),
-  );
-}
-
 // Les quatre ingrédients les plus lourds qui ont un dessin : ils viennent de la recette, donc rien d'absent ne se voit.
 List<String> ingredientsPrincipaux(AppState s, Json? recette) {
   num poids(Json l) => (l['qte'] as num? ?? 0) * (l['unite'] == 'piece' ? (s.articles[l['nom']]?['poids_piece'] as num? ?? 100) : 1);

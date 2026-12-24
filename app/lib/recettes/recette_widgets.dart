@@ -5,48 +5,11 @@ import '../core/api.dart';
 import '../core/weeks.dart';
 import '../core/icones.dart';
 import '../core/mots.dart';
-import '../core/pictos.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
 import '../cuisine/gestes.dart';
 import '../l10n/l10n.dart';
 import 'doses.dart';
-
-// Un fait sur la recette (régime, conservation, allergène) : pas une action, donc pas une puce Material.
-class Etiquette extends StatelessWidget {
-  const Etiquette(this.texte, {super.key, this.icone, this.lu, this.petite = false});
-
-  final String texte;
-  final Picto? icone;
-  // ce que lit TalkBack quand le texte seul ne suffit pas (« frigo 3 j »)
-  final String? lu;
-  // sous le nom d'une carte d'idée, sans lui faire concurrence
-  final bool petite;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: scheme.surfaceContainerHigh,
-        shape: const RoundedRectangleBorder(borderRadius: Arrondi.petit),
-      ),
-      child: Padding(
-        padding: petite ? const EdgeInsets.symmetric(horizontal: 8, vertical: 2) : const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icone != null) ...[PictoImage(icone!, taille: petite ? 14 : 16), SizedBox(width: petite ? 4 : 6)],
-            Flexible(
-              child: Text(texte, semanticsLabel: lu, style: (petite ? theme.textTheme.labelMedium : theme.textTheme.labelLarge)?.copyWith(color: scheme.onSurface)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 // Collée en bas de la fiche : les parts règlent les doses affichées ; dans la semaine à préparer, elles règlent aussi la sélection.
 class BarreParts extends StatelessWidget {

@@ -56,7 +56,6 @@ ThemeData theme(Brightness b) {
     scaffoldBackgroundColor: c.surface,
     textTheme: textes,
     appBarTheme: AppBarThemeData(backgroundColor: c.surface, surfaceTintColor: Colors.transparent, scrolledUnderElevation: 0, titleTextStyle: t.headlineSmall?.copyWith(color: c.onSurface)),
-    cardTheme: CardThemeData(color: c.surfaceContainerLow, elevation: 0, shape: arrondi),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(shape: arrondi, padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10), minimumSize: const Size(64, 56), textStyle: t.titleLarge),
     ),
@@ -64,20 +63,11 @@ ThemeData theme(Brightness b) {
       style: OutlinedButton.styleFrom(shape: arrondi, minimumSize: const Size(64, 52), textStyle: petitBouton, foregroundColor: c.onSurface, side: BorderSide(color: c.onSurface, width: 2)),
     ),
     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(shape: arrondi, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), textStyle: petitBouton, foregroundColor: c.onSurface)),
-    checkboxTheme: CheckboxThemeData(
-      shape: const CircleBorder(),
-      side: WidgetStateBorderSide.resolveWith((s) => s.contains(WidgetState.selected) ? BorderSide.none : BorderSide(color: c.onSurface, width: 2.5)),
-    ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
       color: c.primary,
       linearTrackColor: c.surfaceContainerHighest,
       linearMinHeight: 6,
       borderRadius: BorderRadius.zero,
-    ),
-    chipTheme: ChipThemeData(
-      backgroundColor: c.surfaceContainerHigh,
-      side: BorderSide.none,
-      shape: const RoundedRectangleBorder(borderRadius: Arrondi.petit),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,

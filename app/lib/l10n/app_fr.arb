@@ -3173,14 +3173,6 @@
       }
     }
   },
-  "sejPrevuTitre": "{nom} est prévu",
-  "@sejPrevuTitre": {
-    "placeholders": {
-      "nom": {
-        "type": "String"
-      }
-    }
-  },
   "sejChevauche": "{qui} est aussi attendu ailleurs ces jours-là ({nom}). Le séjour qui commence le plus tard compte.",
   "@sejChevauche": {
     "placeholders": {
@@ -3271,6 +3263,5 @@
         "type": "int"
       }
     }
-  },
-  "sejRefaire": "Refaire la semaine"
+  }
 }

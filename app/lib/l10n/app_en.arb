@@ -885,7 +885,6 @@
   "sejGarder": "Keep it",
   "sejChange": "The dates have changed",
   "sejChangeAide": "{n, plural, =1{One week is already confirmed. It stays as it is until you redo it.} other{{n} weeks are already confirmed. They stay as they are until you redo them.}}",
-  "sejPrevuTitre": "{nom} is planned",
   "sejChevauche": "{qui} is also expected elsewhere on those days ({nom}). The trip that starts later counts.",
   "sejAutreSejour": "another trip",
   "sejVoirSemaine": "See the week",
@@ -899,6 +898,5 @@
   "sejAFinirPlat": "{plat}, {portions}, until {date}",
   "sejAFinirPlatCongeler": "{plat}, {portions}, until {date}: freeze it or take it along",
   "sejAFinirArticle": "{article}, until {date}",
-  "sejSans": "{nom} misses {n, plural, =1{1 meal} other{{n} meals}} this week.",
-  "sejRefaire": "Redo the week"
+  "sejSans": "{nom} misses {n, plural, =1{1 meal} other{{n} meals}} this week."
 }

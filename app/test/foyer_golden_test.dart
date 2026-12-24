@@ -54,7 +54,8 @@ void main() {
   });
 
   for (final (nom, taille, sombre, texte, langue) in [
-    ('foyer', _grand, false, 1.0, 'fr'),
+    // assez haut pour que la barre ne coupe pas un lien en deux
+    ('foyer', Size(360, 840), false, 1.0, 'fr'),
     ('foyer-entier', _entier, false, 1.0, 'fr'),
     ('foyer-sombre', _entier, true, 1.0, 'fr'),
     ('foyer-petit', _petit, false, 1.0, 'fr'),

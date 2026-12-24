@@ -226,7 +226,7 @@ void main() {
     expect(s.repas(DateTime(2026, 10, 19), 'midi'), isEmpty);
     // samedi soir, jour de session : la polenta de dimanche soir sort du congélateur
     expect(s.aSortir(DateTime(2026, 10, 17)).single.plat, 'Polenta crémeuse aux champignons');
-    expect(s.menuDu(DateTime(2026, 10, 24)), samedi43['menu']);
+    expect(s.planDu(DateTime(2026, 10, 24))?.$1['menu'], samedi43['menu']);
   });
 
   testWidgets('the session day is any of the 7 days, each written in full', (tester) async {
