@@ -89,7 +89,10 @@ void main() {
     expect(find.text('Régimes et allergies'), findsOneWidget);
     // dit une fois pour tout le foyer, pas sous chaque personne
     expect(find.textContaining('toute la session de cuisine'), findsOneWidget);
-    await tester.tap(find.descendant(of: find.widgetWithText(Card, 'Emma'), matching: find.widgetWithText(FilterChip, 'Lait')));
+    final lait = find.descendant(of: find.widgetWithText(Card, 'Emma'), matching: find.widgetWithText(FilterChip, 'Lait'));
+    await tester.ensureVisible(lait);
+    await tester.pumpAndSettle();
+    await tester.tap(lait);
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PUT /membres/m2': {

@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fixtures/semaines.dart';
 import 'fixtures/serveur.dart';
 
+const _rappel = 'Le contrôle aide, mais ne voit pas tout : lis toujours la recette et l\'étiquette, des traces sont possibles.';
+
 void main() {
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({});
@@ -20,7 +22,7 @@ void main() {
     await ouvrirAvec(tester, semaineAvecAlertes());
     await ouvrirFiche(tester, 'Tofu satay');
     expect(find.text('Allergènes'), findsOneWidget);
-    expect(find.text('arachides, soja, fruits à coque'), findsOneWidget);
+    expect(find.text('arachides, soja, fruits à coque. $_rappel'), findsOneWidget);
     expect(find.text('Vegan'), findsOneWidget);
     expect(find.text('Piquant'), findsOneWidget);
     // le régime le plus strict dit le reste
@@ -30,16 +32,16 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await ouvrirFiche(tester, 'Dinde tomate');
-    expect(find.text('Aucun des 14 allergènes réglementaires'), findsOneWidget);
+    expect(find.text('Aucun des 14 allergènes réglementaires repéré. $_rappel'), findsOneWidget);
     expect(find.text('Sans porc'), findsOneWidget);
     expect(find.text('Vegan'), findsNothing);
   });
 
   test('a recipe with learned ingredients of unknown allergens never claims to have none', () {
-    expect(phraseAllergenes(['lait'], [], reglementaires: 14), 'lait');
-    expect(phraseAllergenes([], [], reglementaires: 14), 'Aucun des 14 allergènes réglementaires');
-    expect(phraseAllergenes([], ['piment oiseau'], reglementaires: 14), 'Inconnus pour piment oiseau : vérifie l\'étiquette');
-    expect(phraseAllergenes(['gluten'], ['piment oiseau', 'sauce xo'], reglementaires: 14), 'gluten ; inconnus pour piment oiseau, sauce xo : vérifie l\'étiquette');
+    expect(phraseAllergenes(['lait'], [], reglementaires: 14), 'lait. $_rappel');
+    expect(phraseAllergenes([], [], reglementaires: 14), 'Aucun des 14 allergènes réglementaires repéré. $_rappel');
+    expect(phraseAllergenes([], ['piment oiseau'], reglementaires: 14), 'Inconnus pour piment oiseau : vérifie l\'étiquette. $_rappel');
+    expect(phraseAllergenes(['gluten'], ['piment oiseau', 'sauce xo'], reglementaires: 14), 'gluten ; inconnus pour piment oiseau, sauce xo : vérifie l\'étiquette. $_rappel');
   });
 
   testWidgets('the recipe page opened from the selection stays in sync with its chosen portions', (tester) async {

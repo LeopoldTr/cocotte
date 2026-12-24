@@ -20,7 +20,8 @@ export const msgControles = {
   materiel: { titre: () => t("Matériel", "Equipment"), aucun: () => t("aucun ustensile repéré dans les étapes", "no utensil spotted in the steps") },
   allergenes: {
     titre: () => t("Allergènes", "Allergens"),
-    aucun: () => t("aucun allergène interdit", "no forbidden allergen"),
+    aucun: () => t("aucun repéré dans les recettes", "none spotted in the recipes"),
+    rappel: () => t("le contrôle ne voit pas tout, lis toujours la recette et l'étiquette", "the check can miss things, always read the recipe and the label"),
     etiquettes: (n: number) => t(`${n} article${n >= 2 ? "s emballés" : " emballé"} à vérifier sur l'étiquette`, `${n} packaged item${s(n)} to check on the label`),
   },
   equilibre: {

@@ -20,7 +20,9 @@ String fold(String s) {
 String nombreCourt(num v) => v >= 10 || (v * 10).round() % 10 == 0 ? '${v.round()}' : decimal(v, 1);
 
 // Un ingrédient appris sans allergènes connus interdit de promettre « aucun allergène ».
-String phraseAllergenes(List<String> presents, List<String> inconnus, {required int reglementaires}) {
+String phraseAllergenes(List<String> presents, List<String> inconnus, {required int reglementaires}) => '${_constatAllergenes(presents, inconnus, reglementaires)}. ${traduction.recRappelAllergenes}';
+
+String _constatAllergenes(List<String> presents, List<String> inconnus, int reglementaires) {
   final t = traduction;
   final aucun = reglementaires > 0 ? t.recAucunAllergeneN(reglementaires) : t.recAucunAllergene;
   if (inconnus.isEmpty) return presents.isEmpty ? aucun : presents.join(', ');

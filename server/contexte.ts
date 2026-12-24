@@ -3,7 +3,7 @@ import { createHash } from "node:crypto"
 import { debutDuPlan } from "../bc/calendrier.ts"
 import { DAY } from "../bc/commun.ts"
 import { besoins, planifier } from "../bc/planning.ts"
-import { ecarts } from "../bc/regimes.ts"
+import { ecarts, ecartsRecette } from "../bc/regimes.ts"
 import type { Catalog, Mangeur, Reference } from "../bc/types.ts"
 import type { CiqualFood } from "../scripts/ciqual.ts"
 import type { Db } from "./db.ts"
@@ -78,7 +78,7 @@ export function foyerServices(deps: Dependances) {
       }))
   // une recette qui porte un allergène du foyer, ou que personne ne peut manger, n'est ni enregistrée ni présélectionnée
   const personneNePeut = (r: Recette, convives: Mangeur[]) => convives.length > 0 && convives.every((p) => ecarts(r.ingredients, [p], data.catalog).some((e) => e.type === "exclu"))
-  const mangeable = (r: Recette, convives: Mangeur[]) => !ecarts(r.ingredients, convives, data.catalog).some((e) => e.type === "allergene") && !personneNePeut(r, convives)
+  const mangeable = (r: Recette, convives: Mangeur[]) => !ecartsRecette(r, convives, data.catalog).some((e) => e.type === "allergene") && !personneNePeut(r, convives)
 
   // Le premier créneau à servir : le prochain repas pas encore passé à Paris (midi passé à 14 h, soir à 21 h), 0 avant le jour 1 du plan, 14 une fois le plan fini
   const debutDe = (semaine: string, depart: number) => {

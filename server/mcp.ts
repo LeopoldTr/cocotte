@@ -16,7 +16,7 @@ import { membreAssistant, metadonneesRessource } from "./oauth.ts"
 import type { Env, Membre } from "./http.ts"
 import { ecrireBrouillon, fusionner, lireBrouillon, nomsAbsents, parNoms } from "./brouillon.ts"
 import { redactionServices } from "./redaction.ts"
-import { outilsSemaine, Semaine } from "./mcp-semaine.ts"
+import { outilsSemaine, rappelAllergies, Semaine } from "./mcp-semaine.ts"
 import { long, Recette } from "./schemas.ts"
 import type { Semaines } from "./semaines.ts"
 
@@ -28,6 +28,7 @@ const INSTRUCTIONS = [
   "Commence par brief_semaine, rédige les recettes en suivant ses consignes, passe-les à verifier_recettes et corrige tout ce qu'il signale en ne renvoyant que les recettes corrigées, puis ajoute-les avec ajouter_recettes sans les renvoyer : le serveur garde les recettes vérifiées en brouillon.",
   "Pour changer une semaine déjà préparée, voir_semaine donne l'état, choisir_recettes et ecarter_recettes changent les recettes choisies, planifier_semaine valide ou refait le menu.",
   "Un ingrédient doit porter un nom du catalogue : cherche-le avec chercher_ingredient en cas de doute.",
+  "Quand quelqu'un du foyer est allergique, dis-lui que le contrôle aide mais ne voit pas tout : il faut toujours lire la recette et l'étiquette des produits. Ne promets jamais qu'un plat est sans allergène.",
   LANGUE_UTILISATEUR,
   "Étiquette chaque recette avec les envies auxquelles elle répond (champ envies) : le foyer s'en sert pour choisir.",
 ].join("\n")
@@ -44,13 +45,14 @@ const texte = (t: string) => ({ content: [{ type: "text" as const, text: t }] })
 const refus = (erreurs: string[]) => ({ content: [{ type: "text" as const, text: erreurs.join("\n") }], isError: true })
 
 const liste = (titre: string, xs: string[]) => (xs.length ? [titre, ...xs.map((x) => `- ${x}`)] : [])
-const compteRendu = (langue: Langue, semaine: string, noms: string[], ecartees: number, choisies: number, problemes: string[]) =>
+const compteRendu = (langue: Langue, semaine: string, noms: string[], ecartees: number, choisies: number, problemes: string[], rappel: string[]) =>
   [
     msg.ajoutees(semaine, noms)[langue],
     ...(ecartees ? [msg.ecartees(ecartees)[langue]] : []),
     ...(choisies ? [msg.choisies(choisies)[langue]] : []),
     ...liste(msg.signale()[langue], problemes),
     msg.retrouver()[langue],
+    ...rappel,
   ].join("\n")
 
 // Le foyer rédige ses recettes avec son propre assistant : le serveur MCP lui donne le brief et les contrôles, au nom du membre authentifié
@@ -158,7 +160,7 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
       const r = await controler(sem, brouillon.map(nue))
       await ecrireBrouillon(s.db, m.id, sem, brouillon)
       const verdict = liste(msg.aCorriger()[langue], r.problemes).join("\n") || msg.passentLeControle(r.recettes.length)[langue]
-      return texte([verdict, msg.brouillon(brouillon.map((x) => x.nom))[langue]].join("\n"))
+      return texte([verdict, msg.brouillon(brouillon.map((x) => x.nom))[langue], ...rappelAllergies(r.b.ctx.convives, langue)].join("\n"))
     }),
   )
 
@@ -194,7 +196,7 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
       await ecrireBrouillon(s.db, m.id, sem, fusionner(brouillon, [], r.recettes.map((x) => x.nom)))
       if (nouvelles.length === 0) return texte(msg.dejaDansLaSemaine(r.b.week.semaine)[langue])
       const choisies = (await weekView(m, r.b.week.semaine)).propositions.filter((p) => p.portions > 0).length
-      return texte(compteRendu(langue, r.b.week.semaine, creees.map((c) => c.nom), r.ecartees, choisies, [...ignorees, ...r.problemes]))
+      return texte(compteRendu(langue, r.b.week.semaine, creees.map((c) => c.nom), r.ecartees, choisies, [...ignorees, ...r.problemes], rappelAllergies(r.b.ctx.convives, langue)))
     }),
   )
 

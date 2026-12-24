@@ -131,26 +131,26 @@ test("a learned ingredient without allergens or origin is unknown, not free of t
 
 test("recipe labels tell the diets it fits, its allergens and its heat; an unknown origin promises nothing", () => {
   const lignes = (...noms: string[]) => noms.map((nom) => ({ nom, qte: 100, unite: "g" }))
-  assert.deepEqual(etiquettes(lignes("blanc de poulet", "pâtes", "parmesan", "harissa"), reel), { vegetarien: false, vegetalien: false, sans_porc: true, allergenes: ["gluten", "lait"], piquant: true, inconnus: [] })
-  assert.deepEqual(etiquettes(lignes("œuf", "riz basmati"), reel), { vegetarien: true, vegetalien: false, sans_porc: true, allergenes: ["oeufs"], piquant: false, inconnus: [] })
-  assert.deepEqual(etiquettes(lignes("tofu ferme", "sauce soja"), reel), { vegetarien: true, vegetalien: true, sans_porc: true, allergenes: ["gluten", "soja"], piquant: false, inconnus: [] })
-  assert.deepEqual([etiquettes(lignes("pavé de saumon"), reel).vegetarien, etiquettes(lignes("lardon fumé"), reel).sans_porc], [false, false])
+  assert.deepEqual(etiquettes({ ingredients: lignes("blanc de poulet", "pâtes", "parmesan", "harissa") }, reel), { vegetarien: false, vegetalien: false, sans_porc: true, allergenes: ["gluten", "lait"], piquant: true, inconnus: [] })
+  assert.deepEqual(etiquettes({ ingredients: lignes("œuf", "riz basmati") }, reel), { vegetarien: true, vegetalien: false, sans_porc: true, allergenes: ["oeufs"], piquant: false, inconnus: [] })
+  assert.deepEqual(etiquettes({ ingredients: lignes("tofu ferme", "sauce soja") }, reel), { vegetarien: true, vegetalien: true, sans_porc: true, allergenes: ["gluten", "soja"], piquant: false, inconnus: [] })
+  assert.deepEqual([etiquettes({ ingredients: lignes("pavé de saumon") }, reel).vegetarien, etiquettes({ ingredients: lignes("lardon fumé") }, reel).sans_porc], [false, false])
   const appris: Catalog = { ...reel, "piment oiseau": { cat: "legume", unite: "g", prix: 30, rayon: "Fruits et légumes", appris: true } }
   // ses allergènes sont inconnus : la fiche ne peut pas dire « aucun allergène »
-  assert.deepEqual(etiquettes(lignes("piment oiseau"), appris), { vegetarien: false, vegetalien: false, sans_porc: false, allergenes: [], piquant: false, inconnus: ["piment oiseau"] })
+  assert.deepEqual(etiquettes({ ingredients: lignes("piment oiseau") }, appris), { vegetarien: false, vegetalien: false, sans_porc: false, allergenes: [], piquant: false, inconnus: ["piment oiseau"] })
 })
 
 test("an idea's alerts say who cannot eat what, in plain words, the most serious first", () => {
   const lignes = ["blanc de poulet", "beurre de cacahuète", "champignon de Paris", "shiitaké", "poivron rouge", "lardon fumé"].map((nom) => ({ nom, qte: 100, unite: "g" }))
   const personnes = [personne("Inès", { regime: "vegetarien", allergenes: ["arachides"] }), personne("Sam", { sans_porc: true, exclus: ["champignons"], a_eviter: ["poivron"] })]
-  assert.deepEqual(alertes(lignes, personnes, reel), [
+  assert.deepEqual(alertes({ ingredients: lignes }, personnes, reel), [
     "allergie d'Inès : arachides (beurre de cacahuète)",
     "Inès ne la mangera pas (régime végétarien) : un autre plat lui sera servi",
     "Sam ne la mangera pas (ne mange pas champignons, sans porc) : un autre plat lui sera servi",
     "Sam préfère éviter poivron : poivron rouge",
   ])
   const appris: Catalog = { ...reel, "piment oiseau": { cat: "legume", unite: "g", prix: 30, rayon: "Fruits et légumes", appris: true } }
-  assert.deepEqual(alertes([{ nom: "piment oiseau", qte: 5, unite: "g" }], [personne("Lina", { allergenes: ["lait"] })], appris), ["allergènes inconnus : piment oiseau — vérifier l'étiquette"])
+  assert.deepEqual(alertes({ ingredients: [{ nom: "piment oiseau", qte: 5, unite: "g" }] }, [personne("Lina", { allergenes: ["lait"] })], appris), ["allergènes inconnus : piment oiseau — vérifier l'étiquette"])
 })
 
 test("« épicé » and « lait » no longer block salt, spices or lettuce", () => {

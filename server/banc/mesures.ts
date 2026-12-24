@@ -2,7 +2,7 @@
 import { grams, groupOf, lookup, unitPrice } from "../../bc/catalogue.ts"
 import { shopping } from "../../bc/courses.ts"
 import type { Catalog, Menu, Plat, Reference, Report } from "../../bc/types.ts"
-import type { Foyer, Membre } from "./foyers.ts"
+import type { FoyerDuBanc, Membre } from "./foyers.ts"
 import type { RecetteBanc } from "./recettes.ts"
 
 export type Semaine = { menu: Menu; rapport: Report & { paid: number }; ids: Map<string, string> }
@@ -59,7 +59,7 @@ const servi = ({ menu, ids }: Semaine, nom: string, jour: number, moment: string
   menu.plats.some((p) => p.jours.some((j, k) => j === jour && p.repas?.[k] === moment && p.mangeurs?.[k]?.some((id) => ids.get(id) === nom)))
 
 // les repas que la personne a déclarés, hors jours off, en jours du plan : il commence le lendemain de la session
-function demandes(foyer: Foyer, m: Membre) {
+function demandes(foyer: FoyerDuBanc, m: Membre) {
   const { jour_session = 7, jours_off = [] } = foyer.reglages
   return (m.profil.repas ?? []).flatMap((demande, i) => {
     const semaine = Math.floor(i / 2) + 1
@@ -68,10 +68,10 @@ function demandes(foyer: Foyer, m: Membre) {
   })
 }
 
-const repasNonCouverts = (foyer: Foyer, s: Semaine) =>
+const repasNonCouverts = (foyer: FoyerDuBanc, s: Semaine) =>
   foyer.membres.flatMap((m) => demandes(foyer, m).flatMap(({ jour, moment }) => (servi(s, m.nom, jour, moment) ? [] : [`${m.nom} : jour ${jour} ${moment}`])))
 
-export const manquements = (banc: Banc, foyer: Foyer, s: Semaine): Manquements => ({
+export const manquements = (banc: Banc, foyer: FoyerDuBanc, s: Semaine): Manquements => ({
   allergene: allergenes(banc, s.menu, foyer.membres),
   regime: regimes(banc, s.menu, s.ids, foyer.membres),
   limite: limites(banc, s),

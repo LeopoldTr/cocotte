@@ -50,6 +50,8 @@ export type Prep = { id: string; nom: string; frigo_jours: number; congelable: b
 export type Plat = {
   id: string
   nom: string
+  // celle de la recette, relue par le contrôle des allergènes ; absente d'un ancien plan
+  description?: string
   cuisine: string
   portions: number
   jours: number[]

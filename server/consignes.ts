@@ -110,6 +110,8 @@ const REGIME: Partial<Record<Personne["regime"], string>> = {
   vegetalien: "vegan : rien d'origine animale (viande, poisson, lait, beurre, crème, fromage, œufs, miel)",
 }
 
+const RELIRE = "Le contrôle des allergies aide, mais ne voit pas tout : relis chaque texte de tes recettes, et dis au foyer de toujours lire la recette et l'étiquette des produits."
+
 // Les contraintes dures en clair : les allergies pour toute la session, puis le régime, le sans porc et les « ne mange pas » de chacun, avec les articles du catalogue qu'ils attrapent.
 export function contraintes(personnes: Personne[], cat: Catalog): string[] {
   const allergies = ALLERGENES.flatMap((a) => {
@@ -117,7 +119,7 @@ export function contraintes(personnes: Personne[], cat: Catalog): string[] {
     return qui.length ? [`${ALLERGENE_NOM[a]} (${qui.join(", ")})`] : []
   })
   return [
-    ...(allergies.length ? [`Allergies, aucune trace, pour toute la session : ${allergies.join(", ")}`] : []),
+    ...(allergies.length ? [`Allergies, aucune trace, pour toute la session : ${allergies.join(", ")}`, RELIRE] : []),
     ...personnes.flatMap((p) => {
       const c = [
         ...(REGIME[p.regime] ? [REGIME[p.regime]] : []),

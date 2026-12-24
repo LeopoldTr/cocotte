@@ -56,6 +56,7 @@ export function apercuSemaine(o: {
   budget: number
   depart: number
   reglages: ReglagesApercu
+  allergique: boolean
   data: Donnees
   langue?: Langue
 }) {
@@ -91,6 +92,7 @@ export function apercuSemaine(o: {
       textes: o.choix.flatMap((r) => (r.etapes ?? []).map((e) => e.texte)),
       catalogue: o.data.catalog,
       sel_max: o.data.reference.nutrition.sel_max,
+      allergique: o.allergique,
     }, langue),
   }
 }

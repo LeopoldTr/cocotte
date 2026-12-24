@@ -28,6 +28,7 @@ const servie = (p: Plat, c: Choix): Plat => ({
   ...p,
   id: c.id,
   nom: c.nom,
+  description: c.description,
   cuisine: c.cuisine,
   frigo_jours: c.frigo_jours,
   congelable: c.congelable,

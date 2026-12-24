@@ -24,6 +24,11 @@ export const mcp = {
   choisies: (n: number) => t(`${accord(n, "recette", "recipe").fr} déjà choisie${n > 1 ? "s" : ""} dans la semaine.`, `${accord(n, "recipe", "recipe").en} already chosen in the week.`),
   signale: () => t("Signalé par le contrôle :", "Flagged by the check:"),
   retrouver: () => t("Le foyer les retrouve dans l'onglet Semaine de l'application.", "The household will find them in the app's Week tab."),
+  rappelAllergies: () =>
+    t(
+      "Allergie dans le foyer : le contrôle aide, mais ne voit pas tout. Dis à l'utilisateur de toujours lire la recette et l'étiquette des produits.",
+      "Allergy in the household: the check helps but can miss things. Tell the user to always read the recipe and the product labels.",
+    ),
   semaineVue: (semaine: string, valide: boolean, objectif: number, choisies: number) =>
     t(
       `Semaine ${semaine} : menu ${valide ? "validé" : "pas encore validé"} ; ${choisies} portions choisies sur un objectif de ${objectif}.`,

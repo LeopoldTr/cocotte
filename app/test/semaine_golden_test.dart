@@ -31,14 +31,14 @@ void main() {
     ('semaine-200', const Size(360, 2000), false, 2.0, 'fr', mardi),
     ('semaine-130', const Size(360, 800), false, 1.3, 'fr', mardi),
     ('semaine-en', const Size(360, 800), false, 1.0, 'en', mardi),
-    ('semaine-midi', const Size(360, 800), false, 1.0, 'fr', DateTime(2026, 9, 29, 11)),
+    ('semaine-alertes', const Size(360, 800), false, 1.0, 'fr', DateTime(2026, 9, 29, 11)),
     ('semaine-jeudi', const Size(360, 1100), false, 1.0, 'fr', DateTime(2026, 10, 1, 12)),
     ('semaine-vendredi', const Size(360, 1000), false, 1.0, 'fr', DateTime(2026, 10, 2, 18)),
   ]) {
     testWidgets('golden: the validated week, $nom', (tester) async {
       ecran(tester, taille, sombre: sombre, texte: texte, langue: langue);
       final handle = tester.ensureSemantics();
-      await tester.pumpWidget(BatchApp(client: serveurPlan(nom == 'semaine-midi' ? {...semainePleine(), 'depense_reelle': null, 'foyer_change': true} : null), today: quand));
+      await tester.pumpWidget(BatchApp(client: serveurPlan(nom == 'semaine-alertes' ? {...semainePleine(), 'depense_reelle': null, 'foyer_change': true, 'rapport': {...semainePleine()['rapport']! as Map, 'errors': [{'code': 'allergene', 'texte': 'arachides : « cacahuètes » à l\'étape 2 (Tajine de poulet aux olives), Emma'}]}} : null), today: quand));
       await tester.pumpAndSettle();
       await chargerImages(tester);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$nom.png'));
