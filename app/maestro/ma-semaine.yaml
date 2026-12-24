@@ -15,7 +15,7 @@ appId: dev.tripot.batch_cooking
 - scrollUntilVisible:
     element: { id: "idees-assistant" }
 - tapOn: { id: "idees-assistant" }
-- assertVisible: "Connecter ton assistant"
+- assertVisible: "(?s).*Ton assistant.*"
 - back
 - scrollUntilVisible:
     element: { id: "envie-.*" }
@@ -59,7 +59,7 @@ appId: dev.tripot.batch_cooking
 - scrollUntilVisible:
     element: { id: "bibliotheque-.*" }
 - tapOn: { id: "bibliotheque-.*", index: 0 }
-- assertVisible: "Dans ma semaine : .*"
+- assertVisible: { id: "selection-(ajouter|retirer)" }
 - back
 - tapOn: { id: "onglet-semaine" }
 - scrollUntilVisible:
@@ -70,7 +70,7 @@ appId: dev.tripot.batch_cooking
 - tapOn: { id: "valider-semaine" }
 # on reste sur Semaine ; le SnackBar propose « Voir » pour les courses
 - tapOn: "Voir" # texte : action de SnackBar, SnackBarAction ne prend pas d'identifiant
-- assertVisible: ".* à acheter · .*" # le décompte de la liste : l'onglet Courses n'a plus de titre en haut
+- assertVisible: { id: "courses-titre" } # « Encore 16 articles » : on est sur la liste
 - tapOn: { id: "onglet-semaine" }
 # les prénoms et les portions de chaque créneau ; session le samedi (creer-foyer.yaml) : le plan va du dimanche au samedi et,
 # tout neuf, il n'a pas commencé : son jour 1 ouvre la liste, et aucun jour n'est celui d'aujourd'hui

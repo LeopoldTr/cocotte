@@ -1,19 +1,15 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/cocotte.dart';
 import '../core/api.dart';
-import '../core/icones.dart';
-import '../core/pictos.dart';
 import '../core/state.dart';
+import '../core/theme.dart';
 import '../core/ui.dart';
-import '../core/weeks.dart';
 import '../l10n/l10n.dart';
-import '../semaine/semaine_page.dart';
 import 'avis_foyer.dart';
 import 'deck.dart';
-import 'filtres.dart';
+import 'page_deck.dart';
 
 // Le catalogue en cartes, chaque membre de son côté (GET /decouvrir) : à droite j'aime, à gauche je passe ; les boutons font pareil (WCAG 2.5.7)
 // et la dernière réponse s'annule (Annuler, sous le pouce).
@@ -174,77 +170,42 @@ class _DecouvrirState extends State<Decouvrir> {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    final theme = Theme.of(context);
     final t = context.t;
     final pourLaSemaine = _aPreparer(s, s.cible);
     final cartes = this.cartes;
+    final carte = cartes != null && i < cartes.length && erreur == null;
     final Widget corps;
     if (erreur != null) {
-      corps = Center(
-        child: EmptyCard(
-          erreur!,
-          action: widget.accueil
-              ? FilledButton(onPressed: widget.onFini, child: Text(t.continuer))
-              : FilledButton(onPressed: _charger, child: Text(t.recReessayer)),
-        ),
+      corps = _Arret(
+        erreur!,
+        actions: [widget.accueil ? FilledButton(onPressed: widget.onFini, child: Text(t.continuer)) : FilledButton(onPressed: _charger, child: Text(t.recReessayer))],
       );
     } else if (cartes == null) {
       corps = const Center(child: CircularProgressIndicator());
     } else if (i >= cartes.length) {
       // moins de cartes que demandé : le catalogue est vu en entier pour l'instant
       final epuise = cartes.length < widget.taille;
-      corps = Center(
-        child: EmptyCard(
-          widget.accueil
-              ? t.recNoteAccueil
-              : epuise
-              ? (cartes.isEmpty ? t.recPlusDeNouvelles : t.recToutesVues)
-              : t.recSessionTerminee,
-          fini: true,
-          action: Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              if (!widget.accueil && !epuise)
-                Semantics(identifier: 'decouvrir-encore', child: OutlinedButton(onPressed: _charger, child: Text(t.recEncoreN(widget.taille)))),
-              if (_dernier != null)
-                Semantics(identifier: 'decouvrir-revenir', child: TextButton(onPressed: _annuler, child: Text(t.recRevenirCarte))),
-              Semantics(
-                identifier: 'decouvrir-fin',
-                child: FilledButton(onPressed: _fermer, child: Text(widget.accueil ? t.recCestParti : t.recRetourRecettes)),
-              ),
-            ],
-          ),
-        ),
+      corps = _Arret(
+        widget.accueil
+            ? t.recNoteAccueil
+            : epuise
+            ? (cartes.isEmpty ? t.recPlusDeNouvelles : t.recToutesVues)
+            : t.recSessionTerminee,
+        fini: true,
+        actions: [
+          Semantics(identifier: 'decouvrir-fin', child: FilledButton(onPressed: _fermer, child: Text(widget.accueil ? t.recCestParti : t.recRetourRecettes))),
+          if (!widget.accueil && !epuise) Semantics(identifier: 'decouvrir-encore', child: OutlinedButton(onPressed: _charger, child: Text(t.recEncoreN(widget.taille)))),
+          if (_dernier != null) Semantics(identifier: 'decouvrir-revenir', child: TextButton(style: TextButton.styleFrom(minimumSize: const Size(64, 48)), onPressed: _annuler, child: Text(t.recRevenirCarte))),
+        ],
       );
     } else {
-      corps = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (widget.accueil)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(t.recDisCeQuiTente, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
-            ),
-          Text(t.recCarteSur(i + 1, cartes.length), style: theme.textTheme.labelLarge, textAlign: TextAlign.center),
-          const SizedBox(height: 8),
-          Expanded(
-            child: Deck(key: _deck, cartes: cartes, i: i, semaine: pourLaSemaine, carte: _Carte.new, onReponse: _repondre),
-          ),
-          const SizedBox(height: 16),
-          // une colonne par réponse : les légendes françaises, longues en grand texte, passent à la ligne au lieu de déborder
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // toujours là, sous le pouce, grisé tant qu'il n'y a rien à reprendre
-              Expanded(child: _Reponse(t.annuler, LucideIcons.undo2, 'decouvrir-annuler', _dernier == null ? null : _annuler, discret: true)),
-              Expanded(child: _Reponse(t.recPasser, LucideIcons.x, 'decouvrir-passer', () => _lancer('passe'))),
-              Expanded(child: _Reponse(t.recJaime, LucideIcons.heart, 'decouvrir-aime', () => _lancer('aime'), principale: true)),
-              if (pourLaSemaine) Expanded(child: _Reponse(t.recCetteSemaine, LucideIcons.calendarCheck, 'decouvrir-semaine', () => _lancer('semaine'))),
-            ],
-          ),
-        ],
+      corps = Deck(
+        key: _deck,
+        cartes: cartes,
+        i: i,
+        semaine: pourLaSemaine,
+        carte: (r) => PageDeck(r, precedente: _avant(r), accueil: widget.accueil),
+        onReponse: _repondre,
       );
     }
     return PopScope(
@@ -252,117 +213,67 @@ class _DecouvrirState extends State<Decouvrir> {
         if (sortie) _completer();
       },
       child: Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: !widget.accueil,
-        title: Text(widget.accueil ? t.recTesGouts : t.recDecouvrir),
-        actions: [
-          if (widget.accueil && cartes != null && i < cartes.length)
-            Semantics(identifier: 'decouvrir-plus-tard', child: TextButton(onPressed: widget.onFini, child: Text(t.plusTard))),
-        ],
-      ),
-      body: SafeArea(
-        child: Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), child: corps),
-      ),
-      ),
-    );
-  }
-}
-
-// Un bouton rond légendé : la légende se voit, le tooltip la lit (pas deux fois sous TalkBack)
-class _Reponse extends StatelessWidget {
-  const _Reponse(this.texte, this.icone, this.identifier, this.onPressed, {this.principale = false, this.discret = false});
-
-  final String texte;
-  final IconData icone;
-  final String identifier;
-  final VoidCallback? onPressed;
-  final bool principale;
-  // Annuler : un simple bouton contour, pour ne pas peser autant qu'une réponse
-  final bool discret;
-
-  @override
-  Widget build(BuildContext context) {
-    final bouton = principale
-        ? IconButton.filled(iconSize: 32, tooltip: texte, icon: Icon(icone), onPressed: onPressed)
-        : discret
-        ? IconButton.outlined(iconSize: 24, tooltip: texte, icon: Icon(icone), onPressed: onPressed)
-        : IconButton.filledTonal(iconSize: 32, tooltip: texte, icon: Icon(icone), onPressed: onPressed);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 4,
-      children: [
-        Semantics(identifier: identifier, child: bouton),
-        ExcludeSemantics(child: Text(texte, textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelLarge)),
-      ],
-    );
-  }
-}
-
-class _Carte extends StatelessWidget {
-  const _Carte(this.r);
-
-  final Json r;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => ouvrirRecette(context, r['id'] as String),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(child: FondRecette(r['id'] as String)),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 8,
-                children: [
-                  if (r['avis_foyer'] == 'a_convaincre') BadgeFoyer(r),
-                  Text(r['nom'] as String, style: theme.textTheme.headlineSmall),
-                  if ((r['description'] as String? ?? '').isNotEmpty)
-                    Text(r['description'] as String, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                  Row(
-                    spacing: 8,
-                    children: [
-                      Drapeau(r['cuisine'], size: 20),
-                      Flexible(child: Text(r['cuisine'] as String, style: theme.textTheme.bodyLarge)),
-                    ],
-                  ),
-                  Wrap(
-                    spacing: 16,
-                    runSpacing: 4,
-                    children: [
-                      _Info(Picto.minuteur, duree(dureeRecette(r))),
-                      _Info(Picto.budget, context.t.recPrixParPortion(euros(r['cout_portion'] as num))),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+        backgroundColor: Teinte.menthe.de(context),
+        extendBody: true,
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          automaticallyImplyLeading: !widget.accueil,
+          titleTextStyle: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.onSurface),
+          titleSpacing: widget.accueil ? 20 : 0,
+          title: Text(carte ? (widget.accueil ? t.recTesGoutsSur : t.recDecouvrirSur)(i + 1, cartes.length) : (widget.accueil ? t.recTesGouts : t.recDecouvrir)),
+          actions: [
+            if (widget.accueil && carte) Semantics(identifier: 'decouvrir-plus-tard', child: TextButton(onPressed: widget.onFini, child: Text(t.plusTard))),
           ],
         ),
+        body: corps,
+        bottomNavigationBar: !carte
+            ? null
+            : ReponsesDeck(
+                onAnnuler: _dernier == null ? null : _annuler,
+                onReponse: _lancer,
+                semaine: pourLaSemaine,
+              ),
       ),
     );
   }
+
+  // la carte déjà répondue juste avant celle-ci : sa cocotte refermée dépasse encore à gauche
+  String? _avant(Json r) {
+    final k = cartes!.indexOf(r);
+    return k > 0 ? cartes![k - 1]['id'] as String : null;
+  }
 }
 
-class _Info extends StatelessWidget {
-  const _Info(this.icone, this.texte);
+// Fin du deck, catalogue épuisé ou échec : une grande cocotte, ce qui s'est passé, la suite.
+class _Arret extends StatelessWidget {
+  const _Arret(this.texte, {required this.actions, this.fini = false});
 
-  final Picto icone;
   final String texte;
+  final List<Widget> actions;
+  final bool fini;
 
   @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.titleMedium;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 4,
-      children: [PictoImage(icone, taille: 20), Text(texte, style: style)],
-    );
-  }
+  Widget build(BuildContext context) => SafeArea(
+    child: LayoutBuilder(
+      builder: (_, c) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: c.maxHeight - 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Center(child: fini ? const Cocotte.fermee(email: Email.framboise, largeur: 290, angle: -24) : const Cocotte(email: Email.framboise, largeur: 290, angle: -24)),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Text(texte, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.headlineLarge),
+              ),
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: actions),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

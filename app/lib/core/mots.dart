@@ -52,16 +52,23 @@ class _Mot extends StatelessWidget {
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          child: DecoratedBox(
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: choisi ? encre : Colors.transparent, width: 5))),
-            child: Padding(
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Container(
               padding: const EdgeInsets.only(top: 9, bottom: 5),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: choisi ? encre : Colors.transparent, width: 5))),
               // le mot retenu réserve toujours sa place : choisir ne déplace pas les voisins
               child: Stack(
                 alignment: AlignmentDirectional.centerStart,
                 children: [
-                  Visibility.maintain(visible: choisi, child: Text(texte, style: retenu)),
-                  if (!choisi) Text(texte, style: simple),
+                  if (choisi)
+                    Text(texte, style: retenu)
+                  else ...[
+                    Visibility.maintain(visible: false, child: RichText(text: TextSpan(text: texte, style: retenu), textScaler: MediaQuery.textScalerOf(context))),
+                    Text(texte, style: simple),
+                  ],
                 ],
               ),
             ),

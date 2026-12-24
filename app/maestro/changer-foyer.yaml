@@ -12,7 +12,7 @@ appId: dev.tripot.batch_cooking
 - inputText: "Leo"
 - hideKeyboard
 - tapOn: { id: "creer-foyer" }
-- assertVisible: "Étape 1/8"
+- assertVisible: "1 sur 8"
 
 # le questionnaire du nouveau foyer n'enferme pas : le premier est à un toucher, avec sa semaine
 - tapOn: { id: "changer-foyer" }

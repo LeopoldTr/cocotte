@@ -229,7 +229,7 @@ void main() {
     expect(s.menuDu(DateTime(2026, 10, 24)), samedi43['menu']);
   });
 
-  testWidgets('the session day is any of the 7 days, as short chips read in full', (tester) async {
+  testWidgets('the session day is any of the 7 days, each written in full', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -238,20 +238,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Foyer').last);
     await tester.pumpAndSettle();
-    await toucherDansFoyer(tester, find.text('Organisation'));
+    await toucherDansFoyer(tester, find.byKey(const ValueKey('foyer-organisation')));
     await tester.pumpAndSettle();
     // trois rangées de jours : la session, les jours sans le plan, les courses
-    for (final jour in ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.']) {
-      expect(find.text(jour), findsNWidgets(3));
+    for (final jour in ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']) {
+      expect(find.bySemanticsLabel(jour), findsNWidgets(3));
     }
-    expect(find.descendant(of: find.byKey(const ValueKey('choix-jour-session-mardi')), matching: find.bySemanticsLabel('Mardi')), findsOneWidget);
-    expect(find.text('Les repas préparés vont du lundi au dimanche suivant.'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('choix-jour-session-mardi')));
+    await tester.pumpAndSettle();
+    expect(find.text('Les repas vont du lundi au dimanche suivant.'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('choix-jour-session-mardi')));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PUT /foyer/reglages': {'jour_session': 2},
     });
-    expect(find.text('Les repas préparés vont du mercredi au mardi suivant.'), findsOneWidget);
+    expect(find.text('Les repas vont du mercredi au mardi suivant.'), findsOneWidget);
     await accessible(tester);
   });
 }

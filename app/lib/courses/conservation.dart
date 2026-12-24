@@ -3,7 +3,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
+import '../core/mots.dart';
 import '../core/state.dart';
+import '../core/theme.dart';
 import '../core/ui.dart';
 import '../l10n/l10n.dart';
 
@@ -71,15 +73,26 @@ class DateCourses extends StatelessWidget {
   Widget build(BuildContext context) {
     final date = week['date_courses'] as String?;
     if (date == null) return const SizedBox.shrink();
-    return Semantics(
-      identifier: 'date-courses',
-      button: true,
-      child: ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: const Icon(LucideIcons.calendarDays),
-        title: Text(context.t.couDatePrevue(dateCourte(date))),
-        trailing: TextButton(onPressed: () => _changer(context), child: Text(context.t.couChanger)),
-        onTap: () => _changer(context),
+    final theme = Theme.of(context);
+    return MergeSemantics(
+      child: Semantics(
+        identifier: 'date-courses',
+        button: true,
+        child: Material(
+          color: theme.colorScheme.surface,
+          child: InkWell(
+            onTap: () => _changer(context),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 18, 12),
+              child: Row(
+                children: [
+                  Expanded(child: Text(context.t.couDatePrevue(dateCourte(date)), textScaler: echelleTitre(context), style: theme.textTheme.titleLarge)),
+                  Icon(LucideIcons.pencil, semanticLabel: context.t.couChanger),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -110,48 +123,9 @@ class PeremptionLigne extends StatelessWidget {
         Semantics(
           key: ValueKey('peremption-${repere(c['nom'] as String)}'),
           identifier: 'peremption-${repere(c['nom'] as String)}',
-          child: TextButton.icon(
-            onPressed: onNoter,
-            icon: const Icon(LucideIcons.calendarClock, size: 18),
-            label: Text(p == null ? t.couNoterPeremption : t.couPeremption(dateCourte(p))),
-          ),
+          child: LienSouligne(p == null ? t.couNoterPeremption : t.couPeremption(dateCourte(p)), onTap: onNoter),
         ),
       ],
-    );
-  }
-}
-
-// Les articles qui ne tiendraient pas des courses au jour où ils sont cuisinés : à part, avec la date à partir de laquelle les acheter ;
-// avant : ceux dont une cuisson précède déjà la date des courses
-class PlusTardCard extends StatelessWidget {
-  const PlusTardCard({super.key, required this.articles, required this.ligne, this.avant = false});
-
-  final List<Json> articles;
-  final Widget Function(Json c) ligne;
-  final bool avant;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Semantics(
-              header: true,
-              identifier: avant ? 'avant-courses' : 'plus-tard',
-              child: Text(avant ? context.t.couAvantCourses : context.t.couPlusTard, style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-            child: Text(avant ? context.t.couAvantCoursesTexte : context.t.couPlusTardTexte, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          ),
-          for (final c in articles) ligne(c),
-        ],
-      ),
     );
   }
 }

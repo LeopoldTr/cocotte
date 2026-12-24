@@ -80,7 +80,7 @@ class BandesSejours extends StatelessWidget {
       children: [
         for (final e in s.sejoursOuverts) BandeSejour(e),
         BandeCocotte(
-          fond: Teinte.pois.de(context),
+          fond: Teinte.menthe.de(context),
           titre: t.sejPrevoir,
           textes: [t.sejPrevoirAide],
           cocotte: const Cocotte.fermee(email: Email.framboise, largeur: 150),
@@ -89,7 +89,7 @@ class BandesSejours extends StatelessWidget {
         // un foyer relié d'avant les séjours : il devient le séjour de l'autre
         if (s.maison != null)
           ColoredBox(
-            color: Teinte.pois.de(context),
+            color: Teinte.menthe.de(context),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: LienSouligne(t.sejDonnerDates('${foyer['nom']}'), id: 'dater-foyer', onTap: () => ouvrirSejour(context, const PageSejour.dater())),

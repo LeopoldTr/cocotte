@@ -23,8 +23,7 @@ void main() {
     await ouvrirFiche(tester, 'Tofu satay');
     expect(find.text('Allergènes'), findsOneWidget);
     expect(find.text('arachides, soja, fruits à coque. $_rappel'), findsOneWidget);
-    expect(find.text('Vegan'), findsOneWidget);
-    expect(find.text('Piquant'), findsOneWidget);
+    expect(find.text('Vegan, Piquant'), findsOneWidget);
     // le régime le plus strict dit le reste
     expect(find.text('Végétarien'), findsNothing);
     expect(find.text('Sans porc'), findsNothing);
@@ -34,7 +33,7 @@ void main() {
     await ouvrirFiche(tester, 'Dinde tomate');
     expect(find.text('Aucun des 14 allergènes réglementaires repéré. $_rappel'), findsOneWidget);
     expect(find.text('Sans porc'), findsOneWidget);
-    expect(find.text('Vegan'), findsNothing);
+    expect(find.textContaining('Vegan'), findsNothing);
   });
 
   test('a recipe with learned ingredients of unknown allergens never claims to have none', () {
@@ -50,13 +49,15 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
     await ouvrirAvec(tester, semaineAvecAlertes());
     await ouvrirFiche(tester, 'Dinde tomate');
-    expect(find.text('Dans ma semaine : 4 portions'), findsOneWidget);
+    expect(find.bySemanticsLabel('Dans ma semaine : 4 portions'), findsOneWidget);
     await tester.tap(find.byTooltip('Ajouter des portions : Dinde tomate'));
     await tester.pumpAndSettle();
-    expect(find.text('Dans ma semaine : 6 portions'), findsOneWidget);
-    await tester.tap(find.byTooltip('Retirer : Dinde tomate'));
+    expect(find.bySemanticsLabel('Dans ma semaine : 6 portions'), findsOneWidget);
+    await tester.tap(find.text('Retirer'));
     await tester.pumpAndSettle();
-    expect(find.text('Dans ma semaine : 0 portion'), findsOneWidget);
+    // retirée : les doses affichées restent, et l'ajout revient
+    expect(find.bySemanticsLabel('Afficher pour 6 portions'), findsOneWidget);
+    expect(find.text('Ajouter'), findsOneWidget);
   });
 
   testWidgets('the household can write and edit a memo on a recipe, kept across reopenings', (tester) async {
@@ -87,7 +88,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Mémo du foyer'), findsNothing);
+    expect(find.text('Un mot sur ce plat ?'), findsNothing);
 
     // une saisie non enregistrée : le retour arrière prévient, « Continuer la saisie » garde le texte
     await tester.tap(find.text('Ajouter un mémo'));
@@ -106,7 +107,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Abandonner'));
     await tester.pumpAndSettle();
-    expect(find.text('Mémo du foyer'), findsNothing);
+    expect(find.text('Un mot sur ce plat ?'), findsNothing);
     expect(find.text('Ajouter un mémo'), findsOneWidget);
   });
 
@@ -130,8 +131,12 @@ void main() {
     s.recettes.firstWhere((r) => r['id'] == 'r1')['nom'] = long;
     await tester.pumpWidget(MaterialApp(home: AppScope(state: s, child: const RecetteDetail('r1'))));
     await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text(long)), findsNothing);
     final titreEnTete = tester.widget<Text>(find.descendant(of: find.byType(Semantics), matching: find.text(long)).first);
     expect(titreEnTete.maxLines, isNull);
+    // la barre du haut prend le relais une fois le grand nom passé
+    await tester.drag(find.byType(TabBarView), const Offset(0, -900));
+    await tester.pumpAndSettle();
     final styleBarre = DefaultTextStyle.of(tester.element(find.descendant(of: find.byType(AppBar), matching: find.text(long))));
     expect(styleBarre.overflow, TextOverflow.ellipsis);
     expect(styleBarre.softWrap, isFalse);
@@ -145,7 +150,7 @@ void main() {
     r['description'] = 'Riz basmati, coriandre et citron vert';
     await tester.pumpWidget(MaterialApp(home: AppScope(state: s, child: const RecetteDetail('r1'))));
     await tester.pumpAndSettle();
-    expect(find.text('Curry (maison)'), findsNWidgets(2));
+    expect(find.text('Curry (maison)'), findsOneWidget);
     expect(tester.widget<Text>(find.text('Riz basmati, coriandre et citron vert')).maxLines, 1);
     expect(find.text('maison'), findsNothing);
 
@@ -178,8 +183,9 @@ void main() {
     s.recettes.add({...recette, 'co2_portion': 2.4, 'co2_niveau': 'eleve', 'sans_co2': ['sel'], 'hors_saison': ['asperge verte']});
     await tester.pumpWidget(MaterialApp(home: AppScope(state: s, child: const RecetteDetail('r1'))));
     await tester.pumpAndSettle();
-    expect(find.text('≈ 2,4 kg CO2e/portion'), findsOneWidget);
-    expect(find.text('Hors saison'), findsOneWidget);
+    expect(find.text('Hors saison : asperge verte'), findsOneWidget);
+    await tester.ensureVisible(find.text('Nutrition'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Nutrition'));
     await tester.pumpAndSettle();
     expect(find.text('≈ 2,4 kg CO2e/portion au minimum (élevé)'), findsOneWidget);

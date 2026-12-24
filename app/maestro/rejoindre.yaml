@@ -4,12 +4,16 @@ appId: dev.tripot.batch_cooking
 ---
 - launchApp:
     clearState: true
+# le premier lancement après l'instantané peut dépasser le délai par défaut sur un Mac chargé
+- extendedWaitUntil:
+    visible: { id: "accueil-rejoindre" }
+    timeout: 60000
 - tapOn: { id: "accueil-rejoindre" }
 - tapOn: { id: "champ-code" }
 - inputText: ${CODE}
 - hideKeyboard
 - tapOn: { id: "continuer" }
-- assertVisible: "Qui es-tu ?"
+- assertVisible: "Quelle assiette est la tienne.*"
 # Camille a déjà un téléphone (le script) : la reprendre demande confirmation
 - tapOn: { id: "membre-camille" }
 - tapOn: { id: "confirmer" }
@@ -17,7 +21,7 @@ appId: dev.tripot.batch_cooking
 - assertVisible: "Bienvenue Camille !"
 - tapOn: { id: "c-est-parti" }
 # puis ses goûts sur le catalogue, avant la semaine
-- assertVisible: "Tes goûts"
+- assertVisible: "Tes goûts, 1 sur .*"
 - tapOn: { id: "decouvrir-aime" }
 - tapOn: { id: "decouvrir-plus-tard" }
 - assertVisible: "Semaine du .*"

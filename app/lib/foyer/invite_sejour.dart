@@ -6,6 +6,7 @@ import '../core/grand_champ.dart';
 import '../core/mots.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
+import '../core/weeks.dart';
 import '../l10n/l10n.dart';
 
 // Quelqu'un qui n'est pas de la maison : son prénom, et ce qu'il ne peut pas manger. Rend { nom, profil }.
@@ -56,7 +57,7 @@ class _InviteState extends State<_Invite> {
       enfants: [
         GrandChamp(controller: nom, label: t.prenom, id: 'champ-invite', erreur: erreur, indice: t.prenom, majuscules: TextCapitalization.words, onChanged: (_) => erreur == null ? null : setState(() => erreur = null)),
         const SizedBox(height: 8),
-        ChoixMots<num>([(valeur: 1, texte: t.adulteOuAdo, id: 'invite-adulte', lu: null), (valeur: .5, texte: t.enfant, id: 'invite-enfant', lu: null)], choisis: {part}, onChoisir: (v) => setState(() => part = v)),
+        ChoixMots<num>([(valeur: 1, texte: majuscule(t.foyAdulte), id: 'invite-adulte', lu: null), (valeur: .5, texte: t.enfant, id: 'invite-enfant', lu: null)], choisis: {part}, onChoisir: (v) => setState(() => part = v)),
         if (ref.allergenes.isNotEmpty) ...[
           titre(t.sejInviteAllergies),
           Text(t.sejInviteAide, style: theme.textTheme.bodyLarge),
@@ -69,7 +70,7 @@ class _InviteState extends State<_Invite> {
         ],
         titre(t.champRegime),
         ChoixMots<String>([for (final MapEntry(:key, value: r) in ref.regimes.entries) (valeur: key, texte: r.court, id: 'invite-regime-$key', lu: null)], choisis: {regime}, onChoisir: (r) => setState(() => regime = r)),
-        ChoixMots<bool>([(valeur: true, texte: t.champSansPorc, id: 'invite-sans-porc', lu: null)], choisis: {if (sansPorc) true}, plusieurs: true, onChoisir: (_) => setState(() => sansPorc = !sansPorc)),
+        ChoixMots<bool>([(valeur: true, texte: majuscule(t.foySansPorc), id: 'invite-sans-porc', lu: null)], choisis: {if (sansPorc) true}, plusieurs: true, onChoisir: (_) => setState(() => sansPorc = !sansPorc)),
       ],
       action: Semantics(identifier: 'invite-ajouter', child: FilledButton(onPressed: _ajouter, child: Text(t.ajouter))),
     );

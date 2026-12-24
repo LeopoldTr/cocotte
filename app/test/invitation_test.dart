@@ -20,9 +20,9 @@ void main() {
     final arcs = fakeServer([], moi: lesArcs(moiFixture()));
     await tester.pumpWidget(BatchApp(client: parJeton({'tok': fakeServer([], withWeek: true), 'tok2': arcs}, arcs), today: today, codeInvitation: 'arcs-2026'));
     await tester.pumpAndSettle();
-    expect(find.text('Rejoindre un autre foyer'), findsOneWidget);
+    expect(find.text('Ton code d\'invitation'), findsOneWidget);
     expect(find.widgetWithText(TextField, 'ARCS2026'), findsOneWidget);
-    await tester.tap(find.text('Continuer'));
+    await tester.tap(find.text('Entrer'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Emma'));
     await tester.pumpAndSettle();

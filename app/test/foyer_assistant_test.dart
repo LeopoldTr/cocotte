@@ -20,17 +20,19 @@ void main() {
       if (call.method == 'Clipboard.setData') copies.add((call.arguments as Map)['text'] as String);
       return null;
     });
+    tester.view.physicalSize = const Size(1200, 6000);
+    addTearDown(tester.view.reset);
     final calls = <String>[];
     await tester.pumpWidget(BatchApp(client: fakeServer(calls), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Foyer').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Connecter ton assistant'));
+    await tester.tap(find.text('Ton assistant'));
     await tester.pumpAndSettle();
 
     expect(find.text('https://batch.tripot.dev/mcp'), findsOneWidget);
     // depuis Foyer, pas de semaine nommée
-    expect(find.text('3. Demande-lui ta semaine'), findsOneWidget);
+    expect(find.bySemanticsLabel('3. Demande-lui ta semaine'), findsOneWidget);
     await tester.tap(find.byTooltip('Copier l\'adresse'));
     await tester.pumpAndSettle();
     expect(copies.last, 'https://batch.tripot.dev/mcp');
