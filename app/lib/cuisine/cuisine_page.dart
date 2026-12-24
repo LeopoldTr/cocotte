@@ -45,8 +45,8 @@ class _CuisinePageState extends State<CuisinePage> with AttenteHorsLigne {
   void initState() {
     super.initState();
     chargerAttente();
-    // l'avancée de l'autre relue toutes les 8 s
-    poll = Timer.periodic(const Duration(seconds: 8), (_) => AppScope.of(context).loadWeek().catchError((_) {}));
+    // l'avancée de l'autre relue toutes les 8 s, après l'envoi de ce qui attend
+    poll = Timer.periodic(const Duration(seconds: 8), (_) => synchroniser());
     WakelockPlus.enable().catchError((_) {}); // pas de plugin sous flutter test
   }
 
@@ -250,7 +250,6 @@ class _CuisinePageState extends State<CuisinePage> with AttenteHorsLigne {
   Future<bool> _envoyer(AppState s, int i, bool valeur) async {
     setState(() => _enEnvoi.add(i));
     final ok = await appel(s, i + 1, {'fait': valeur});
-    if (ok) await s.loadWeek().catchError((_) {});
     if (mounted) setState(() => _enEnvoi.remove(i));
     return ok;
   }
