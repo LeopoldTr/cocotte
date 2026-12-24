@@ -150,7 +150,7 @@ test("an idea's alerts say who cannot eat what, in plain words, the most serious
     "Sam préfère éviter poivron : poivron rouge",
   ])
   const appris: Catalog = { ...reel, "piment oiseau": { cat: "legume", unite: "g", prix: 30, rayon: "Fruits et légumes", appris: true } }
-  assert.deepEqual(alertes({ ingredients: [{ nom: "piment oiseau", qte: 5, unite: "g" }] }, [personne("Lina", { allergenes: ["lait"] })], appris), ["allergènes inconnus : piment oiseau — vérifier l'étiquette"])
+  assert.deepEqual(alertes({ ingredients: [{ nom: "piment oiseau", qte: 5, unite: "g" }] }, [personne("Lina", { allergenes: ["lait"] })], appris), ["allergènes inconnus : piment oiseau, vérifier l'étiquette"])
 })
 
 test("« épicé » and « lait » no longer block salt, spices or lettuce", () => {

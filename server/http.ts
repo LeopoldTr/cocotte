@@ -23,10 +23,13 @@ export const hash = (jeton: string) => createHash("sha256").update(jeton).digest
 export class HttpError extends Error {
   status: 400 | 401 | 403 | 404 | 409 | 413 | 422 | 502 | 503
   erreurs: Texte[]
-  constructor(status: HttpError["status"], erreurs: Texte[]) {
+  // pourquoi, en une proposition que l'app pose dans sa propre phrase (« le budget de 60 € est trop bas… »)
+  raison?: Texte
+  constructor(status: HttpError["status"], erreurs: Texte[], raison?: Texte) {
     super(erreurs.map((e) => e.fr).join("; "))
     this.status = status
     this.erreurs = erreurs
+    this.raison = raison
   }
 }
 

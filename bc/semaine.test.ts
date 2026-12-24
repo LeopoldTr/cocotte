@@ -80,17 +80,19 @@ test("apercuSemaine : coût calibré, durée en batch, jour 1, erreurs bloquante
     plan,
     verifie,
     facteur: 1.1,
-    choix: [{ ingredients: plan.plats[0].ingredients, etapes: [{ texte: "Cuire dans la cocotte de 8 L", min: 30 }] }],
+    choix: [{ id: "r1", nom: "Dinde au riz", ingredients: plan.plats[0].ingredients, etapes: [{ texte: "Cuire dans la cocotte de 8 L" }] }],
     couverts: couverts(null, 14, convives),
     budget: 100,
     depart: 3,
     reglages: { session_max_min: 240, congelateur: null, equipement: ["four"], pays: null },
-    allergique: false, data: { catalog, reference, co2: { d: 20 } },
+    personnes: [], data: { catalog, reference, co2: { d: 20 } },
   })
   assert.equal(a.cout, Math.round(verifie.paid * 1.1 * 100) / 100)
   assert.equal(a.session_min, 60)
   assert.equal(a.duree_batch, 35)
   assert.equal(a.articles, verifie.courses.length)
+  assert.deepEqual(a.allergies, [])
+  assert.equal(a.etiquettes, 0)
   assert.deepEqual(a.erreurs, bloquantes(verifie.errors))
   assert.equal(a.debut_plan, "2026-09-30")
   assert.equal(a.co2_portion, 2.6)
@@ -120,12 +122,12 @@ test("apercuSemaine : budget dépassé après calibrage, erreur bloquante et rep
     plan,
     verifie,
     facteur: 1.5,
-    choix: [{ ingredients: plan.plats[0].ingredients }],
+    choix: [{ id: "r1", nom: "Dinde au riz", ingredients: plan.plats[0].ingredients }],
     couverts: manque,
     budget,
     depart: 1,
     reglages: { session_max_min: 30, congelateur: 0, equipement: [], pays: "SN" },
-    allergique: false, data: { catalog, reference, co2: {} },
+    personnes: [], data: { catalog, reference, co2: {} },
   })
   assert.ok(a.cout > budget)
   assert.deepEqual(a.erreurs.map((e) => e.code), ["catalogue"])
