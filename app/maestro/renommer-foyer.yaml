@@ -3,7 +3,7 @@ appId: dev.tripot.batch_cooking
 ---
 - tapOn: { id: "onglet-foyer" }
 - tapOn: { id: "renommer-foyer" }
-- assertVisible: "Renommer le foyer"
+- assertVisible: "Comment s'appelle ton foyer.*"
 # le nom actuel est présélectionné : on tape par-dessus
 - inputText: "Chez Lou 42"
 - hideKeyboard

@@ -31,7 +31,6 @@
   },
   "enfant": "Enfant",
   "adulte": "Adulte",
-  "adulteOuAdo": "Adulte ou ado",
   "momentMidi": "midi",
   "momentSoir": "soir",
   "portions": "{texte} {n, plural, one{portion} other{portions}}",
@@ -299,31 +298,11 @@
   "qEquipementTitre": "Qu'est-ce que tu as en cuisine ?",
   "foyerRenommer": "Renommer le foyer",
   "foyerNomChamp": "Nom du foyer",
-  "foyerPortionsParSemaine": "{n, plural, one{{n} portion par semaine, d'après les repas de chacun} other{{n} portions par semaine, d'après les repas de chacun}}",
-  "@foyerPortionsParSemaine": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "foyerAjouterPersonne": "Ajouter une personne",
   "foyerBudgetSemaine": "Budget par semaine",
   "foyerOrganisation": "Organisation",
   "foyerRappels": "Rappels",
-  "foyerRappelsCoupes": "Coupés sur ce téléphone",
-  "foyerRappelsPrevus": "{n, plural, =0{Aucun prévu sur ce téléphone} one{{n} prévu sur ce téléphone} other{{n} prévus sur ce téléphone}}",
-  "@foyerRappelsPrevus": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "foyerActivite": "Activité récente",
-  "foyerRienPourLInstant": "Rien pour l'instant",
   "foyerCompte": "Compte et données",
-  "foyerCompteResume": "Code, déconnexion, suppression du foyer, confidentialité",
   "foyToi": "toi",
   "foyEnfant": "enfant",
   "foyAjouterAssiette": "une assiette",
@@ -495,7 +474,6 @@
   "foyTonAssistant": "Ton assistant",
   "foyTonAssistantTexte": "Claude, ChatGPT… Il écrit des recettes, Cocotte les vérifie.",
   "foyQuoiDeNeuf": "Quoi de neuf",
-  "foyPartir": "Partir",
   "foyDemiPart": "Enfant,\ndemi-part",
   "foyPartEntiere": "Une part entière",
   "foySaPart": "Sa part",
@@ -680,46 +658,6 @@
   "reglageContenants": "contenants",
   "reglageLieu": "lieu",
   "reglageStyle": "style",
-  "resumeMinMax": "{min} min max",
-  "@resumeMinMax": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      }
-    }
-  },
-  "resumeCuisiniers": "{n, plural, =1{à 1} other{à {n}}}",
-  "@resumeCuisiniers": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "resumeSansPlan": "sans plan {jours}",
-  "@resumeSansPlan": {
-    "placeholders": {
-      "jours": {
-        "type": "String"
-      }
-    }
-  },
-  "resumeCourses": "courses {quand}",
-  "@resumeCourses": {
-    "placeholders": {
-      "quand": {
-        "type": "String"
-      }
-    }
-  },
-  "resumeCongelateur": "{n, plural, one{congélateur {n} portion} other{congélateur {n} portions}}",
-  "@resumeCongelateur": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "orgDureeMax": "Durée max de la session",
   "orgJourSession": "Jour de session",
   "orgSeulOuDeux": "Tu cuisines",
@@ -773,8 +711,6 @@
   "regTonEquipement": "Ton équipement",
   "regEquipementAide": "Les recettes n'utilisent que ces appareils, en plus des plaques de cuisson.",
   "regRappelsSurTelephone": "Rappels sur ce téléphone",
-  "regNotificationsBloquees": "Android bloque les notifications de l'app : aucun rappel ne s'affichera.",
-  "regAutoriserNotifications": "Autoriser les notifications",
   "regAucunRappel": "Aucun rappel prévu pour l'instant.",
   "regRappelQuand": "{jour} {date} à {heure}",
   "@regRappelQuand": {
@@ -802,8 +738,6 @@
   "regAValider": "Ingrédients à vérifier",
   "regAValiderAide": "Choisis l'aliment qui correspond pour calculer la nutrition",
   "regAucunNeCorrespond": "Aucun ne correspond",
-  "assistantConnecter": "Connecter ton assistant",
-  "assistantResume": "Claude, ChatGPT… rédige tes recettes",
   "assistantIntro": "Ton assistant lit les goûts, les régimes et le budget du foyer, rédige les recettes de ta semaine, et Cocotte les vérifie avant de les ajouter à tes idées.",
   "assistantEtape1": "Ajoute un connecteur avec cette adresse",
   "assistantEtape1Texte": "Depuis un ordinateur. Claude : Paramètres → Connecteurs → Ajouter un connecteur personnalisé. ChatGPT : active le mode développeur (Paramètres → Applications → Paramètres avancés), puis Créer.",
@@ -846,16 +780,6 @@
   "assistantDeconnecterTexte": "Ils ne pourront plus lire ton foyer ni ajouter de recettes. Pour en reconnecter un, il faudra un nouveau code.",
   "assistantDeconnecter": "Déconnecter",
   "assistantsDeconnectes": "Assistants déconnectés",
-  "compteInviter": "Inviter quelqu'un",
-  "compteCodeInvitation": "Code d'invitation : {code}",
-  "@compteCodeInvitation": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
-  "compteNouveauCode": "Nouveau code",
   "compteCodeActuel": "Code actuel : {code}",
   "@compteCodeActuel": {
     "placeholders": {
@@ -942,33 +866,11 @@
       }
     }
   },
-  "personnePrefereEviter": "Préfère éviter",
-  "personneNomPrefereEviter": "{nom} préfère éviter",
-  "@personneNomPrefereEviter": {
-    "placeholders": {
-      "nom": {
-        "type": "String"
-      }
-    }
-  },
-  "personneAime": "Aime",
-  "personneNomAime": "{nom} aime",
-  "@personneNomAime": {
-    "placeholders": {
-      "nom": {
-        "type": "String"
-      }
-    }
-  },
   "personneNotes": "Notes",
   "personneNotesHint": "ex. petit appétit le soir, rien de trop épicé",
-  "personneRepas": "Repas",
   "champRegime": "Régime",
-  "champSansPorc": "Sans porc",
   "champAllergies": "Allergies",
   "champAllergiesAide": "Valables pour toute la session de cuisine : un plat où un allergène est repéré est bloqué. Le contrôle aide, mais ne voit pas tout : lis toujours la recette et l'étiquette, des traces sont possibles.",
-  "champNeMangePas": "Ne mange pas",
-  "champNeMangePasAide": "Jamais dans ses repas.",
   "champNomNeMangePas": "{nom} ne mange pas",
   "@champNomNeMangePas": {
     "placeholders": {
@@ -1034,14 +936,6 @@
       }
     }
   },
-  "listeAjouterA": "Ajouter à « {titre} »",
-  "@listeAjouterA": {
-    "placeholders": {
-      "titre": {
-        "type": "String"
-      }
-    }
-  },
   "listeHint": "ex. coriandre fraîche, poisson…",
   "listeAucuneCorrespondance": "Aucun ingrédient du catalogue : l'IA en tiendra compte",
   "listeDansCatalogue": "Dans le catalogue : {liste}",
@@ -1059,18 +953,6 @@
         "type": "String"
       },
       "n": {
-        "type": "int"
-      }
-    }
-  },
-  "progObjectif": "Objectif du mois",
-  "progSemainesDansBudget": "{tenues}/{objectif} {tenues, plural, one{semaine} other{semaines}} dans le budget",
-  "@progSemainesDansBudget": {
-    "placeholders": {
-      "tenues": {
-        "type": "int"
-      },
-      "objectif": {
         "type": "int"
       }
     }
@@ -1098,14 +980,6 @@
   "@progAuDessusBudget": {
     "placeholders": {
       "montant": {
-        "type": "String"
-      }
-    }
-  },
-  "progNoterDepense": "Noter la dépense · semaine du {date}",
-  "@progNoterDepense": {
-    "placeholders": {
-      "date": {
         "type": "String"
       }
     }

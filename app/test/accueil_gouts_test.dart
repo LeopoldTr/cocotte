@@ -46,6 +46,8 @@ void main() {
     await tester.enterText(find.byType(TextField), 'ABCDEFGH');
     await tester.tap(find.text('Entrer'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Pas dans la liste'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Pas dans la liste'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Noé');

@@ -20,8 +20,8 @@ env:
 - tapOn: { id: "creer-foyer" }
 
 # 1. qui mange : un adulte et une enfant, sans téléphone
-- assertVisible: "Étape 1/8"
-- assertVisible: "Qui mange à la maison ?"
+- assertVisible: "1 sur 8"
+- assertVisible: "Qui mange.*"
 - tapOn: { id: "ajouter-personne" }
 - tapOn: { id: "champ-prenom" }
 - inputText: "Sam"
@@ -38,30 +38,43 @@ env:
 - tapOn: { id: "questionnaire-suivant" }
 
 # 2. régimes et allergies : l'allergie de Lina
-- assertVisible: "Étape 2/8"
+- assertVisible: "2 sur 8"
+- assertVisible: "Qui évite quoi ?"
+- scrollUntilVisible:
+    element: { id: "evite-lina" }
+- tapOn: { id: "evite-lina" }
 - scrollUntilVisible:
     element: { id: "allergie-lina-arachides" }
 - tapOn: { id: "allergie-lina-arachides" }
+- tapOn: { id: "evite-ok" }
+- assertVisible: "(?s).*allergies.*arachides.*"
 - tapOn: { id: "questionnaire-suivant" }
 
 # 3. le jour de la session (samedi), et le dimanche sans le plan, avant la grille des repas
-- assertVisible: "Étape 3/8"
-- assertVisible: "Quel jour cuisines-tu ?"
+- assertVisible: "3 sur 8"
+- assertVisible: "Quel jour on cuisine ?"
 - tapOn: { id: "choix-jour-session-samedi" }
-- assertVisible: "(?s).*Les repas préparés vont du dimanche au samedi suivant.*"
+- assertVisible: "(?s).*Les repas vont du dimanche au samedi suivant.*"
+- scrollUntilVisible:
+    element: { id: "jour-off-dimanche" }
 - tapOn: { id: "jour-off-dimanche" }
 - tapOn: { id: "questionnaire-suivant" }
 
-# 4. repas : le total suit la grille, le dimanche y est grisé
-- assertVisible: "Étape 4/8"
-- assertVisible: ".*portions par semaine.*"
+# 4. repas : le total suit les repas de chacun, le dimanche sans Cocotte n'y est pas
+- assertVisible: "4 sur 8"
+- assertVisible: ".*, tu manges où.*"
+- assertVisible: ".*parts par semaine.*"
+- tapOn: { id: "repas-lundi-midi" }
+- assertVisible: { id: "repas-lundi-midi", text: "(?s).*à emporter.*" }
+- tapOn: { id: "repas-de-sam" }
+- assertVisible: "Sam mange où.*"
 - scrollUntilVisible:
-    element: "(?s).*jour off.*"
+    element: "(?s).*Sans Cocotte.*dimanche.*"
 - tapOn: { id: "questionnaire-suivant" }
 
 # 5. courses : le samedi, au marché, en Belgique
-- assertVisible: "Étape 5/8"
-- assertVisible: "Tes courses"
+- assertVisible: "5 sur 8"
+- assertVisible: "Et les courses ?"
 - tapOn: { id: "choix-jour-courses-samedi" }
 - scrollUntilVisible:
     element: { id: "lieu-courses-marche" }
@@ -73,21 +86,24 @@ env:
 - assertVisible: "(?s).*Belgique.*"
 - tapOn: { id: "questionnaire-suivant" }
 
-# 6. équipement : four et airfryer
-- assertVisible: "Étape 6/8"
-- assertVisible: "Ton équipement"
+# 6. équipement : four et airfryer passent sur le plan de travail
+- assertVisible: "6 sur 8"
+- assertVisible: "Sur le plan de travail"
 - tapOn: { id: "equipement-four" }
 - tapOn: { id: "equipement-airfryer" }
 - tapOn: { id: "questionnaire-suivant" }
 
 # 7. organisation : budget, durée, cuisiniers
-- assertVisible: "Étape 7/8"
-- assertVisible: "Ton organisation"
+- assertVisible: "7 sur 8"
+- tapOn: { id: "duree-session-moins" }
+- assertVisible: { id: "duree-session", text: ".*3.h.30" }
+- tapOn: { id: "budget-plus" }
 - tapOn: { id: "questionnaire-suivant" }
 
 # 8. rappels et invitation, puis l'écran principal
-- assertVisible: "Étape 8/8"
-- assertVisible: "Inviter quelqu'un"
+- assertVisible: "8 sur 8"
+- assertVisible: "Sam vient aussi.*"
+- assertVisible: "Envoyer le lien"
 - tapOn: { id: "questionnaire-terminer" }
 
 # 9. les goûts : 15 cartes du catalogue, une réponse par bouton, puis « Plus tard » mène à la semaine proposée
@@ -103,18 +119,18 @@ env:
 - assertVisible: "Nouvelles idées"
 
 # Foyer → Rappels : sans menu choisi, le rappel 2 jours avant la session demande de choisir les idées
-# les rappels sont derrière leur ligne
 - tapOn: { id: "onglet-foyer" }
-# l'objectif du mois en tête : un nouveau foyer n'a encore aucune semaine dans le budget
-# la carte forme un seul nœud accessible : titre et compteur se lisent dedans
-- assertVisible: "(?s).*Objectif du mois.*"
-- assertVisible: "(?s).*0/[45] semaine dans le budget.*"
-# la carte pousse le bas de la page sous la barre : on y descend
+# une assiette par personne autour de la cocotte, l'allergie de Lina en toutes lettres
+- assertVisible: { id: "personne-lina" }
+- assertVisible: "(?s).*Lina est allergique aux arachides.*"
+# l'objectif du mois : un nouveau foyer n'a encore aucune semaine dans le budget
+- scrollUntilVisible:
+    element: "(?s).*0 semaine sur [45] dans le budget.*"
 # la ligne existe déjà sous la barre flottante : scrollUntilVisible ne bougerait pas, on fait défiler pour de bon
 - scroll
-# la ligne Organisation résume les réponses de l'accueil
+# « Notre samedi » résume les réponses de l'accueil
 - scrollUntilVisible:
-    element: "(?s).*sans plan dim\\..*courses sam\\. au marché.*"
+    element: "(?s).*Notre samedi.*Courses samedi, au marché.*dimanche.*"
 - tapOn: { id: "foyer-rappels" }
 - assertVisible: "Rappels sur ce téléphone"
 - scrollUntilVisible:

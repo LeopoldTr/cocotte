@@ -31,6 +31,7 @@ class CodeACopier extends StatelessWidget {
     children: [
       Expanded(
         child: Semantics(
+          container: true,
           label: context.t.assistantCodeSemantique(code.split('').join(' ')),
           excludeSemantics: true,
           child: FittedBox(

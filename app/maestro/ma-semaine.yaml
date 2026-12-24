@@ -15,7 +15,7 @@ appId: dev.tripot.batch_cooking
 - scrollUntilVisible:
     element: { id: "idees-assistant" }
 - tapOn: { id: "idees-assistant" }
-- assertVisible: "Connecter ton assistant"
+- assertVisible: "(?s).*Ton assistant.*"
 - back
 - scrollUntilVisible:
     element: { id: "remplacer-.*" }

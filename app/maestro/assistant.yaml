@@ -12,4 +12,4 @@ appId: dev.tripot.batch_cooking
 - assertVisible: "Code( [2-9A-HJKMNP-Z]){4} -( [2-9A-HJKMNP-Z]){4}"
 - assertVisible: "Nouveau code"
 - back
-- assertVisible: "(?s).*Connecter ton assistant.*"
+- assertVisible: "(?s).*Ton assistant.*"

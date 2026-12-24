@@ -3,8 +3,8 @@
 appId: dev.tripot.batch_cooking
 ---
 - tapOn: { id: "onglet-foyer" }
-# sous la carte de l'objectif du mois, le compte est en bas de la page
-# la ligne existe déjà sous la barre flottante : scrollUntilVisible ne bougerait pas, on fait défiler pour de bon
+# le compte est tout en bas de la page ; la ligne existe déjà sous la barre flottante : scrollUntilVisible ne bougerait pas, on fait défiler pour de bon
+- scroll
 - scroll
 - tapOn: { id: "foyer-compte" }
 - tapOn: { id: "supprimer-foyer" }

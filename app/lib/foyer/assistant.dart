@@ -139,6 +139,7 @@ class _Etape extends StatelessWidget {
         spacing: 8,
         children: [
           Semantics(
+            container: true,
             header: true,
             label: '$numero. $titre',
             excludeSemantics: true,

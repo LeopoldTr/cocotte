@@ -9,7 +9,7 @@ appId: dev.tripot.batch_cooking
 - inputText: ${CODE}
 - hideKeyboard
 - tapOn: { id: "continuer" }
-- assertVisible: "Qui es-tu ?"
+- assertVisible: "Quelle assiette est la tienne.*"
 # Camille a déjà un téléphone (le script) : la reprendre demande confirmation
 - tapOn: { id: "membre-camille" }
 - tapOn: { id: "confirmer" }
