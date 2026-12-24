@@ -238,6 +238,7 @@ class _DemandeState extends State<_Demande> {
         indice: widget.indice,
         suffixe: widget.suffixe,
         clavier: widget.clavier,
+        formats: widget.clavier == TextInputType.number ? [FilteringTextInputFormatter.digitsOnly] : null,
         longueurMax: widget.longueurMax,
         majuscules: widget.majuscules,
         onChanged: (_) => erreur == null ? null : setState(() => erreur = null),
