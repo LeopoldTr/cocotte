@@ -136,11 +136,11 @@ class BandeAujourdhui extends StatelessWidget {
     ),
   );
 
-  // un mot long (« champignons ») rétrécit le titre au lieu de se couper au milieu
+  // un mot long (« champignons »), ou deux liés par une insécable, rétrécit le titre au lieu de se couper au milieu
   TextStyle _styleTitre(BuildContext context, String titre, double largeur) {
     final style = Theme.of(context).textTheme.displaySmall!;
     var plusLong = 0.0;
-    for (final mot in titre.split(RegExp(r'\s+'))) {
+    for (final mot in titre.split(' ')) {
       final p = TextPainter(text: TextSpan(text: mot, style: style), textDirection: TextDirection.ltr, textScaler: echelleTitre(context))..layout();
       plusLong = max(plusLong, p.width);
       p.dispose();
