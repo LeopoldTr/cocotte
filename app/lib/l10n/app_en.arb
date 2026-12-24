@@ -10,6 +10,7 @@
   "terminer": "Done",
   "prenom": "First name",
   "nom": "Name",
+  "champVide": "This is missing.",
   "unitePortions": "portions",
   "uniteMin": "min",
   "pasDeConnexion": "No connection, try again later.",
