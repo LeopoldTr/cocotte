@@ -329,7 +329,7 @@ class _Etageres extends StatelessWidget {
             _surPlanche(context, _pictosEquipement[e.key] ?? Picto.four),
             Padding(
               padding: const EdgeInsets.fromLTRB(1, 5, 1, 4),
-              child: Text(e.value.libelle, textAlign: TextAlign.center, style: theme.textTheme.titleSmall?.copyWith(height: 1.1)),
+              child: Text(e.value.libelle, textAlign: TextAlign.center, style: theme.textTheme.titleSmall),
             ),
           ],
         ),
