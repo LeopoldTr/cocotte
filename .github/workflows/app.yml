@@ -14,6 +14,8 @@ concurrency:
 jobs:
   # une release construit toujours ; une PR ne construit le bundle que si le diff touche l'Android natif ou l'outillage du build
   diff:
+    # dépôt public, runners sur le serveur de prod : la PR d'un fork n'y lance rien (exigé par scripts/gardes.ts)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, homeserver1]
     outputs:
       android: ${{ steps.diff.outputs.android }}
@@ -36,6 +38,8 @@ jobs:
           echo "android=$built" >> "$GITHUB_OUTPUT"
 
   quality-flutter:
+    # dépôt public, runners sur le serveur de prod : la PR d'un fork n'y lance rien (exigé par scripts/gardes.ts)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     needs: diff
     # le SDK Android n'est pas sur l'hôte : tout tourne dans l'image de scripts/flutter.Dockerfile, construite une fois puis gardée
     runs-on: [self-hosted, homeserver1]
