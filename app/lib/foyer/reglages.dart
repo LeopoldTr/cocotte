@@ -12,7 +12,7 @@ import '../core/weeks.dart';
 import '../l10n/l10n.dart';
 import 'foyer.dart';
 import 'habitudes.dart';
-import 'profil_champs.dart';
+import 'organisation.dart';
 
 class Reglages extends StatelessWidget {
   const Reglages({super.key});
@@ -25,25 +25,37 @@ class Reglages extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Organisation(budget: false),
-        const SizedBox(height: 24),
-        ChampNombre(
-          label: context.t.regPlaceCongelateur,
-          suffixe: context.t.unitePortions,
-          aide: context.t.regCongelateurAide,
-          valeur: r['congelateur'],
-          min: 0,
-          max: 200,
-          facultatif: true,
-          onValide: (n) => s.regler({'congelateur': n}),
-        ),
+        const SizedBox(height: 16),
+        Padding(padding: margeBande, child: TitreBande(context.t.orgJourSession)),
+        const JourSession(),
+        const SizedBox(height: 16),
+        const JoursOff(),
+        const SizedBox(height: 16),
         const CoursesChoix(),
-        SousTitre(context.t.regTonEquipement),
-        Text(
-          context.t.regEquipementAide,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        const SizedBox(height: 24),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 4,
+            children: [TitreBande(context.t.regTonEquipement), Text(context.t.regEquipementAide, style: Theme.of(context).textTheme.bodyLarge)],
+          ),
         ),
-        const SizedBox(height: 8),
         const EquipementChoix(),
+        const SizedBox(height: 24),
+        Padding(
+          padding: margeBande,
+          child: ChampNombre(
+            label: context.t.regPlaceCongelateur,
+            suffixe: context.t.unitePortions,
+            aide: context.t.regCongelateurAide,
+            valeur: r['congelateur'],
+            min: 0,
+            max: 200,
+            facultatif: true,
+            onValide: (n) => s.regler({'congelateur': n}),
+          ),
+        ),
       ],
     );
   }

@@ -7,7 +7,6 @@
   "supprimer": "Supprimer",
   "continuer": "Continuer",
   "suivant": "Suivant",
-  "terminer": "Terminer",
   "prenom": "Prénom",
   "nom": "Nom",
   "champVide": "Il manque la réponse.",
@@ -177,15 +176,14 @@
   },
   "onbCreerFoyer": "Créer notre foyer",
   "onbRejoindreFoyer": "Rejoindre un foyer",
-  "onbIntroCreer": "Tu ajouteras ensuite les autres personnes du foyer, même celles qui n'ont pas l'app.",
+  "onbIntroCreer": "Les autres viendront après, même ceux qui n'ont pas l'app.",
   "onbTonPrenom": "Ton prénom",
   "onbCreerLeFoyer": "Créer le foyer",
-  "onbIntroCode": "Le code est dans l'app d'une personne du foyer, sous Foyer et réglages : elle peut te l'envoyer avec « Inviter quelqu'un ».",
+  "onbIntroCode": "Il est dans l'app d'une personne du foyer, sous Foyer, « Inviter quelqu'un ».",
   "onbCodeInvitation": "Code d'invitation",
-  "onbQuiEsTu": "Qui es-tu ?",
-  "onbIntroQui": "Si quelqu'un t'a déjà ajouté au foyer, choisis ton prénom : ton profil t'attend.",
-  "onbAutreTelephone": "connecté sur un autre téléphone",
-  "onbPasDansLaListe": "Je ne suis pas dans la liste",
+  "onbQuiEsTu": "Quelle assiette est la tienne ?",
+  "onbAutreTelephone": "Déjà sur un autre téléphone, qui sera déconnecté",
+  "onbPasDansLaListe": "Pas dans la liste",
   "onbIntroNouveau": "Tu rejoins le foyer comme nouvelle personne.",
   "onbRejoindreLeFoyer": "Rejoindre le foyer",
   "onbIndiqueTonPrenom": "Indique ton prénom",
@@ -203,7 +201,7 @@
   "onbTitre": "Dimanche on cuisine,\nla semaine on mange.",
   "onbSousTitre": "Les repas de toute la semaine, préparés ensemble en une seule session.",
   "onbCommentCaMarche": "Choisis les recettes de la semaine : l'app fait la liste de courses, puis te guide pour tout cuisiner en une fois.",
-  "qEtapeSur": "Étape {n}/{total}",
+  "qEtapeSur": "{n} sur {total}",
   "@qEtapeSur": {
     "placeholders": {
       "n": {
@@ -215,21 +213,17 @@
     }
   },
   "qEtapePrecedente": "Étape précédente",
-  "qPersonnesTitre": "Qui mange à la maison ?",
-  "qPersonnesIntro": "Toutes les personnes dont on prépare les repas, même sans téléphone : les enfants, ton ou ta partenaire qui pourra rejoindre plus tard.",
-  "qRegimesTitre": "Régimes et allergies",
-  "qRegimesIntro": "Les menus en tiennent compte pour chaque personne. Les allergies sont valables pour toute la session de cuisine : un plat où un allergène est repéré est bloqué. Le contrôle aide, mais ne voit pas tout : lis toujours la recette et l'étiquette, des traces sont possibles.",
-  "qJourTitre": "Quel jour cuisines-tu ?",
-  "qJourIntro": "Le jour de la session de cuisine : les repas préparés couvrent les 7 jours qui suivent.",
-  "qJoursSansPlan": "Des jours sans le plan ?",
-  "qRepasTitre": "Quels repas préparer à l'avance ?",
-  "qRepasIntro": "Pour chacun, les repas de la semaine qui viendront de la session de cuisine.",
-  "qCoursesTitre": "Tes courses",
-  "qCoursesIntro": "Les recettes suivent ce qu'on trouve là où tu les fais.",
-  "qOrganisationTitre": "Ton organisation",
-  "qOrganisationIntro": "Tout se change ensuite dans Foyer et réglages.",
-  "qFinTitre": "Rappels et invitation",
-  "qPortionsParSemaine": "{n, plural, one{{n} portion par semaine} other{{n} portions par semaine}}",
+  "qPersonnesTitre": "Qui mange à la maison ?",
+  "qPersonnesIntro": "Même sans téléphone : les enfants comptent aussi.",
+  "qRegimesTitre": "Qui évite quoi ?",
+  "qRegimesIntro": "Une allergie vaut pour toute la cuisine : aucun plat de la semaine n'en aura dans ses ingrédients.",
+  "qJourTitre": "Quel jour on cuisine ?",
+  "qJoursSansPlan": "Des jours sans Cocotte ?",
+  "qRepasIntro": "Touche un repas pour le changer.",
+  "qCoursesTitre": "Et les courses ?",
+  "qOrganisationTitre": "Un {jour} à ta mesure",
+  "qFinTitre": "La cocotte est pleine !",
+  "qPortionsParSemaine": "{n, plural, one{{n} part par semaine} other{{n} parts par semaine}}",
   "@qPortionsParSemaine": {
     "placeholders": {
       "n": {
@@ -237,19 +231,11 @@
       }
     }
   },
-  "qRappelsIntro": "L'app te prévient la veille pour sortir un plat du congélateur, et quand il est temps de choisir le menu de la semaine.",
+  "qRappelsIntro": "Pour sortir un plat du congélateur, et pour choisir la semaine.",
   "qActiverRappels": "Activer les rappels",
   "qRappelsActives": "Rappels activés",
   "qRappelsRefuses": "Rappels refusés : tu peux les activer dans les réglages du téléphone.",
-  "qInvitation": "Invitation",
-  "qInvitationTexte": "Les autres adultes du foyer ouvrent ton lien d'invitation, ou installent l'app et choisissent « Rejoindre un foyer » avec le code {code}.",
-  "@qInvitationTexte": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
+  "qInvitationTexte": "Envoie ton lien, ou ce code à taper dans l'app :",
   "qBienvenue": "Bienvenue {nom} !",
   "@qBienvenue": {
     "placeholders": {
@@ -261,6 +247,56 @@
   "qBienvenueTexte": "Dis-nous ce que tu manges : les menus du foyer en tiendront compte. Tout se change ensuite dans Foyer et réglages.",
   "qTesRepas": "Tes repas",
   "qCestParti": "C'est parti",
+  "qToi": "toi",
+  "qUneAssiette": "une assiette",
+  "qRegimesPrudence": "Un plat où un allergène est repéré est bloqué. Le contrôle aide, mais ne voit pas tout : lis toujours la recette et l'étiquette, des traces sont possibles.",
+  "qTuEvitesQuoi": "Tu évites quoi ?",
+  "qEviteQuoi": "{nom} évite quoi ?",
+  "@qEviteQuoi": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "qAucuneAllergie": "Aucune allergie",
+  "qNeMangePas": "Ne mange pas : {liste}",
+  "@qNeMangePas": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  },
+  "qCestNote": "C'est noté",
+  "qTuManges": "{nom}, tu manges où ?",
+  "@qTuManges": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "qMange": "{nom} mange où ?",
+  "@qMange": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "qPortionsAPlusieurs": "{n, plural, one{{n} part par semaine, à {k}} other{{n} parts par semaine, à {k}}}",
+  "@qPortionsAPlusieurs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "k": {
+        "type": "int"
+      }
+    }
+  },
+  "qEquipementTitre": "Qu'est-ce que tu as en cuisine ?",
   "foyerRenommer": "Renommer le foyer",
   "foyerNomChamp": "Nom du foyer",
   "foyerPortionsParSemaine": "{n, plural, one{{n} portion par semaine, d'après les repas de chacun} other{{n} portions par semaine, d'après les repas de chacun}}",
@@ -447,10 +483,9 @@
   },
   "orgDureeMax": "Durée max de la session",
   "orgJourSession": "Jour de session",
-  "orgJoursSansPlan": "Jours sans le plan",
-  "orgSeulOuDeux": "Tu cuisines seul ou à deux ?",
-  "orgUnCuisinier": "À 1",
-  "orgDeuxCuisiniers": "À 2",
+  "orgSeulOuDeux": "Tu cuisines",
+  "orgUnCuisinier": "en solo",
+  "orgDeuxCuisiniers": "à deux",
   "orgEntreEt": "Entre {min} et {max} {suffixe}",
   "@orgEntreEt": {
     "placeholders": {
@@ -465,7 +500,7 @@
       }
     }
   },
-  "orgRepasPrepares": "Les repas préparés vont du {debut} au {fin} suivant.",
+  "orgRepasPrepares": "Les repas vont du {debut} au {fin} suivant.",
   "@orgRepasPrepares": {
     "placeholders": {
       "debut": {
@@ -476,12 +511,24 @@
       }
     }
   },
-  "orgJoursOffAide": "Repas de famille, restaurant, restes… ces jours-là, rien n'est prévu.",
-  "orgQuelJourCourses": "Quel jour fais-tu les courses ?",
-  "orgOuCourses": "Où les fais-tu ?",
-  "orgOuHabites": "Où habites-tu ?",
+  "orgJoursOffAide": "Resto, famille, restes… rien n'est prévu ces jours-là.",
+  "orgQuelJourCourses": "On y va le",
   "orgPaysFrance": "France",
-  "orgPaysSaison": "Pour les fruits et légumes de saison",
+  "orgPaysSaison": "pour les fruits et légumes de saison",
+  "orgOnSArrete": "On s'arrête au bout de",
+  "orgHeures": "{h} h",
+  "@orgHeures": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "orgMoinsLongtemps": "Cuisiner moins longtemps",
+  "orgPlusLongtemps": "Cuisiner plus longtemps",
+  "orgDeCourses": "de courses par semaine",
+  "orgMoinsDeBudget": "Baisser le budget",
+  "orgPlusDeBudget": "Augmenter le budget",
   "regPlaceCongelateur": "Place au congélateur",
   "regCongelateurAide": "Facultatif : le nombre de boîtes qui y tiennent",
   "regTonEquipement": "Ton équipement",
@@ -608,9 +655,9 @@
   },
   "compteSupprimerTexte": "Toutes les personnes, recettes, semaines et listes de courses du foyer seront effacées définitivement, sur tous les téléphones.",
   "compteFoyerSupprime": "Foyer supprimé, avec toutes ses données.",
-  "presetMidiSoir": "Midi et soir en semaine",
-  "presetSoir": "Seulement le soir",
-  "presetTous": "Tous les jours",
+  "presetMidiSoir": "midi et soir en semaine",
+  "presetSoir": "seulement le soir",
+  "presetTous": "tous les jours",
   "resumeSansPorc": "sans porc",
   "resumeAllergies": "allergies : {liste}",
   "@resumeAllergies": {
@@ -691,9 +738,8 @@
       }
     }
   },
-  "grilleJourOff": "jour off",
-  "grilleMaison": "Maison",
-  "grilleEmporter": "À emporter",
+  "grilleMaison": "maison",
+  "grilleEmporter": "à emporter",
   "grilleLibelle": "{jour} {moment}",
   "@grilleLibelle": {
     "placeholders": {
@@ -705,11 +751,41 @@
       }
     }
   },
-  "grilleJourOffValeur": "jour off, rien n'est prévu",
-  "grillePasConcerne": "pas concerné",
-  "grilleAide": "Touche une case pour passer de Maison à À emporter, puis à « — » : pas concerné (cantine, restaurant, repas à part).",
-  "grilleMicroOndes": "Micro-ondes sur place",
-  "grilleMicroOndesAide": "Pour réchauffer les repas à emporter",
+  "grillePasConcerne": "dehors, rien n'est préparé",
+  "grilleAide": "Dehors : cantine, resto ou repas à part. Rien n'est préparé pour ce repas.",
+  "grilleMicroOndes": "Pour réchauffer sur place",
+  "grilleDehors": "dehors",
+  "grilleRienDePrevu": "{jours}, rien de prévu",
+  "@grilleRienDePrevu": {
+    "placeholders": {
+      "jours": {
+        "type": "String"
+      }
+    }
+  },
+  "grilleSansCocotte": "Sans Cocotte : {jours}",
+  "@grilleSansCocotte": {
+    "placeholders": {
+      "jours": {
+        "type": "String"
+      }
+    }
+  },
+  "grilleListe": "{debut} et {fin}",
+  "@grilleListe": {
+    "placeholders": {
+      "debut": {
+        "type": "String"
+      },
+      "fin": {
+        "type": "String"
+      }
+    }
+  },
+  "grillePrevoir": "Prévoir aussi des repas le week-end",
+  "grilleDUnCoup": "Toute la semaine d'un coup",
+  "grilleAvecMicroOndes": "un micro-ondes",
+  "grilleSansMicroOndes": "rien",
   "listeRienIndique": "Rien d'indiqué",
   "listeRetirer": "Retirer {valeur}",
   "@listeRetirer": {
@@ -2442,5 +2518,30 @@
   "foyersOublierTexte": "Le foyer, ses personnes et ses semaines restent. Pour le retrouver ici, il faudra son code d'invitation.",
   "foyersOublierAction": "Oublier",
   "onbNomFoyer": "Nom du foyer (facultatif)",
-  "onbNomFoyerExemple": "Par exemple : Les Arcs"
+  "onbNomFoyerExemple": "Par exemple : Les Arcs",
+  "onbPrenomTitre": "Comment tu t'appelles ?",
+  "onbCodeTitre": "Ton code d'invitation",
+  "onbCodeInconnu": "Aucun foyer n'a ce code.",
+  "onbEntrer": "Entrer",
+  "equChoisis": "Sur le plan de travail",
+  "equAutres": "Touche ce que tu as aussi",
+  "equRien": "Rien encore : touche ce que tu as.",
+  "@qOrganisationTitre": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      }
+    }
+  },
+  "qRappelsTitre": "Un petit mot la veille ?",
+  "qInvitePersonne": "{nom} vient aussi ?",
+  "@qInvitePersonne": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "qInviteQuelquUn": "Quelqu'un vient aussi ?",
+  "qEnvoyerLien": "Envoyer le lien"
 }

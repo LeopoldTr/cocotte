@@ -40,7 +40,7 @@ void main() {
 
   testWidgets('the session day and the days off come before the meal grid, which then shows the days off greyed and locked', (tester) async {
     final corps = await ouvrirEtape(tester, 2);
-    expect(find.text('Étape 3/8'), findsOneWidget);
+    expect(find.text('3 sur 8'), findsOneWidget);
     expect(find.text('Quel jour cuisines-tu ?'), findsOneWidget);
     await toucher(tester, find.byKey(const ValueKey('choix-jour-session-samedi')));
     expect(corps.last, reglage({'jour_session': 6}));
@@ -66,7 +66,7 @@ void main() {
 
   testWidgets('the shopping step saves the day, lets it be unsaid, and saves the place', (tester) async {
     final corps = await ouvrirEtape(tester, 4);
-    expect(find.text('Étape 5/8'), findsOneWidget);
+    expect(find.text('5 sur 8'), findsOneWidget);
     expect(find.text('Tes courses'), findsOneWidget);
     await toucher(tester, find.byKey(const ValueKey('choix-jour-courses-samedi')));
     expect(corps.last, reglage({'jour_courses': 6}));
@@ -87,7 +87,7 @@ void main() {
 
   testWidgets('the equipment step is a grid of illustrated tiles, each tap adding or removing one appliance', (tester) async {
     final corps = await ouvrirEtape(tester, 5);
-    expect(find.text('Étape 6/8'), findsOneWidget);
+    expect(find.text('6 sur 8'), findsOneWidget);
     expect(find.bySemanticsLabel('Robot cuiseur, Thermomix, Monsieur Cuisine…'), findsOneWidget);
     await toucher(tester, find.text('Four'));
     expect(corps.last, reglage({'equipement': ['four']}));

@@ -7,6 +7,7 @@ import '../core/pictos.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
 import '../l10n/l10n.dart';
+import 'grille_repas.dart';
 import 'membres.dart';
 import 'profil_champs.dart';
 

@@ -14,6 +14,7 @@ import '../cuisine/minuteurs.dart';
 import '../foyer/changer.dart';
 import '../foyer/foyer.dart';
 import '../l10n/l10n.dart';
+import '../onboarding/bienvenue.dart';
 import '../onboarding/questionnaire.dart';
 import '../recettes/decouvrir.dart';
 import '../recettes/recettes_page.dart';

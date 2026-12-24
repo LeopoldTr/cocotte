@@ -139,7 +139,7 @@ class CompteFoyer extends StatelessWidget {
 }
 
 // Une sous-page du foyer : même état, même marge que la page Foyer.
-Future<void> ouvrirSousPage(BuildContext context, String titre, List<Widget> contenu) {
+Future<void> ouvrirSousPage(BuildContext context, String titre, List<Widget> contenu, {bool marge = true}) {
   final s = AppScope.of(context);
   return Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -147,7 +147,7 @@ Future<void> ouvrirSousPage(BuildContext context, String titre, List<Widget> con
         state: s,
         child: Scaffold(
           appBar: AppBar(title: Text(titre)),
-          body: ListView(padding: const EdgeInsets.all(16), children: contenu),
+          body: ListView(padding: marge ? const EdgeInsets.all(16) : const EdgeInsets.only(bottom: 24), children: contenu),
         ),
       ),
     ),

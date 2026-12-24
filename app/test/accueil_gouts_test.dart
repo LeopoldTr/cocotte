@@ -18,7 +18,7 @@ void main() {
     final calls = <String>[];
     await tester.pumpWidget(BatchApp(client: serveurCatalogue(calls, [], moi: nouveauFoyer(), decouvrir: deck), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Terminer'));
+    await tester.tap(find.text('C\'est parti'));
     await tester.pumpAndSettle();
     expect(find.text('Tes goûts'), findsOneWidget);
     expect(calls, contains('GET /decouvrir?n=15'));
@@ -43,12 +43,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rejoindre un foyer'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Code d\'invitation'), 'ABCDEFGH');
-    await tester.tap(find.text('Continuer'));
+    await tester.enterText(find.byType(TextField), 'ABCDEFGH');
+    await tester.tap(find.text('Entrer'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Je ne suis pas dans la liste'));
+    await tester.tap(find.text('Pas dans la liste'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Ton prénom'), 'Noé');
+    await tester.enterText(find.byType(TextField).last, 'Noé');
     await tester.tap(find.text('Rejoindre le foyer'));
     await tester.pumpAndSettle();
     expect(find.text('Bienvenue Noé !'), findsOneWidget);

@@ -13,7 +13,6 @@ import 'compte.dart';
 import 'habitudes.dart';
 import 'membres.dart';
 import 'nom.dart';
-import 'profil_champs.dart';
 import 'progression.dart';
 import 'reglages.dart';
 
@@ -145,11 +144,7 @@ class FoyerPage extends StatelessWidget {
                   title: Text(context.t.foyerOrganisation),
                   subtitle: Text(resumeSession(s.reglages, s.referentiel)),
                   trailing: const Icon(LucideIcons.chevronRight),
-                  onTap: () => ouvrirSousPage(context, context.t.foyerOrganisation, const [
-                    Card(
-                      child: Padding(padding: EdgeInsets.all(16), child: Reglages()),
-                    ),
-                  ]),
+                  onTap: () => ouvrirSousPage(context, context.t.foyerOrganisation, const [Reglages()], marge: false),
                 ),
                 // pas de notifications programmées dans le navigateur
                 if (!kIsWeb)
@@ -189,57 +184,4 @@ class FoyerPage extends StatelessWidget {
       ),
     );
   }
-}
-
-// Durée, jour, jours sans le plan et nombre de cuisiniers, et le budget sauf quand la page Foyer le montre déjà : chaque changement s'enregistre.
-class Organisation extends StatelessWidget {
-  const Organisation({super.key, this.budget = true, this.jour = true});
-
-  final bool budget;
-  // le questionnaire demande le jour sur son propre écran
-  final bool jour;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = AppScope.of(context);
-    final r = s.reglages;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (budget) ...[
-          ChampNombre(label: context.t.foyerBudgetSemaine, suffixe: '€', valeur: r['budget_max'], min: 1, max: 1000, onValide: (n) => s.regler({'budget_max': n})),
-          const SizedBox(height: 16),
-        ],
-        ChampNombre(
-          label: context.t.orgDureeMax,
-          suffixe: context.t.uniteMin,
-          valeur: r['session_max_min'],
-          min: 30,
-          max: 600,
-          onValide: (n) => s.regler({'session_max_min': n}),
-        ),
-        if (jour) ...[SousTitre(context.t.orgJourSession), const JourSession(), SousTitre(context.t.orgJoursSansPlan), const JoursOff()],
-        SousTitre(context.t.orgSeulOuDeux),
-        _choix(context, s, 'cuisiniers', {1: (context.t.orgUnCuisinier, 'à-1'), 2: (context.t.orgDeuxCuisiniers, 'à-2')}, 1),
-      ],
-    );
-  }
-
-  // des puces plutôt que des segments : « Dimanche » ne se coupe pas dans une carte étroite ni en grand texte
-  static Widget _choix(BuildContext context, AppState s, String cle, Map<int, (String, String)> options, int defaut) => Wrap(
-    spacing: 8,
-    runSpacing: 8,
-    children: [
-      for (final MapEntry(:key, value: (libelle, id)) in options.entries)
-        Semantics(
-          key: ValueKey('choix-${cle.replaceAll('_', '-')}-$id'),
-          identifier: 'choix-${cle.replaceAll('_', '-')}-$id',
-          child: ChoiceChip(
-            label: Text(libelle),
-            selected: (s.reglages[cle] ?? defaut) == key,
-            onSelected: (_) => run(context, () => s.regler({cle: key})),
-          ),
-        ),
-    ],
-  );
 }
