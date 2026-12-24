@@ -10,6 +10,12 @@ export const msgCheck = {
   ingredientInconnu: (nom: string, recette: string) => t(`ingrédient inconnu : "${nom}" (${recette})`, `unknown ingredient: "${nom}" (${recette})`),
   uniteIncompatible: (unite: string, cle: string, recette: string) => t(`unité "${unite}" incompatible pour ${cle} (${recette})`, `unit "${unite}" is not compatible with ${cle} (${recette})`),
   allergene: (motif: Texte, article: string, recette: string, qui: string) => t(`${motif.fr} : ${article} (${recette}) — ${qui}`, `${motif.en}: ${article} (${recette}) — ${qui}`),
+  // corriger, ce n'est pas effacer le mot : l'aliment resterait dans le plat sans que rien ne le dise
+  allergeneEcrit: (motif: Texte, mention: Texte, recette: string, qui: string) =>
+    t(
+      `${motif.fr} : ${mention.fr} (${recette}) — ${qui}. Écarte cette recette, ou corrige-la : retire l'aliment, pas seulement le mot ; si c'est autre chose, écris son nom complet`,
+      `${motif.en}: ${mention.en} (${recette}) — ${qui}. Leave this recipe out, or fix it: remove the food, not just the word; if it is something else, write its full name`,
+    ),
   exclu: (recette: string, article: string, qui: string, motif: Texte) => t(`${recette} : ${article} — ${qui} ${motif.fr}`, `${recette}: ${article} — ${qui} ${motif.en}`),
   aEviter: (recette: string, article: string, qui: string, motif: Texte) => t(`${recette} : ${article} — ${qui} ${motif.fr}`, `${recette}: ${article} — ${qui} ${motif.en}`),
   etiquette: (motif: Texte, article: string, recette: string) => t(`${motif.fr} : ${article} (${recette}) — vérifier l'étiquette`, `${motif.en}: ${article} (${recette}) — check the label`),

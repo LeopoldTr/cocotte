@@ -1,8 +1,10 @@
+import { allergenesDesTextes } from "./allergenes-texte.ts"
+import type { RecetteLue } from "./allergenes-texte.ts"
 import { lookup } from "./catalogue.ts"
 import { norm } from "./commun.ts"
-import { phrasesAlertes as phrases, motifs, sansParentheses } from "./messages/regimes.ts"
+import { lieux, phrasesAlertes as phrases, motifs, sansParentheses } from "./messages/regimes.ts"
 import { enFrancais } from "./messages.ts"
-import type { Texte } from "./messages.ts"
+import type { Langue, Texte } from "./messages.ts"
 import { ALLERGENES, ANIMAUX } from "./types.ts"
 import type { Allergene, Catalog, Item, Line, Personne, Regime } from "./types.ts"
 
@@ -89,8 +91,8 @@ export const aVerifier = (personnes: Personne[]) => ({
   origines: [...new Set(personnes.flatMap((p) => [...REGIMES[p.regime].interdits, ...(p.sans_porc ? ["porc"] : [])]))],
 })
 
-export type Ecart = { type: "allergene" | "exclu" | "a_eviter" | "etiquette"; article: string; qui: string; motif: Texte }
-// Ce que des ingrédients posent comme problème aux mangeurs, article par article ; une allergie vaut pour toute la session, cuisinée en commun.
+export type Ecart = { type: "allergene" | "exclu" | "a_eviter" | "etiquette"; article: string; qui: string; motif: Texte; mention?: Texte }
+// Ce que des ingrédients posent comme problème aux mangeurs, article par article : assez pour un régime ou un « ne mange pas », pas pour une allergie (ecartsRecette).
 export function ecarts(lignes: Line[], personnes: Personne[], cat: Catalog): Ecart[] {
   const e: Ecart[] = []
   const { allergies, origines } = aVerifier(personnes)
@@ -112,33 +114,50 @@ export function ecarts(lignes: Line[], personnes: Personne[], cat: Catalog): Eca
   return e
 }
 
+// Les écarts d'une recette entière : ses ingrédients, et les allergènes que ses textes nomment sans qu'ils y figurent (mention : le mot et où).
+// Une allergie se lit toujours ici ; elle vaut pour toute la session, cuisinée en commun.
+export function ecartsRecette(r: RecetteLue, personnes: Personne[], cat: Catalog): Ecart[] {
+  const e = ecarts(r.ingredients, personnes, cat)
+  const allergiques = personnes.filter((p) => p.allergenes.length)
+  if (!allergiques.length) return e
+  const deja = new Set(allergenesDesIngredients(r.ingredients, cat))
+  for (const { allergene: a, mot, ou } of allergenesDesTextes(r, cat).filter((x) => !deja.has(x.allergene)))
+    for (const p of allergiques.filter((p) => p.allergenes.includes(a))) e.push({ type: "allergene", article: mot, qui: p.nom, motif: motifs.allergene(a, ALLERGENE_NOM[a]), mention: lieux.mot(mot, ou) })
+  return e
+}
+const allergenesDesIngredients = (lignes: Line[], cat: Catalog) => lignes.flatMap((l) => lookup(cat, l.nom)?.[1].allergenes ?? [])
+
 const RANG: Record<Ecart["type"], number> = { allergene: 0, exclu: 1, a_eviter: 2, etiquette: 3 }
 
+const citer = (xs: Ecart[], langue: Langue) => [...new Set(xs.map((x) => x.mention?.[langue] ?? x.article))].join(", ")
+
 // Les écarts d'une recette en phrases, par personne et par motif, les plus graves d'abord ; qui ne peut pas la manger aura un autre plat
-export function alertesT(lignes: Line[], personnes: Personne[], cat: Catalog): Texte[] {
-  return [...Map.groupBy(ecarts(lignes, personnes, cat), (x) => `${x.type}|${x.qui}|${x.type === "exclu" ? "" : x.motif.fr}`).values()]
+export function alertesT(r: RecetteLue, personnes: Personne[], cat: Catalog): Texte[] {
+  return [...Map.groupBy(ecartsRecette(r, personnes, cat), (x) => `${x.type}|${x.qui}|${x.type === "exclu" ? "" : x.motif.fr}`).values()]
     .sort((a, b) => RANG[a[0].type] - RANG[b[0].type])
     .map((xs) => {
       const { type, qui, motif } = xs[0]
       const articles = [...new Set(xs.map((x) => x.article))].join(", ")
-      if (type === "allergene") return phrases.allergie(qui, motif, articles)
+      if (type === "allergene") return phrases.allergie(qui, motif, { fr: citer(xs, "fr"), en: citer(xs, "en") })
       if (type === "exclu") return phrases.neLaMangeraPas(qui, [...new Map(xs.map((x) => sansParentheses(x.motif)).map((x) => [x.fr, x])).values()])
       if (type === "etiquette") return phrases.etiquette(motif, articles)
       return phrases.aEviter(qui, motif, articles)
     })
 }
 
-export const alertes = (lignes: Line[], personnes: Personne[], cat: Catalog): string[] => enFrancais(alertesT(lignes, personnes, cat))
+export const alertes = (r: RecetteLue, personnes: Personne[], cat: Catalog): string[] => enFrancais(alertesT(r, personnes, cat))
 
 // Ce que les cartes et la fiche disent d'une recette ; un article à l'origine inconnue ne laisse promettre aucun régime
-export function etiquettes(lignes: Line[], cat: Catalog) {
+export function etiquettes(r: RecetteLue, cat: Catalog) {
+  const lignes = r.ingredients
+  const presents = new Set([...allergenesDesIngredients(lignes, cat), ...allergenesDesTextes(r, cat).map((x) => x.allergene)])
   const items = lignes.flatMap((l) => lookup(cat, l.nom)?.[1] ?? [])
   const sans = (...interdits: string[]) => items.every((it) => !(it.appris && !it.animal) && !animal(...interdits)(it))
   return {
     vegetarien: sans("viande", "poisson"),
     vegetalien: sans(...ANIMAUX),
     sans_porc: sans("porc"),
-    allergenes: ALLERGENES.filter((a) => items.some((it) => it.allergenes?.includes(a))),
+    allergenes: ALLERGENES.filter((a) => presents.has(a)),
     piquant: items.some(pique),
     // fiches apprises sans allergènes : « aucun allergène » serait une promesse qu'on ne peut pas tenir
     inconnus: lignes.flatMap((l) => {

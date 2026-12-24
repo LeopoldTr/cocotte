@@ -5,7 +5,7 @@ import { ageAuJour, avantCuisson, garde, partDe } from "./conservation.ts"
 import { soirsMalChoisis } from "./soirs.ts"
 import { EMBALLES, aLaCoupe, achatDe, amount, conseil, cuilleres, dishCost, shopping } from "./courses.ts"
 import { dishNutrition, horsBornes } from "./nutrition.ts"
-import { aVerifier, ecarts } from "./regimes.ts"
+import { aVerifier, ecarts, ecartsRecette } from "./regimes.ts"
 import { msgCheck as msg } from "./messages/check.ts"
 import { repasSansPlat } from "./repas.ts"
 import { alerte, enClair, erreur, uniques } from "./problemes.ts"
@@ -48,10 +48,10 @@ export function check(m: Menu, d: Data): Result {
     const servis = "mangeurs" in r && r.mangeurs ? new Set(r.mangeurs.flat()) : null
     const convives = personnes.filter((p) => !servis || !p.id || servis.has(p.id))
     for (const x of [
-      ...ecarts(r.ingredients, personnes, d.catalog).filter((x) => x.type === "allergene" || x.type === "etiquette"),
+      ...ecartsRecette({ ...r, etapes: (m.session ?? []).filter((st) => st.pour.includes(r.id)) }, personnes, d.catalog).filter((x) => x.type === "allergene" || x.type === "etiquette"),
       ...ecarts(r.ingredients, convives, d.catalog).filter((x) => x.type === "exclu" || x.type === "a_eviter"),
     ]) {
-      if (x.type === "allergene") errors.push(erreur("allergene", msg.allergene(x.motif, x.article, r.nom, x.qui)))
+      if (x.type === "allergene") errors.push(erreur("allergene", x.mention ? msg.allergeneEcrit(x.motif, x.mention, r.nom, x.qui) : msg.allergene(x.motif, x.article, r.nom, x.qui)))
       else if (x.type === "exclu") errors.push(erreur("exclu", msg.exclu(r.nom, x.article, x.qui, x.motif)))
       else if (x.type === "a_eviter") warnings.push(alerte("à éviter", msg.aEviter(r.nom, x.article, x.qui, x.motif)))
       else warnings.push(alerte("étiquette", msg.etiquette(x.motif, x.article, r.nom)))

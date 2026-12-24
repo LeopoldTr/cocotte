@@ -28,6 +28,7 @@ export function repartir(objectif: number, n: number, pas: number): number[] {
 export type Choix = {
   id: string
   nom: string
+  description?: string
   cuisine: string
   portions: number
   choisies: number
@@ -132,6 +133,7 @@ export function planifier(o: { semaine: string; budget: number; choix: Choix[]; 
   const plats: Plat[] = choix.map((c, k) => ({
     id: c.id,
     nom: c.nom,
+    description: c.description,
     cuisine: c.cuisine,
     portions: c.choisies,
     jours: services[k].map((s) => creneau(s.i).jour),

@@ -30,14 +30,14 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await ouvrirFiche(tester, 'Dinde tomate');
-    expect(find.text('Aucun des 14 allergènes réglementaires'), findsOneWidget);
+    expect(find.text('Aucun des 14 allergènes réglementaires repéré. Vérifie les étiquettes, des traces sont possibles.'), findsOneWidget);
     expect(find.text('Sans porc'), findsOneWidget);
     expect(find.text('Vegan'), findsNothing);
   });
 
   test('a recipe with learned ingredients of unknown allergens never claims to have none', () {
     expect(phraseAllergenes(['lait'], [], reglementaires: 14), 'lait');
-    expect(phraseAllergenes([], [], reglementaires: 14), 'Aucun des 14 allergènes réglementaires');
+    expect(phraseAllergenes([], [], reglementaires: 14), 'Aucun des 14 allergènes réglementaires repéré. Vérifie les étiquettes, des traces sont possibles.');
     expect(phraseAllergenes([], ['piment oiseau'], reglementaires: 14), 'Inconnus pour piment oiseau : vérifie l\'étiquette');
     expect(phraseAllergenes(['gluten'], ['piment oiseau', 'sauce xo'], reglementaires: 14), 'gluten ; inconnus pour piment oiseau, sauce xo : vérifie l\'étiquette');
   });

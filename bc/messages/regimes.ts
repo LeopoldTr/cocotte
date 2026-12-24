@@ -37,9 +37,21 @@ export const motifs = {
   origineInconnue: () => t("origine inconnue", "unknown origin"),
 }
 
+// Où une recette nomme un allergène (bc/allergenes-texte.ts)
+export const lieux = {
+  nom: () => t("dans le nom", "in the name"),
+  description: () => t("dans la description", "in the description"),
+  cuisine: () => t("dans la cuisine", "in the cuisine"),
+  ingredients: () => t("dans les ingrédients", "in the ingredients"),
+  etape: (n: number) => t(`à l'étape ${n}`, `in step ${n}`),
+  jourJ: () => t("dans le jour J", "in the serving-day notes"),
+  rangement: () => t("dans le rangement", "in the storage notes"),
+  mot: (mot: string, ou: Texte[]) => t(`« ${mot} » ${ou.map((x) => x.fr).join(", ")}`, `“${mot}” ${ou.map((x) => x.en).join(", ")}`),
+}
+
 // Les phrases d'une recette qui pose problème à un mangeur (alertes de l'idée)
 export const phrasesAlertes = {
-  allergie: (qui: string, motif: Texte, articles: string) => t(`allergie ${de(qui)} : ${motif.fr} (${articles})`, `${qui}'s allergy: ${motif.en} (${articles})`),
+  allergie: (qui: string, motif: Texte, articles: Texte) => t(`allergie ${de(qui)} : ${motif.fr} (${articles.fr})`, `${qui}'s allergy: ${motif.en} (${articles.en})`),
   neLaMangeraPas: (qui: string, motifs: Texte[]) =>
     t(
       `${qui} ne la mangera pas (${motifs.map((x) => x.fr).join(", ")}) : un autre plat lui sera servi`,

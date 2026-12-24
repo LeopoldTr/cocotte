@@ -38,6 +38,15 @@ export function semaineServices(s: Foyers & Recettes) {
   // un minuteur sonné reste servi 10 min, le temps que l'autre cuisinier le voie
   const enCours = (ms: Minuteur[]) => ms.filter((x) => Date.parse(x.fin) > now().getTime() - 10 * 60_000)
 
+  // un plan validé avant que les plats gardent leur description la relit dans la recette : elle peut nommer un allergène
+  const avecDescriptions = async (menu: Menu) => {
+    const sans = menu.plats.filter((p) => p.description === undefined).map((p) => p.id)
+    if (!sans.length) return menu
+    const rows = await db.query<{ id: string; description: string }>("select id, contenu->>'description' as description from recettes where id::text = any($1) and contenu ? 'description'", [sans])
+    const connues = new Map(rows.map((r) => [r.id, r.description]))
+    return { ...menu, plats: menu.plats.map((p) => ({ description: connues.get(p.id), ...p })) }
+  }
+
   const weekView = async (m: Membre, semaine: string) => {
     type Statut = "en_cours" | "prete" | "echec" | null
     const [w] = await db.query<{
@@ -63,7 +72,7 @@ export function semaineServices(s: Foyers & Recettes) {
       "select p.id, p.recette_id, r.contenu, p.portions, p.jour_cuisson from propositions p join recettes r on r.id = p.recette_id where p.semaine_id = $1 order by p.cree_le, p.id",
       [w.id],
     )
-    return { ...w, propositions: props.map((p) => ({ id: p.id, recette: { id: p.recette_id, ...p.contenu, froid: p.contenu.froid ?? false }, portions: p.portions, jour: p.jour_cuisson })) }
+    return { ...w, menu: w.menu && (await avecDescriptions(w.menu)), propositions: props.map((p) => ({ id: p.id, recette: { id: p.recette_id, ...p.contenu, froid: p.contenu.froid ?? false }, portions: p.portions, jour: p.jour_cuisson })) }
   }
 
   // Une semaine existe dès qu'on la regarde : il n'y a plus rien à déclarer avant de choisir.
@@ -134,7 +143,7 @@ export function semaineServices(s: Foyers & Recettes) {
       // les ingrédients des étapes marqués à la lecture : une session déjà en base les gagne sans être replanifiée
       menu: w.menu && annoterSession(w.menu, data.catalog, data.reference),
       // relues à chaque lecture : une idée déjà choisie suit les profils du moment
-      propositions: w.propositions.map((p) => ({ ...p, alertes: rendre(alertesT(p.recette.ingredients, ctx.convives, data.catalog), langue) })),
+      propositions: w.propositions.map((p) => ({ ...p, alertes: rendre(alertesT(p.recette, ctx.convives, data.catalog), langue) })),
       objectif: ctx.objectif,
       // le pas des portions : le besoin le plus fréquent d'un repas
       pas: ctx.pas,

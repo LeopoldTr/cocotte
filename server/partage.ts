@@ -51,7 +51,7 @@ async function plusProche(db: Db, data: AppData, r: Recette) {
 
 const horsRegime = (data: AppData, r: Recette, regime: RegimeCase) => {
   const exige = REGIMES[regime]
-  return exige && !etiquettes(r.ingredients, data.catalog)[exige] ? [erreur("regime", msg.horsRegime(regime))] : []
+  return exige && !etiquettes(r, data.catalog)[exige] ? [erreur("regime", msg.horsRegime(regime))] : []
 }
 const doublon = (proche?: { nom: string; d: number }) => (proche && proche.d < SEUIL_DOUBLON ? [erreur("doublon", msg.memePlat(proche.nom, proche.d))] : [])
 
