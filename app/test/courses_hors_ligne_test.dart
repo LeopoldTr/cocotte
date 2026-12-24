@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/courses.dart';
+import 'fixtures/foyer.dart';
 import 'fixtures/goldens.dart';
 import 'fixtures/semaines.dart';
 import 'fixtures/serveur.dart';
@@ -356,5 +357,39 @@ void main() {
     final apres = etat();
     await apres.refresh();
     expect((apres.semaine, apres.week?['semaine']), ('2026-W41', '2026-W41'));
+  });
+
+  Future<AppState> relanceSansReseau(Json semaine, DateTime le, {Json? sejour}) async {
+    final serveur = serveurCourses(coursesPleines());
+    var coupe = false;
+    final moi = moiFixture();
+    AppState etat(DateTime jour) => AppState(
+      Api(
+        client: MockClient((r) async {
+          if (coupe) throw http.ClientException('hors ligne');
+          if (r.url.path == '/moi') return json({...moi, 'foyer': {...moi['foyer'] as Json, 'sejour': sejour}});
+          return r.url.path == '/semaines/${semaine['semaine']}' ? json(semaine) : relayer(serveur, r);
+        }),
+        jeton: 'tok',
+      ),
+      espace: 'e1',
+      onLogout: () {},
+      today: jour,
+    );
+    await etat(DateTime(2026, 9, 26)).refresh();
+    coupe = true;
+    final apres = etat(le);
+    await apres.refresh();
+    return apres;
+  }
+
+  test('on Friday without a network, the next week validated beforehand has its shopping list', () async {
+    final s = await relanceSansReseau({...coursesPleines(), 'semaine': '2026-W41', 'debut': '2026-10-05'}, DateTime(2026, 10, 2));
+    expect((s.semaine, s.week?['semaine'], s.semainePassee?['semaine']), ('2026-W41', '2026-W41', '2026-W40'));
+  });
+
+  test("a trip's last week stays the active one on a start without a network", () async {
+    final s = await relanceSansReseau(coursesPleines(), DateTime(2026, 10, 2), sejour: {'debut': {'jour': '2026-09-28', 'moment': 'midi'}, 'fin': {'jour': '2026-10-04', 'moment': 'soir'}, 'annule': false});
+    expect((s.semaine, s.week?['semaine']), ('2026-W40', '2026-W40'));
   });
 }
