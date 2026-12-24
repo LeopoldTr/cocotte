@@ -18,13 +18,13 @@ void main() {
     final calls = <String>[];
     await tester.pumpWidget(BatchApp(client: serveurCatalogue(calls, [], moi: nouveauFoyer(), decouvrir: deck), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Terminer'));
+    await tester.tap(find.text('C\'est parti'));
     await tester.pumpAndSettle();
-    expect(find.text('Tes goûts'), findsOneWidget);
+    expect(find.text('Tes goûts, 1 sur 2'), findsOneWidget);
     expect(calls, contains('GET /decouvrir?n=15'));
     // la semaine sera proposée juste après : pas de « Cette semaine » ici
-    expect(find.byTooltip('Cette semaine'), findsNothing);
-    expect(find.byTooltip('J\'aime'), findsOneWidget);
+    expect(find.text('Cette semaine'), findsNothing);
+    expect(find.text('J\'aime'), findsOneWidget);
     expect(calls, isNot(contains('POST /semaines/2026-W40/proposer')));
 
     await tester.tap(find.text('Plus tard'));
@@ -43,23 +43,24 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rejoindre un foyer'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Code d\'invitation'), 'ABCDEFGH');
-    await tester.tap(find.text('Continuer'));
+    await tester.enterText(find.byType(TextField), 'ABCDEFGH');
+    await tester.tap(find.text('Entrer'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Je ne suis pas dans la liste'));
+    await tester.ensureVisible(find.text('Pas dans la liste'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Ton prénom'), 'Noé');
+    await tester.tap(find.text('Pas dans la liste'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Noé');
     await tester.tap(find.text('Rejoindre le foyer'));
     await tester.pumpAndSettle();
     expect(find.text('Bienvenue Noé !'), findsOneWidget);
     await tester.tap(find.text('C\'est parti'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tes goûts'), findsOneWidget);
-    expect(find.text('1 sur 2'), findsOneWidget);
-    await tester.tap(find.byTooltip('J\'aime'));
+    expect(find.text('Tes goûts, 1 sur 2'), findsOneWidget);
+    await tester.tap(find.text('J\'aime'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Passer'));
+    await tester.tap(find.text('Passer'));
     await tester.pumpAndSettle();
     expect(corps, containsAllInOrder([
       {'PUT /recettes/c1/avis': {'avis': 'aime'}},

@@ -12,7 +12,7 @@ appId: dev.tripot.batch_cooking
 - scrollUntilVisible:
     element: { id: "bibliotheque-.*" }
 - tapOn: { id: "bibliotheque-.*", index: 0 }
-- assertVisible: "Dans ma semaine : .*"
+- assertVisible: { id: "selection-(ajouter|retirer)" }
 - back
 - tapOn: { id: "onglet-semaine" }
 - scrollUntilVisible:
@@ -26,9 +26,9 @@ appId: dev.tripot.batch_cooking
 # les deux listes de courses, pour faire celles de la suivante en avance
 - tapOn: { id: "onglet-courses" }
 - tapOn: { id: "courses-semaine-suivante" }
-- assertVisible: { id: "courses-semaine-suivante", selected: true }
+- assertVisible: { id: "courses-semaine-suivante", checked: true }
 - tapOn: { id: "courses-semaine-active" }
-- assertVisible: { id: "courses-semaine-active", selected: true }
+- assertVisible: { id: "courses-semaine-active", checked: true }
 - tapOn: { id: "onglet-semaine" }
 - tapOn: { id: "semaine-precedente" }
 - assertVisible: { id: "jour-.*" } # l'active, avec ses jours

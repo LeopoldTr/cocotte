@@ -14,5 +14,5 @@ export async function demarrer({ url, port, data, icons = new URL("../icones", i
   if (structurees.recettes || structurees.semaines) console.log(`étapes structurées : ${structurees.recettes} recettes, ${structurees.semaines} semaines`)
   await loadAdded(db, data.catalog)
   const app = createApp({ db, data, icons, releases })
-  serve({ fetch: app.fetch, port }, (info) => console.log(`API batch cooking sur le port ${info.port}`))
+  return serve({ fetch: app.fetch, port }, (info) => console.log(`API batch cooking sur le port ${info.port}`))
 }

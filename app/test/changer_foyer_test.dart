@@ -83,15 +83,15 @@ void main() {
     await tester.tap(find.text('Rejoindre un autre foyer'));
     await tester.pumpAndSettle();
     // le retour depuis le code ramène au foyer affiché
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byTooltip('Retour'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Changer de foyer (actuel : Foyer Test)'), findsOneWidget);
 
     await ouvrirSelecteur(tester, 'Foyer Test');
     await tester.tap(find.text('Rejoindre un autre foyer'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Code d\'invitation'), 'arcs 2026');
-    await tester.tap(find.text('Continuer'));
+    await tester.enterText(find.byType(TextField), 'arcs 2026');
+    await tester.tap(find.text('Entrer'));
     await tester.pumpAndSettle();
     expect(find.text('Les Arcs'), findsOneWidget);
     await tester.tap(find.text('Emma'));
@@ -126,23 +126,23 @@ void main() {
     await ouvrirSelecteur(tester, 'Foyer Test');
     await tester.tap(find.text('Créer un autre foyer'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Nom du foyer (facultatif)'), 'Les Arcs');
-    await tester.enterText(find.widgetWithText(TextField, 'Ton prénom'), 'Léo');
+    await tester.enterText(find.byType(TextField).first, 'Les Arcs');
+    await tester.enterText(find.byType(TextField).last, 'Léo');
     await tester.tap(find.text('Créer le foyer'));
     await tester.pumpAndSettle();
     expect(corps.single, {'POST /moi/espaces': '{"membre":"Léo","nom":"Les Arcs"}'});
-    expect(find.text('Étape 1/8'), findsOneWidget);
+    expect(find.text('1 sur 8'), findsOneWidget);
 
     // le questionnaire du nouveau foyer n'enferme pas : on revient au premier, puis au nouveau, à la même étape
     await ouvrirSelecteur(tester, 'Les Arcs');
     await tester.tap(find.text('Foyer Test'));
     await tester.pumpAndSettle();
-    expect(find.text('Étape 1/8'), findsNothing);
+    expect(find.text('1 sur 8'), findsNothing);
     expect(find.byTooltip('Changer de foyer (actuel : Foyer Test)'), findsOneWidget);
     await ouvrirSelecteur(tester, 'Foyer Test');
     await tester.tap(find.text('Les Arcs'));
     await tester.pumpAndSettle();
-    expect(find.text('Étape 1/8'), findsOneWidget);
+    expect(find.text('1 sur 8'), findsOneWidget);
   });
 
   testWidgets('a household created for the person shows up at start and in the selector, without a code or leaving the shown one', (tester) async {
@@ -215,7 +215,7 @@ void main() {
   });
 
   testWidgets('signing out of the shown household brings the other one, not the welcome screen', (tester) async {
-    tester.view.physicalSize = const Size(1200, 6000);
+    tester.view.physicalSize = const Size(1200, 9000);
     addTearDown(tester.view.reset);
     FlutterSecureStorage.setMockInitialValues(deuxFoyers());
     await tester.pumpWidget(BatchApp(client: parJeton({'tok': a, 'arcs': b}, b), today: today));
@@ -251,8 +251,8 @@ void main() {
     await ouvrirSelecteur(tester, 'Foyer Test');
     await tester.tap(find.text('Rejoindre un autre foyer'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Code d\'invitation'), 'ARCS2026');
-    await tester.tap(find.text('Continuer'));
+    await tester.enterText(find.byType(TextField), 'ARCS2026');
+    await tester.tap(find.text('Entrer'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Emma'));
     await tester.pumpAndSettle();
@@ -273,8 +273,8 @@ void main() {
     await ouvrirSelecteur(tester, 'Foyer Test');
     await tester.tap(find.text('Rejoindre un autre foyer'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Code d\'invitation'), 'ARCS2026');
-    await tester.tap(find.text('Continuer'));
+    await tester.enterText(find.byType(TextField), 'ARCS2026');
+    await tester.tap(find.text('Entrer'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Emma'));
     await tester.pump();

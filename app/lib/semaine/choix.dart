@@ -12,6 +12,7 @@ import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../foyer/assistant.dart';
 import '../l10n/l10n.dart';
+import 'absences.dart';
 import 'avant_de_valider.dart';
 import 'bande_aujourdhui.dart';
 import 'bande_blocage.dart';
@@ -252,6 +253,7 @@ class _ChoixState extends State<Choix> {
                     onRemplacer: b.plat == null ? null : () => remplacer(context, semaine, choix.propositions[b.plat]!['recette'] as Json),
                   ),
                 const AujourdhuiAilleurs(),
+                LigneAbsents(week),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
                   child: Column(
@@ -278,6 +280,7 @@ class _ChoixState extends State<Choix> {
                   ),
                 const SizedBox(height: 14),
                 if (plats.isEmpty) Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 12), child: Text(t.semPasIdees, style: theme.textTheme.bodyLarge)) else GrillePlats(plats, tuile),
+                const SejourProche(),
                 // noter la semaine passée : depuis l'active seulement, après les plats à choisir
                 if (semaine == s.semaine) const Noter(),
                 const SizedBox(height: 8),

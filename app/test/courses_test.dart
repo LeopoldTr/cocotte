@@ -8,8 +8,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'fixtures/courses.dart';
 import 'fixtures/semaines.dart';
 import 'fixtures/serveur.dart';
 
@@ -25,18 +25,18 @@ void main() {
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();
     // les allergies se disent une fois en haut de la liste ; chaque produit emballé porte une mention courte
-    expect(find.text('Allergies du foyer : fruits à coque, arachides. Vérifie l\'étiquette des produits marqués, des traces sont possibles. Le contrôle ne voit pas tout : lis aussi chaque recette.'), findsOneWidget);
-    final tahini = find.ancestor(of: find.text('tahini'), matching: find.byType(CheckboxListTile));
-    expect(find.descendant(of: tahini, matching: find.text('Étiquette à vérifier')), findsOneWidget);
-    // une icône avec le texte, pas seulement une couleur
-    expect(find.descendant(of: tahini, matching: find.byIcon(LucideIcons.triangleAlert)), findsOneWidget);
+    expect(find.text('Allergies du foyer : fruits à coque, arachides'), findsOneWidget);
+    expect(find.text('Lis l\'étiquette des produits signalés, des traces sont possibles. Le contrôle ne voit pas tout : lis aussi chaque recette.'), findsOneWidget);
+    // l'allergène est nommé sur la ligne, et lu en entier
+    expect(find.descendant(of: ligneDe('tahini'), matching: find.text('fruits à coque, arachides ?')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Étiquette à vérifier : fruits à coque, arachides')), findsWidgets);
     // la tomate n'a pas d'étiquette
-    expect(find.text('Étiquette à vérifier'), findsOneWidget);
+    expect(find.descendant(of: ligneDe('tomate'), matching: find.textContaining('?')), findsNothing);
     await accessible(tester);
 
-    await tester.tap(find.text('Placard : vérifie que tu en as'));
+    await tester.tap(find.bySemanticsIdentifier('placard'));
     await tester.pumpAndSettle();
-    expect(find.text('Étiquette à vérifier'), findsNWidgets(2));
+    expect(find.text('arachides ?'), findsOneWidget);
     handle.dispose();
   });
 
@@ -74,13 +74,13 @@ void main() {
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();
     // tahini : achat différent depuis le cochage (2 pots cochés, 1 pot à acheter maintenant) → plus coché, avec l'écart
-    expect(find.widgetWithText(CheckboxListTile, 'tahini'), findsOneWidget);
+    expect(ligneDe('tahini'), findsOneWidget);
     expect(find.text('-1 pot depuis la modification'), findsOneWidget);
     // tomate : cochée par une autre personne avec le même achat → dans le panier
-    expect(find.text('Dans le panier (1)'), findsOneWidget);
-    await tester.tap(find.text('Dans le panier (1)'));
-    await tester.pumpAndSettle();
-    expect(tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'tomate')).value, isTrue);
+    expect(find.text('3,50\u00a0€ environ, 1 sur 3 dans le panier'), findsOneWidget);
+    expect(find.text('tomate'), findsNothing);
+    await ouvrirPris(tester, 'Fruits et légumes');
+    expect(estCoche(tester, 'tomate'), isTrue);
     expect(find.text('Coché par Marie'), findsOneWidget);
   });
 
@@ -135,13 +135,14 @@ void main() {
     await tester.pumpAndSettle();
     final dessus = tester.getTopLeft(find.text('article 27'));
 
-    await tester.tap(find.widgetWithText(CheckboxListTile, 'article 28'));
+    await tester.tap(ligneDe('article 28'));
     await tester.pump(const Duration(milliseconds: 100));
     // à mi-repli, l'article coché est encore là, à moitié replié
     expect(find.text('article 28'), findsWidgets);
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(find.text('article 27')), dessus);
-    expect(find.text('Dans le panier (2)'), findsOneWidget);
+    expect(find.textContaining('2 sur 30 dans le panier'), findsNothing);
+    expect(find.text('1 déjà pris'), findsWidgets);
   });
 
   testWidgets('ticking an item offline keeps it ticked, shows an offline hint and syncs on retry', (tester) async {
@@ -173,27 +174,23 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(CheckboxListTile, 'tahini'));
+    await tester.tap(ligneDe('tahini'));
     await tester.pumpAndSettle();
-    // cochée tout de suite (optimiste) : elle passe dans « Dans le panier », qu'il faut déplier pour la voir
-    await tester.tap(find.text('Dans le panier (1)'));
-    await tester.pumpAndSettle();
-    expect(find.text('Hors ligne, sera synchronisé'), findsOneWidget);
-    expect(tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'tahini')).value, isTrue);
+    // cochée tout de suite (optimiste) : elle reste à sa place, barrée, jusqu'à son envoi
+    expect(find.text('sera envoyé'), findsOneWidget);
+    expect(estCoche(tester, 'tahini'), isTrue);
     expect(corps, isEmpty);
 
     horsLigne = false;
-    // la bannière hors ligne a poussé la liste vers le bas
-    await tester.ensureVisible(find.text('Réessayer'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Réessayer'));
+    // une seule fois pour toute la liste, sur la bande du bas
+    await tester.tap(find.text('Réessayer').hitTestable());
     await tester.pumpAndSettle();
     expect(corps, [
       {
         'PUT /semaines/2026-W40/courses/tahini': {'coche': true, 'achat': '1 pot'},
       },
     ]);
-    expect(find.text('Hors ligne, sera synchronisé'), findsNothing);
+    expect(find.text('sera envoyé'), findsNothing);
   });
 
   testWidgets('a personal item can be added, ticked into the basket and removed', (tester) async {
@@ -237,7 +234,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Ajouter un article'), 'yaourts');
+    await tester.tap(find.bySemanticsIdentifier('courses-ajout'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'yaourts');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(corps.last, {
@@ -245,15 +244,14 @@ void main() {
     });
     expect(find.text('yaourts'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(CheckboxListTile, 'yaourts'));
+    await tester.tap(ligneDe('yaourts'));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PATCH /semaines/2026-W40/courses/ajouts/a2': {'coche': true},
     });
 
-    await tester.tap(find.text('Dans le panier (2)'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(CheckboxListTile, 'yaourts'));
+    await ouvrirPris(tester, 'Et aussi');
+    await tester.tap(ligneDe('yaourts'));
     await tester.pumpAndSettle();
     expect(corps.last, {
       'PATCH /semaines/2026-W40/courses/ajouts/a2': {'coche': false},
@@ -342,12 +340,14 @@ void main() {
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();
     // tomate (3,2 €) + tahini (3,5 €) : 2 articles, le placard n'est pas encore demandé
-    expect(find.text('2 articles à acheter · 6,70 €'), findsOneWidget);
+    expect(find.text('Encore\n2 articles'), findsOneWidget);
+    expect(find.textContaining('6,70 € environ'), findsOneWidget);
 
-    await tester.tap(find.text('Placard : vérifie que tu en as'));
+    await tester.tap(find.bySemanticsIdentifier('placard'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.text('cumin'));
     await tester.pumpAndSettle();
-    expect(find.text('3 articles à acheter · 7,00 €'), findsOneWidget);
+    expect(find.text('Encore\n3 articles'), findsOneWidget);
+    expect(find.textContaining('7,00 € environ'), findsOneWidget);
   });
 }

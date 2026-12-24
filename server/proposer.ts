@@ -1,6 +1,7 @@
 import type { Hono } from "hono"
 import type { Langue } from "../bc/messages.ts"
 import { http } from "../bc/messages/http.ts"
+import { exigerQuelquun } from "./presences.ts"
 import { z } from "zod"
 import { etapesIncoherentes } from "../bc/autonomie.ts"
 import { pasPossibles } from "../bc/planning.ts"
@@ -137,6 +138,7 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
     const m = c.get("membre")
     const week = await ensureWeek(m, weekParam(c.req.param("semaine")))
     const ctx = await contexte(m, week.semaine)
+    exigerQuelquun(ctx)
     // une envie d'un toucher (« réconfortant »…) : les recettes les mieux rangées dessus passent devant, budget et régimes tiennent toujours
     const { envie } = await parse(c.req, z.object({ envie: Envie.optional() }).default({}))
     const proposee = await semaineProposee(m, ctx, week.semaine, await candidats(m, ctx, week, envie), envie)
@@ -180,6 +182,7 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
     const week = await weekView(m, (await ensureWeek(m, weekParam(c.req.param("semaine")))).semaine)
     const gardees = week.propositions.filter((p) => p.portions > 0).map((p) => ({ id: p.recette.id, contenu: p.recette as Recette, portions: p.portions }))
     const ctx = await contexte(m, week.semaine)
+    exigerQuelquun(ctx)
     await refuserAllergies(m, ctx, week.semaine, gardees)
     const ajout = await complement(m, ctx, week, gardees)
     for (const x of ajout) await choisir(week.id, x.id, m.id, x.portions)

@@ -14,18 +14,10 @@ extension Agenda on AppState {
     return null;
   }
 
-  Json? menuDu(DateTime d) => planDu(d)?.$1['menu'];
-
   // tous les plats servis à ce créneau, avec leur service (portions, mangeurs, congelé) — calculé par bc.ts
   List<Service> repas(DateTime d, String moment) {
     final (w, jour) = planDu(d) ?? (null, 0);
     return [for (final srv in planning(w?['rapport'])) if (srv.jour == jour && srv.moment == moment) srv];
-  }
-
-  // les recettes cuisinées le soir de ce jour plutôt qu'à la session
-  Set<String> cuisineesLe(DateTime d) {
-    final (w, jour) = planDu(d) ?? (null, 0);
-    return {for (final p in List<Json>.from(w?['menu']?['plats'] ?? const [])) if (p['jour_cuisson'] == jour) p['id'] as String};
   }
 
   // les services congelés du lendemain, avec leurs seules portions : on les sort ce soir
@@ -62,6 +54,10 @@ extension Agenda on AppState {
     _ => false,
   };
 
+  // une semaine où l'on mange ici : ni celle où toute la maison est partie, ni celle qui déborde d'un séjour
+  bool _aCuisiner(String s) =>
+      semaineDe(s)?['objectif'] != 0 && (sejour == null || (s.compareTo(sejour!.premiereSemaine(departDe(jourSession))) >= 0 && s.compareTo(sejour!.derniereSemaine(departDe(jourSession))) <= 0));
+
   // la veille au soir de chaque service congelé, la veille de la session une fois la semaine choisie, et 2 jours avant la session sinon
   List<(DateTime, String, String)> get rappelsAVenir {
     final now = maintenant;
@@ -80,7 +76,7 @@ extension Agenda on AppState {
     // le prochain « choisis le menu » : 2 jours avant la session d'un des plans à venir
     final (choix, prochain) = [
       for (var i = 0; i < 3; i++) (shiftWeek(semaine, i), a(debutDuPlan(shiftWeek(semaine, i), depart).subtract(const Duration(days: 3)), 18)),
-    ].firstWhere((c) => c.$2.isAfter(now), orElse: () => (semaine, now));
+    ].firstWhere((c) => c.$2.isAfter(now) && _aCuisiner(c.$1), orElse: () => (semaine, now));
     return [
       for (final MapEntry(key: soir, value: plats) in aSortirLe.entries)
         (soir, t.rappelSortirTitre, t.rappelSortirCorps(plats.join(' · '))),

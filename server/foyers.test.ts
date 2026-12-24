@@ -30,7 +30,7 @@ test("a household starts from a first name, with the onboarding still to do", as
   const { cuisines, ...reglages } = moi.foyer.reglages
   assert.deepEqual(reglages, { budget_max: 100, session_max_min: 240, anti_repetition_semaines: 4, equipement: [], contenants: "", lieu: "", style: "", cuisiniers: 1, jour_session: 7, jours_off: [], jour_courses: null, lieu_courses: null, pays: null, congelateur: null, pret: false })
   assert.equal(moi.foyer.objectif, 10)
-  assert.deepEqual(moi.membres, [{ ...moi.membre, modifiable: true, retirable: true }])
+  assert.deepEqual(moi.membres, [{ ...moi.membre, suit: false, modifiable: true, retirable: true }])
   assert.deepEqual(moi.evenements, [])
 })
 
@@ -109,6 +109,7 @@ test("anyone can declare and edit people without a phone, but only their own pro
     preferences: { exclus: ["poivron"], a_eviter: [], aime: [], notes: "" },
     profil: { ...PROFIL, part: 0.5, allergenes: ["arachides"] },
     telephone: false,
+    suit: false,
     modifiable: true,
     retirable: true,
   })

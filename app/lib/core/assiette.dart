@@ -9,15 +9,19 @@ import 'theme.dart';
 
 // Une personne, une assiette vue de dessus : l'aile claire, un liseré à sa couleur, son plat au milieu ; un enfant a une petite portion.
 class Assiette extends StatelessWidget {
-  const Assiette({super.key, required this.liseret, required this.largeur, this.contenu, this.enfant = false});
+  const Assiette({super.key, required this.liseret, required this.largeur, this.contenu, this.enfant = false}) : _plus = false;
 
   // la place libre, en pointillés, avec un plus
-  const Assiette.libre({super.key, required this.largeur}) : liseret = null, contenu = null, enfant = false;
+  const Assiette.libre({super.key, required this.largeur}) : liseret = null, contenu = null, enfant = false, _plus = true;
+
+  // une place que personne n'occupe : les pointillés seuls
+  const Assiette.vide({super.key, required this.largeur}) : liseret = null, contenu = null, enfant = false, _plus = false;
 
   final Email? liseret;
   final double largeur;
   final Widget? contenu;
   final bool enfant;
+  final bool _plus;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +30,7 @@ class Assiette extends StatelessWidget {
       child: SizedBox.square(
         dimension: largeur,
         child: CustomPaint(
-          painter: liseret == null ? _PlaceLibre(Theme.of(context).colorScheme.onSurface) : _Porcelaine(liseret!),
+          painter: liseret == null ? _PlaceLibre(Theme.of(context).colorScheme.onSurface, plus: _plus) : _Porcelaine(liseret!),
           child: contenu == null ? null : Center(child: ClipOval(child: SizedBox.square(dimension: part, child: contenu))),
         ),
       ),
@@ -52,12 +56,21 @@ class AssietteMembre extends StatelessWidget {
       liseret: _liserets[place % _liserets.length],
       largeur: largeur,
       enfant: (membre['profil']?['part'] as num? ?? 1) < 1,
-      contenu: plat == null ? null : ContenuRecette(plat),
+      contenu: plat == null ? _legumesDe(membre, place) : ContenuRecette(plat),
     );
   }
 }
 
-// Un plat que la personne peut manger, au menu de la semaine de préférence : son assiette ne montre jamais ce qu'elle évite. Personne sans plat sûr : assiette vide.
+// Sans plat sûr (un foyer tout neuf), des légumes : ni allergène réglementaire ni viande, et rien de ce que la personne refuse.
+Widget? _legumesDe(Json membre, int place) {
+  const legumes = {'carrot': 'carott', 'tomato': 'tomat', 'spinach': 'épinard', 'red-bell-pepper': 'poivron', 'yellow-onion': 'oignon', 'sweet-potato': 'patate'};
+  final exclus = [for (final x in List<String>.from(membre['preferences']?['exclus'] ?? const [])) x.toLowerCase()];
+  final permis = [for (final MapEntry(key: dessin, value: mot) in legumes.entries) if (!exclus.any((x) => x.contains(mot))) dessin];
+  if (permis.length < 3) return null;
+  return IngredientsDessines([for (var i = 0; i < 3; i++) permis[(place * 2 + i) % permis.length]]);
+}
+
+// Un plat que la personne peut manger, au menu de la semaine de préférence : son assiette ne montre jamais ce qu'elle évite. null sans plat sûr.
 String? platPour(AppState s, Json membre, int place) {
   final p = membre['profil'] as Json? ?? const {};
   final allergies = {...List<String>.from(p['allergenes'] ?? const [])};
@@ -111,9 +124,10 @@ class _Porcelaine extends CustomPainter {
 }
 
 class _PlaceLibre extends CustomPainter {
-  const _PlaceLibre(this.couleur);
+  const _PlaceLibre(this.couleur, {required this.plus});
 
   final Color couleur;
+  final bool plus;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -122,16 +136,17 @@ class _PlaceLibre extends CustomPainter {
       ..color = couleur
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = 5;
-    const n = 20;
+      ..strokeWidth = plus ? 5 : 14;
+    final n = plus ? 20 : 12;
     for (var i = 0; i < n; i++) {
       canvas.drawArc(Rect.fromCircle(center: const Offset(100, 100), radius: 92), i * 2 * pi / n, pi / n, false, trait);
     }
+    if (!plus) return;
     trait.strokeWidth = 10;
     canvas.drawLine(const Offset(100, 70), const Offset(100, 130), trait);
     canvas.drawLine(const Offset(70, 100), const Offset(130, 100), trait);
   }
 
   @override
-  bool shouldRepaint(_PlaceLibre old) => old.couleur != couleur;
+  bool shouldRepaint(_PlaceLibre old) => old.couleur != couleur || old.plus != plus;
 }

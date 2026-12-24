@@ -20,6 +20,7 @@ import type { Dependances } from "./contexte.ts"
 import { HttpError, parse } from "./http.ts"
 import type { Env, Membre } from "./http.ts"
 import { long, Recette, WEEK } from "./schemas.ts"
+import { memesIngredients } from "./photos.ts"
 import { NON_COPIEE, VISIBLE } from "./visibles.ts"
 
 // Recettes ramenées au catalogue, et ce qu'on en montre
@@ -86,7 +87,7 @@ export function recetteServices(deps: Dependances) {
     }
   }
 
-  type Ligne = { id: string; auteur: string | null; contenu: Recette; memo?: string | null; foyer_id?: string | null }
+  type Ligne = { id: string; auteur: string | null; contenu: Recette; memo?: string | null; foyer_id?: string | null; photo?: boolean }
   // le mois dont le calendrier de France vaut pour le foyer, d'après son pays ; null : aucun
   const moisDuFoyer = async (m: Membre, jour = now()) => {
     const [f] = await db.query<{ pays: Pays | null }>("select reglages->>'pays' as pays from foyers where id = $1", [m.foyer_id])
@@ -110,12 +111,14 @@ export function recetteServices(deps: Dependances) {
     deja_cuisinee: dejaCuisinee,
     // du catalogue partagé : la modifier en fait une copie au foyer
     catalogue: row.foyer_id === null,
+    // une image d'illustration existe sous /photos/<id>.webp : l'app l'annonce comme telle
+    photo: row.photo ?? false,
     avis,
     avis_foyer: avisFoyer(avis, votants),
   })
 
   // une recette du foyer, ou du catalogue vérifié
-  const SELECT = "select r.id, a.nom as auteur, r.contenu, r.foyer_id, me.memo from recettes r left join membres a on a.id = r.auteur_id left join memos me on me.recette_id = r.id and me.foyer_id = $1"
+  const SELECT = "select r.id, a.nom as auteur, r.contenu, r.foyer_id, me.memo, exists (select 1 from photos p where p.recette_id = r.id) as photo from recettes r left join membres a on a.id = r.auteur_id left join memos me on me.recette_id = r.id and me.foyer_id = $1"
 
   const visibleRecipe = async (m: Membre, id: string) => {
     const [row] = z.uuid().safeParse(id).success ? await db.query<Ligne>(`${SELECT} where r.id = $2 and ${VISIBLE}`, [m.foyer_id, id]) : []
@@ -172,14 +175,18 @@ export function routesRecettes(app: Hono<Env>, { db, now, canonical, autonome, r
       JSON.stringify([{ id: row.id }]),
     ])
     let id = row.id
-    if (row.foyer_id === null) id = await copier(m, row.id, contenu)
-    else await db.query("update recettes set contenu = $1::text::jsonb where id = $2", [JSON.stringify(contenu), row.id])
+    const memePhoto = memesIngredients(row.contenu, contenu)
+    if (row.foyer_id === null) id = await copier(m, row.id, contenu, memePhoto)
+    else {
+      await db.query("update recettes set contenu = $1::text::jsonb where id = $2", [JSON.stringify(contenu), row.id])
+      if (!memePhoto) await db.query("delete from photos where recette_id = $1", [row.id])
+    }
     const [vueRecette] = await recettesVues(m, [id], c.get("langue"))
     return c.json({ ...vueRecette, dans_semaine: !!semaine })
   })
 
   // Modifier une recette du catalogue en fait une copie au foyer, qui prend sa place : semaines à venir, avis des membres et mémo la suivent.
-  const copier = async (m: Membre, origine: string, contenu: Recette) => {
+  const copier = async (m: Membre, origine: string, contenu: Recette, memePhoto: boolean) => {
     const [{ id }] = await db.query<{ id: string }>(
       "insert into recettes (foyer_id, auteur_id, contenu, origine_id) values ($1, $2, $3::text::jsonb, $4) returning id",
       [m.foyer_id, m.id, JSON.stringify(contenu), origine],
@@ -191,6 +198,7 @@ export function routesRecettes(app: Hono<Env>, { db, now, canonical, autonome, r
     await db.query("update avis a set recette_id = $1 from membres mb where mb.id = a.membre_id and mb.foyer_id = $2 and a.recette_id = $3", [id, m.foyer_id, origine])
     await db.query("update memos set recette_id = $1 where foyer_id = $2 and recette_id = $3", [id, m.foyer_id, origine])
     await db.query("insert into illustrations (recette_id, image) select $1, image from illustrations where recette_id = $2 on conflict do nothing", [id, origine])
+    if (memePhoto) await db.query("insert into photos (recette_id, grande, petite, lot) select $1, grande, petite, lot from photos where recette_id = $2 on conflict do nothing", [id, origine])
     await db.query("insert into envies (recette_id, version, scores) select $1, version, scores from envies where recette_id = $2 on conflict do nothing", [id, origine])
     return id
   }

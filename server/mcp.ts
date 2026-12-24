@@ -7,8 +7,9 @@ import { z } from "zod"
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js"
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js"
-import { decalerSemaine, semaineCible } from "../bc/calendrier.ts"
+import { decalerSemaine } from "../bc/calendrier.ts"
 import { has, norm } from "../bc/commun.ts"
+import { semaineAPreparer } from "../bc/sejours.ts"
 import { consignesEnvies, Envie, etiqueter } from "./envies.ts"
 import { SYSTEM } from "./consignes.ts"
 import { HttpError, membreDuTelephone } from "./http.ts"
@@ -16,8 +17,10 @@ import { membreAssistant, metadonneesRessource } from "./oauth.ts"
 import type { Env, Membre } from "./http.ts"
 import { ecrireBrouillon, fusionner, lireBrouillon, nomsAbsents, parNoms } from "./brouillon.ts"
 import { redactionServices } from "./redaction.ts"
+import { Foyer, foyerVise, outilsSejours } from "./mcp-sejours.ts"
 import { outilsSemaine, rappelAllergies, Semaine } from "./mcp-semaine.ts"
 import { long, Recette } from "./schemas.ts"
+import type { Sejours } from "./sejours.ts"
 import type { Semaines } from "./semaines.ts"
 
 // les consignes restent en français ; l'assistant parle à l'utilisateur dans la langue de celui-ci, les recettes restent en français
@@ -29,6 +32,7 @@ const INSTRUCTIONS = [
   "Pour changer une semaine déjà préparée, voir_semaine donne l'état, choisir_recettes et ecarter_recettes changent les recettes choisies, planifier_semaine valide ou refait le menu.",
   "Un ingrédient doit porter un nom du catalogue : cherche-le avec chercher_ingredient en cas de doute.",
   "Quand quelqu'un du foyer est allergique, dis-lui que le contrôle aide mais ne voit pas tout : il faut toujours lire la recette et l'étiquette des produits. Ne promets jamais qu'un plat est sans allergène.",
+  "Un voyage est un séjour, un foyer à dates : voir_sejours les liste, prevoir_sejour en crée un, et foyer choisit celui dont on parle. Sans foyer, tu travailles sur celui où tu es connecté : si l'utilisateur parle de ses vacances, vérifie d'abord.",
   LANGUE_UTILISATEUR,
   "Étiquette chaque recette avec les envies auxquelles elle répond (champ envies) : le foyer s'en sert pour choisir.",
 ].join("\n")
@@ -55,22 +59,52 @@ const compteRendu = (langue: Langue, semaine: string, noms: string[], ecartees: 
     ...rappel,
   ].join("\n")
 
-// Le foyer rédige ses recettes avec son propre assistant : le serveur MCP lui donne le brief et les contrôles, au nom du membre authentifié
-function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
-  const { data, now, weekView, foyerOf } = s
+// Ce que les outils font dans un foyer, au nom de la fiche que l'utilisateur y a
+function atelier(s: Semaines, m: Membre, langue: Langue) {
+  const { now, foyerOf } = s
   const { brief, examiner, enregistrer } = redactionServices(s)
-  const serveur = new McpServer({ name: "batch-cooking", version: "1.0.0" }, { instructions: INSTRUCTIONS })
+  const aPreparer = async () => {
+    const { reglages, sejour } = await foyerOf(m)
+    return semaineAPreparer(now(), (reglages.jour_session % 7) + 1, sejour)
+  }
   // sans semaine, celle que cible l'application, validée ou non
-  const semaineApp = async (semaine?: string) => semaine ?? semaineCible(now(), ((await foyerOf(m)).reglages.jour_session % 7) + 1)
-  // pour rédiger : la première, à partir de celle-là, dont le menu n'est pas encore validé
+  const semaineApp = async (semaine?: string) => semaine ?? aPreparer()
+  const aRediger = async (semaine: string) => {
+    const [valide] = await s.db.query("select 1 from semaines where foyer_id = $1 and semaine = $2 and menu is not null", [m.foyer_id, semaine])
+    return !valide && !(await s.contexte(m, semaine)).personne
+  }
+  // pour rédiger : la première, à partir de celle-là, dont le menu n'est pas encore validé et où quelqu'un mange
   const semaineDe = async (semaine?: string) => {
     if (semaine) return semaine
-    let cible = await semaineApp()
-    for (let i = 0; i < 8; i++, cible = decalerSemaine(cible, 1)) {
-      if (!(await s.db.query("select 1 from semaines where foyer_id = $1 and semaine = $2 and menu is not null", [m.foyer_id, cible])).length) break
-    }
+    let cible = await aPreparer()
+    for (let i = 0; i < 8 && !(await aRediger(cible)); i++) cible = decalerSemaine(cible, 1)
     return cible
   }
+  // le même contrôle pour vérifier et pour ajouter : les recettes passent un plan à blanc de la semaine
+  const controler = async (semaine: string | undefined, recettes: Recette[]) => {
+    const b = await brief(m, await semaineDe(semaine), { nombre: recettes.length, consigne: "" })
+    return { b, ...(await examiner(m, b.ctx, b.week.semaine, { recettes }, recettes.length, langue)) }
+  }
+
+  // le brouillon de la semaine avec ces recettes : refusé vide ou au-delà de 7
+  const brouillonAvec = async (semaine: string, recettes: Etiquetee[] = [], retirer: string[] = []) => {
+    const brouillon = fusionner(await lireBrouillon<Etiquetee>(s.db, m.id, semaine), recettes, retirer)
+    if (!brouillon.length) throw new HttpError(422, [msg.brouillonVide()])
+    if (brouillon.length > 7) throw new HttpError(422, [msg.brouillonPlein(brouillon.map((x) => x.nom))])
+    return brouillon
+  }
+
+  const etiqueterCreees = async (creees: { id: string; nom: string }[], etiquettes: Map<string, string[]>) => {
+    for (const c of creees.filter((x) => etiquettes.get(norm(x.nom))?.length)) await etiqueter(s.db, c.id, etiquettes.get(norm(c.nom)) ?? [])
+  }
+  return { m, semaineApp, semaineDe, brief, enregistrer, controler, brouillonAvec, etiqueterCreees }
+}
+
+// Le foyer rédige ses recettes avec son propre assistant : le serveur MCP lui donne le brief et les contrôles, au nom du membre authentifié
+function serveurMcp(s: Semaines, sejours: Sejours, connecte: Membre, langue: Langue) {
+  const { data } = s
+  const serveur = new McpServer({ name: "batch-cooking", version: "1.0.0" }, { instructions: INSTRUCTIONS })
+  const pour = async (foyer?: string) => atelier(s, await foyerVise(s, sejours, connecte, foyer), langue)
   const sauf = async (f: () => Promise<CallToolResult>): Promise<CallToolResult> => {
     try {
       return await f()
@@ -86,10 +120,11 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
     {
       title: "Brief de la semaine",
       description: "Les consignes de rédaction et tout ce qu'il faut savoir du foyer pour une semaine : membres, régimes, allergies, équipement, budget, saison, recettes récentes et notées, catalogue d'ingrédients.",
-      inputSchema: { semaine: Semaine, nombre: z.number().int().min(1).max(7).optional().describe("nombre de recettes à rédiger"), consigne: long.optional().describe("demande du foyer pour cette semaine") },
+      inputSchema: { foyer: Foyer, semaine: Semaine, nombre: z.number().int().min(1).max(7).optional().describe("nombre de recettes à rédiger"), consigne: long.optional().describe("demande du foyer pour cette semaine") },
       annotations: { idempotentHint: true },
     },
-    ({ semaine, nombre, consigne }) => sauf(async () => {
+    ({ foyer, semaine, nombre, consigne }) => sauf(async () => {
+      const { m, semaineDe, brief } = await pour(foyer)
       const b = await brief(m, await semaineDe(semaine), { nombre, consigne: consigne ?? "" })
       // un nouveau brief commence une rédaction : le brouillon d'une conversation abandonnée ne s'y mêle pas
       await ecrireBrouillon(s.db, m.id, b.week.semaine, [])
@@ -114,20 +149,6 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
     },
   )
 
-  // le même contrôle pour vérifier et pour ajouter : les recettes passent un plan à blanc de la semaine
-  const controler = async (semaine: string | undefined, recettes: Recette[]) => {
-    const b = await brief(m, await semaineDe(semaine), { nombre: recettes.length, consigne: "" })
-    return { b, ...(await examiner(m, b.ctx, b.week.semaine, { recettes }, recettes.length, langue)) }
-  }
-
-  // le brouillon de la semaine avec ces recettes : refusé vide ou au-delà de 7
-  const brouillonAvec = async (semaine: string, recettes: Etiquetee[] = [], retirer: string[] = []) => {
-    const brouillon = fusionner(await lireBrouillon<Etiquetee>(s.db, m.id, semaine), recettes, retirer)
-    if (!brouillon.length) throw new HttpError(422, [msg.brouillonVide()])
-    if (brouillon.length > 7) throw new HttpError(422, [msg.brouillonPlein(brouillon.map((x) => x.nom))])
-    return brouillon
-  }
-
   const nonVide = (brouillon: Etiquetee[]) => {
     if (!brouillon.length) throw new HttpError(422, [msg.brouillonVide()])
     return brouillon
@@ -148,13 +169,15 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
       description:
         "Contrôle les recettes du brouillon de la semaine sans rien ajouter à la semaine : ingrédients hors catalogue, unités impossibles, allergies, régimes, budget, durée, repas non couverts. Les recettes passées rejoignent le brouillon (même nom : elles remplacent l'ancienne version) et tout le brouillon est contrôlé ensemble. Corrige tout ce qui est signalé en ne renvoyant que les recettes corrigées.",
       inputSchema: {
+        foyer: Foyer,
         semaine: Semaine,
         recettes: Recettes.optional().describe("les recettes nouvelles ou corrigées seulement ; celles du brouillon qui ne changent pas y restent"),
         retirer: Noms.optional().describe("noms des recettes à retirer du brouillon"),
       },
       annotations: { idempotentHint: true },
     },
-    ({ semaine, recettes, retirer }) => sauf(async () => {
+    ({ foyer, semaine, recettes, retirer }) => sauf(async () => {
+      const { m, semaineDe, controler, brouillonAvec } = await pour(foyer)
       const sem = await semaineDe(semaine)
       const brouillon = await brouillonAvec(sem, recettes, retirer)
       const r = await controler(sem, brouillon.map(nue))
@@ -164,10 +187,6 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
     }),
   )
 
-  const etiqueterCreees = async (creees: { id: string; nom: string }[], etiquettes: Map<string, string[]>) => {
-    for (const c of creees.filter((x) => etiquettes.get(norm(x.nom))?.length)) await etiqueter(s.db, c.id, etiquettes.get(norm(c.nom)) ?? [])
-  }
-
   serveur.registerTool(
     "ajouter_recettes",
     {
@@ -175,12 +194,14 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
       description:
         "Enregistre en idées de la semaine les recettes du brouillon (toutes, ou celles nommées) ou celles passées, que le foyer choisit ensuite dans l'application ; les recettes ajoutées quittent le brouillon. Une recette invalide ou qu'un allergique ne peut pas manger est écartée ; prise du brouillon, elle y reste pour être corrigée.",
       inputSchema: {
+        foyer: Foyer,
         semaine: Semaine,
         noms: Noms.optional().describe("n'ajouter que ces recettes du brouillon"),
         recettes: Recettes.optional().describe("inutile après verifier_recettes : des recettes à ajouter telles quelles, sans passer par le brouillon"),
       },
     },
-    ({ semaine, noms, recettes }) => sauf(async () => {
+    ({ foyer, semaine, noms, recettes }) => sauf(async () => {
+      const { m, semaineDe, controler, enregistrer, etiqueterCreees } = await pour(foyer)
       const sem = await semaineDe(semaine)
       const brouillon = await lireBrouillon<Etiquetee>(s.db, m.id, sem)
       const choix = choisir(brouillon, noms, recettes)
@@ -195,12 +216,13 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
       // une fois dans la semaine, les recettes valides quittent le brouillon ; les écartées y restent pour être corrigées
       await ecrireBrouillon(s.db, m.id, sem, fusionner(brouillon, [], r.recettes.map((x) => x.nom)))
       if (nouvelles.length === 0) return texte(msg.dejaDansLaSemaine(r.b.week.semaine)[langue])
-      const choisies = (await weekView(m, r.b.week.semaine)).propositions.filter((p) => p.portions > 0).length
+      const choisies = (await s.weekView(m, r.b.week.semaine)).propositions.filter((p) => p.portions > 0).length
       return texte(compteRendu(langue, r.b.week.semaine, creees.map((c) => c.nom), r.ecartees, choisies, [...ignorees, ...r.problemes], rappelAllergies(r.b.ctx.convives, langue)))
     }),
   )
 
-  outilsSemaine(serveur, { s, m, langue, semaineApp, sauf })
+  outilsSemaine(serveur, { s, pour, langue, sauf })
+  outilsSejours(serveur, { s, sejours, m: connecte, langue, sauf })
 
   serveur.registerPrompt(
     "rediger_semaine",
@@ -213,7 +235,7 @@ function serveurMcp(s: Semaines, m: Membre, langue: Langue) {
 }
 
 // Sans état : un serveur par requête, réponses JSON (pas de flux SSE à tenir ouvert derrière Traefik)
-export function routesMcp(app: Hono<Env>, s: Semaines) {
+export function routesMcp(app: Hono<Env>, s: Semaines, sejours: Sejours) {
   // sans session, rien à écouter en GET ni à fermer en DELETE : sinon le flux SSE resterait ouvert
   app.on(["GET", "DELETE"], "/mcp", (c) => c.json({ erreurs: [http.methodeNonPrise()[c.get("langue")]] }, 405))
   app.post("/mcp", async (c) => {
@@ -222,7 +244,7 @@ export function routesMcp(app: Hono<Env>, s: Semaines) {
     // l'en-tête indique à l'assistant où commence la connexion OAuth
     if (!membre) return c.json({ erreurs: [http.jetonInvalide()[c.get("langue")]] }, 401, { "www-authenticate": `Bearer resource_metadata="${metadonneesRessource(c)}"` })
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
-    await serveurMcp(s, membre, c.get("langue")).connect(transport)
+    await serveurMcp(s, sejours, membre, c.get("langue")).connect(transport)
     return transport.handleRequest(c.req.raw)
   })
 }

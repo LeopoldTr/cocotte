@@ -21,6 +21,8 @@ class GrandChamp extends StatelessWidget {
     this.clavier,
     this.majuscules = TextCapitalization.sentences,
     this.formats,
+    this.remplissage,
+    this.correction = true,
     this.onChanged,
     this.onSubmitted,
   });
@@ -36,6 +38,10 @@ class GrandChamp extends StatelessWidget {
   final TextInputType? clavier;
   final TextCapitalization majuscules;
   final List<TextInputFormatter>? formats;
+  // ce que le téléphone peut remplir seul (le prénom)
+  final Iterable<String>? remplissage;
+  // un code ne se corrige pas
+  final bool correction;
   final ValueChanged<String>? onChanged, onSubmitted;
 
   @override
@@ -64,6 +70,9 @@ class GrandChamp extends StatelessWidget {
               keyboardType: clavier,
               textCapitalization: majuscules,
               inputFormatters: formats,
+              autofillHints: remplissage,
+              autocorrect: correction,
+              enableSuggestions: correction,
               textInputAction: lignes > 1 ? null : TextInputAction.done,
               onChanged: onChanged,
               onSubmitted: onSubmitted,
@@ -83,7 +92,9 @@ class GrandChamp extends StatelessWidget {
           ),
         ),
         if (erreur != null)
+          // son propre nœud : TalkBack annonce l'erreur seule, pas la page entière
           Semantics(
+            container: true,
             liveRegion: true,
             child: ColoredBox(
               color: encre,
@@ -135,7 +146,7 @@ class PageQuestion extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Semantics(header: true, child: Text(titre, textScaler: echelleTitre(context), style: theme.textTheme.displayMedium)),
+                            Semantics(container: true, header: true, child: Text(titre, textScaler: echelleTitre(context), style: theme.textTheme.displayMedium)),
                             const SizedBox(height: 16),
                             ...enfants,
                           ],
@@ -165,6 +176,8 @@ Future<String?> demander(
   String? indice,
   String? idChamp,
   String? idAction,
+  String? suffixe,
+  TextInputType? clavier,
   Teinte fond = Teinte.ciel,
   Email email = Email.framboise,
   int? longueurMax,
@@ -173,15 +186,16 @@ Future<String?> demander(
 }) => Navigator.of(context).push<String>(
   MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) => _Demande(titre: titre, label: label, action: action, valeur: valeur, aide: aide, indice: indice, idChamp: idChamp, idAction: idAction, fond: fond, email: email, longueurMax: longueurMax, majuscules: majuscules, verifier: verifier),
+    builder: (_) => _Demande(titre: titre, label: label, action: action, valeur: valeur, aide: aide, indice: indice, idChamp: idChamp, idAction: idAction, suffixe: suffixe, clavier: clavier, fond: fond, email: email, longueurMax: longueurMax, majuscules: majuscules, verifier: verifier),
   ),
 );
 
 class _Demande extends StatefulWidget {
-  const _Demande({required this.titre, required this.label, required this.action, required this.valeur, this.aide, this.indice, this.idChamp, this.idAction, required this.fond, required this.email, this.longueurMax, required this.majuscules, this.verifier});
+  const _Demande({required this.titre, required this.label, required this.action, required this.valeur, this.aide, this.indice, this.idChamp, this.idAction, this.suffixe, this.clavier, required this.fond, required this.email, this.longueurMax, required this.majuscules, this.verifier});
 
   final String titre, label, action, valeur;
-  final String? aide, indice, idChamp, idAction;
+  final String? aide, indice, idChamp, idAction, suffixe;
+  final TextInputType? clavier;
   final Teinte fond;
   final Email email;
   final int? longueurMax;
@@ -224,6 +238,9 @@ class _DemandeState extends State<_Demande> {
         id: widget.idChamp,
         erreur: erreur,
         indice: widget.indice,
+        suffixe: widget.suffixe,
+        clavier: widget.clavier,
+        formats: widget.clavier == TextInputType.number ? [FilteringTextInputFormatter.digitsOnly] : null,
         longueurMax: widget.longueurMax,
         majuscules: widget.majuscules,
         onChanged: (_) => erreur == null ? null : setState(() => erreur = null),

@@ -63,13 +63,13 @@ void lot7Tests() {
     await ouvrirSession(tester);
     // l'étape affichée seule : la liste des étapes montre le texte entier, pas découpé en gestes
     Finder dansLaCarte(Finder f) => find.descendant(of: find.byType(EtapeCuisine), matching: f);
-    final geste1 = tester.getSemantics(dansLaCarte(find.textContaining('Couper 450 g')));
+    final geste1 = tester.getSemantics(dansLaCarte(find.textContaining('Couper 450\u00a0g')));
     final geste2 = tester.getSemantics(dansLaCarte(find.textContaining('Réserver dans')));
-    expect(geste1.label, 'Couper 450 g de poivron rouge sur la planche.');
+    expect(geste1.label, 'Couper 450\u00a0g de poivron rouge sur la planche.');
     expect(geste2.label, 'Réserver dans un saladier.');
     // un nœud chacun, dans l'ordre de l'écran : en-tête, puis les gestes
     final noeuds = [
-      for (final f in [find.textContaining('Étape 1 sur 2'), dansLaCarte(find.textContaining('Couper 450 g'))]) (tester.getSemantics(f).id, tester.getTopLeft(f).dy),
+      for (final f in [find.textContaining('Étape 1 sur 2'), dansLaCarte(find.textContaining('Couper 450\u00a0g'))]) (tester.getSemantics(f).id, tester.getTopLeft(f).dy),
     ];
     expect({for (final n in noeuds) n.$1}, hasLength(2));
     expect([for (final n in noeuds) n.$2], orderedEquals([...noeuds.map((n) => n.$2)]..sort()));
@@ -109,17 +109,19 @@ void lot7Tests() {
     await tester.pumpAndSettle();
     await choisirDinde(tester);
     await ouvrirFiche(tester, 'Dinde tomate');
-    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Dinde tomate')), findsOneWidget);
-    expect(tester.getSemantics(find.textContaining('456').first), isSemantics(label: '456 kilocalories par portion', isButton: false, hasTapAction: false));
+    expect(find.descendant(of: find.byType(AppBar), matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Dinde tomate')), findsOneWidget);
     expect(find.byType(Image), findsWidgets);
     expect(find.byWidgetPredicate((w) => w is Image && !w.excludeFromSemantics), findsNothing);
     // l'en-tête ne montre qu'une puce vers le détail, pour rester léger sur petit écran
     expect(find.text('1 alerte nutrition'), findsOneWidget);
     expect(find.text('sel : 3,2 g par portion, au-dessus de 2,5 g'), findsNothing);
-    // repères chiffrés et détail des alertes sous l'onglet Nutrition
+    // l'énergie, ses repères et le détail des alertes sous l'onglet Nutrition
+    await tester.ensureVisible(find.text('Nutrition'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Nutrition'));
     await tester.pumpAndSettle();
     expect(find.text('sel : 3,2 g par portion, au-dessus de 2,5 g'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('456 kilocalories par portion')), findsOneWidget);
     // Yanis a une part de 0,5 : la portion enfant (moitié) s'affiche
     expect(find.textContaining('Portion enfant (moitié) : 228 kcal · 1,6 g de sel'), findsOneWidget);
     expect(find.textContaining('enfant de 4 à 10 ans : environ 3 g de sel'), findsOneWidget);
@@ -138,10 +140,10 @@ void lot7Tests() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Pas de connexion · données de'), findsNothing);
+    expect(find.text('Pas de réseau'), findsNothing);
     await choisirDinde(tester);
-    expect(find.textContaining('Pas de connexion · données de'), findsOneWidget);
-    expect(find.descendant(of: find.byType(AppBar), matching: find.textContaining('Pas de connexion')), findsNothing);
+    expect(find.text('Pas de réseau'), findsOneWidget);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Pas de réseau')), findsNothing);
   });
 
   test('reminders: an honest friday message, then the eve of the cooking day once the week is chosen', () {
@@ -169,13 +171,13 @@ void lot7Tests() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rappels'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Autoriser les notifications'));
+    await tester.tap(find.text('Autoriser'));
     await tester.pumpAndSettle();
     expect(rappels.demandes, 1);
-    expect(find.text('Autoriser les notifications'), findsNothing);
+    expect(find.text('Autoriser'), findsNothing);
     expect(find.text('Demain, batch : les courses sont faites ?'), findsOneWidget);
     expect(rappels.programmes.last, isNotEmpty);
-    await tester.tap(find.text('Rappels sur ce téléphone'));
+    await tester.tap(find.text('coupés'));
     await tester.pumpAndSettle();
     expect(rappels.programmes.last, isEmpty);
     expect(find.text('Demain, batch : les courses sont faites ?'), findsNothing);

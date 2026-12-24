@@ -2,6 +2,7 @@ import 'package:batch_cooking/core/api.dart';
 import 'package:batch_cooking/core/state.dart';
 import 'package:batch_cooking/core/ui.dart';
 import 'package:batch_cooking/main.dart';
+import 'package:batch_cooking/recettes/bande_recette.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -49,9 +50,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Filtres'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Seulement les aimées'));
+    await tester.ensureVisible(find.text('seulement les aimés'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Seulement les aimées'));
+    await tester.tap(find.text('seulement les aimés'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Voir 1 recette'));
     await tester.pumpAndSettle();
@@ -66,7 +67,8 @@ void main() {
     expect(find.byTooltip('Ajouter aux favoris'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Aucune recette avec ces filtres.'), findsOneWidget);
+    expect(tuile('Tofu satay'), findsNothing);
+    expect(find.text('Aucun plat ne passe tous tes filtres à la fois.'), findsOneWidget);
   });
 
   testWidgets('the library says which recipes the whole household loves and which ones still need convincing', (tester) async {
@@ -83,9 +85,9 @@ void main() {
         semaine: semaineAvecCourses(),
       ),
     );
-    expect(find.text('du foyer'), findsOneWidget);
+    expect(find.text('Tout le foyer aime'), findsOneWidget);
     expect(find.text('Marie aime'), findsOneWidget);
-    expect(find.descendant(of: find.widgetWithText(ListTile, 'du foyer'), matching: find.textContaining('Curry', findRichText: true)), findsOneWidget);
+    expect(find.descendant(of: find.widgetWithText(BandeRecette, 'Tout le foyer aime'), matching: find.text('Curry')), findsOneWidget);
     // aimées d'abord : les deux qu'un membre aime passent devant la soupe
     for (final aimee in ['Curry', 'Gratin']) {
       expect(tester.getTopLeft(tuile(aimee)).dy, lessThan(tester.getTopLeft(tuile('Soupe')).dy));
@@ -119,8 +121,8 @@ void main() {
     await tester.tap(find.byTooltip('Modifier'));
     await tester.pumpAndSettle();
     expect(find.text('Recette du catalogue partagé : tes modifications en feront la version de ton foyer.'), findsOneWidget);
-    await tester.ensureVisible(find.text('Enregistrer'));
-    await tester.tap(find.text('Enregistrer'));
+    await tester.ensureVisible(find.text('Enregistrer la recette'));
+    await tester.tap(find.text('Enregistrer la recette'));
     await tester.pumpAndSettle();
     expect(find.text('Recette introuvable'), findsNothing);
     expect(find.byTooltip('Ajouter aux favoris'), findsOneWidget);

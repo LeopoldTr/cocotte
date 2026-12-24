@@ -8,6 +8,7 @@ import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
 import '../recettes/recette_detail.dart';
+import 'absences.dart';
 import 'attente.dart';
 import 'choix.dart';
 import 'validee.dart';
@@ -101,6 +102,8 @@ class _SemainePageState extends State<SemainePage> {
             );
     }
     if (week['menu'] != null && modifier != week['semaine']) return Validee(week, key: ValueKey(week['semaine']), onModifier: () => _entrerModification(week));
+    // personne ne mange ici de la semaine : rien à proposer
+    if (week['menu'] == null && week['objectif'] == 0) return const SemaineSansPersonne();
     // une clé par semaine : passer de l'active à la suivante ne garde pas les portions en cours de l'autre
     return Choix(
       week,

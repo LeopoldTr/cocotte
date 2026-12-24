@@ -1,0 +1,98 @@
+# Prévoit un séjour depuis Foyer avec un invité allergique, change ses dates, l'annule, puis le supprime : ne reste que la maison.
+# Part de Foyer, où finit assistant.yaml, et y finit.
+appId: dev.tripot.batch_cooking
+---
+- scrollUntilVisible:
+    element: { id: "prevoir-sejour" }
+    centerElement: true
+- tapOn: { id: "prevoir-sejour" }
+- takeScreenshot: sejour-1-prevoir
+- tapOn: { id: "champ-lieu" }
+- inputText: "La mer"
+- hideKeyboard
+- scrollUntilVisible:
+    element: { id: "ajouter-invite" }
+    centerElement: true
+- tapOn: { id: "ajouter-invite" }
+- tapOn: { id: "champ-invite" }
+- inputText: "Sacha"
+- hideKeyboard
+- scrollUntilVisible:
+    element: { id: "invite-allergie-lait" }
+- tapOn: { id: "invite-allergie-lait" }
+- takeScreenshot: sejour-2-invite
+- tapOn: { id: "invite-ajouter" }
+# l'allergie de l'invité se lit en toutes lettres
+- scrollUntilVisible:
+    element: "(?s).*Sacha a une allergie.: lait.*"
+- takeScreenshot: sejour-3-qui-vient
+- tapOn: { id: "enregistrer-sejour" }
+
+# une semaine déjà validée dit ce que le départ change ; sinon, retour direct à Foyer
+- extendedWaitUntil:
+    visible: { id: "sejour-compris|onglet-foyer" }
+    timeout: 15000
+- runFlow:
+    when:
+      visible: { id: "sejour-compris" }
+    commands:
+      - takeScreenshot: sejour-4-ce-qui-change
+      - tapOn: { id: "sejour-compris" }
+- scrollUntilVisible:
+    element: { id: "ouvrir-sejour" }
+    centerElement: true
+- takeScreenshot: sejour-5-foyer
+# la maison laisse les absents de côté
+- tapOn: { id: "onglet-semaine" }
+- takeScreenshot: sejour-6-semaine-maison
+- tapOn: { id: "onglet-foyer" }
+- scrollUntilVisible:
+    element: { id: "ouvrir-sejour" }
+    centerElement: true
+- tapOn: { id: "ouvrir-sejour" }
+- assertVisible: "La mer, semaine du .*"
+- takeScreenshot: sejour-7-semaine-sejour
+
+# arriver dès le midi, puis tout annuler
+- tapOn: { id: "onglet-foyer" }
+- scrollUntilVisible:
+    element: { id: "changer-dates" }
+    centerElement: true
+- tapOn: { id: "changer-dates" }
+- tapOn: { id: "sejour-debut-midi" }
+- tapOn: { id: "enregistrer-sejour" }
+- runFlow:
+    when:
+      visible: { id: "sejour-compris" }
+    commands:
+      - tapOn: { id: "sejour-compris" }
+- scrollUntilVisible:
+    element: { id: "changer-dates" }
+    centerElement: true
+- tapOn: { id: "changer-dates" }
+- scrollUntilVisible:
+    element: { id: "annuler-sejour" }
+    centerElement: true
+- tapOn: { id: "annuler-sejour" }
+- assertVisible: "(?s)Annuler ce séjour \\?.*"
+- tapOn: { id: "confirmer" }
+- extendedWaitUntil:
+    visible: "(?s).*Séjour annulé.*"
+    timeout: 15000
+- takeScreenshot: sejour-8-annule
+- runFlow:
+    when:
+      visible: { id: "sejour-compris" }
+    commands:
+      - tapOn: { id: "sejour-compris" }
+
+# supprimer le séjour ramène à la maison
+- scrollUntilVisible:
+    element: { id: "foyer-compte" }
+    centerElement: true
+- tapOn: { id: "foyer-compte" }
+- tapOn: { id: "supprimer-foyer" }
+- assertVisible: "Supprimer « La mer.*"
+- tapOn: { id: "confirmer" }
+- assertVisible: "Semaine du .*"
+- tapOn: { id: "onglet-foyer" }

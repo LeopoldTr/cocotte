@@ -14,8 +14,10 @@ test("the catalog is served for ingredient autocomplete", async () => {
   const r = await call("GET", "/catalogue", undefined, f.jeton)
   assert.equal(r.status, 200)
   const aubergine = r.body.find((x: any) => x.nom === "aubergine")
-  assert.deepEqual(Object.keys(aubergine).sort(), ["alias", "candidats", "cat", "g_par_cs", "icone", "kcal", "nom", "placard", "poids_piece", "prix", "rayon", "statut", "unite"])
+  assert.deepEqual(Object.keys(aubergine).sort(), ["alias", "allergenes", "candidats", "cat", "g_par_cs", "icone", "kcal", "nom", "placard", "poids_piece", "prix", "rayon", "statut", "unite"])
   assert.equal(aubergine.kcal, 22.9)
+  assert.deepEqual(aubergine.allergenes, [])
+  assert.deepEqual(r.body.find((x: any) => x.nom === "beurre doux").allergenes, ["lait"])
   assert.ok(r.body.length > 300)
 })
 
@@ -52,6 +54,8 @@ test("an unknown ingredient is refused, a learned one stays usable, validated an
   assert.deepEqual(r.body.sans_ciqual, ["sriracha"])
   const sriracha = (await req("GET", "/catalogue", undefined, f.jeton)).body.find((x: any) => x.nom === "sriracha")
   assert.equal(sriracha.statut, "a_valider")
+  // appris sans allergènes : inconnus, pas absents
+  assert.equal(sriracha.allergenes, null)
   assert.equal(sriracha.candidats[0].code, "11100")
 
   assert.equal((await req("PUT", "/ingredients/tomate", { ciqual: "11100" }, f.jeton)).status, 404, "les entrées vérifiées ne se modifient pas")

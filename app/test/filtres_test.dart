@@ -1,4 +1,7 @@
+import 'package:batch_cooking/core/api.dart';
+import 'package:batch_cooking/core/state.dart';
 import 'package:batch_cooking/recettes/filtres.dart';
+import 'package:batch_cooking/recettes/recherche.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,14 +48,14 @@ void main() {
     final f = Filtres()..prixMax = 3;
     expect(garde(f, plat('a', prix: 3)), isTrue);
     expect(garde(f, plat('b', prix: 3.01)), isFalse);
-    expect(f.puces.single.label, '3 € max/portion');
+    expect(f.puces.single.label, '3 € la part au plus');
   });
 
   test('time sums the steps against the cap', () {
     final f = Filtres()..minutesMax = 60;
     expect(garde(f, plat('a', min: 60)), isTrue);
     expect(garde(f, plat('b', min: 61)), isFalse);
-    expect(f.puces.single.label, '1 h max');
+    expect(f.puces.single.label, '1 h au plus');
   });
 
   test('countries keep any of the chosen cuisines', () {
@@ -78,7 +81,7 @@ void main() {
     final non = Filtres()..dejaFaite = DejaFaite.non;
     expect([garde(oui, plat('a', faite: true)), garde(oui, plat('b'))], [true, false]);
     expect([garde(non, plat('a', faite: true)), garde(non, plat('b'))], [false, true]);
-    expect(non.puces.single.label, 'Jamais cuisinées');
+    expect(non.puces.single.label, 'jamais cuisinés');
   });
 
   test('liked keeps the recipes the household liked', () {
@@ -107,13 +110,16 @@ void main() {
       var f = Filtres();
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(
-            body: StatefulBuilder(
-              builder: (context, setState) => BarreFiltres(
-                f,
-                recettes: recettes,
-                cuisines: const ['levantine', 'thaïlandaise'],
-                onChange: (n) => setState(() => f = n),
+          home: AppScope(
+            state: AppState(Api(), espace: 'e', onLogout: () {}, today: DateTime(2026, 9, 26)),
+            child: Scaffold(
+              body: StatefulBuilder(
+                builder: (context, setState) => Column(
+                  children: [
+                    BoutonFiltres(f, recettes: recettes, cuisines: const ['levantine', 'thaïlandaise'], onChange: (n) => setState(() => f = n)),
+                    FiltresActifs(f, onChange: (n) => setState(() => f = n)),
+                  ],
+                ),
               ),
             ),
           ),
@@ -122,7 +128,7 @@ void main() {
       return () => f;
     }
 
-    testWidgets('counts live, applies on Voir, and shows each active filter as a removable chip', (tester) async {
+    testWidgets('counts live, applies on Voir, and shows each active filter as a removable word', (tester) async {
       final filtres = await ouvrir(tester);
       await tester.tap(find.text('Filtres'));
       await tester.pumpAndSettle();
@@ -131,7 +137,7 @@ void main() {
       await tester.tap(find.text('3 €'));
       await tester.pumpAndSettle();
       expect(find.text('Voir 2 recettes'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilterChip, 'Végétarien'));
+      await tester.tap(find.text('végétarien'));
       await tester.pumpAndSettle();
       expect(find.text('Voir 1 recette'), findsOneWidget);
       // rien n'est appliqué tant qu'on n'a pas validé
@@ -140,33 +146,32 @@ void main() {
       await tester.tap(find.text('Voir 1 recette'));
       await tester.pumpAndSettle();
       expect([filtres().prixMax, filtres().regimes], [3, {Regime.vegetarien}]);
-      expect(find.widgetWithText(InputChip, '3 € max/portion'), findsOneWidget);
-      expect(find.widgetWithText(InputChip, 'Végétarien'), findsOneWidget);
-      expect(find.text('2'), findsOneWidget);
+      expect(find.text('3 € la part au plus'), findsOneWidget);
+      expect(find.text('végétarien'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Retirer le filtre Végétarien'));
+      await tester.tap(find.text('végétarien'));
       await tester.pumpAndSettle();
       expect(filtres().regimes, isEmpty);
-      expect(find.widgetWithText(InputChip, 'Végétarien'), findsNothing);
+      expect(find.text('végétarien'), findsNothing);
     });
 
-    testWidgets('Réinitialiser clears the draft, a filter set with no match cannot be applied', (tester) async {
+    testWidgets('Tout effacer clears the draft, a filter set with no match cannot be applied', (tester) async {
       final filtres = await ouvrir(tester);
       await tester.tap(find.text('Filtres'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('2 €'));
-      await tester.tap(find.text('30 min'));
+      await tester.tap(find.textContaining('30'));
       await tester.pumpAndSettle();
       expect(find.text('Voir 1 recette'), findsOneWidget);
-      await tester.tap(find.text('Oui'));
+      await tester.tap(find.text('oui'));
       await tester.pumpAndSettle();
       expect(find.text('Voir 1 recette'), findsOneWidget);
-      await tester.tap(find.text('Non'));
+      await tester.tap(find.text('non'));
       await tester.pumpAndSettle();
       expect(find.text('Aucune recette'), findsOneWidget);
       expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Aucune recette')).onPressed, isNull);
 
-      await tester.tap(find.text('Réinitialiser'));
+      await tester.tap(find.text('Tout effacer'));
       await tester.pumpAndSettle();
       expect(find.text('Voir 3 recettes'), findsOneWidget);
       await tester.tap(find.text('Voir 3 recettes'));

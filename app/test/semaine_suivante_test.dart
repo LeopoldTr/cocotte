@@ -70,7 +70,7 @@ void main() {
       expect(s.semainePassee?['semaine'], '2026-W40');
       expect(s.suivante?['semaine'], '2026-W42');
       // aujourd'hui se lit toujours dans la semaine en cours de consommation
-      expect(s.menuDu(DateTime(2026, 9, 29)), isNotNull);
+      expect(s.planDu(DateTime(2026, 9, 29)), isNotNull);
     });
 
     test('moves to next week when it is validated and the running week has no menu', () async {
@@ -170,9 +170,9 @@ void main() {
 
     await tester.tap(find.text('Courses').last);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Semaine du 28 sept.'), findsOneWidget);
-    await tester.tap(find.text('Semaine du 5 oct.'));
+    expect(find.bySemanticsIdentifier('courses-semaine-active'), findsOneWidget);
+    await tester.tap(find.bySemanticsIdentifier('courses-semaine-suivante'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Semaine du 5 oct.')).selected, isTrue);
+    expect(tester.getSemantics(find.bySemanticsIdentifier('courses-semaine-suivante')), isSemantics(isChecked: true));
   });
 }

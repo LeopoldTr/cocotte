@@ -3,8 +3,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/api.dart';
 import '../core/bande.dart';
-import '../core/pictos.dart';
+import '../core/grand_champ.dart';
+import '../core/mots.dart';
 import '../core/state.dart';
+import '../core/theme.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
@@ -13,30 +15,24 @@ import '../l10n/l10n.dart';
 Future<bool> saisirDepense(BuildContext context, {required String semaine, num? actuelle}) async {
   final s = AppScope.of(context);
   final t = context.t;
-  final controleur = TextEditingController(text: actuelle == null ? '' : decimal(actuelle, 2));
-  num? lu() => num.tryParse(controleur.text.trim().replaceAll(',', '.').replaceAll('€', '').trim());
-  final montant = await showDialog<num>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(t.depenseTitre),
-      content: TextField(
-        controller: controleur,
-        autofocus: true,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        textInputAction: TextInputAction.done,
-        onSubmitted: (_) => Navigator.pop(context, lu()),
-        decoration: InputDecoration(labelText: t.couTotalCourses, suffixText: '€'),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(t.annuler)),
-        Semantics(
-          identifier: 'depense-enregistrer',
-          child: FilledButton(onPressed: () => Navigator.pop(context, lu()), child: Text(t.enregistrer)),
-        ),
-      ],
-    ),
+  num? lu(String v) => num.tryParse(v.replaceAll(',', '.').replaceAll('€', '').trim());
+  final saisie = await demander(
+    context,
+    titre: t.depenseTitre,
+    label: t.couDepenseTotal,
+    aide: s.reglages['budget_max'] == null ? null : t.couDepenseAide(euros(s.reglages['budget_max'] as num)),
+    action: t.enregistrer,
+    valeur: actuelle == null ? '' : decimal(actuelle, 2),
+    suffixe: '€',
+    clavier: const TextInputType.numberWithOptions(decimal: true),
+    idChamp: 'champ-depense',
+    idAction: 'depense-enregistrer',
+    fond: Teinte.menthe,
+    email: Email.prune,
+    verifier: (v) => (lu(v) ?? 0) > 0 ? null : t.couDepenseInvalide,
   );
-  if (montant == null || montant <= 0) return false;
+  if (saisie == null) return false;
+  final montant = lu(saisie)!;
   try {
     await s.api.put('/semaines/$semaine/depense', {'montant': montant});
   } on ApiError catch (e) {
@@ -58,7 +54,6 @@ class CarteDepense extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final budget = week['budget'] as num;
     final depense = week['depense_reelle'] as num?;
     final ecart = depense == null ? 0 : budget - depense;
@@ -67,26 +62,17 @@ class CarteDepense extends StatelessWidget {
       _ when ecart >= 0 => t.couDepenseSous(euros(depense), euros(ecart)),
       _ => t.couDepenseAuDessus(euros(depense), euros(-ecart)),
     };
-    return Card(
-      color: scheme.tertiaryContainer,
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-        child: Row(
-          spacing: 12,
-          children: [
-            const PictoImage(Picto.budget, taille: 32),
-            Expanded(child: Text(texte, style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onTertiaryContainer))),
-            Semantics(
-              identifier: 'saisir-depense',
-              child: TextButton(
-                style: TextButton.styleFrom(foregroundColor: scheme.onTertiaryContainer),
-                onPressed: () => saisirDepense(context, semaine: week['semaine'] as String, actuelle: depense),
-                child: Text(depense == null ? t.couNoter : t.recModifier),
-              ),
-            ),
-          ],
-        ),
+    return Bande(
+      couleur: Teinte.menthe.de(context),
+      marge: const EdgeInsets.fromLTRB(20, 14, 20, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(depense == null ? t.depenseTitre : euros(depense), textScaler: echelleTitre(context), style: theme.textTheme.headlineSmall),
+          const SizedBox(height: 4),
+          Text(texte, style: theme.textTheme.bodyLarge),
+          LienSouligne(depense == null ? t.couNoter : t.recModifier, id: 'saisir-depense', onTap: () => saisirDepense(context, semaine: week['semaine'] as String, actuelle: depense)),
+        ],
       ),
     );
   }

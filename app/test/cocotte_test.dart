@@ -125,15 +125,14 @@ void main() {
     });
   }
 
-  testWidgets('golden: more than three doses become a list', (tester) async {
-    await _poser(tester, const CocotteDoses(_doses, email: Email.framboise, largeur: 530));
-    expect(find.byType(Cocotte), findsNothing);
+  testWidgets('golden: more than three doses are read leaning over the pot', (tester) async {
+    await _poser(tester, const CocottePenchee(_doses, email: Email.framboise, dessous: Padding(padding: EdgeInsets.all(20), child: Text('Tout mélanger.', style: TextStyle(color: encre)))), taille: const Size(360, 520));
     await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/doses-liste.png'));
   });
 
-  testWidgets('three doses also become a list when the text is enlarged, and nothing overflows on a small phone', (tester) async {
-    await _poser(tester, SingleChildScrollView(child: CocotteDoses(_doses.sublist(0, 3), email: Email.framboise, largeur: 530)), taille: const Size(360, 640), texte: 2);
-    expect(find.byType(Cocotte), findsNothing);
+  testWidgets('leaning over the pot, nothing overflows on a small phone', (tester) async {
+    await _poser(tester, SingleChildScrollView(child: CocottePenchee(_doses.sublist(0, 3), email: Email.framboise, dessous: const SizedBox())), taille: const Size(360, 640), texte: 2);
+    expect(CocotteDoses.tiennent(tester.element(find.byType(CocottePenchee)), _doses.sublist(0, 3)), isFalse);
     expect(find.text('lentilles corail'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

@@ -47,7 +47,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Étape 1 sur 2'), findsOneWidget);
     expect(find.textContaining('Faite'), findsOneWidget);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Annuler'));
+    await tester.tap(find.bySemanticsIdentifier('etape-defaire'));
     await tester.pumpAndSettle();
     expect(calls.where((c) => c.startsWith('PATCH')), [
       'PATCH /semaines/2026-W40/session/1',
@@ -77,7 +77,6 @@ void main() {
     await tester.tap(find.text('Lancer 15 min'));
     await tester.pumpAndSettle();
     expect(rappels.minuteursProgrammes, hasLength(1));
-    expect(find.text('Dinde tomate étape 1'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^1[45]:\d\d$')), findsOneWidget);
     // d'abord le changement de recette, puis la proposition
     expect(find.text('Tu passes à Salade grecque'), findsOneWidget);
@@ -170,7 +169,7 @@ void main() {
     horsLigne = false;
     ScaffoldMessenger.of(tester.element(find.byType(CuisinePage))).hideCurrentSnackBar();
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Réessayer'));
+    await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
     expect(find.textContaining('hors ligne'), findsNothing);
     await tester.pumpWidget(const SizedBox());
@@ -196,15 +195,14 @@ void main() {
     await ouvrirSession(tester);
     await tester.tap(find.text('Fait, suivante'));
     await tester.pumpAndSettle();
-    expect(find.text('Session terminée'), findsOneWidget);
-    expect(find.text('Étiquettes'), findsOneWidget);
+    expect(find.text('Tout est\ncuisiné'), findsOneWidget);
     expect(find.text('Dinde tomate'), findsOneWidget);
     expect(find.text('à consommer avant le mercredi 11 novembre au soir'), findsOneWidget);
     // plus d'étape à cocher : la suite, c'est ce qu'on mange cette semaine
     expect(find.text('Fait, suivante'), findsNothing);
     await tester.tap(find.text('Voir les repas de la semaine'));
     await tester.pumpAndSettle();
-    expect(find.text('Session terminée'), findsNothing);
+    expect(find.text('Tout est\ncuisiné'), findsNothing);
     expect(find.byType(CuisinePage), findsNothing);
   });
 
@@ -217,7 +215,7 @@ void main() {
     await tester.pumpAndSettle();
     await ouvrirSession(tester);
     // la recette fait 4 portions de base, le plat en sert 6 : les doses montent d'un facteur 1,5, dans la carte et dans la liste
-    expect(find.textContaining('450 g'), findsWidgets);
+    expect(find.textContaining('450\u00a0g'), findsWidgets);
     expect(find.textContaining('300 g'), findsNothing);
 
     // la mise en place : tous les ingrédients de la recette, aux quantités cuisinées (520 g pour 4 → 780 g pour 6)
@@ -232,8 +230,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lancer 30 min'));
     await tester.pumpAndSettle();
-    expect(find.text('Dinde tomate étape 2'), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^(29|30):\d\d$')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^(29|30):\d\d$')), findsNWidgets(2));
     await tester.pumpWidget(const SizedBox());
   });
 

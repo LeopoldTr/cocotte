@@ -1,165 +1,192 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
-import '../core/icones.dart';
+import '../core/bande.dart';
+import '../core/cocotte.dart';
+import '../core/mots.dart';
+import '../core/state.dart';
+import '../core/theme.dart';
+import '../core/ui.dart';
 import '../l10n/l10n.dart';
+import '../semaine/repas_du_jour.dart' show minuscule;
 import 'filtres.dart';
 
-// La feuille des filtres : on règle un brouillon, le bouton dit combien de recettes il garde ; rien ne change avant « Voir ».
-Future<Filtres?> choisirFiltres(BuildContext context, Filtres f, {required List<Json> recettes, required List<String> cuisines}) =>
-    showModalBottomSheet<Filtres>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _Feuille(f.copie(), recettes: recettes, cuisines: cuisines),
-    );
+// La page des filtres : on règle un brouillon, le titre et ses cocottes disent ce qu'il garde ; rien ne change avant « Voir ».
+Future<Filtres?> choisirFiltres(BuildContext context, Filtres f, {required List<Json> recettes, required List<String> cuisines}) {
+  final s = AppScope.of(context);
+  return Navigator.of(context).push<Filtres>(
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => AppScope(state: s, child: _PageFiltres(f.copie(), recettes: recettes, cuisines: cuisines)),
+    ),
+  );
+}
 
-class _Feuille extends StatefulWidget {
-  const _Feuille(this.f, {required this.recettes, required this.cuisines});
+class _PageFiltres extends StatefulWidget {
+  const _PageFiltres(this.f, {required this.recettes, required this.cuisines});
 
   final Filtres f;
   final List<Json> recettes;
   final List<String> cuisines;
 
   @override
-  State<_Feuille> createState() => _FeuilleState();
+  State<_PageFiltres> createState() => _PageFiltresState();
 }
 
-class _FeuilleState extends State<_Feuille> {
+class _PageFiltresState extends State<_PageFiltres> {
   late Filtres f = widget.f;
 
-  void _maj(VoidCallback changer) => setState(changer);
-
-  Widget _section(String titre, Widget contenu) => Padding(
-    padding: const EdgeInsets.only(top: 16),
+  Widget _section(Color fond, String titre, Widget mots) => Bande(
+    couleur: fond,
+    marge: const EdgeInsets.fromLTRB(20, 10, 20, 8),
     child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(titre, style: Theme.of(context).textTheme.titleMedium)),
-        contenu,
+        Semantics(container: true, header: true, child: Text(titre, style: Theme.of(context).textTheme.titleMedium)),
+        mots,
       ],
     ),
   );
 
-  Widget _paliers(String id, List<(int, String)> paliers, int valeur, void Function(int) choisir) => Semantics(
-    identifier: id,
-    child: SegmentedButton<int>(
-      showSelectedIcon: false,
-      segments: [for (final (v, label) in paliers) ButtonSegment(value: v, label: Text(label))],
-      selected: {valeur},
-      onSelectionChanged: (s) => _maj(() => choisir(s.first)),
-    ),
+  Widget _un<T>(String id, List<(T, String)> paliers, T valeur, void Function(T) choisir) => ChoixMots<T>(
+    [for (final (v, texte) in paliers) (valeur: v, texte: texte, id: '$id-$v', lu: null)],
+    choisis: {valeur},
+    onChoisir: (v) => setState(() => choisir(v)),
   );
+
+  // une valeur de plus ou de moins dans un choix multiple
+  void _basculer<T>(Set<T> choisis, T v) => setState(() => choisis.contains(v) ? choisis.remove(v) : choisis.add(v));
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final t = context.t;
-    final n = widget.recettes.where(f.garde).length;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    final gardees = widget.recettes.where(f.garde).toList();
+    final n = gardees.length;
+    return Scaffold(
+      // en barre du bas : un message passager se pose au-dessus de « Voir », jamais dessus
+      bottomNavigationBar: _Pied(n, onEffacer: () => setState(() => f = Filtres()), onVoir: () => Navigator.pop(context, f)),
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            _Tete(n == 0 ? t.recAucunPlatNeVa : t.recPlatsVont(n), [for (final r in gardees.take(3)) r['id'] as String]),
+            _section(Teinte.pois.de(context), t.recPrixMaxParPortion, _un('filtres-prix', [(0, t.recPeuImporte), for (final p in Filtres.prix) (p, t.recPrixPalier(p))], f.prixMax, (v) => f.prixMax = v)),
+            _section(Teinte.ciel.de(context), t.recTempsTotalMax, _un('filtres-temps', [(0, t.recPeuImporte), for (final m in Filtres.minutes) (m, dureeCourte(m))], f.minutesMax, (v) => f.minutesMax = v)),
+            _section(Teinte.radis.de(context), t.recDejaCuisineIci, _un('filtres-deja', [for (final d in DejaFaite.values) (d.index, d.label)], f.dejaFaite.index, (v) => f.dejaFaite = DejaFaite.values[v])),
+            _section(
+              Teinte.lavande.de(context),
+              t.champRegime,
+              ChoixMots<Regime>(
+                [for (final g in Regime.values) (valeur: g, texte: minuscule(g.label), id: 'filtres-regime-${g.name}', lu: null)],
+                choisis: f.regimes,
+                plusieurs: true,
+                onChoisir: (g) => _basculer(f.regimes, g),
+              ),
+            ),
+            if (widget.cuisines.isNotEmpty)
+              _section(
+                Teinte.menthe.de(context),
+                t.recCuisine,
+                ChoixMots<String>(
+                  [for (final c in widget.cuisines) (valeur: c, texte: c, id: 'filtres-cuisine-${repere(c)}', lu: null)],
+                  choisis: f.pays,
+                  plusieurs: true,
+                  onChoisir: (c) => _basculer(f.pays, c),
+                ),
+              ),
+            _section(
+              Theme.of(context).colorScheme.surface,
+              t.recAimesChezVous,
+              ChoixMots<bool>(
+                [(valeur: false, texte: t.recTousLesPlats, id: null, lu: null), (valeur: true, texte: t.recSeulementAimees, id: 'filtres-aimees', lu: null)],
+                choisis: {f.aimees},
+                onChoisir: (v) => setState(() => f.aimees = v),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Tete extends StatelessWidget {
+  const _Tete(this.titre, this.ids);
+
+  final String titre;
+  final List<String> ids;
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Semantics(header: true, child: Text(t.recFiltres, style: theme.textTheme.titleLarge)),
-        ),
-        Flexible(
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 6, 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _section(
-                t.recPrixMaxParPortion,
-                _paliers('filtres-prix', [(0, t.recTous), for (final p in Filtres.prix) (p, t.recPrixPalier(p))], f.prixMax, (v) => f.prixMax = v),
-              ),
-              _section(
-                t.recTempsTotalMax,
-                _paliers('filtres-temps', [(0, t.recTous), for (final m in Filtres.minutes) (m, dureeCourte(m))], f.minutesMax, (v) => f.minutesMax = v),
-              ),
-              _section(
-                t.recDejaCuisinees,
-                _paliers('filtres-deja', [for (final d in DejaFaite.values) (d.index, d.label)], f.dejaFaite.index, (v) => f.dejaFaite = DejaFaite.values[v]),
-              ),
-              _section(
-                t.champRegime,
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final g in Regime.values)
-                      Semantics(
-                        key: ValueKey('filtres-regime-${g.name}'),
-                        identifier: 'filtres-regime-${g.name}',
-                        child: FilterChip(
-                          label: Text(g.label),
-                          selected: f.regimes.contains(g),
-                          onSelected: (oui) => _maj(() => oui ? f.regimes.add(g) : f.regimes.remove(g)),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (widget.cuisines.isNotEmpty)
-                _section(
-                  t.recCuisine,
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final c in widget.cuisines)
-                        FilterChip(
-                          avatar: Drapeau(c, size: 18),
-                          label: Text(c),
-                          selected: f.pays.contains(c),
-                          onSelected: (oui) => _maj(() => oui ? f.pays.add(c) : f.pays.remove(c)),
-                        ),
-                    ],
-                  ),
-                ),
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Semantics(
-                  identifier: 'filtres-aimees',
-                  child: SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(t.recSeulementAimees),
-                    value: f.aimees,
-                    onChanged: (oui) => _maj(() => f.aimees = oui),
-                  ),
-                ),
-              ),
+              Expanded(child: Padding(padding: const EdgeInsets.only(top: 6), child: Semantics(container: true, header: true, liveRegion: true, child: Text(titre, textScaler: echelleTitre(context), style: Theme.of(context).textTheme.displaySmall)))),
+              IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, color: Theme.of(context).colorScheme.onSurface, icon: const Icon(LucideIcons.x), onPressed: () => Navigator.pop(context)),
             ],
           ),
         ),
-        const Divider(height: 1),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Row(
-              spacing: 8,
+        // les premières recettes gardées, posées derrière la première bande
+        SizedBox(
+          height: 74,
+          child: OverflowBox(
+            maxHeight: 110,
+            alignment: Alignment.topLeft,
+            child: Row(children: [for (final id in ids) Expanded(child: FittedBox(child: CocotteRecette(id, largeur: 116, angle: -14))), for (var i = ids.length; i < 3; i++) const Spacer()]),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+// Le pied d'encre : tout effacer, ou voir ce que le brouillon garde.
+class _Pied extends StatelessWidget {
+  const _Pied(this.n, {required this.onEffacer, required this.onVoir});
+
+  final int n;
+  final VoidCallback onEffacer, onVoir;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final (fond, texte) = BandeEncre.couleurs(context);
+    return ColoredBox(
+      color: fond,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+          child: SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Semantics(
                   identifier: 'filtres-reinitialiser',
-                  child: TextButton(onPressed: () => _maj(() => f = Filtres()), child: Text(t.recReinitialiser)),
+                  child: TextButton(style: TextButton.styleFrom(foregroundColor: texte, minimumSize: const Size(48, 56), textStyle: Theme.of(context).textTheme.titleMedium), onPressed: onEffacer, child: Text(t.recReinitialiser)),
                 ),
-                Expanded(
-                  child: Semantics(
-                    identifier: 'filtres-voir',
-                    child: FilledButton(
-                      onPressed: n == 0 ? null : () => Navigator.pop(context, f),
-                      child: Text(n == 0 ? t.recAucuneRecette : t.recVoirN(n)),
-                    ),
+                Semantics(
+                  identifier: 'filtres-voir',
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(backgroundColor: BandeEncre.bouton, foregroundColor: encre, disabledForegroundColor: texte, disabledBackgroundColor: texte.withValues(alpha: .16), padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10)),
+                    onPressed: n == 0 ? null : onVoir,
+                    child: Text(n == 0 ? t.recAucuneRecette : t.recVoirN(n)),
                   ),
                 ),
               ],
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

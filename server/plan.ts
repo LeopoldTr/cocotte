@@ -11,6 +11,7 @@ import type { Probleme } from "../bc/problemes.ts"
 import type { Menu } from "../bc/types.ts"
 import { hash, HttpError, parse } from "./http.ts"
 import type { Env, Membre, Minuteur } from "./http.ts"
+import { exigerQuelquun } from "./presences.ts"
 import { text } from "./schemas.ts"
 import type { Semaines } from "./semaines.ts"
 
@@ -29,6 +30,8 @@ const memeSelection = (menu: Menu | null, choix: { id: string; choisies: number 
 // Un nouveau plan qui a des erreurs bloquantes est refusé, comme dans l'application : l'assistant passe par ici aussi
 export async function valider(s: Semaines, m: Membre, week: Awaited<ReturnType<Semaines["weekView"]>>, langue: Langue) {
   const ctx = await s.contexte(m, week.semaine)
+  // déjà validée, une semaine où plus personne n'est là reste lisible ; rien de neuf ne s'y planifie
+  exigerQuelquun(ctx)
   const choix = s.selection(week, ctx.depart)
   if (choix.length === 0) throw new HttpError(409, [http.aucuneRecetteChoisie()])
   // revalider sans rien changer garde le déroulé et ce qui est déjà coché ; un plan d'avant le lot 3 n'a pas de signature et compte comme inchangé

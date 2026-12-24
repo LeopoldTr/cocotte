@@ -80,33 +80,27 @@ class ContenuRecette extends StatelessWidget {
 
   final String id;
 
+  // le côté de la petite photo, en pixels
+  static const _petite = 320;
+
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    final dessins = IngredientsDessines(ingredientsPrincipaux(s, s.recette(id)));
-    return Image.network(
-      '${s.api.base}/illustrations/$id.webp',
-      fit: BoxFit.cover,
-      excludeFromSemantics: true,
-      errorBuilder: (_, _, _) => dessins,
-      frameBuilder: (_, image, frame, synchrone) => synchrone || frame != null ? image : dessins,
+    final recette = s.recette(id);
+    final dessins = IngredientsDessines(ingredientsPrincipaux(s, recette));
+    // l'API dit quand une recette n'a pas de photo ; un plat du menu sorti de la bibliothèque, on essaie
+    if (recette != null && recette['photo'] != true) return dessins;
+    final densite = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(
+      builder: (_, c) => Image.network(
+        '${s.api.base}/photos/$id${c.maxWidth * densite <= _petite ? '-petite' : ''}.webp',
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+        errorBuilder: (_, _, _) => dessins,
+        frameBuilder: (_, image, frame, synchrone) => synchrone || frame != null ? image : dessins,
+      ),
     );
   }
-}
-
-// La cocotte d'une recette en grand, posée sur le fond de la recette : l'en-tête d'une fiche ou d'une carte.
-class FondRecette extends StatelessWidget {
-  const FondRecette(this.id, {super.key});
-
-  final String id;
-
-  @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: couleursDe(id).fond.de(context),
-    child: LayoutBuilder(
-      builder: (_, c) => Center(child: CocotteRecette(id, largeur: min(c.maxWidth * .9, c.maxHeight * .92 * 270 / 220))),
-    ),
-  );
 }
 
 // Les quatre ingrédients les plus lourds qui ont un dessin : ils viennent de la recette, donc rien d'absent ne se voit.

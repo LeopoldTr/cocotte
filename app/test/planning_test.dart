@@ -197,11 +197,11 @@ void semainePlanningTests() {
     await ouvrirLeJour(tester, 'jeudi');
     expect(find.text('Au congélateur'), findsNWidgets(2));
     await ouvrirLeJour(tester, 'lundi');
-    // ouverte depuis un repas de 1,5 portion, la recette montre les 6 portions cuisinées pour la semaine
+    // ouverte depuis un repas de 1,5 portion, la recette montre les 6 parts cuisinées pour la semaine
     await tester.tap(find.text('Poulet rôti et légumes').first);
     await tester.pumpAndSettle();
-    expect(find.text('6 portions'), findsOneWidget);
-    expect(find.text('Les portions prévues au menu.'), findsOneWidget);
+    expect(find.text('6 parts'), findsOneWidget);
+    expect(find.text('Prévues au menu'), findsOneWidget);
   });
 
   testWidgets('a planned meal has a menu: its recipe, or swapping it with another meal, with the refusal in French', (tester) async {
@@ -231,7 +231,7 @@ void semainePlanningTests() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Voir la recette'));
     await tester.pumpAndSettle();
-    expect(find.text('6 portions'), findsOneWidget);
+    expect(find.text('6 parts'), findsOneWidget);
   });
 
   testWidgets('a refused swap shows the server reason', (tester) async {

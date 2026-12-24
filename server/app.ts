@@ -24,6 +24,7 @@ import { routesProgression } from "./progression.ts"
 import { routesProposer } from "./proposer.ts"
 import { recetteServices, routesRecettes } from "./recettes.ts"
 import { routesSemaines, semaineServices } from "./semaines.ts"
+import { routesSejours, sejourServices } from "./sejours.ts"
 import { routesStatiques } from "./statiques.ts"
 import { routesWeb } from "./web.ts"
 
@@ -62,13 +63,14 @@ export function createApp({ db, data, icons, releases, now = () => new Date() }:
   const foyers = { ...deps, ...foyerServices(deps) }
   const recettes = { ...foyers, ...recetteServices(foyers) }
   const s = { ...recettes, ...semaineServices(recettes) }
+  const sejours = sejourServices(s)
 
   routesStatiques(app, deps)
   routesWeb(app, deps)
   routesFoyers(app, foyers)
   routesOAuth(app, db)
   // le MCP accepte aussi les jetons d'assistant : il vérifie lui-même
-  routesMcp(app, s)
+  routesMcp(app, s, sejours)
 
   // tout ce qui suit exige un jeton de membre
   app.use("*", async (c, next) => {
@@ -80,6 +82,7 @@ export function createApp({ db, data, icons, releases, now = () => new Date() }:
   })
 
   routesMembres(app, foyers)
+  routesSejours(app, s, sejours)
   routesComptes(app, foyers)
   routesRecettes(app, recettes)
   routesEnvies(app, db)

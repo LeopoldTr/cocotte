@@ -181,10 +181,10 @@ void main() {
     await tester.tap(find.text('Rejoindre un foyer'));
     await tester.pumpAndSettle();
     await verifierEcran(tester);
-    await tester.enterText(find.widgetWithText(TextField, 'Code d\'invitation'), 'ABCDEFGH');
-    await tester.tap(find.text('Continuer'));
+    await tester.enterText(find.byType(TextField), 'ABCDEFGH');
+    await tester.tap(find.text('Entrer'));
     await tester.pumpAndSettle();
-    expect(find.text('Qui es-tu ?'), findsOneWidget);
+    expect(find.text('Quelle assiette est la tienne\u00a0?'), findsOneWidget);
     await verifierEcran(tester);
     await tester.tap(find.text('Emma'));
     await tester.pumpAndSettle();
@@ -200,7 +200,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(BatchApp(client: fakeServer([], moi: nouveauFoyer([alex(), emma()])), today: DateTime(2026, 9, 26)));
       await tester.pumpAndSettle();
-      expect(find.text('Étape $etape/8'), findsOneWidget);
+      expect(find.text('$etape sur 8'), findsOneWidget);
       await verifierEcran(tester);
       handle.dispose();
     });

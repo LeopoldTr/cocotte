@@ -2,10 +2,13 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
+import '../core/assiette.dart';
+import '../core/grand_champ.dart';
+import '../core/mots.dart';
 import '../core/state.dart';
+import '../core/theme.dart';
 import '../core/ui.dart';
 import '../l10n/l10n.dart';
 import 'profil.dart';
@@ -68,112 +71,95 @@ void ouvrirProfil(BuildContext context, String id) {
 // Une personne du foyer sans téléphone : un enfant, ou un adulte qui rejoindra plus tard.
 Future<Json?> ajouterPersonne(BuildContext context) async {
   final s = AppScope.of(context);
-  final nom = TextEditingController();
-  num part = 1;
-  String? erreur;
-  final choix = await showDialog<(String, num)>(
-    context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setState) {
-        void valider() {
-          if (nom.text.trim().isEmpty) {
-            setState(() => erreur = context.t.personneIndiquePrenom);
-          } else {
-            Navigator.pop(context, (nom.text.trim(), part));
-          }
-        }
-
-        return AlertDialog(
-          title: Text(context.t.foyerAjouterPersonne),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                identifier: 'champ-prenom',
-                child: TextField(
-                controller: nom,
-                autofocus: true,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.done,
-                onChanged: (_) => setState(() => erreur = null),
-                onSubmitted: (_) => valider(),
-                decoration: InputDecoration(labelText: context.t.prenom, errorText: erreur),
-              ),
-              ),
-              const SizedBox(height: 8),
-              // des boutons radio : dans la boîte étroite et en grand texte, deux segments coupaient « Adulte ou ado »
-              RadioGroup<num>(
-                groupValue: part,
-                onChanged: (v) => setState(() => part = v!),
-                child: Column(
-                  children: [
-                    Semantics(identifier: 'part-adulte', child: RadioListTile<num>(value: 1, title: Text(context.t.adulteOuAdo), contentPadding: EdgeInsets.zero)),
-                    Semantics(identifier: 'part-enfant', child: RadioListTile<num>(value: 0.5, title: Text(context.t.enfant), contentPadding: EdgeInsets.zero)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t.annuler)),
-            Semantics(identifier: 'personne-ajouter', child: FilledButton(onPressed: valider, child: Text(context.t.ajouter))),
-          ],
-        );
-      },
-    ),
-  );
+  final choix = await Navigator.of(context).push<(String, num)>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const _NouvellePersonne()));
   if (choix == null || !context.mounted) return null;
   Json? m;
   await run(context, () async => m = await s.ajouterMembre(choix.$1, choix.$2));
   return m;
 }
 
-// Une ligne par personne : son résumé, son profil au toucher, et « Retirer » seulement quand le serveur le permet.
-class PersonneTile extends StatelessWidget {
-  const PersonneTile(this.m, {super.key});
+class _NouvellePersonne extends StatefulWidget {
+  const _NouvellePersonne();
 
-  final Json m;
+  @override
+  State<_NouvellePersonne> createState() => _NouvellePersonneState();
+}
+
+class _NouvellePersonneState extends State<_NouvellePersonne> {
+  final nom = TextEditingController();
+  num part = 1;
+  String? erreur;
+
+  @override
+  void dispose() {
+    nom.dispose();
+    super.dispose();
+  }
+
+  void _valider() {
+    final v = nom.text.trim();
+    if (v.isEmpty) return setState(() => erreur = context.t.personneIndiquePrenom);
+    Navigator.pop(context, (v, part));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final s = AppScope.of(context);
-    final moi = m['id'] == s.me?['membre']?['id'];
-    return ListTile(
-      leading: Icon((profilDe(m)['part'] as num) < 1 ? LucideIcons.baby : LucideIcons.user),
-      title: Text(moi ? context.t.moiSuffixe(m['nom']) : m['nom']),
-      subtitle: Text(resume(m, s.referentiel)),
-      onTap: () => ouvrirProfil(context, m['id']),
-      trailing: moi || m['retirable'] != true
-          ? const Icon(LucideIcons.chevronRight)
-          : BoutonRetirer(m),
+    final t = context.t;
+    return PageQuestion(
+      titre: t.foyQuiEnPlus,
+      fond: Teinte.radis,
+      cocotte: Assiette(liseret: Email.framboise, largeur: 176, enfant: part < 1),
+      enfants: [
+        GrandChamp(
+          controller: nom,
+          label: t.prenom,
+          id: 'champ-prenom',
+          erreur: erreur,
+          indice: t.prenom,
+          majuscules: TextCapitalization.words,
+          onChanged: (_) => erreur == null ? null : setState(() => erreur = null),
+          onSubmitted: (_) => _valider(),
+        ),
+        const SizedBox(height: 12),
+        ChoixPart(part, onChoisir: (v) => setState(() => part = v)),
+      ],
+      action: Semantics(identifier: 'personne-ajouter', child: FilledButton(onPressed: _valider, child: Text(t.ajouter))),
     );
   }
 }
 
-// « Retirer » quelqu'un du foyer, après confirmation ; seulement quand le serveur le permet.
-class BoutonRetirer extends StatelessWidget {
-  const BoutonRetirer(this.m, {super.key, this.apres});
+// Une part entière, ou une demi-part pour un enfant.
+class ChoixPart extends StatelessWidget {
+  const ChoixPart(this.part, {super.key, required this.onChoisir});
 
-  final Json m;
-  // la page de profil se ferme une fois la personne retirée
-  final VoidCallback? apres;
+  final num part;
+  final ValueChanged<num>? onChoisir;
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: context.t.personneRetirerDuFoyer(m['nom']),
-    icon: const Icon(LucideIcons.userMinus),
-    onPressed: () async {
-      final s = AppScope.of(context);
-      final ok = await confirmer(
-        context,
-        titre: context.t.personneRetirerTitre(m['nom']),
-        texte: m['telephone'] == true ? context.t.personneRetirerTexteTel : context.t.personneRetirerTexte,
-        action: context.t.retirer,
-      );
-      if (!ok || !context.mounted) return;
-      await run(context, () => s.retirerMembre(m['id']));
-      if (s.membre(m['id']) == null) apres?.call();
-    },
+  Widget build(BuildContext context) => ChoixMots<bool>(
+    [(valeur: false, texte: context.t.foyAdulte, id: 'part-adulte', lu: null), (valeur: true, texte: context.t.foyEnfant, id: 'part-enfant', lu: null)],
+    choisis: {part < 1},
+    onChoisir: onChoisir == null ? null : (enfant) => onChoisir!(enfant ? .5 : 1),
   );
+}
+
+// « Retirer » quelqu'un du foyer, après confirmation ; seulement quand le serveur le permet.
+Future<void> _retirer(BuildContext context, Json m, [VoidCallback? apres]) async {
+  final s = AppScope.of(context);
+  final t = context.t;
+  final ok = await confirmer(context, titre: t.personneRetirerTitre(m['nom']), texte: m['telephone'] == true ? t.personneRetirerTexteTel : t.personneRetirerTexte, action: t.retirer);
+  if (!ok || !context.mounted) return;
+  await run(context, () => s.retirerMembre(m['id']));
+  if (s.membre(m['id']) == null) apres?.call();
+}
+
+// Au bas de son profil, qui se ferme une fois la personne retirée.
+class LienRetirer extends StatelessWidget {
+  const LienRetirer(this.m, {super.key, required this.apres});
+
+  final Json m;
+  final VoidCallback apres;
+
+  @override
+  Widget build(BuildContext context) => LienSouligne(context.t.personneRetirerDuFoyer(m['nom']), id: 'personne-retirer', onTap: () => _retirer(context, m, apres));
 }

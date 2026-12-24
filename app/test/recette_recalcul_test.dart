@@ -39,8 +39,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Modifier'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Enregistrer'));
-    await tester.tap(find.text('Enregistrer'));
+    await tester.tap(find.text('Enregistrer la recette'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Recalculer'));
     await tester.pumpAndSettle();

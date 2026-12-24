@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:batch_cooking/core/api.dart';
 import 'package:batch_cooking/courses/conservation.dart';
+import 'package:batch_cooking/courses/rayon.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/courses.dart';
 import 'fixtures/semaines.dart';
 import 'fixtures/serveur.dart';
 
@@ -66,7 +68,7 @@ void main() {
     await ouvrirCourses(tester, semaineAvecPeremption(), partages: partages);
 
     expect(find.textContaining('Courses le'), findsOneWidget);
-    final plusTard = find.ancestor(of: find.text('À acheter plus tard'), matching: find.byType(Card));
+    final plusTard = find.ancestor(of: find.text('À acheter plus tard'), matching: find.byType(BandeRayon));
     expect(find.descendant(of: plusTard, matching: find.text('blanc de poulet')), findsOneWidget);
     expect(find.descendant(of: plusTard, matching: find.textContaining('Dès le')), findsOneWidget);
     expect(find.descendant(of: plusTard, matching: find.text('tomate')), findsNothing);
@@ -92,7 +94,7 @@ void main() {
     final partages = <String>[];
     // le poulet cuisiné les 25, 27 et 29 septembre ne se garde qu'un jour : trois achats
     await ouvrirCourses(tester, avecPoulet({'acheter_des': '2026-09-24', 'achats': ['2026-09-24', '2026-09-26', '2026-09-28']}), partages: partages);
-    final plusTard = find.ancestor(of: find.text('À acheter plus tard'), matching: find.byType(Card));
+    final plusTard = find.ancestor(of: find.text('À acheter plus tard'), matching: find.byType(BandeRayon));
     final dates = ['2026-09-24', '2026-09-26', '2026-09-28'].map(dateCourte).toList();
     final attendu = 'À acheter en 3 fois : dès le ${dates[0]}, puis dès le ${dates[1]}, puis dès le ${dates[2]}';
     expect(find.descendant(of: plusTard, matching: find.text(attendu)), findsOneWidget);
@@ -101,10 +103,10 @@ void main() {
     expect(partages.single, contains('- blanc de poulet (600 g), à acheter en 3 fois : dès le '));
   });
 
-  testWidgets('an item already cooked before the shopping date waits in its own card, with that cooking day', (tester) async {
+  testWidgets('an item already cooked before the shopping date waits in its own band, with that cooking day', (tester) async {
     final partages = <String>[];
     await ouvrirCourses(tester, avecPoulet({'cuisson_avant_courses': '2026-09-18', 'achats': ['2026-09-26']}), partages: partages);
-    final avant = find.ancestor(of: find.text('Cuisiné avant ces courses'), matching: find.byType(Card));
+    final avant = find.ancestor(of: find.text('Cuisiné avant ces courses'), matching: find.byType(BandeRayon));
     expect(find.descendant(of: avant, matching: find.text('blanc de poulet')), findsOneWidget);
     expect(find.descendant(of: avant, matching: find.text('Cuisiné le ${dateCourte('2026-09-18')} : avant ces courses')), findsOneWidget);
     expect(find.text('À acheter plus tard'), findsNothing);
@@ -129,11 +131,10 @@ void main() {
 
     expect(puts.last, {'coche': true, 'achat': '1 kg', 'peremption': '2026-09-26'});
     expect(find.textContaining('Périme le'), findsWidgets);
-        // la date notée se relit sous la ligne, dans le panier
-    await tester.tap(find.textContaining('Dans le panier ('));
-    await tester.pumpAndSettle();
+    // la date notée se relit sous la ligne
+    await ouvrirPris(tester, 'Fruits et légumes');
     expect(find.textContaining('À consommer avant le'), findsOneWidget);
-      });
+  });
 
   testWidgets('a non-perishable item ticks without asking for a date', (tester) async {
     await ouvrirCourses(tester, semaineAvecPeremption());
@@ -153,7 +154,7 @@ void main() {
 
   testWidgets('a shopping date outside the calendar range still opens the date picker', (tester) async {
     await ouvrirCourses(tester, {...semaineAvecPeremption(), 'date_courses': '2019-01-01'});
-    await tester.tap(find.text('Changer'));
+    await tester.tap(find.bySemanticsIdentifier('date-courses'));
     await tester.pumpAndSettle();
     expect(find.text('Date des courses'), findsOneWidget);
     expect(tester.takeException(), isNull);
