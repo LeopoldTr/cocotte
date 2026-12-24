@@ -76,12 +76,12 @@ jobs:
           # le conteneur écrit en root : on rend le dossier au runner, sinon le checkout suivant ne peut pas le nettoyer
           # flock : les runs de PR différentes partagent le volume Gradle, et Gradle ne sait pas se coordonner entre conteneurs
           # le serveur sert la prod : le conteneur vit dans la tranche des runners (priorité basse, cœur 0 libre), borné à 5 Go et 3 processeurs ;
-          # GRADLE_OPTS remplace le -Xmx8G de gradle.properties. Le trap l'arrête avec le job : annulé, il continuait à tourner
+          # GRADLE_OPTS remplace le -Xmx8G de gradle.properties et ne garde aucun démon entre l'APK et le bundle : avec eux, le bundle release est tué même à 6 Go. Le trap l'arrête avec le job : annulé, il continuait à tourner
           name=batch-cooking-flutter-$GITHUB_RUN_ID
           trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
           trap 'exit 130' INT TERM
           flock /tmp/batch-cooking-gradle.lock docker run --rm --name "$name" --cgroup-parent=gh-runners.slice --memory=5g --memory-swap=5g --cpus=3 \
-            -e CI=true -e GRADLE_OPTS="-Dorg.gradle.jvmargs='-Xmx3g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m'" \
+            -e CI=true -e GRADLE_OPTS="-Dorg.gradle.daemon=false -Dkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs='-Xmx3g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m'" \
             -v "$PWD:/work" -w /work -v batch-cooking-pub:/root/.pub-cache -v batch-cooking-gradle:/root/.gradle "$IMG" \
             sh -c "sh scripts/flutter-gate.sh && cd app && $build; s=\$?; chown -R $(id -u):$(id -g) /work; exit \$s" &
           wait $!
