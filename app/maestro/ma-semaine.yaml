@@ -1,5 +1,5 @@
 # À enchaîner après creer-foyer.yaml, contre l'API de scripts/verif (catalogue semé) :
-# une fois validée, la semaine se lit en calendrier : un bandeau des 7 jours, le jour choisi dessous.
+# une fois validée, la semaine se lit en bandes, une par jour ; un jour s'ouvre d'un toucher sur sa page.
 appId: dev.tripot.batch_cooking
 ---
 # la semaine vide s'ouvre sur une semaine proposée (favoris puis catalogue, sans LLM) : chaque plat choisi se remplace
@@ -76,12 +76,16 @@ appId: dev.tripot.batch_cooking
 - assertVisible: ".* à acheter · .*" # le décompte de la liste : l'onglet Courses n'a plus de titre en haut
 - tapOn: { id: "onglet-semaine" }
 # les prénoms et les portions de chaque créneau ; session le samedi (creer-foyer.yaml) : le plan va du dimanche au samedi et,
-# tout neuf, il n'a pas commencé : le calendrier s'ouvre sur son jour 1, sans carte « Aujourd'hui · … » en doublon
-- assertVisible: { id: "jour-dimanche", selected: true }
-- assertVisible: "Dimanche.*"
-- assertNotVisible: "Aujourd'hui · .*"
+# tout neuf, il n'a pas commencé : son jour 1 ouvre la liste, et aucun jour n'est celui d'aujourd'hui
+- assertVisible: { id: "jour-dimanche" }
+- assertVisible: "(?s)Dimanche.*"
+- assertNotVisible: "(?s).*, aujourd'hui.*"
 # le plan d'une session du samedi commence le dimanche, jour off de ce foyer : les repas sont en semaine
+- scrollUntilVisible:
+    element: { id: "jour-lundi" }
+    centerElement: true
 - tapOn: { id: "jour-lundi" }
+- assertVisible: { id: "jour-suivant" }
 - scrollUntilVisible:
     element: { id: "repas-.*" }
 - assertNotVisible: ".*\\d\\.\\d portions.*"
@@ -133,13 +137,19 @@ appId: dev.tripot.batch_cooking
 - assertVisible: "Retirer .* \\?"
 # on garde le plat pour la suite du parcours (le retrait par l'API est couvert par les tests)
 - tapOn: { id: "garder-plat" }
-# un toucher dans le bandeau choisit le jour ; un glissé sur le jour passe au suivant (samedi, le dernier du plan)
-- tapOn: { id: "jour-vendredi" }
-- assertVisible: { id: "jour-vendredi", selected: true }
+# les chevrons et le glissé passent d'un jour à l'autre, jusqu'à samedi, le dernier du plan
+- back
+- scrollUntilVisible:
+    element: { id: "jour-jeudi" }
+    centerElement: true
+- tapOn: { id: "jour-jeudi" }
+- tapOn: { id: "jour-suivant" }
+- assertVisible: "(?s)Vendredi.*"
 - swipe:
     start: 85%, 45%
     end: 15%, 45%
-- assertVisible: { id: "jour-samedi", selected: true }
+- assertVisible: "(?s)Samedi.*"
+- back
 - scrollUntilVisible:
     element: { id: "modifier-selection" }
 - tapOn: { id: "modifier-selection" }

@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../core/cocotte.dart';
 import '../core/api.dart';
 import '../core/state.dart';
+import '../core/theme.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
@@ -30,50 +31,65 @@ class PlatsDeLaSemaine extends StatelessWidget {
       await s.api.put('/recettes/${r['id']}/note', {'semaine': semaine, 'note': note});
       await s.loadRecettes();
     });
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 4, 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(header: true, child: Text(t.semNosPlats, style: theme.textTheme.titleMedium)),
-            for (final r in recettes)
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      button: true,
-                      child: InkWell(
-                        onTap: () => ouvrirRecette(context, r['id']),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 48),
-                          child: Row(
-                            children: [
-                              Padding(padding: const EdgeInsets.only(right: 12), child: CocotteRecette(r['id'] as String, largeur: 56)),
-                              Expanded(child: Text(r['nom'])),
-                            ],
-                          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: Semantics(header: true, child: Text(t.semNosPlats, textScaler: echelleTitre(context), style: theme.textTheme.displaySmall)),
+        ),
+        for (final r in recettes)
+          Material(
+            color: couleursDe(r['id'] as String).fond.de(context),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    child: InkWell(
+                      onTap: () => ouvrirRecette(context, r['id']),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+                        child: Row(
+                          spacing: 12,
+                          children: [
+                            CocotteRecette(r['id'] as String, largeur: 96),
+                            Expanded(child: Text(r['nom'], style: theme.textTheme.titleMedium)),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                  IconButton(
-                    tooltip: t.semPasAime(r['nom']),
-                    isSelected: avis(r) == 'bof',
-                    icon: const Icon(LucideIcons.thumbsDown),
-                    onPressed: () => noter(r, 'bof'),
-                  ),
-                  IconButton(
-                    tooltip: t.semAime(r['nom']),
-                    isSelected: avis(r) == 'top',
-                    icon: const Icon(LucideIcons.thumbsUp),
-                    onPressed: () => noter(r, 'top'),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ),
+                ),
+                _Pouce(t.semPasAime(r['nom']), LucideIcons.thumbsDown, choisi: avis(r) == 'bof', onPressed: () => noter(r, 'bof')),
+                _Pouce(t.semAime(r['nom']), LucideIcons.thumbsUp, choisi: avis(r) == 'top', onPressed: () => noter(r, 'top')),
+                const SizedBox(width: 6),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+// Mon avis donné : le pouce passe sur fond d'encre, pas seulement en couleur.
+class _Pouce extends StatelessWidget {
+  const _Pouce(this.nom, this.icone, {required this.choisi, required this.onPressed});
+
+  final String nom;
+  final IconData icone;
+  final bool choisi;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return IconButton(
+      tooltip: nom,
+      isSelected: choisi,
+      style: IconButton.styleFrom(foregroundColor: choisi ? c.surface : c.onSurface, backgroundColor: choisi ? c.onSurface : null),
+      icon: Icon(icone),
+      onPressed: onPressed,
     );
   }
 }

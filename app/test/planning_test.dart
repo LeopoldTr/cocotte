@@ -1,15 +1,16 @@
 
-import 'package:batch_cooking/core/pictos.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/etapes.dart';
 import 'fixtures/foyer.dart';
 import 'fixtures/semaines.dart';
+import 'fixtures/plan.dart';
 import 'fixtures/serveur.dart';
 
 void main() {
@@ -144,14 +145,8 @@ Map<String, Object?> semaineFamille({bool foyerChange = false, List<Map<String, 
 };
 
 void semainePlanningTests() {
-  // samedi, avant le lundi de la semaine 40 : le bandeau s'ouvre sur lundi
+  // samedi, avant le lundi de la semaine 40 : aucun jour n'est passé
   final today = DateTime(2026, 9, 26);
-  // un jour du bandeau (le titre du jour choisi porte le même début, il vient après)
-  Future<void> jour(WidgetTester tester, String nom) async {
-    await tester.tap(find.bySemanticsLabel(RegExp('^$nom ')).first);
-    await tester.pumpAndSettle();
-  }
-
   MockClient familleServer({bool foyerChange = false, bool inchange = false, List<Map<String, Object?>>? session, List<String>? calls}) =>
       MockClient((request) async {
         calls?.add('${request.method} ${request.url.path}${request.method == 'PATCH' ? ' ${request.body}' : ''}');
@@ -183,23 +178,27 @@ void semainePlanningTests() {
     await tester.pumpWidget(BatchApp(client: familleServer(), today: today));
     await tester.pumpAndSettle();
     // lundi midi : Karim et Yanis mangent le poulet, Inès le dal — chacun sur sa ligne
-    expect(find.textContaining('Poulet rôti et légumes · 1,5 portions · Karim, Yanis'), findsNWidgets(2));
+    await ouvrirLeJour(tester, 'lundi');
+    expect(find.text('1,5 portions · Karim, Yanis'), findsNWidgets(2));
     // une ligne de plat s'annonce comme bouton : un toucher ouvre la recette
-    expect(tester.getSemantics(find.textContaining('Poulet rôti et légumes · 1,5 portions').first), isSemantics(isButton: true, hasTapAction: true));
-    expect(find.textContaining('Dal de lentilles corail · 1 portion · Inès'), findsNWidgets(2));
+    expect(tester.getSemantics(find.text('Poulet rôti et légumes').first), isSemantics(isButton: true, hasTapAction: true, identifier: 'repas-lundi-midi'));
+    expect(find.text('1 portion · Inès'), findsNWidgets(2));
     // Yanis part avec sa lunchbox le lundi midi
-    expect(picto(Picto.boite), findsWidgets);
+    expect(find.textContaining('À emporter : '), findsWidgets);
     // mardi midi : rien de prévu pour Yanis et Inès
-    await jour(tester, 'Mardi');
+    await retourSemaine(tester);
+    expect(find.text('midi, rien pour Yanis, Inès'), findsOneWidget);
+    await ouvrirLeJour(tester, 'mardi');
     expect(find.textContaining('Mardi midi : rien de prévu pour Yanis, Inès'), findsOneWidget);
     // jeudi : la polenta (garde courte) sort du congélateur, et mercredi soir le rappelle
-    await jour(tester, 'Mercredi');
-    expect(find.text('À sortir du congélateur le soir'), findsNWidgets(2));
-    await jour(tester, 'Jeudi');
-    expect(picto(Picto.congelateur), findsNWidgets(2));
-    await jour(tester, 'Lundi');
+    await ouvrirLeJour(tester, 'mercredi');
+    expect(find.text('À sortir du congélateur le soir'), findsOneWidget);
+    expect(find.byIcon(LucideIcons.snowflake), findsNWidgets(2));
+    await ouvrirLeJour(tester, 'jeudi');
+    expect(find.text('Au congélateur'), findsNWidgets(2));
+    await ouvrirLeJour(tester, 'lundi');
     // ouverte depuis un repas de 1,5 portion, la recette montre les 6 portions cuisinées pour la semaine
-    await tester.tap(find.textContaining('Poulet rôti et légumes · 1,5 portions').first);
+    await tester.tap(find.text('Poulet rôti et légumes').first);
     await tester.pumpAndSettle();
     expect(find.text('6 portions'), findsOneWidget);
     expect(find.text('Les portions prévues au menu.'), findsOneWidget);
@@ -212,7 +211,7 @@ void semainePlanningTests() {
     final calls = <String>[];
     await tester.pumpWidget(BatchApp(client: familleServer(calls: calls), today: today));
     await tester.pumpAndSettle();
-    await jour(tester, 'Jeudi');
+    await ouvrirLeJour(tester, 'jeudi');
     await tester.tap(find.byTooltip('Options : Polenta crémeuse aux champignons, jeudi midi'));
     await tester.pumpAndSettle();
     expect(find.text('Jeudi midi'), findsOneWidget);
@@ -227,7 +226,7 @@ void semainePlanningTests() {
     expect(find.text('Jeudi midi et Lundi soir échangés'), findsOneWidget);
 
     // la fiche, depuis le même menu
-    await jour(tester, 'Lundi');
+    await ouvrirLeJour(tester, 'lundi');
     await tester.tap(find.byTooltip('Options : Poulet rôti et légumes, lundi midi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Poulet rôti et légumes').last);
@@ -241,7 +240,7 @@ void semainePlanningTests() {
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
     await tester.pumpWidget(BatchApp(client: familleServer(), today: today));
     await tester.pumpAndSettle();
-    await jour(tester, 'Jeudi');
+    await ouvrirLeJour(tester, 'jeudi');
     await tester.tap(find.byTooltip('Options : Polenta crémeuse aux champignons, jeudi soir'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Échanger avec un autre repas'));
@@ -259,10 +258,10 @@ void semainePlanningTests() {
     // mercredi : lundi est passé
     await tester.pumpWidget(BatchApp(client: familleServer(), today: DateTime(2026, 9, 30)));
     await tester.pumpAndSettle();
-    await jour(tester, 'Lundi');
-    expect(find.textContaining('Poulet rôti et légumes · 1,5 portions'), findsNWidgets(2));
+    await ouvrirLeJour(tester, 'lundi');
+    expect(find.text('1,5 portions · Karim, Yanis'), findsNWidgets(2));
     expect(find.byTooltip('Options : Poulet rôti et légumes, lundi midi'), findsNothing);
-    await jour(tester, 'Jeudi');
+    await ouvrirLeJour(tester, 'jeudi');
     await tester.tap(find.byTooltip('Options : Polenta crémeuse aux champignons, jeudi midi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Échanger avec un autre repas'));
@@ -271,29 +270,37 @@ void semainePlanningTests() {
     expect(find.text('Lundi soir'), findsNothing);
   });
 
-  testWidgets('the validated week is a calendar opened on today, without a separate today card, swiped day by day', (tester) async {
+  testWidgets('the validated week shows every day, today in large, and a day page swiped day by day', (tester) async {
     tester.view.physicalSize = const Size(1200, 4000);
     addTearDown(tester.view.reset);
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
-    // mercredi : aujourd'hui est dans le bandeau, une seule fois
     await tester.pumpWidget(BatchApp(client: familleServer(), today: DateTime(2026, 9, 30)));
     await tester.pumpAndSettle();
-    expect(find.text('Mercredi 30\u00a0sept.'), findsOneWidget);
-    expect(find.text('Aujourd\'hui'), findsOneWidget);
-    expect(find.textContaining('Aujourd\'hui ·'), findsNothing);
-    expect(tester.getSemantics(find.bySemanticsLabel(RegExp('^Mercredi .*aujourd')).first), isSemantics(isSelected: true, isButton: true));
-    // le rappel de décongélation vit sur le jour où on l'applique
-    expect(find.text('À sortir du congélateur ce soir'), findsNWidgets(2));
-    // le glissé vaut hors de la carte du jour aussi
-    await tester.fling(find.text('Modifier la sélection'), const Offset(-300, 0), 1000);
-    await tester.pumpAndSettle();
-    expect(find.text('Jeudi 1\u00a0oct.'), findsOneWidget);
-    expect(find.byTooltip('Options : Polenta crémeuse aux champignons, jeudi midi'), findsOneWidget);
-    // un jour vide le dit, sur une carte aussi large que les autres
-    await jour(tester, 'Vendredi');
-    expect(find.text('Rien de prévu ce jour-là.'), findsOneWidget);
-    expect(tester.getSize(find.ancestor(of: find.text('Rien de prévu ce jour-là.'), matching: find.byType(Card))).width, tester.view.physicalSize.width / tester.view.devicePixelRatio - 32);
+    // lundi et mardi sont passés : regroupés, encore ouvrables
+    expect(find.text('Déjà mangé'), findsOneWidget);
+    expect(tester.getSemantics(find.byKey(const ValueKey('jour-lundi'))), isSemantics(isButton: true, hasTapAction: true));
+    // mercredi ne sert rien, mais c'est ce soir qu'on sort la polenta de jeudi
+    expect(find.text('Ce\u00a0soir, rien de prévu'), findsOneWidget);
+    expect(find.text('Ce soir, sors du congélateur : polenta crémeuse.'), findsOneWidget);
+    expect(tester.getSemantics(find.byKey(const ValueKey('jour-mercredi'))).label, contains('aujourd\'hui'));
+    expect(find.text('Rien de prévu ce jour-là.'), findsNWidgets(3));
     await accessible(tester);
+
+    await ouvrirLeJour(tester, 'mercredi');
+    expect(find.text('30\u00a0sept., aujourd\'hui'), findsOneWidget);
+    expect(find.text('À sortir du congélateur ce soir'), findsOneWidget);
+    await tester.fling(find.byType(ListView).last, const Offset(-300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('1\u00a0oct.'), findsOneWidget);
+    expect(find.byTooltip('Options : Polenta crémeuse aux champignons, jeudi midi'), findsOneWidget);
+    // les chevrons font comme le glissé, et s'arrêtent aux bords du plan
+    await tester.tap(find.byTooltip('Jour suivant'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vendredi'), findsOneWidget);
+    expect(find.text('Rien de prévu ce jour-là.'), findsOneWidget);
+    await accessible(tester);
+    await ouvrirLeJour(tester, 'dimanche');
+    expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, LucideIcons.chevronRight).last).onPressed, isNull);
   });
 
   testWidgets('a foyer change banners the validated week, and recalculating warns about steps already done', (tester) async {

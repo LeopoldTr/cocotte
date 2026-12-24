@@ -1,5 +1,5 @@
 # Une semaine validée, depuis n'importe quel onglet : après courses.yaml, ou rejoindre.yaml sur une semaine semée par l'API.
-# La cuisine n'a plus d'onglet : elle s'ouvre en plein écran depuis la carte de session de Semaine.
+# La cuisine n'a plus d'onglet : elle s'ouvre en plein écran depuis la bande de session de Semaine.
 appId: dev.tripot.batch_cooking
 ---
 - tapOn: { id: "onglet-semaine" }

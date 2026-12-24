@@ -8,6 +8,7 @@ import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
 import '../recettes/recette_detail.dart';
+import 'attente.dart';
 import 'choix.dart';
 import 'validee.dart';
 
@@ -67,7 +68,7 @@ class _SemainePageState extends State<SemainePage> {
       final vue = s.semaineVue;
       if (vue == null) {
         return s.chargementVue
-            ? const Center(child: CircularProgressIndicator())
+            ? const SemaineEnAttente()
             : Padding(
                 padding: const EdgeInsets.all(16),
                 child: EmptyCard(
@@ -90,7 +91,7 @@ class _SemainePageState extends State<SemainePage> {
     final week = s.semaineDe(s.affichee);
     if (week == null) {
       return s.loading || s.chargementVue
-          ? const SizedBox()
+          ? const SemaineEnAttente()
           : Padding(
               padding: const EdgeInsets.all(16),
               child: EmptyCard(

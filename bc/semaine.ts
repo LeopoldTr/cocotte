@@ -124,4 +124,4 @@ export function casesCochees(cases: Case[], rapport: Rapport | null, cuissons: M
 export const peremptionDe = (peremption: string | null, c: Cuissons | undefined, courses: string | null = null) => ({ peremption, peremption_courte: !!peremption && peremptionCourte(peremption, c, courses) })
 
 // ce qu'on écrit sur chaque boîte en fin de session
-export const etiquettesBoites = (menu: Menu, catalog: Catalog) => boites(menu, catalog).plats.map(({ plat, nom, frigo, congelateur }) => ({ plat, nom, frigo, congelateur }))
+export const etiquettesBoites = (menu: Menu, catalog: Catalog) => boites(menu, catalog).plats.map(({ plat, nom, frigo, limite, congelateur }) => ({ plat, nom, frigo, limite, congelateur }))

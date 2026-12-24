@@ -4,9 +4,9 @@ appId: dev.tripot.batch_cooking
 ---
 - tapOn: { id: "onglet-semaine" }
 - tapOn: { id: "semaine-suivante" }
-# aujourd'hui appartient à l'active : sa carte et ses rappels de congélateur restent sur elle
-- assertNotVisible: "(?s).*Aujourd'hui · .*"
-- assertNotVisible: "(?s).*À sortir du congélateur.*"
+# aujourd'hui appartient à l'active : sa bande et ses rappels de congélateur restent sur elle
+- assertNotVisible: "(?s).*, aujourd'hui.*"
+- assertNotVisible: "(?s).*sors du congélateur.*"
 # Recettes remplit la semaine affichée sur Semaine : ici la suivante
 - tapOn: { id: "onglet-recettes" }
 - scrollUntilVisible:
@@ -31,5 +31,5 @@ appId: dev.tripot.batch_cooking
 - assertVisible: { id: "courses-semaine-active", selected: true }
 - tapOn: { id: "onglet-semaine" }
 - tapOn: { id: "semaine-precedente" }
-- assertVisible: { id: "jour-.*", selected: true } # l'active est déjà commencée : son bandeau des jours
+- assertVisible: { id: "jour-.*" } # l'active, avec ses jours
 - tapOn: { id: "onglet-courses" }

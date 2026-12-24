@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/plan.dart';
 import 'fixtures/serveur.dart';
 
 void main() {
@@ -56,12 +57,13 @@ void main() {
     await attendre();
     await tester.tap(find.text('Week').last);
     await attendre();
-    expect(find.textContaining('Dinde tomate · 2 portions'), findsOneWidget);
+    expect(find.text('lunch dinde tomate'), findsNWidgets(3));
+    await ouvrirLeJour(tester, 'lundi');
+    expect(find.text('2 portions'), findsOneWidget);
     expect(find.text('Lunch'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel(RegExp('^Wednesday ')).first);
-    await tester.pump();
-    await attendre();
+    await ouvrirLeJour(tester, 'mercredi');
     expect(find.text('Take out of the freezer that evening'), findsOneWidget);
+    await retourSemaine(tester);
     await tester.ensureVisible(find.text('Edit the selection'));
     expect(find.text('Edit the selection'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());

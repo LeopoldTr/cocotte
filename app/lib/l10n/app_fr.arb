@@ -793,16 +793,119 @@
   "semCreneauMidi": "Midi",
   "semCreneauSoir": "Soir",
   "semDemainMidi": "Demain midi",
-  "semAujourdhuiJour": "Aujourd'hui · {jour}",
-  "@semAujourdhuiJour": {
+  "semCeMidi": "Ce midi",
+  "semCeSoir": "Ce soir",
+  "semCeMoment": "{moment}, {plats}",
+  "@semCeMoment": {
+    "placeholders": {
+      "moment": {
+        "type": "String"
+      },
+      "plats": {
+        "type": "String"
+      }
+    }
+  },
+  "semCeMomentRien": "{moment}, rien de prévu",
+  "@semCeMomentRien": {
+    "placeholders": {
+      "moment": {
+        "type": "String"
+      }
+    }
+  },
+  "semMange": "mangé",
+  "semDejaMange": "Déjà mangé",
+  "semPlusieursPlats": "{n} plats",
+  "@semPlusieursPlats": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "semMomentPlats": "{moment} {plats}",
+  "@semMomentPlats": {
+    "placeholders": {
+      "moment": {
+        "type": "String"
+      },
+      "plats": {
+        "type": "String"
+      }
+    }
+  },
+  "semMomentACuisiner": "{moment} {plats}, à cuisiner",
+  "@semMomentACuisiner": {
+    "placeholders": {
+      "moment": {
+        "type": "String"
+      },
+      "plats": {
+        "type": "String"
+      }
+    }
+  },
+  "semMomentRienPour": "{moment}, rien pour {qui}",
+  "@semMomentRienPour": {
+    "placeholders": {
+      "moment": {
+        "type": "String"
+      },
+      "qui": {
+        "type": "String"
+      }
+    }
+  },
+  "semACuisinerCeSoir": "À cuisiner ce soir",
+  "semACuisinerLeSoir": "À cuisiner ce soir-là",
+  "semCongele": "Au congélateur",
+  "semEmporterPour": "À emporter : {qui}",
+  "@semEmporterPour": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      }
+    }
+  },
+  "semFrigoAFinir": "Frigo à finir {jour} soir au plus tard.",
+  "@semFrigoAFinir": {
     "placeholders": {
       "jour": {
         "type": "String"
       }
     }
   },
-  "semRienDePrevu": "Rien de prévu",
-  "semAujourdhui": "Aujourd'hui",
+  "semPlatsAFinir": "À finir {jour} soir au plus tard : {plats}.",
+  "@semPlatsAFinir": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      },
+      "plats": {
+        "type": "String"
+      }
+    }
+  },
+  "semSorsCeSoir": "Ce soir, sors du congélateur : {plats}.",
+  "@semSorsCeSoir": {
+    "placeholders": {
+      "plats": {
+        "type": "String"
+      }
+    }
+  },
+  "semSorsLeSoir": "Le soir, sors du congélateur : {plats}.",
+  "@semSorsLeSoir": {
+    "placeholders": {
+      "plats": {
+        "type": "String"
+      }
+    }
+  },
+  "semJourPrecedent": "Jour précédent",
+  "semJourSuivant": "Jour suivant",
+  "semChargement": "On charge ta semaine",
   "semASortirCeSoir": "À sortir du congélateur ce soir",
   "semASortirLeSoir": "À sortir du congélateur le soir",
   "semASortirDetail": "{plat} · {portions} pour demain {moment}",
@@ -1034,14 +1137,6 @@
   "@jourSoir": {
     "placeholders": {
       "jour": {
-        "type": "String"
-      }
-    }
-  },
-  "semCuisinerCeSoir": "{moment} · à cuisiner ce soir",
-  "@semCuisinerCeSoir": {
-    "placeholders": {
-      "moment": {
         "type": "String"
       }
     }

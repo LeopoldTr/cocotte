@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fixtures/foyer.dart';
 import 'fixtures/semaines.dart';
 import 'fixtures/etapes.dart';
+import 'fixtures/plan.dart';
 import 'fixtures/serveur.dart';
 
 // un nœud tapable a un rôle s'il porte un flag que TalkBack sait annoncer (bouton, lien, champ, slider,
@@ -114,7 +115,9 @@ void main() {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(BatchApp(client: semaineAvecPlanning(<String>[]), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    expect(find.text('Dinde tomate · 4 portions'), findsOneWidget);
+    await verifierEcran(tester);
+    await ouvrirLeJour(tester, 'lundi');
+    expect(find.text('4 portions'), findsOneWidget);
     await verifierEcran(tester);
     handle.dispose();
   });

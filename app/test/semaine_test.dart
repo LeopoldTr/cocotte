@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:batch_cooking/core/pictos.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fixtures/semaines.dart';
+import 'fixtures/plan.dart';
 import 'fixtures/serveur.dart';
 
 void main() {
@@ -102,20 +102,18 @@ void main() {
     expect(find.text('Courses'), findsWidgets);
     await tester.tap(find.text('Semaine').last);
     await attendre();
-    // 6 portions sur 3 repas midi (lundi, mardi, jeudi) ; le bandeau s'ouvre sur lundi
-    expect(find.textContaining('Dinde tomate · 2 portions'), findsOneWidget);
-    expect(picto(Picto.congelateur), findsNothing);
+    // 6 portions sur 3 repas midi (lundi, mardi, jeudi) ; une bande par jour
+    expect(find.text('midi dinde tomate'), findsNWidgets(3));
+    await ouvrirLeJour(tester, 'lundi');
+    expect(find.text('2 portions'), findsOneWidget);
+    expect(find.text('Au congélateur'), findsNothing);
     // le jeudi seul dépasse la garde de 3 j : un flocon, et mercredi soir le rappel pour le sortir
-    await tester.tap(find.bySemanticsLabel(RegExp('^Jeudi ')).first);
-    // le fondu démarre, puis s'achève : l'ancien jour quitte l'arbre
-    await tester.pump();
-    await attendre();
-    expect(find.textContaining('Dinde tomate · 2 portions'), findsOneWidget);
-    expect(picto(Picto.congelateur), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel(RegExp('^Mercredi ')).first);
-    await tester.pump();
-    await attendre();
+    await ouvrirLeJour(tester, 'jeudi');
+    expect(find.text('2 portions'), findsOneWidget);
+    expect(find.text('Au congélateur'), findsOneWidget);
+    await ouvrirLeJour(tester, 'mercredi');
     expect(find.text('À sortir du congélateur le soir'), findsOneWidget);
+    await retourSemaine(tester);
     expect(find.text('Déroulé de cuisine en préparation'), findsNothing);
     // revalider depuis « Modifier la sélection » revient à Ma semaine sans passer par « Voir »
     await tester.ensureVisible(find.text('Modifier la sélection'));

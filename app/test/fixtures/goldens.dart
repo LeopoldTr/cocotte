@@ -64,6 +64,7 @@ void preparerGoldens(String fichier) {
     for (final (famille, chemin) in [
       ('BagelFatOne', 'assets/fonts/BagelFatOne-Regular.ttf'),
       ('Figtree', 'assets/fonts/Figtree.ttf'),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
       ('packages/lucide_icons_flutter/Lucide', 'packages/lucide_icons_flutter/assets/lucide.ttf'),
     ]) {
       await (FontLoader(famille)..addFont(rootBundle.load(chemin))).load();

@@ -97,24 +97,21 @@ void main() {
     });
   });
 
-  testWidgets('the week title is centered, and stays on screen at 200 % text', (tester) async {
+  testWidgets('the week title and its arrows stay on screen at 200 % text', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
-    // le libellé le plus long : « Semaine du 28 sept. » ; semaine validée, la saisie d'une envie déborde déjà à 200 % sur main
     await tester.pumpWidget(BatchApp(client: fakeServer([], withWeek: true), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    expect(tester.widget<AppBar>(find.byType(AppBar)).centerTitle, isTrue);
     final titre = find.text('Semaine du 28 sept.');
     expect(titre, findsOneWidget);
-    final precedente = tester.getCenter(find.byTooltip('Semaine précédente'));
-    final suivante = tester.getCenter(find.byTooltip('Semaine suivante'));
-    expect((precedente.dx + suivante.dx) / 2, moreOrLessEquals(180, epsilon: 1));
     expect(tester.getRect(titre).left, greaterThanOrEqualTo(0));
-    expect(tester.getRect(titre).right, lessThanOrEqualTo(360));
+    expect(tester.getRect(titre).right, lessThanOrEqualTo(tester.getRect(find.byTooltip('Semaine précédente')).left));
+    expect(tester.getRect(titre).bottom, lessThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom));
+    expect(tester.getRect(find.byTooltip('Semaine suivante')).right, lessThanOrEqualTo(360));
   });
 
   testWidgets('next week is chosen and validated from Semaine while this one is cooked, and Courses offers both lists', (tester) async {

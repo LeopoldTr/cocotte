@@ -68,7 +68,7 @@ test("casesCochees : une date de péremption avant le dernier jour où l'article
 
 test("etiquettesBoites : nom et durées de chaque boîte", () => {
   const e = etiquettesBoites(menu(), catalog)
-  assert.deepEqual(Object.keys(e[0]), ["plat", "nom", "frigo", "congelateur"])
+  assert.deepEqual(Object.keys(e[0]), ["plat", "nom", "frigo", "limite", "congelateur"])
   assert.equal(e[0].nom, "Dinde au riz")
 })
 

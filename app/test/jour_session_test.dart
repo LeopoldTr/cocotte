@@ -1,5 +1,4 @@
 import 'package:batch_cooking/core/api.dart';
-import 'package:batch_cooking/core/pictos.dart';
 import 'package:batch_cooking/core/state.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -11,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fixtures/etapes.dart';
 import 'fixtures/foyer.dart';
 import 'fixtures/semaines.dart';
+import 'fixtures/plan.dart';
 import 'fixtures/serveur.dart';
 
 Map<String, Object?> service(String moment, String id, String plat, List<String> mangeurs, {bool congele = false}) => {
@@ -104,27 +104,26 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder puce(String debut) => find.bySemanticsLabel(RegExp('^$debut')).first;
-
-  testWidgets('a tuesday session: the day strip starts on wednesday with real dates, and meals follow the real weekdays', (tester) async {
+  testWidgets('a tuesday session: the week starts on wednesday with real dates, and meals follow the real weekdays', (tester) async {
     // lundi 26 : la session est demain, le plan pas encore commencé
     await ouvrir(tester, serveur(2, {'2026-W44': mardi}, depart: 3), DateTime(2026, 10, 26, 10));
     expect(find.text('Semaine du 28 oct.'), findsOneWidget);
-    final ordre = ['Mercredi 28', 'Jeudi 29', 'Vendredi 30', 'Samedi 31', 'Dimanche 1 nov', 'Lundi 2', 'Mardi 3'];
-    final x = [for (final j in ordre) tester.getCenter(puce(j)).dx];
-    expect(x, [...x]..sort());
-    // ouvert sur le jour 1, mercredi, avec ses plats ; le soir, la polenta de jeudi sort du congélateur
-    expect(find.text('Mercredi 28 oct.'), findsOneWidget);
-    expect(find.textContaining('Poulet rôti et légumes · 1 portion · Karim'), findsOneWidget);
+    final ordre = ['mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche', 'lundi', 'mardi'];
+    final y = [for (final j in ordre) tester.getCenter(find.byKey(ValueKey('jour-$j'))).dy];
+    expect(y, [...y]..sort());
+    // le plan n'a pas commencé : aucun jour n'est en grand ni passé
+    expect(find.textContaining('Ce\u00a0'), findsNothing);
+    await ouvrirLeJour(tester, 'mercredi');
+    expect(find.text('28\u00a0oct.'), findsOneWidget);
+    expect(find.text('1 portion · Karim'), findsOneWidget);
     expect(find.text('À sortir du congélateur le soir'), findsOneWidget);
     expect(find.byTooltip('Options : Poulet rôti et légumes, mercredi midi'), findsOneWidget);
     // la lunchbox de Yanis est celle du vrai lundi (jour 6), pas du jour 1
-    expect(picto(Picto.boite), findsNothing);
-    await tester.tap(puce('Lundi 2'));
-    await tester.pumpAndSettle();
-    expect(find.text('Lundi 2 nov.'), findsOneWidget);
-    expect(find.textContaining('Poulet rôti et légumes · 1 portion · Yanis'), findsOneWidget);
-    expect(picto(Picto.boite), findsOneWidget);
+    expect(find.textContaining('À emporter'), findsNothing);
+    await ouvrirLeJour(tester, 'lundi');
+    expect(find.text('2\u00a0nov.'), findsOneWidget);
+    expect(find.text('1 portion · Yanis'), findsOneWidget);
+    expect(find.text('À emporter : Yanis'), findsOneWidget);
     // l'échange nomme les jours réels
     await tester.tap(find.byTooltip('Options : Poulet rôti et légumes, lundi midi'));
     await tester.pumpAndSettle();
@@ -137,6 +136,7 @@ void main() {
   testWidgets('a dish not started yet is replaced or removed from its meal menu; a started one says why it cannot', (tester) async {
     final appels = <String>[];
     await ouvrir(tester, serveur(2, {'2026-W44': mardi}, depart: 3, appels: appels), DateTime(2026, 10, 26, 10));
+    await ouvrirLeJour(tester, 'mercredi');
     // le poulet a une étape cochée : grisé, avec la raison écrite
     await tester.tap(find.byTooltip('Options : Poulet rôti et légumes, mercredi midi'));
     await tester.pumpAndSettle();
@@ -183,19 +183,16 @@ void main() {
   testWidgets('a saturday session: on sunday, today is plan day 1 with its meals', (tester) async {
     await ouvrir(tester, serveur(6, {'2026-W42': samedi42, '2026-W43': samedi43}, depart: 7), DateTime(2026, 10, 18, 10));
     expect(find.text('Semaine du 18 oct.'), findsOneWidget);
-    expect(find.text('Aujourd\'hui'), findsOneWidget);
-    expect(find.text('Dimanche 18 oct.'), findsOneWidget);
-    expect(tester.getSemantics(puce('Dimanche 18.*aujourd')), isSemantics(isSelected: true, isButton: true));
-    expect(find.textContaining('Poulet rôti et légumes · 1 portion · Karim'), findsOneWidget);
-    expect(find.textContaining('Polenta crémeuse aux champignons · 1 portion · Inès'), findsOneWidget);
+    expect(find.text('Ce\u00a0midi, poulet rôti et légumes'), findsOneWidget);
+    expect(find.text('Ce\u00a0soir, polenta crémeuse'), findsOneWidget);
+    expect(tester.getSemantics(find.byKey(const ValueKey('jour-dimanche'))).label, startsWith('Dimanche 18\u00a0oct., aujourd\'hui'));
   });
 
   testWidgets('a saturday session: from thursday the next plan is chosen, and today still reads the running one', (tester) async {
     await ouvrir(tester, serveur(6, {'2026-W42': samedi42, '2026-W43': samedi43}, depart: 7), DateTime(2026, 10, 22, 10));
     // jeudi 22 : la session de samedi prépare la semaine 44, du dimanche 25 au samedi 31
     expect(find.text('Semaine du 25 oct.'), findsOneWidget);
-    expect(find.text('Aujourd\'hui · jeudi'), findsOneWidget);
-    expect(find.text('Dal de lentilles corail (Karim, Inès)'), findsOneWidget);
+    expect(find.text('Ce\u00a0soir, dal de lentilles corail'), findsOneWidget);
   });
 
   testWidgets('today, the dinner of a recipe cooked on its own evening says it is to cook tonight', (tester) async {
@@ -203,8 +200,8 @@ void main() {
     final plats = [for (final p in (menu['plats']! as List).cast<Map<String, Object?>>()) {...p, if (p['id'] == 'dal') 'jour_cuisson': 5}];
     final soir43 = {...samedi43, 'menu': {...menu, 'plats': plats}};
     await ouvrir(tester, serveur(6, {'2026-W42': samedi42, '2026-W43': soir43}, depart: 7), DateTime(2026, 10, 22, 10));
-    expect(find.text('Dal de lentilles corail (Karim, Inès)'), findsOneWidget);
-    expect(find.text('Soir · à cuisiner ce soir'), findsOneWidget);
+    expect(find.text('Ce\u00a0soir, dal de lentilles corail'), findsOneWidget);
+    expect(find.text('À cuisiner ce soir'), findsOneWidget);
   });
 
   testWidgets('on next week, the today card stays with the active week', (tester) async {
@@ -212,11 +209,10 @@ void main() {
     await tester.tap(find.byTooltip('Semaine suivante'));
     await tester.pumpAndSettle();
     expect(find.text('Semaine du 1 nov.'), findsOneWidget);
-    expect(find.text('Aujourd\'hui · jeudi'), findsNothing);
-    expect(find.text('Dal de lentilles corail (Karim, Inès)'), findsNothing);
+    expect(find.text('Ce\u00a0soir, dal de lentilles corail'), findsNothing);
     await tester.tap(find.byTooltip('Semaine précédente'));
     await tester.pumpAndSettle();
-    expect(find.text('Aujourd\'hui · jeudi'), findsOneWidget);
+    expect(find.text('Ce\u00a0soir, dal de lentilles corail'), findsOneWidget);
   });
 
   test('a saturday session: a date reads the plan that contains it, across the two loaded weeks', () {

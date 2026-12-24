@@ -6,7 +6,7 @@ import 'weeks.dart';
 // Ce que le plan sert à une date, et les rappels du soir : un plan commence le lendemain de la session, n'importe quel jour de la semaine.
 extension Agenda on AppState {
   // la semaine chargée (cible ou précédente) dont le plan contient la date d, et le jour du plan qui y tombe
-  (Json, int)? _planDu(DateTime d) {
+  (Json, int)? planDu(DateTime d) {
     for (final w in [week, semainePassee]) {
       if (w == null) continue;
       if (jourDuPlan(w, d) case final jour?) return (w, jour);
@@ -14,23 +14,23 @@ extension Agenda on AppState {
     return null;
   }
 
-  Json? menuDu(DateTime d) => _planDu(d)?.$1['menu'];
+  Json? menuDu(DateTime d) => planDu(d)?.$1['menu'];
 
   // tous les plats servis à ce créneau, avec leur service (portions, mangeurs, congelé) — calculé par bc.ts
   List<Service> repas(DateTime d, String moment) {
-    final (w, jour) = _planDu(d) ?? (null, 0);
+    final (w, jour) = planDu(d) ?? (null, 0);
     return [for (final srv in planning(w?['rapport'])) if (srv.jour == jour && srv.moment == moment) srv];
   }
 
   // les recettes cuisinées le soir de ce jour plutôt qu'à la session
   Set<String> cuisineesLe(DateTime d) {
-    final (w, jour) = _planDu(d) ?? (null, 0);
+    final (w, jour) = planDu(d) ?? (null, 0);
     return {for (final p in List<Json>.from(w?['menu']?['plats'] ?? const [])) if (p['jour_cuisson'] == jour) p['id'] as String};
   }
 
   // les services congelés du lendemain, avec leurs seules portions : on les sort ce soir
   List<Service> aSortir(DateTime soir) {
-    final (w, jour) = _planDu(DateTime(soir.year, soir.month, soir.day + 1)) ?? (null, 0);
+    final (w, jour) = planDu(DateTime(soir.year, soir.month, soir.day + 1)) ?? (null, 0);
     return [for (final srv in planning(w?['rapport'])) if (srv.jour == jour && srv.congele) srv];
   }
 

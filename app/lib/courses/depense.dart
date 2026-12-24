@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/api.dart';
+import '../core/bande.dart';
 import '../core/pictos.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
@@ -134,50 +135,32 @@ class _DepenseAttendueState extends State<DepenseAttendue> {
     final t = context.t;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final couleur = scheme.onTertiaryContainer;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Card(
-        color: scheme.tertiaryContainer,
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    final couleur = scheme.onSurface;
+    return Bande(
+      couleur: scheme.surfaceContainerLow,
+      marge: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(t.depenseTitre, style: theme.textTheme.titleLarge?.copyWith(color: couleur)),
+          const SizedBox(height: 4),
+          Text(t.couDepenseAttendue, style: theme.textTheme.bodyMedium?.copyWith(color: couleur)),
+          const SizedBox(height: 4),
+          OverflowBar(
+            alignment: MainAxisAlignment.end,
+            spacing: 8,
             children: [
-              Row(
-                spacing: 12,
-                children: [
-                  const PictoImage(Picto.budget, taille: 40),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(t.depenseTitre, style: theme.textTheme.titleSmall?.copyWith(color: couleur)),
-                        Text(t.couDepenseAttendue, style: theme.textTheme.bodyMedium?.copyWith(color: couleur)),
-                      ],
-                    ),
-                  ),
-                ],
+              Semantics(
+                identifier: 'depense-plus-tard',
+                child: TextButton(style: TextButton.styleFrom(foregroundColor: couleur), onPressed: () => _plusTard(aujourdhui), child: Text(t.plusTard)),
               ),
-              const SizedBox(height: 12),
-              OverflowBar(
-                alignment: MainAxisAlignment.end,
-                spacing: 8,
-                children: [
-                  Semantics(
-                    identifier: 'depense-plus-tard',
-                    child: TextButton(style: TextButton.styleFrom(foregroundColor: couleur), onPressed: () => _plusTard(aujourdhui), child: Text(t.plusTard)),
-                  ),
-                  Semantics(
-                    identifier: 'depense-saisir',
-                    child: FilledButton.tonal(onPressed: () => saisirDepense(context, semaine: s.semaine), child: Text(t.couSaisir)),
-                  ),
-                ],
+              Semantics(
+                identifier: 'depense-saisir',
+                child: FilledButton(onPressed: () => saisirDepense(context, semaine: s.semaine), child: Text(t.couSaisir)),
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }

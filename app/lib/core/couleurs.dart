@@ -45,6 +45,16 @@ abstract final class Limite {
   static const texte = encre;
 }
 
+// Une bande d'encre : le fond le plus fort de l'app ; sur la nuit, un ton plus clair que l'écran pour s'en détacher
+abstract final class BandeEncre {
+  static const bouton = _pois;
+
+  static (Color fond, Color texte) couleurs(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return c.brightness == Brightness.dark ? (c.surfaceContainerHighest, c.onSurface) : (encre, _beurre);
+  }
+}
+
 // masque alpha (noir = opaque) : un contenu s'efface vers le bas, clair comme sombre
 const fonduBas = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [.55, .85], colors: [Color(0xFF000000), Colors.transparent]);
 

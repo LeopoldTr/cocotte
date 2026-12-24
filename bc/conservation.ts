@@ -39,12 +39,15 @@ export function boites(m: Menu, cat: Catalog) {
       const g = garde(p, cat)
       const congeler = p.jours.reduce((s, j, k) => s + (ageAuJour(p, j, m) > g ? partDe(p, k) : 0), 0)
       const cuit = dateDeCuisson(m, p)
-      const avant = dateFr(new Date(cuit.getTime() + g * DAY))
+      const dernier = new Date(cuit.getTime() + g * DAY)
+      const avant = dateFr(dernier)
       return {
         plat: p.id,
         nom: p.nom,
         consommer_avant: avant,
         congeler,
+        // la même date, à lire par l'app : null quand tout le plat part au congélateur
+        limite: congeler < p.portions - EPS ? dernier.toISOString().slice(0, 10) : null,
         frigo: congeler < p.portions - EPS ? `à consommer avant le ${avant} au soir` : null,
         congelateur: congeler > EPS ? `congelé le ${dateFr(cuit)}, à sortir la veille du jour prévu` : null,
       }

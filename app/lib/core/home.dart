@@ -17,6 +17,7 @@ import '../l10n/l10n.dart';
 import '../onboarding/questionnaire.dart';
 import '../recettes/decouvrir.dart';
 import '../recettes/recettes_page.dart';
+import '../semaine/attente.dart';
 import '../semaine/semaine_page.dart';
 import 'api.dart';
 import 'barre.dart';
@@ -150,16 +151,22 @@ class _HomeState extends State<Home> {
       child: Scaffold(
       // seule Semaine garde une barre, pour choisir la semaine : ailleurs le titre redirait l'onglet actif de la barre du bas
       appBar: tab != 0 ? null : AppBar(
-        centerTitle: true,
-        // le foyer affiché, et les autres de ce téléphone au toucher
-        leading: const BoutonFoyers(),
-        title: _TitreSemaine(s),
-        // la même largeur à droite qu'à gauche : en grand texte, le titre reste centré
-        actions: const [SizedBox(width: kToolbarHeight)],
-        bottom: s.loading && s.me != null ? const PreferredSize(preferredSize: Size.fromHeight(4), child: LinearProgressIndicator()) : null,
+        titleSpacing: 20,
+        // en grand texte, le titre passe sur deux lignes
+        toolbarHeight: MediaQuery.textScalerOf(context).scale(10) > 11 ? 76 : 56,
+        title: Text(semaineDu(s.affichee, s.debutDe(s.affichee)), maxLines: 2, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.onSurface)),
+        actions: [
+          // le foyer affiché, et les autres de ce téléphone au toucher
+          const BoutonFoyers(),
+          // ‹ › : des semaines passées jusqu'à la suivante de l'active, pas au-delà
+          Semantics(identifier: 'semaine-precedente', child: IconButton(tooltip: context.t.semainePrecedente, icon: const Icon(LucideIcons.chevronLeft), onPressed: s.semainePrecedente)),
+          Semantics(identifier: 'semaine-suivante', child: IconButton(tooltip: context.t.semaineSuivante, icon: const Icon(LucideIcons.chevronRight), onPressed: s.affichee == s.prochaine ? null : s.semaineSuivante)),
+          const SizedBox(width: 6),
+        ],
+        bottom: s.loading ? const PreferredSize(preferredSize: Size.fromHeight(4), child: LinearProgressIndicator()) : null,
       ),
       body: s.loading && s.me == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const SemaineEnAttente()
           // dans le corps et non sous l'AppBar : à hauteur libre, le grand texte n'écrase plus la barre du haut
           : SafeArea(
               bottom: false,
@@ -200,27 +207,6 @@ class _HomeState extends State<Home> {
         },
       ),
       ),
-    );
-  }
-}
-
-// ‹ › : la semaine affichée, des semaines passées jusqu'à la suivante de l'active, pas au-delà.
-class _TitreSemaine extends StatelessWidget {
-  const _TitreSemaine(this.s);
-
-  final AppState s;
-
-  @override
-  Widget build(BuildContext context) {
-    final derniere = s.affichee == s.prochaine;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Semantics(identifier: 'semaine-precedente', child: IconButton(tooltip: context.t.semainePrecedente, icon: const Icon(LucideIcons.chevronLeft), onPressed: s.semainePrecedente)),
-        // en grand texte, le titre rétrécit un peu plutôt que de perdre le mois
-        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(semaineDu(s.affichee, s.debutDe(s.affichee))))),
-        Semantics(identifier: 'semaine-suivante', child: IconButton(tooltip: context.t.semaineSuivante, icon: const Icon(LucideIcons.chevronRight), onPressed: derniere ? null : s.semaineSuivante)),
-      ],
     );
   }
 }

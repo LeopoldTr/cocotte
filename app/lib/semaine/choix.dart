@@ -6,11 +6,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
 import '../core/state.dart';
+import '../core/theme.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../foyer/assistant.dart';
 import '../l10n/l10n.dart';
-import 'aujourdhui.dart';
+import 'bande_aujourdhui.dart';
 import 'barre_choix.dart';
 import 'carte_recette.dart';
 import 'envies.dart';
@@ -230,7 +231,7 @@ class _ChoixState extends State<Choix> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               children: [
-                const Aujourdhui(),
+                ClipRRect(borderRadius: Arrondi.grand, child: const AujourdhuiAilleurs()),
                 // noter la semaine passée : depuis l'active seulement
                 if (week['semaine'] == s.semaine) const Noter(),
                 if (aimees.isNotEmpty) ...[titre(t.semTuAsAime), for (final r in aimees) carte(r)],
