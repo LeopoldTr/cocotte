@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/courses.dart';
 import 'fixtures/semaines.dart';
 import 'fixtures/serveur.dart';
 
@@ -48,6 +49,7 @@ void main() {
         client: MockClient(
           (r) async => switch ('${r.method} ${r.url.path}') {
             'GET /recettes' => json([recette, satay]),
+            'PUT /semaines/2026-W40/courses/tomate' => json({'nom': 'tomate', 'coche': true, 'achat': '1 kg', 'acheter': false, 'par': 'Alex'}),
             'GET /semaines/2026-W40' => json(semaineAvecCoursesParRecette()),
             _ => relayer(serveur, r),
           },
@@ -62,7 +64,7 @@ void main() {
     expect(find.text('Fruits et légumes'), findsOneWidget);
     expect(find.text('tomate'), findsOneWidget);
 
-    await tester.tap(find.text('Par recette'));
+    await tester.tap(find.bySemanticsIdentifier('vue-recette'));
     await tester.pumpAndSettle();
     expect(find.text('Fruits et légumes'), findsNothing);
     expect(find.text('Tofu satay'), findsOneWidget);
@@ -74,21 +76,21 @@ void main() {
     expect(find.text('400 g'), findsOneWidget);
 
     // cocher l'une des deux fait partir les deux occurrences au même panier (même article, même état serveur)
-    await tester.tap(find.widgetWithText(CheckboxListTile, 'tomate').first);
+    await tester.tap(ligneDe('tomate').first);
     await tester.pumpAndSettle();
-    expect(find.text('Dans le panier (1)'), findsOneWidget);
-    await tester.tap(find.text('Dans le panier (1)'));
-    await tester.pumpAndSettle();
-    // le panier est groupé par recette comme la liste : tomate y figure sous chacune
-    expect(find.widgetWithText(CheckboxListTile, 'tomate'), findsNWidgets(2));
-    expect(tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'tomate').first).value, isTrue);
+    expect(find.textContaining('1 sur 2 dans le panier'), findsOneWidget);
+    // tomate reste sous chaque recette, parmi ce qui est déjà pris
+    await ouvrirPris(tester, 'Tofu satay');
+    await ouvrirPris(tester, 'Dinde au riz');
+    expect(ligneDe('tomate'), findsNWidgets(2));
+    expect(estCoche(tester, 'tomate'), isTrue);
 
     // la vue choisie est mémorisée
     expect((await SharedPreferences.getInstance()).getString('courses-vue'), 'recette');
-    await tester.tap(find.text('Par rayon'));
+    await tester.tap(find.bySemanticsIdentifier('vue-rayon'));
     await tester.pumpAndSettle();
-    // tomate est cochée : son rayon n'a plus rien à acheter, il ne reste que celui du panier ouvert
+    // tomate est prise : son rayon garde sa place et le dit
     expect(find.text('Fruits et légumes'), findsOneWidget);
-    expect(find.text('Dans le panier (1)'), findsOneWidget);
+    expect(find.text('1 déjà pris'), findsOneWidget);
   });
 }

@@ -81,7 +81,8 @@
       }
     }
   },
-  "majDisponible": "Une nouvelle version de l'app est disponible. Android demandera d'autoriser l'installation depuis le navigateur.",
+  "majTitre": "Une nouvelle version est prête",
+  "majTexte": "Android te demandera d'autoriser l'installation depuis le navigateur.",
   "plusTard": "Plus tard",
   "mettreAJour": "Mettre à jour",
   "ongletSemaine": "Semaine",
@@ -90,8 +91,11 @@
   "ongletFoyer": "Foyer",
   "semainePrecedente": "Semaine précédente",
   "semaineSuivante": "Semaine suivante",
-  "horsLigne": "Pas de connexion · données de {jour}, {heure}",
-  "@horsLigne": {
+  "horsLigneTitre": "Pas de réseau",
+  "horsLigneTitreCourses": "Pas de réseau au magasin ?",
+  "horsLigneCourses": "Coche quand même : tout partira au retour.",
+  "horsLigneDonnees": "Ce que tu vois date de {jour}, {heure}.",
+  "@horsLigneDonnees": {
     "placeholders": {
       "jour": {
         "type": "String"
@@ -1905,53 +1909,12 @@
   },
   "couPlacard": "Placard",
   "couPerso": "Perso",
-  "couAjouts": "Ajouts",
-  "couDansLePanier": "Dans le panier ({n})",
-  "@couDansLePanier": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "couChargementImpossible": "Impossible de charger la semaine : vérifie la connexion puis tire vers le bas.",
-  "couPasDeListe": "Choisis tes recettes et valide la semaine (onglet Semaine) pour obtenir la liste de courses.",
-  "couEtiquette": "Étiquette à vérifier",
-  "couToutAchete": "Tout est acheté",
-  "couArticlesAAcheter": "{n, plural, one{{n} article à acheter · {total}} other{{n} articles à acheter · {total}}}",
-  "@couArticlesAAcheter": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
+  "couChargementImpossible": "Vérifie la connexion. Ce que tu as déjà coché n'est pas perdu.",
+  "couPasDeListe": "Choisis les plats de la semaine et valide-la : la liste se fait toute seule, rangée par rayon.",
+  "couToutAchete": "Tout est\ndans le panier",
   "couPartager": "Partager la liste",
-  "couParRayon": "Par rayon",
-  "couParRecette": "Par recette",
-  "couCoursesFaites": "Courses faites",
-  "couPanierSur": "{a} sur {b}",
-  "@couPanierSur": {
-    "placeholders": {
-      "a": {
-        "type": "int"
-      },
-      "b": {
-        "type": "int"
-      }
-    }
-  },
-  "couAllergies": "Allergies du foyer : {liste}. Vérifie l'étiquette des produits marqués, des traces sont possibles. Le contrôle ne voit pas tout : lis aussi chaque recette.",
-  "@couAllergies": {
-    "placeholders": {
-      "liste": {
-        "type": "String"
-      }
-    }
-  },
+  "couParRayon": "par rayon",
+  "couParRecette": "par recette",
   "couSupprime": "{nom} supprimé",
   "@couSupprime": {
     "placeholders": {
@@ -1960,8 +1923,7 @@
       }
     }
   },
-  "couAjouterArticle": "Ajouter un article",
-  "couAjouterArticleTip": "Ajouter l'article",
+  "couAjouterArticle": "On ajoute quoi ?",
   "couIlEnFaut": "il en faut {besoin}",
   "@couIlEnFaut": {
     "placeholders": {
@@ -2064,7 +2026,7 @@
       }
     }
   },
-  "couHorsLigneSync": "Hors ligne, sera synchronisé",
+  "couHorsLigneSync": "sera envoyé",
   "couJenAiDeja": "J'en ai déjà, retirer de la liste",
   "couAjoutePar": "Ajouté par {par}",
   "@couAjoutePar": {
@@ -2082,10 +2044,7 @@
       }
     }
   },
-  "couPlacardVerifie": "Placard : vérifie que tu en as",
-  "couAAcheter": "À acheter",
-  "couJenAi": "J'en ai",
-  "couTotalCourses": "Total des courses",
+  "couPlacardVerifie": "Dans ton placard ?",
   "couNoteDepense": "Note ce que tu as dépensé pour suivre ton budget de {budget}.",
   "@couNoteDepense": {
     "placeholders": {
@@ -2119,6 +2078,87 @@
   "couNoter": "Noter",
   "couDepenseAttendue": "Note le total des courses : la semaine comptera pour ton objectif du mois.",
   "couSaisir": "Saisir",
+  "couTitre": "{n, plural, one{Encore\n{n} article} other{Encore\n{n} articles}}",
+  "@couTitre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "couResume": "{total} environ, {a} sur {b} dans le panier",
+  "@couResume": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "couAllergiesTitre": "Allergies du foyer : {liste}",
+  "@couAllergiesTitre": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  },
+  "couAllergiesTexte": "Lis l'étiquette des produits signalés, des traces sont possibles. Le contrôle ne voit pas tout : lis aussi chaque recette.",
+  "couEtiquetteDe": "{liste} ?",
+  "@couEtiquetteDe": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  },
+  "couEtiquetteLu": "Étiquette à vérifier : {liste}",
+  "@couEtiquetteLu": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  },
+  "couDejaPris": "{n, plural, one{{n} déjà pris} other{{n} déjà pris}}",
+  "@couDejaPris": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "couSansRayon": "Et aussi",
+  "couPlacardNombre": "{n, plural, one{{n} article à vérifier avant de partir} other{{n} articles à vérifier avant de partir}}",
+  "@couPlacardNombre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "couPlacardAide": "Touche ce qui te manque : il rejoint la liste.",
+  "couAjouterArticleAide": "Il se range dans son rayon quand Cocotte le reconnaît.",
+  "couArticle": "Article",
+  "couVideTitre": "Rien à acheter\npour l'instant",
+  "couChoisirPlats": "Choisir les plats",
+  "couErreurTitre": "La liste n'est\npas arrivée",
+  "couDepenseTotal": "Total des courses de la semaine, en euros",
+  "couDepenseInvalide": "Indique un montant, par exemple 62,40.",
+  "couDepenseAide": "Ton budget est de {budget} par semaine.",
+  "@couDepenseAide": {
+    "placeholders": {
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "couAjouterListe": "Ajouter à la liste",
   "cuiMinuteurNom": "{plat} étape {n}",
   "@cuiMinuteurNom": {
     "placeholders": {

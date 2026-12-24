@@ -1,6 +1,10 @@
 import 'dart:convert';
 
 import 'package:batch_cooking/core/api.dart';
+import 'package:batch_cooking/core/ui.dart';
+import 'package:batch_cooking/courses/entete.dart';
+import 'package:batch_cooking/courses/ligne.dart';
+import 'package:batch_cooking/courses/rayon.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,10 +12,11 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/courses.dart';
 import 'fixtures/semaines.dart';
 import 'fixtures/serveur.dart';
 
-// La séquence du téléphone (build 153) : tout acheté, puis coche/décoche sur plusieurs rayons et bascules Par rayon / Par recette.
+// La séquence du téléphone (build 153) : tout acheté, puis coche/décoche sur plusieurs rayons et bascules par rayon / par recette.
 const _rayons = ['Épicerie', 'Fruits et légumes', 'Crèmerie', 'Boucherie', 'Frais'];
 
 Json _article(int i) => {
@@ -34,8 +39,8 @@ void main() {
   });
 
   // tout est coché au départ ; le serveur garde les coches et répond avec un peu de latence, comme le vrai
-  Future<void> ouvrir(WidgetTester tester, {required int nb}) async {
-    tester.view.physicalSize = const Size(1080, 2400);
+  Future<void> ouvrir(WidgetTester tester, {required int nb, double haut = 2400}) async {
+    tester.view.physicalSize = Size(1080, haut);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
     final courses = [for (var i = 0; i < nb; i++) _article(i)];
@@ -105,7 +110,8 @@ void main() {
   }
 
   Future<void> basculer(WidgetTester tester, String vue) async {
-    await tester.tap(find.text(vue));
+    await enHaut(tester);
+    await tester.tap(find.bySemanticsIdentifier(vue == 'par recette' ? 'vue-recette' : 'vue-rayon'));
     await tester.pumpAndSettle();
   }
 
@@ -117,13 +123,14 @@ void main() {
     }
   }
 
-  // décoche depuis le panier (déplié, défilé jusqu'à l'article), comme sur le téléphone
+  // décoche parmi ce qui est pris dans son rayon (déplié, défilé jusqu'à l'article), comme sur le téléphone
   Future<void> decocher(WidgetTester tester, String nom) async {
-    final panier = find.textContaining('Dans le panier');
     await enHaut(tester);
-    await voir(tester, panier);
-    if (find.descendant(of: find.byType(ExpansionTile).last, matching: find.text(nom)).evaluate().isEmpty) {
-      await tester.tap(panier);
+    final rayon = nom == 'huile' ? 'Épicerie' : _rayons[int.parse(nom.split(' ').last) % _rayons.length];
+    final pris = find.bySemanticsIdentifier('pris-${repere(rayon)}');
+    await voir(tester, pris);
+    if (find.text(nom).evaluate().isEmpty) {
+      await tester.tap(pris);
       await tester.pumpAndSettle();
     }
     await voir(tester, find.text(nom));
@@ -138,30 +145,24 @@ void main() {
     for (final n in decoches) {
       await decocher(tester, n);
     }
-    await basculer(tester, 'Par recette');
-    await basculer(tester, 'Par rayon');
+    await basculer(tester, 'par recette');
+    await basculer(tester, 'par rayon');
     // un peu descendu : les premiers rayons sont sortis par le haut, on recoche ce qu'on voit en remontant
     await enHaut(tester);
     await tester.drag(liste(), const Offset(0, -250));
     await tester.pumpAndSettle();
     final restants = [...decoches];
-    // une ligne à acheter, pas son double replié dans le panier
-    bool visible(String n) {
-      final ligne = find.text(n).hitTestable();
-      final panier = find.textContaining('Dans le panier').hitTestable();
-      if (ligne.evaluate().isEmpty) return false;
-      return panier.evaluate().isEmpty || tester.getTopLeft(ligne.first).dy < tester.getTopLeft(panier).dy;
-    }
+    bool visible(String n) => find.text(n).hitTestable().evaluate().isNotEmpty;
 
-    // l'écran montre toujours de la liste (champ d'ajout, panier ou ses lignes), jamais un vide
-    final contenu = find.byWidgetPredicate((w) => w is TextField || w is ListTile || w is CheckboxListTile);
+    // l'écran montre toujours de la liste (l'en-tête, une ligne ou ce qui est pris), jamais un vide
+    final contenu = find.byWidgetPredicate((w) => w is EnteteCourses || w is DessinsADeplier || w is LigneArticle);
     // ce qu'on voit, sinon on change de vue, sinon on remonte un peu
-    var vue = 'Par rayon';
+    var vue = 'par rayon';
     var bascule = false;
     for (var i = 0; i < 80 && restants.isNotEmpty; i++) {
       final n = restants.where(visible).firstOrNull;
       if (n == null && !bascule) {
-        vue = vue == 'Par rayon' ? 'Par recette' : 'Par rayon';
+        vue = vue == 'par rayon' ? 'par recette' : 'par rayon';
         await basculer(tester, vue);
         bascule = true;
       } else if (n == null) {
@@ -176,65 +177,57 @@ void main() {
       expect(contenu.hitTestable(), findsWidgets, reason: '$vue après $n');
     }
     expect(restants, isEmpty);
-    expect(find.text('Tout est acheté'), findsOneWidget);
+    await enHaut(tester);
+    expect(find.text('Tout est\ndans le panier'), findsOneWidget);
 
-    for (final vue in ['Par recette', 'Par rayon', 'Par recette']) {
+    for (final vue in ['par recette', 'par rayon', 'par recette']) {
       await basculer(tester, vue);
       expect(contenu.hitTestable(), findsWidgets, reason: vue);
-      expect(find.text('Dans le panier (31)'), findsOneWidget, reason: vue);
     }
   });
 
   testWidgets('aisles keep a fixed shop order whatever is ticked, and the price is what is left to buy', (tester) async {
-    await ouvrir(tester, nb: 30);
+    await ouvrir(tester, nb: 30, haut: 6000);
     for (final n in ['article 0', 'article 1', 'huile', 'article 3']) {
       await decocher(tester, n);
     }
     await enHaut(tester);
-    // les en-têtes de rayon de la liste, pas ceux du panier (déplié, plus bas)
-    List<String> rayons() {
-      final basPanier = tester.getTopLeft(find.textContaining('Dans le panier')).dy;
-      return [
-        for (final e in find.byWidgetPredicate((w) => w is Text && _rayons.contains(w.data)).evaluate())
-          if (tester.getTopLeft(find.byWidget(e.widget)).dy < basPanier) (e.widget as Text).data!,
-      ];
-    }
+    // tous les rayons, même ceux où tout est pris : ils gardent leur place
+    List<String> rayons() => [for (final e in find.byType(BandeRayon, skipOffstage: false).evaluate()) (e.widget as BandeRayon).titre];
+    const ordre = ['Fruits et légumes', 'Boucherie', 'Crèmerie', 'Frais', 'Épicerie'];
     // article 0 (1 €) + article 1 (2 €) + article 3 (4 €) + huile (5,62 €)
-    expect(find.text('4 articles à acheter · 12,62\u00a0€'), findsOneWidget);
-    expect(rayons(), ['Fruits et légumes', 'Boucherie', 'Épicerie']);
+    expect(find.text('12,62\u00a0€ environ, 27 sur 31 dans le panier'), findsOneWidget);
+    expect(rayons(), ordre);
 
     // cocher le premier article d'Épicerie ne fait plus passer le rayon après les autres
     await tester.tap(find.text('article 0'));
     await tester.pumpAndSettle();
-    expect(find.text('3 articles à acheter · 11,62\u00a0€'), findsOneWidget);
-    expect(rayons(), ['Fruits et légumes', 'Boucherie', 'Épicerie']);
+    expect(find.text('11,62\u00a0€ environ, 28 sur 31 dans le panier'), findsOneWidget);
+    expect(rayons(), ordre);
     await tester.tap(find.text('article 1'));
     await tester.pumpAndSettle();
-    expect(find.text('2 articles à acheter · 9,62\u00a0€'), findsOneWidget);
-    expect(rayons(), ['Boucherie', 'Épicerie']);
+    expect(find.text('9,62\u00a0€ environ, 29 sur 31 dans le panier'), findsOneWidget);
+    expect(rayons(), ordre);
   });
 
-  testWidgets('unticking a cupboard line never flashes the cupboard card nor an offline hint while the server answers', (tester) async {
+  testWidgets('unticking a cupboard line never flashes the cupboard band nor an offline hint while the server answers', (tester) async {
     await ouvrir(tester, nb: 3);
-    await tester.tap(find.textContaining('Dans le panier'));
-    await tester.pumpAndSettle();
+    await ouvrirPris(tester, 'Épicerie');
     await tester.tap(find.text('huile'));
     // la requête est partie, le serveur n'a pas encore répondu
     await tester.pump(const Duration(milliseconds: 20));
-    expect(find.text('Placard : vérifie que tu en as'), findsNothing);
-    expect(find.text('3 sur 4'), findsOneWidget);
-    expect(find.text('1 article à acheter · 5,62\u00a0€'), findsOneWidget);
-    expect(find.text('Hors ligne, sera synchronisé'), findsNothing);
+    expect(find.text('Dans ton placard ?'), findsNothing);
+    expect(find.text('5,62\u00a0€ environ, 3 sur 4 dans le panier'), findsOneWidget);
+    expect(find.text('sera envoyé'), findsNothing);
     await tester.pumpAndSettle();
-    expect(find.text('Placard : vérifie que tu en as'), findsNothing);
-    expect(find.text('3 sur 4'), findsOneWidget);
+    expect(find.text('Dans ton placard ?'), findsNothing);
+    expect(find.text('5,62\u00a0€ environ, 3 sur 4 dans le panier'), findsOneWidget);
 
     // le recocher, dernier de son rayon : pas d'« hors ligne » le temps de la requête non plus
     await tester.tap(find.text('huile').first);
     await tester.pump(const Duration(milliseconds: 20));
-    expect(find.text('Hors ligne, sera synchronisé'), findsNothing);
-    expect(find.text('4 sur 4'), findsOneWidget);
+    expect(find.text('sera envoyé'), findsNothing);
     await tester.pumpAndSettle();
-    expect(find.text('Tout est acheté'), findsOneWidget);
+    expect(find.text('Tout est\ndans le panier'), findsOneWidget);
   });
 }
