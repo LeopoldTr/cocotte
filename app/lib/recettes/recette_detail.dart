@@ -52,6 +52,11 @@ class _RecetteDetailState extends State<RecetteDetail> {
     super.dispose();
   }
 
+  // choisie ou au menu, cette semaine ou la précédente, même ouverte depuis Découvrir ou les plats à noter
+  bool _dansUnPlan(AppState s) => [s.week, s.semainePassee].whereType<Json>().any(
+    (w) => List<Json>.from(w['menu']?['plats'] ?? const []).any((x) => x['id'] == id) || List<Json>.from(w['propositions'] ?? const []).any((x) => x['recette']['id'] == id && x['portions'] as int > 0),
+  );
+
   Future<void> _modifier(Json r) async {
     final s = AppScope.of(context);
     final nouveau = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => AppScope(state: s, child: RecetteEditor(existing: r))));
@@ -164,7 +169,7 @@ class _RecetteDetailState extends State<RecetteDetail> {
         ],
       ),
       // un plat que quelqu'un d'ici ne peut pas manger ne se propose pas ; déjà choisi ou au menu, sa barre reste
-      bottomNavigationBar: choisies == 0 && (widget.onPortions != null || widget.prevu == null) && allergiesDuFoyer(s, r).any((a) => a.presents.isNotEmpty) ? const _AutrePlat() : BarreParts(
+      bottomNavigationBar: choisies == 0 && (widget.onPortions != null || widget.prevu == null) && !_dansUnPlan(s) && allergiesDuFoyer(s, r).any((a) => a.presents.isNotEmpty) ? const _AutrePlat() : BarreParts(
         nom: r['nom'] as String,
         p: p,
         pas: onPortions == null ? 1 : widget.pas,

@@ -38,6 +38,14 @@ void main() {
     expect([r.rayon('Boucherie'), r.rayon('Perso')], ['Butcher', 'Perso']);
   });
 
+  test('a short trip shows and sets the budget of its meals, the API keeps the one of a full week', () {
+    final s = AppState(Api(), espace: 'e', onLogout: () {}, today: DateTime(2026, 9, 30))..me = chaletMoi();
+    (s.me!['foyer'] as Map)['reglages'] = {'budget_max': 140};
+    expect(s.budget, 40);
+    (s.me!['foyer'] as Map)['sejour'] = null;
+    expect(s.budget, 140);
+  });
+
   testWidgets('the household of a short trip shows the budget of the trip', (tester) async {
     tester.view.physicalSize = const Size(1200, 7000);
     addTearDown(tester.view.reset);

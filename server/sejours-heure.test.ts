@@ -35,20 +35,21 @@ test("a trip ends at the clock of the phone looking at it: the last dinner in Lo
   assert.equal(await objectif(f.jeton, LOS_ANGELES), await objectif(f.jeton))
 })
 
-test("a short trip has a budget for its own meals, and it follows its dates", async () => {
+test("a short trip only spends the budget of its own meals, whatever its dates went through", async () => {
   heure = "2026-10-01T08:00:00Z"
   const f = await newFoyer("Maison", "Alex")
-  const TOUS = Array(14).fill("maison")
-  await call("PUT", `/membres/${f.membre.id}`, { profil: { repas: TOUS } }, f.jeton)
+  await call("PUT", `/membres/${f.membre.id}`, { profil: { repas: Array(14).fill("maison") } }, f.jeton)
   await call("PUT", "/foyer/reglages", { budget_max: 140 }, f.jeton)
   const la = (await call("POST", "/moi/sejours", { nom: "Le chalet", debut: soir("2026-10-07"), fin: midi("2026-10-09") }, f.jeton)).body
-  const budget = async () => (await call("GET", "/moi", undefined, la.jeton)).body.foyer.reglages.budget_max
-  // 10 € par repas à la maison, quatre repas là-bas
-  assert.equal(await budget(), 40)
+  const semaine = async () => (await call("GET", "/semaines/2026-W41", undefined, la.jeton)).body.budget
   const dater = (fin: object) => call("PUT", "/foyer/sejour", { debut: soir("2026-10-07"), fin }, la.jeton)
-  assert.equal((await dater(midi("2026-10-11"))).status, 200)
-  assert.equal(await budget(), 80)
-  // au-delà d'un plan, c'est de nouveau un budget par semaine
-  await dater(soir("2026-10-20"))
-  assert.equal(await budget(), 140)
+  // 10 € par repas à la maison : quatre repas là-bas, puis huit, un seul, plus d'une semaine, et de nouveau quatre
+  const vus = [await semaine()]
+  for (const fin of [midi("2026-10-11"), soir("2026-10-07"), soir("2026-10-20"), midi("2026-10-09")]) {
+    assert.equal((await dater(fin)).status, 200)
+    vus.push(await semaine())
+  }
+  assert.deepEqual(vus, [40, 80, 10, 140, 40])
+  // l'app lit toujours le budget d'une semaine pleine, comme avant
+  assert.equal((await call("GET", "/moi", undefined, la.jeton)).body.foyer.reglages.budget_max, 140)
 })

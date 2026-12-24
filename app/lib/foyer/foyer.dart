@@ -178,13 +178,13 @@ class _Budget extends StatelessWidget {
       marge: const EdgeInsets.fromLTRB(20, 12, 6, 12),
       child: Crans(
         id: 'budget',
-        valeur: (s.reglages['budget_max'] as num?)?.round() ?? 100,
+        valeur: s.budget ?? 100,
         pas: 5,
         min: 1,
         max: 1000,
         question: repas == null ? t.foyerBudgetSemaine : t.foyerBudgetSejour,
         suffixe: '€',
-        onValide: (n) => s.regler({'budget_max': n}),
+        onValide: s.reglerBudget,
         builder: (context, c) => Row(
           children: [
             Expanded(

@@ -8,7 +8,7 @@ import { avantDepart, changements } from "../bc/changements.ts"
 import { check } from "../bc/check.ts"
 import { annoterSession } from "../bc/mentions.ts"
 import { alertesT } from "../bc/regimes.ts"
-import { absentsDe, convivesDe, premierCreneau } from "../bc/sejours.ts"
+import { absentsDe, budgetDuPlan, convivesDe, premierCreneau } from "../bc/sejours.ts"
 import { rendre } from "../bc/messages.ts"
 import type { Langue } from "../bc/messages.ts"
 import { vue } from "../bc/problemes.ts"
@@ -80,7 +80,7 @@ export function semaineServices(s: Foyers & Recettes) {
   // Une semaine existe dès qu'on la regarde : il n'y a plus rien à déclarer avant de choisir.
   const ensureWeek = async (m: Membre, semaine: string) => {
     const foyer = await foyerOf(m)
-    await db.query("insert into semaines (foyer_id, semaine, budget) values ($1, $2, $3) on conflict (foyer_id, semaine) do nothing", [m.foyer_id, semaine, foyer.reglages.budget_max])
+    await db.query("insert into semaines (foyer_id, semaine, budget) values ($1, $2, $3) on conflict (foyer_id, semaine) do nothing", [m.foyer_id, semaine, budgetDuPlan(foyer.reglages.budget_max, foyer.sejour)])
     return weekView(m, semaine)
   }
 
@@ -142,7 +142,7 @@ export function semaineServices(s: Foyers & Recettes) {
     const plan = choix.length ? planifie(ctx, w.semaine, choix) : null
     const verifie = plan && verifiee(plan)
     const couvre = couverts(plan, ctx.creneaux, ctx.convives)
-    const budget = w.menu?.params.budget || ctx.foyer.reglages.budget_max
+    const budget = w.menu?.params.budget || ctx.budget
     const rapport = w.menu && menuErrors(w.menu).length === 0 ? verifiee(w.menu) : null
     const depart = departDuPlan(w.menu, ctx.depart)
     // sans date choisie, le jour habituel des courses avant la session, sinon aujourd'hui

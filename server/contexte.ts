@@ -2,7 +2,7 @@ import { http } from "../bc/messages/http.ts"
 import { createHash } from "node:crypto"
 import { besoins, planifier } from "../bc/planning.ts"
 import { ecarts, ecartsRecette } from "../bc/regimes.ts"
-import { convivesDe, jourIci, premierCreneau, premierServi, prochainCreneau, repasDe } from "../bc/sejours.ts"
+import { budgetDuPlan, convivesDe, jourIci, premierCreneau, premierServi, prochainCreneau, repasDe } from "../bc/sejours.ts"
 import type { Habitue } from "../bc/sejours.ts"
 import type { Catalog, Mangeur, Reference } from "../bc/types.ts"
 import type { CiqualFood } from "../scripts/ciqual.ts"
@@ -123,11 +123,11 @@ export function foyerServices(deps: Dependances) {
     const besoin = besoins(convives, debut, depart)
     // tout le monde est ailleurs : rien à cuisiner ; un foyer sans absence garde l'objectif d'avant, 1 au moins
     const personne = besoin.creneaux === 0 && besoins(hs, debutDe(prochain, semaine, depart), depart).creneaux > 0
-    return { foyer, habitues: hs, convives, prochain, aujourdhui, debut, depart, signature, ...besoin, ...(personne ? { objectif: 0 } : {}), personne }
+    return { foyer, budget: budgetDuPlan(foyer.reglages.budget_max, foyer.sejour), habitues: hs, convives, prochain, aujourdhui, debut, depart, signature, ...besoin, ...(personne ? { objectif: 0 } : {}), personne }
   }
   type Contexte = Awaited<ReturnType<typeof contexte>>
   const planifie = (ctx: Contexte, semaine: string, choix: Choix[]) =>
-    planifier({ semaine, budget: ctx.foyer.reglages.budget_max, choix, personnes: ctx.convives, debut: ctx.debut, depart: ctx.depart, catalogue: data.catalog })
+    planifier({ semaine, budget: ctx.budget, choix, personnes: ctx.convives, debut: ctx.debut, depart: ctx.depart, catalogue: data.catalog })
 
   // Le profil d'une personne, et dans la même écriture celui de ses fiches de séjours pas encore finis : une allergie ajoutée à la maison y arrive.
   // Fini à Paris, il peut rester un repas à prendre plus à l'ouest : l'allergie arrive encore un jour. Un séjour annulé suit aussi : il peut reprendre. Ce que la fiche du séjour a en propre (une allergie dite sur place, ses repas) reste.

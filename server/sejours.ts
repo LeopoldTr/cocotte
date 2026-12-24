@@ -5,7 +5,7 @@ import { sejours as msg } from "../bc/messages/sejours.ts"
 import { rendre } from "../bc/messages.ts"
 import type { Langue } from "../bc/messages.ts"
 import { besoins } from "../bc/planning.ts"
-import { creneauDe, etatDe, prochainCreneau, repasBudgetes, seChevauchent, sejourDu, sessionDuSejour } from "../bc/sejours.ts"
+import { creneauDe, etatDe, prochainCreneau, seChevauchent, sejourDu, sessionDuSejour } from "../bc/sejours.ts"
 import type { Dates } from "../bc/sejours.ts"
 import type { Menu } from "../bc/types.ts"
 import { relier } from "./comptes.ts"
@@ -68,10 +68,10 @@ export function sejourServices(s: Semaines) {
     return (await s.habitues(foyerId)).flatMap((h) => h.presence.ailleurs.filter((x) => seChevauchent(x, d)).map((x) => ({ qui: h.nom, nom: miens.get(x.id) ?? null, debut: x.debut, fin: x.fin })))
   }
 
-  // Un budget à la mesure de la tablée et des repas pris sur place : celui de la maison, par portion
-  const budgetSejour = async (m: Membre, budget: number, parts: number, repas: number) => {
+  // Un budget à la mesure de la tablée : celui de la maison par portion, pour une semaine pleine sur place
+  const budgetSejour = async (m: Membre, budget: number, parts: number) => {
     const maison = besoins(await mangeurs(m.foyer_id)).objectif
-    return Math.max(10, Math.round((budget * parts * repas) / maison / 5) * 5)
+    return Math.max(10, Math.round((budget * parts * 14) / maison / 5) * 5)
   }
 
   const ceuxQuiPartent = async (m: Membre, voulus?: string[]) => {
@@ -89,7 +89,7 @@ export function sejourServices(s: Semaines) {
     const parts = [...partants.map((x) => x.part), ...invites.map((x) => x.profil.part)].reduce((a, b) => a + b, 0)
     const reglages = {
       ...maison.reglages,
-      budget_max: await budgetSejour(m, maison.reglages.budget_max, parts, repasBudgetes(body)),
+      budget_max: await budgetSejour(m, maison.reglages.budget_max, parts),
       jour_session: sessionDuSejour(body),
       ...LA_BAS,
     }
@@ -178,17 +178,13 @@ export function sejourServices(s: Semaines) {
   // Donner ou changer les dates ; un séjour annulé reprend. Le jour 1 du plan ne suit l'arrivée que tant que rien n'est choisi.
   const dater = async (m: Membre, body: z.infer<typeof Dater>, langue: Langue) => {
     verifierDates(m, body)
-    const { sejour: avant } = await foyerOf(m)
-    if (!avant) await peutEtreDate(m)
-    // plus de repas ou moins : le budget suit, au même prix par repas
-    const budget = avant ? repasBudgetes(body) / repasBudgetes(avant) : 1
+    if (!(await foyerOf(m)).sejour) await peutEtreDate(m)
     await associer(m, body.personnes)
     await db.query(
       `update foyers f set nom = coalesce($2, nom), debut = $3::date, debut_moment = $4, fin = $5::date, fin_moment = $6, annule_le = null,
-         reglages = (case when exists (select 1 from semaines w left join propositions p on p.semaine_id = w.id where w.foyer_id = f.id and (w.menu is not null or p.portions > 0))
-           then reglages else reglages || jsonb_build_object('jour_session', $7::int) end)
-           || case when $8::float8 = 1 then '{}'::jsonb else jsonb_build_object('budget_max', greatest(10, round((reglages->>'budget_max')::float8 * $8::float8 / 5) * 5)) end where id = $1`,
-      [m.foyer_id, body.nom ?? null, body.debut.jour, body.debut.moment, body.fin.jour, body.fin.moment, sessionDuSejour(body), budget],
+         reglages = case when exists (select 1 from semaines w left join propositions p on p.semaine_id = w.id where w.foyer_id = f.id and (w.menu is not null or p.portions > 0))
+           then reglages else reglages || jsonb_build_object('jour_session', $7::int) end where id = $1`,
+      [m.foyer_id, body.nom ?? null, body.debut.jour, body.debut.moment, body.fin.jour, body.fin.moment, sessionDuSejour(body)],
     )
     await evenement(m.foyer_id, m.nom, "dates", { debut: body.debut.jour, fin: body.fin.jour })
     return resultat(m, langue)

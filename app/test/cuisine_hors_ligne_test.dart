@@ -1,4 +1,5 @@
 // Les étapes cochées sans réseau : chacune part une fois, dans l'ordre, et aucune ne se perd.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:batch_cooking/core/api.dart';
@@ -122,6 +123,53 @@ void main() {
     await tester.tap(find.bySemanticsIdentifier('etape-defaire'));
     await tester.pumpAndSettle();
     expect(parties.last, '1 false');
+    expect(await file(), isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  Future<void> fermer(WidgetTester tester) async {
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  testWidgets('closing the kitchen does not hold back the steps still waiting, and opening it again sends none twice', (tester) async {
+    final parties = <String>[];
+    await cuisiner(tester, parties, (_) async {
+      await Future<void>.delayed(const Duration(seconds: 3));
+      return null;
+    });
+    await tester.tap(find.text('Fait, suivante'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Fait, suivante'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await fermer(tester);
+    expect(parties, isEmpty);
+    await tester.tap(find.byWidgetPredicate((w) => w is FilledButton && w.child is Text && const ['Commencer', 'Reprendre'].contains((w.child! as Text).data)));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(seconds: 3));
+    await fermer(tester);
+    await tester.pump(const Duration(seconds: 10));
+    expect(parties, ['1 true', '2 true']);
+    expect(await file(), isEmpty);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a network that never answers is a cut: the step waits, then everything leaves in order', (tester) async {
+    final parties = <String>[];
+    var muet = true;
+    await cuisiner(tester, parties, (_) => muet ? Completer<http.Response?>().future : Future.value());
+    await tester.tap(find.text('Fait, suivante'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Fait, suivante'));
+    await tester.pump(const Duration(seconds: 11));
+    await voirEtape(tester, 1);
+    expect(find.text('Réessayer'), findsOneWidget);
+    expect(await file(), hasLength(2));
+    muet = false;
+    await tester.pump(const Duration(seconds: 20));
+    await tester.pump(const Duration(seconds: 1));
+    expect(parties, ['1 true', '2 true']);
     expect(await file(), isEmpty);
     await tester.pumpWidget(const SizedBox());
   });

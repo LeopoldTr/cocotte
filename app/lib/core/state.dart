@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../cuisine/attente.dart';
 import '../l10n/l10n.dart';
 import 'agenda.dart';
 import 'api.dart';
@@ -48,6 +49,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   final List<AppState> Function()? autres;
   List<AppState> get ailleurs => autres?.call() ?? const [];
   final DateTime? _today;
+  late final etapes = EtapesEnAttente(this);
   // vient de rejoindre le foyer : son profil passe avant les menus
   bool bienvenue = false;
   @override
