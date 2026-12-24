@@ -23,6 +23,8 @@ const Profil = z.object({
   micro_ondes: z.boolean(),
 })
 export type Profil = z.infer<typeof Profil>
+// à un séjour, on prend tous ses repas sur place
+export const PROFIL_SEJOUR: Profil = { part: 1, regime: "omnivore", sans_porc: false, allergenes: [], repas: Array.from({ length: 14 }, () => "maison" as const), micro_ondes: true }
 // profil et préférences partiels, fusionnés dans ceux de la personne
 export const Personne = z.object({ nom: text.optional(), profil: Profil.partial().optional(), preferences: Preferences.partial().optional() })
 const JOUR = z.literal([1, 2, 3, 4, 5, 6, 7])
