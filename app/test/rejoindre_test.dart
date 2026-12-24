@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/espaces.dart';
-import 'fixtures/foyer.dart';
 import 'fixtures/serveur.dart';
 
 void main() {
