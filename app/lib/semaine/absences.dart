@@ -18,10 +18,10 @@ class Absences {
   final Json week;
   final List<Json> _absents;
 
-  bool _vide(int jour, String moment) => _absents.any((x) => x['jour'] == jour && x['moment'] == moment && x['vide'] == true);
+  bool vide(int jour, String moment) => _absents.any((x) => x['jour'] == jour && x['moment'] == moment && x['vide'] == true);
 
   // aucun repas de ce jour à la maison
-  bool jourVide(int jour) => _vide(jour, 'midi') && _vide(jour, 'soir');
+  bool jourVide(int jour) => vide(jour, 'midi') && vide(jour, 'soir');
 
   // le premier jour où la maison se vide, et le repas qui commence l'absence
   (int, RepasDate)? get depart => switch (_absents.where((x) => x['vide'] == true).firstOrNull) {
@@ -34,7 +34,7 @@ class Absences {
     if (depart case (final jour, final d)?) {
       for (var c = (jour - 1) * 2 + (d.moment == 'soir' ? 1 : 0); c < 14; c++) {
         final moment = c.isEven ? 'midi' : 'soir';
-        if (!_vide(c ~/ 2 + 1, moment)) return (jour: dateDuJour(week, c ~/ 2 + 1), moment: moment);
+        if (!vide(c ~/ 2 + 1, moment)) return (jour: dateDuJour(week, c ~/ 2 + 1), moment: moment);
       }
     }
     return null;
@@ -70,7 +70,8 @@ class BandeDepart extends StatelessWidget {
     final s = AppScope.of(context);
     final (fond, texte) = BandeEncre.couleurs(context);
     final depart = absences.depart!.$2;
-    final parti = creneau(depart.jour, depart.moment) <= prochainCreneau(s.maintenant);
+    // vide dès le premier repas : l'absence a pu commencer avant cette semaine
+    final parti = absences.vide(1, 'midi') || creneau(depart.jour, depart.moment) <= prochainCreneau(s.maintenant);
     final retour = absences.retour;
     return BandeCocotte(
       fond: fond,

@@ -117,6 +117,7 @@ void main() {
     await tester.tap(find.bySemanticsIdentifier('invite-allergie-lait'));
     await tester.tap(find.bySemanticsIdentifier('invite-ajouter'));
     await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse, reason: 'le clavier cacherait les allergies');
     expect(find.text('Noé a une allergie : lait.'), findsOneWidget);
     await tester.tap(find.bySemanticsIdentifier('enregistrer-sejour'));
     await tester.pumpAndSettle();
@@ -160,6 +161,13 @@ void main() {
     await tester.tap(find.bySemanticsIdentifier('voir-sejour'));
     await tester.pumpAndSettle();
     expect(etat(tester).espace, 'e2');
+  });
+
+  testWidgets('an absence that began before the week does not invent a departure', (tester) async {
+    final semaine = {...semaineDepart(), 'avant_depart': null, 'absents': [{'jour': 1, 'moment': 'midi', 'noms': ['Alex', 'Marie', 'Emma'], 'vide': true}]};
+    await ouvrir(tester, DateTime(2026, 9, 26, 10), semaine: semaine);
+    expect(find.text('Personne à la maison'), findsOneWidget);
+    expect(find.textContaining('tout le monde part'), findsNothing);
   });
 
   testWidgets('reminders cover the trip from home, each with its name, and the home goes quiet while away', (tester) async {

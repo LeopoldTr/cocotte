@@ -67,6 +67,8 @@ class QuiVient extends StatelessWidget {
               lu: t.sejAjouterInvite,
               assiette: const Assiette.libre(largeur: _Place.largeur),
               onTap: () async {
+                // sinon le clavier du lieu revient avec la page et cache les allergies
+                FocusManager.instance.primaryFocus?.unfocus();
                 final g = await demanderInvite(context);
                 if (g == null) return;
                 invites.add(g);

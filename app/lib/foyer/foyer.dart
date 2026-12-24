@@ -112,7 +112,8 @@ class FoyerPage extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           // l'objectif de la semaine ne se règle plus : il vient des repas de chacun
-          Text(context.t.foyerPortionsParSemaine(portionsParSemaine(s.membres, joursOffDe(s.reglages))), style: muted),
+          // un séjour ne dure pas une semaine : sa semaine compte ses repas
+          if (s.sejour == null) Text(context.t.foyerPortionsParSemaine(portionsParSemaine(s.membres, joursOffDe(s.reglages))), style: muted),
           const SizedBox(height: 12),
           // une puce par personne : son profil complet au toucher
           Wrap(

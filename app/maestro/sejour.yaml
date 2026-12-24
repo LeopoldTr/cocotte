@@ -6,7 +6,7 @@ appId: dev.tripot.batch_cooking
     element: { id: "prevoir-sejour" }
     centerElement: true
 - tapOn: { id: "prevoir-sejour" }
-- takeScreenshot: .verif/sejour-1-prevoir
+- takeScreenshot: sejour-1-prevoir
 - tapOn: { id: "champ-lieu" }
 - inputText: "La mer"
 - hideKeyboard
@@ -20,12 +20,12 @@ appId: dev.tripot.batch_cooking
 - scrollUntilVisible:
     element: { id: "invite-allergie-lait" }
 - tapOn: { id: "invite-allergie-lait" }
-- takeScreenshot: .verif/sejour-2-invite
+- takeScreenshot: sejour-2-invite
 - tapOn: { id: "invite-ajouter" }
 # l'allergie de l'invité se lit en toutes lettres
 - scrollUntilVisible:
     element: "(?s).*Sacha a une allergie.: lait.*"
-- takeScreenshot: .verif/sejour-3-qui-vient
+- takeScreenshot: sejour-3-qui-vient
 - tapOn: { id: "enregistrer-sejour" }
 
 # une semaine déjà validée dit ce que le départ change ; sinon, retour direct à Foyer
@@ -36,22 +36,22 @@ appId: dev.tripot.batch_cooking
     when:
       visible: { id: "sejour-compris" }
     commands:
-      - takeScreenshot: .verif/sejour-4-ce-qui-change
+      - takeScreenshot: sejour-4-ce-qui-change
       - tapOn: { id: "sejour-compris" }
 - scrollUntilVisible:
     element: { id: "ouvrir-sejour" }
     centerElement: true
-- takeScreenshot: .verif/sejour-5-foyer
+- takeScreenshot: sejour-5-foyer
 # la maison laisse les absents de côté
 - tapOn: { id: "onglet-semaine" }
-- takeScreenshot: .verif/sejour-6-semaine-maison
+- takeScreenshot: sejour-6-semaine-maison
 - tapOn: { id: "onglet-foyer" }
 - scrollUntilVisible:
     element: { id: "ouvrir-sejour" }
     centerElement: true
 - tapOn: { id: "ouvrir-sejour" }
 - assertVisible: "La mer, semaine du .*"
-- takeScreenshot: .verif/sejour-7-semaine-sejour
+- takeScreenshot: sejour-7-semaine-sejour
 
 # arriver dès le midi, puis tout annuler
 - tapOn: { id: "onglet-foyer" }
@@ -79,7 +79,7 @@ appId: dev.tripot.batch_cooking
 - extendedWaitUntil:
     visible: "(?s).*Séjour annulé.*"
     timeout: 15000
-- takeScreenshot: .verif/sejour-8-annule
+- takeScreenshot: sejour-8-annule
 - runFlow:
     when:
       visible: { id: "sejour-compris" }
