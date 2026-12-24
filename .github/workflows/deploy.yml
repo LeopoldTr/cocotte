@@ -63,55 +63,22 @@ jobs:
       contents: read
       packages: read
     steps:
+      # le runner est partagé avec app.yml : un run annulé peut y laisser des fichiers root qui font échouer le checkout
+      - name: Rendre le dossier au runner
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/w" alpine:3 chown -R "$(id -u):$(id -g)" /w
+      - uses: actions/checkout@v4
+      # la nouvelle image est vérifiée ; si elle ne sert pas, la précédente revient et le run échoue (scripts/deploy/deploy.sh)
       - name: Deploy on homeServer1
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIR: /opt/batch-cooking
+          IMAGE: ${{ env.IMAGE }}:${{ github.sha }}
+          HEALTH_URL: https://batch.tripot.dev/pret
         run: |
           set -euo pipefail
+          trap 'docker logout ghcr.io' EXIT
           echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-          mkdir -p /opt/batch-cooking/icones /opt/batch-cooking/releases
-          cat > /opt/batch-cooking/docker-compose.yml << COMPOSE
-          services:
-            app:
-              image: $IMAGE:latest
-              container_name: batch-cooking
-              restart: unless-stopped
-              init: true
-              env_file: .env
-              pull_policy: always
-              environment:
-                ICONS_DIR: /app/icones
-                RELEASES_DIR: /app/releases
-              volumes:
-                - ./icones:/app/icones
-                - ./releases:/app/releases:ro
-              labels:
-                - traefik.enable=true
-                - traefik.http.routers.batch-cooking.rule=Host(\`batch.tripot.dev\`)
-                - traefik.http.routers.batch-cooking.tls.certresolver=le
-                - traefik.http.services.batch-cooking.loadbalancer.server.port=3000
-                - traefik.http.middlewares.batch-rl.ratelimit.average=60
-                - traefik.http.middlewares.batch-rl.ratelimit.period=1m
-                - traefik.http.middlewares.batch-rl.ratelimit.burst=120
-                - traefik.http.routers.batch-cooking.middlewares=batch-rl
-                # l'app web, les icônes et les illustrations : ~30 fichiers au premier chargement, ~75 avec un onglet de plus ; leur propre limite, l'API garde batch-rl
-                - traefik.http.routers.batch-statiques.rule=Host(\`batch.tripot.dev\`) && (PathPrefix(\`/web\`) || PathPrefix(\`/icones/\`) || PathPrefix(\`/illustrations/\`))
-                - traefik.http.routers.batch-statiques.priority=100
-                - traefik.http.routers.batch-statiques.tls.certresolver=le
-                - traefik.http.routers.batch-statiques.service=batch-cooking
-                - traefik.http.routers.batch-statiques.middlewares=batch-statiques-rl
-                - traefik.http.middlewares.batch-statiques-rl.ratelimit.average=300
-                - traefik.http.middlewares.batch-statiques-rl.ratelimit.period=1m
-                - traefik.http.middlewares.batch-statiques-rl.ratelimit.burst=600
-              networks:
-                - web
-          networks:
-            web:
-              external: true
-          COMPOSE
-          cd /opt/batch-cooking
-          docker compose pull
-          docker compose up -d --force-recreate --wait --wait-timeout 60
+          mkdir -p "$DIR/icones" "$DIR/releases"
+          scripts/deploy/deploy.sh scripts/deploy/compose.prod.yml
           docker image prune -f
-          docker logout ghcr.io
