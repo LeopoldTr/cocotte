@@ -160,11 +160,12 @@ void main() {
     var muet = true;
     await cuisiner(tester, parties, (_) => muet ? Completer<http.Response?>().future : Future.value());
     await tester.tap(find.text('Fait, suivante'));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('Fait, suivante'));
     await tester.pump(const Duration(seconds: 11));
     await voirEtape(tester, 1);
     expect(find.text('Réessayer'), findsOneWidget);
+    await voirEtape(tester, 2);
+    await tester.tap(find.text('Fait, suivante'));
+    await tester.pump(const Duration(milliseconds: 300));
     expect(await file(), hasLength(2));
     muet = false;
     await tester.pump(const Duration(seconds: 20));
