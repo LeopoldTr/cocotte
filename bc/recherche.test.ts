@@ -1,11 +1,11 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { chercher, type Choisi, type Essai, type Plat } from "./recherche.ts"
+import { chercher, type Choisi, type Essai, type PlatCandidat } from "./recherche.ts"
 
-const plat = (id: string, cout: number, over: Partial<Plat> = {}): Plat => ({ id, congelable: true, frigo_jours: 3, cout_portion: cout, ...over })
+const plat = (id: string, cout: number, over: Partial<PlatCandidat> = {}): PlatCandidat => ({ id, congelable: true, frigo_jours: 3, cout_portion: cout, ...over })
 const menu = { semaine: "2026-W50", params: { portions: 8, plats: 2, budget: 30 }, plats: [] }
 // un faux plan : le coût suit les plats, et un plat non congelable laisse quelqu'un sans repas le septième soir
-const evaluer = (choix: Choisi<Plat>[]): Essai => ({
+const evaluer = (choix: Choisi<PlatCandidat>[]): Essai => ({
   menu: { ...menu, non_couverts: choix.some((c) => !c.plat.congelable) ? [{ jour: 7, moment: "soir", mangeurs: ["a"] }] : [] },
   cout: choix.reduce((s, c) => s + c.portions * c.plat.cout_portion, 0),
   bloquantes: [],

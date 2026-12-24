@@ -167,11 +167,20 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
     return r.choix.map((c) => ({ id: c.plat.id, nom: c.plat.nom, contenu: contenu(c.plat), portions: c.portions }))
   }
 
+  // un plat gardé qui porte une allergie : aucun ajout ne rattrape la semaine, et la sortie est de corriger ce plat, pas un réglage
+  const refuserAllergies = async (m: Membre, ctx: Contexte, semaine: string, gardees: Gardee[]) => {
+    const { errors } = (await verifier(m, semaine))(planifie(ctx, semaine, gardees.map(choisie)))
+    const allergies = errors.filter((e) => e.code === "allergene")
+    if (allergies.length) throw new HttpError(422, allergies.map((e) => e.textes))
+  }
+
   app.post("/semaines/:semaine/completer", async (c) => {
     const m = c.get("membre")
     const week = await weekView(m, (await ensureWeek(m, weekParam(c.req.param("semaine")))).semaine)
     const gardees = week.propositions.filter((p) => p.portions > 0).map((p) => ({ id: p.recette.id, contenu: p.recette as Recette, portions: p.portions }))
-    const ajout = await complement(m, await contexte(m, week.semaine), week, gardees)
+    const ctx = await contexte(m, week.semaine)
+    await refuserAllergies(m, ctx, week.semaine, gardees)
+    const ajout = await complement(m, ctx, week, gardees)
     for (const x of ajout) await choisir(week.id, x.id, m.id, x.portions)
     return c.json({ ...(await weekResponse(m, await weekView(m, week.semaine), c.get("langue"))), ajoutees: ajout.map((x) => x.nom) })
   })

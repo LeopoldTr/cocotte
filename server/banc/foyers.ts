@@ -3,7 +3,7 @@
 import type { Profil, Reglages } from "../schemas.ts"
 
 export type Membre = { nom: string; profil: Partial<Profil>; exclus?: string[]; interdits?: string[] }
-export type Foyer = { nom: string; membres: Membre[]; reglages: Partial<Reglages>; soir?: number }
+export type FoyerDuBanc = { nom: string; membres: Membre[]; reglages: Partial<Reglages>; soir?: number }
 
 // 14 cases du lundi midi au dimanche soir : m à la maison, e à emporter, - absent
 const repas = (grille: string) => [...grille].map((c) => (c === "m" ? "maison" : c === "e" ? "emporter" : null)) as Profil["repas"]
@@ -30,7 +30,7 @@ const VIANDE = [...PORC, "cuisse de poulet", "filet de dinde", "bœuf haché 5 %
 const POISSON = ["pavé de saumon", "filet de cabillaud", "thon au naturel", "crevette crue", "filet de merlu", "filet de lieu noir", "moule", "filet de maquereau", "sauce nuoc-mâm"]
 const ANIMAL = [...VIANDE, ...POISSON, ...LAIT, "œuf", "mayonnaise", "feuilles de lasagne", "miel"]
 
-export const FOYERS: Foyer[] = [
+export const FOYERS: FoyerDuBanc[] = [
   { nom: "couple omnivore", membres: [qui("Alex"), qui("Sam")], reglages: {} },
   {
     nom: "famille, enfant arachides",

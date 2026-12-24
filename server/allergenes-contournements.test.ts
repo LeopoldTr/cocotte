@@ -129,3 +129,23 @@ test("the app and the assistant both show the sentence that cancels « sans glut
     assert.deepEqual(Object.entries(lus).flatMap(([ou, texte]) => attendu[langue].filter((x) => !texte.includes(x)).map((x) => `${langue}, ${ou} : ${x}`)), [])
   }
 })
+
+test("completing a week whose chosen dish has a « sans gluten » that is not believed is refused with the sentence to fix, and adds nothing", async () => {
+  await rawDb.query("delete from catalogue_meta")
+  const f = await foyerAvec(["gluten"])
+  await auCatalogue(recette("Dinde partagée", "turque"))
+  const { body: mienne } = await call("POST", "/recettes", recette("Pâtes sans gluten à la bolognaise", "italienne", { description: "Parfait pour les enfants" }), f.jeton)
+  await call("PUT", `/semaines/${S}/recettes/${mienne.id}`, { portions: 2 }, f.jeton)
+  const completer = async (langue: string) => {
+    const r = await app.request(`/semaines/${S}/completer`, { method: "POST", headers: { authorization: `Bearer ${f.jeton}`, "content-type": "application/json", "accept-language": langue }, body: "{}" })
+    return { status: r.status, erreurs: ((await r.json()) as { erreurs: string[] }).erreurs.join("\n") }
+  }
+  const [fr, en] = [await completer("fr"), await completer("en")]
+  assert.deepEqual([fr.status, en.status], [422, 422])
+  assert.match(fr.erreurs, /^gluten : .* à cause de « Parfait pour les enfants » dans la description\. .* sinon, écarte cette recette$/m)
+  assert.match(en.erreurs, /^gluten: .* because of “Parfait pour les enfants” in the description\. .* otherwise, leave this recipe out$/m)
+  // changer l'allergie n'est pas la sortie
+  assert.doesNotMatch(fr.erreurs + en.erreurs, /réglage|setting/)
+  const week = (await call("GET", `/semaines/${S}`, undefined, f.jeton)).body
+  assert.deepEqual(week.propositions.filter((p: any) => p.portions > 0).map((p: any) => p.recette.nom), ["Pâtes sans gluten à la bolognaise"])
+})
