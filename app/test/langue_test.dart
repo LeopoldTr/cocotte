@@ -12,6 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/espaces.dart';
 import 'fixtures/foyer.dart';
+import 'fixtures/plan.dart';
+import 'fixtures/semaines.dart';
 import 'fixtures/serveur.dart';
 
 final _samedi = DateTime(2026, 9, 26);
@@ -163,5 +165,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(etat(tester).referentiel.rayon('Boucherie'), 'Boucherie');
     expect(find.text('Langue'), findsOneWidget);
+  });
+
+  testWidgets('the refusal of a proposal, an error of the welcome screens: nothing already said stays in the other language', (tester) async {
+    telephoneAnglais(tester);
+    await ouvrir(tester, MockClient((_) async => throw http.ClientException('hors ligne')), code: 'ABCDEFGH');
+    await tester.tap(find.bySemanticsIdentifier('continuer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pas de connexion, réessaie plus tard.'), findsOneWidget);
+    await toucher(tester, 'changer-langue');
+    expect(find.text('Pas de connexion, réessaie plus tard.'), findsNothing);
+    await toucher(tester, 'changer-langue');
+
+    FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
+    final serveur = serveurPlan(semaineVide('2026-W40'));
+    await ouvrir(tester, MockClient((r) async {
+      if (!r.url.path.endsWith('/proposer')) return relayer(serveur, r);
+      final raison = r.headers['accept-language'] == 'fr' ? 'le budget est trop bas' : 'the budget is too low';
+      return json({'erreurs': [raison], 'raison': raison}, 422);
+    }));
+    expect(find.textContaining('Le budget est trop bas'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('onglet-foyer')));
+    await tester.pumpAndSettle();
+    await toucher(tester, 'langue-en');
+    await tester.tap(find.byKey(const ValueKey('onglet-semaine')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Le budget est trop bas'), findsNothing);
+    expect(find.textContaining('The budget is too low'), findsOneWidget);
+  });
+
+  testWidgets('the first question and the welcome of a new member also offer the other language', (tester) async {
+    telephoneAnglais(tester);
+    await ouvrir(tester, fakeServer([]), code: 'ABCDEFGH');
+    await tester.tap(find.bySemanticsIdentifier('continuer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Emma'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bienvenue Emma !'), findsOneWidget);
+    await toucher(tester, 'changer-langue');
+    expect(find.text('Bienvenue Emma !'), findsNothing);
+    expect(find.text('Français'), findsOneWidget);
   });
 }

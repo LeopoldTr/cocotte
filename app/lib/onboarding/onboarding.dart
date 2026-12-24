@@ -45,6 +45,16 @@ class _OnboardingState extends State<Onboarding> {
   String? erreur;
   bool busy = false;
 
+  String? _langueLue;
+
+  // une erreur déjà écrite est dans l'autre langue
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_langueLue != context.t.localeName) erreur = erreurChamp = null;
+    _langueLue = context.t.localeName;
+  }
+
   @override
   void dispose() {
     prenom.dispose();

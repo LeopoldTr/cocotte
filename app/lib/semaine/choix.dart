@@ -66,6 +66,20 @@ class _ChoixState extends State<Choix> {
     });
   }
 
+  String? _langueLue;
+
+  // le refus de la proposition est écrit dans l'autre langue : une semaine encore vide se redemande
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final avant = _langueLue;
+    _langueLue = context.t.localeName;
+    if (avant == null || avant == _langueLue || erreurProposition == null) return;
+    erreurProposition = null;
+    rienNeTient = false;
+    if ((widget.week['propositions'] as List).isEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? proposer(envie) : null);
+  }
+
   @override
   void didUpdateWidget(covariant Choix oldWidget) {
     super.didUpdateWidget(oldWidget);

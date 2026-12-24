@@ -163,13 +163,15 @@ class _CeQuEvite extends StatelessWidget {
 
 // L'en-tête d'une page sur une personne : sa couleur, son assiette qui sort du coin, une phrase en grand
 class EnteteAssiette extends StatelessWidget {
-  const EnteteAssiette({super.key, required this.membre, required this.fond, required this.titre, this.texte, this.retour = false});
+  const EnteteAssiette({super.key, required this.membre, required this.fond, required this.titre, this.texte, this.retour = false, this.enTete});
 
   final Json membre;
   final Teinte fond;
   final String titre;
   final String? texte;
   final bool retour;
+  // à la place de la flèche
+  final Widget? enTete;
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +187,7 @@ class EnteteAssiette extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 4, top: 4), child: retour ? const BackButton() : const SizedBox(height: 48))),
+                  Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 4, top: 4), child: retour ? const BackButton() : Padding(padding: const EdgeInsets.only(left: 16), child: enTete ?? const SizedBox(height: 48)))),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
                     child: Column(

@@ -2,8 +2,10 @@
 # Part de Foyer, où finit assistant.yaml, et y finit.
 appId: dev.tripot.batch_cooking
 ---
+# assistant.yaml laisse la page en bas, plus loin que les séjours
 - scrollUntilVisible:
     element: { id: "prevoir-sejour" }
+    direction: UP
     centerElement: true
 - tapOn: { id: "prevoir-sejour" }
 - takeScreenshot: sejour-1-prevoir
