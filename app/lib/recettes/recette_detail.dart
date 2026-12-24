@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lucide_icons_flutter/lucide_icons_600.dart';
 
+import '../core/cocotte.dart';
 import '../core/api.dart';
 import '../core/icones.dart';
 import '../core/pictos.dart';
@@ -169,7 +170,7 @@ class _RecetteDetailState extends State<RecetteDetail> {
                     // en-tête allégé, description comprise : il doit tenir au-dessus de la TabBar sans scroller sur un petit écran (360×640)
                     Padding(
                       padding: const EdgeInsets.only(top: 8, bottom: 12),
-                      child: LayoutBuilder(builder: (_, c) => IllustrationRecette(id, largeur: c.maxWidth, ratio: 2)),
+                      child: AspectRatio(aspectRatio: 2, child: FondRecette(id)),
                     ),
                     Semantics(header: true, child: Text(r['nom'] as String, style: theme.textTheme.headlineSmall)),
                     if (description.isNotEmpty) Text(description, maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),

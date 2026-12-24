@@ -65,17 +65,3 @@ class PictoImage extends StatelessWidget {
     return estompe ? Opacity(opacity: .55, child: image) : image;
   }
 }
-
-// Cocotte, la mascotte (data/style/mascotte.txt) : elle habite les états vides, les échecs et les fins de session.
-enum Pose { bonjour, reflechit, cherche, bravo, oups, repos }
-
-class Cocotte extends StatelessWidget {
-  const Cocotte(this.pose, {super.key, this.taille = 96});
-
-  final Pose pose;
-  final double taille;
-
-  @override
-  Widget build(BuildContext context) =>
-      Image.asset('assets/mascotte/${pose.name}.webp', width: taille, height: taille, excludeFromSemantics: true, filterQuality: FilterQuality.medium);
-}

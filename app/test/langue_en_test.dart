@@ -20,9 +20,8 @@ void main() {
     tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
     await tester.pumpWidget(BatchApp(client: fakeServer(<String>[]), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    expect(find.text('Family batch cooking'), findsOneWidget);
-    expect(find.text('How it works'), findsOneWidget);
-    expect(find.text('Pick the week\'s recipes'), findsOneWidget);
+    expect(find.textContaining('all week we'), findsOneWidget);
+    expect(find.textContaining('makes the shopping list', skipOffstage: false), findsOneWidget);
     expect(find.text('Create our household'), findsOneWidget);
     await tester.tap(find.text('Create our household'));
     await tester.pumpAndSettle();

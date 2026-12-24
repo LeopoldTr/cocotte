@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/cocotte.dart';
 import '../core/api.dart';
-import '../core/icones.dart';
-import '../core/pictos.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
@@ -38,7 +37,6 @@ class CarteProposition extends StatelessWidget {
     }
     return EmptyCard(
       erreur!,
-      pose: rienNeTient ? Pose.reflechit : Pose.oups,
       action: rienNeTient
           ? Semantics(
               identifier: 'idees-assistant-vide',
@@ -115,7 +113,7 @@ Future<void> remplacer(BuildContext context, String semaine, Json r, {Future<dyn
                       key: ValueKey('alternative-${a['id']}'),
                       identifier: 'alternative-${repere(a['nom'])}',
                       child: ListTile(
-                        leading: IllustrationRecette(a['id'] as String, largeur: 56),
+                        leading: CocotteRecette(a['id'] as String, largeur: 72),
                         title: Text(a['nom'] as String),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

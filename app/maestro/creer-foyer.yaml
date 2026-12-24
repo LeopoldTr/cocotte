@@ -6,8 +6,7 @@ env:
 ---
 - launchApp:
     clearState: true
-- assertVisible: "Batch cooking en famille"
-- assertVisible: "Comment ça marche"
+- assertVisible: "(?s).*la semaine on.*"
 - assertNotVisible: "J'ai un jeton"
 - tapOn: { id: "accueil-creer" }
 

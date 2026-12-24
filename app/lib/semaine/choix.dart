@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
-import '../core/pictos.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
@@ -254,7 +253,7 @@ class _ChoixState extends State<Choix> {
                 if (proposition || erreurProposition != null)
                   CarteProposition(enCours: proposition, erreur: erreurProposition, rienNeTient: rienNeTient, onAssistant: ideesDeLAssistant, onReessayer: proposer),
                 for (final r in idees) carte(r),
-                if (idees.isEmpty && !proposition && erreurProposition == null) EmptyCard(t.semPasIdees, pose: Pose.reflechit),
+                if (idees.isEmpty && !proposition && erreurProposition == null) EmptyCard(t.semPasIdees),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(

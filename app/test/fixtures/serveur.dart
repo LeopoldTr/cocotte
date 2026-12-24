@@ -387,5 +387,7 @@ Future<void> ouvrirFiche(WidgetTester tester, String nom) async {
 // « Toutes nos recettes » ferme la liste de Semaine : sous la carte de la semaine proposée, elle peut sortir de l'écran
 Future<void> toutesNosRecettes(WidgetTester tester) async {
   await tester.scrollUntilVisible(find.text('Toutes nos recettes'), 200, scrollable: find.descendant(of: find.byType(RefreshIndicator), matching: find.byType(Scrollable)).first);
+  await tester.ensureVisible(find.text('Toutes nos recettes'));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Toutes nos recettes'));
 }

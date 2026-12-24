@@ -85,7 +85,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Filtres'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Seulement les aimées'));
+    await tester.scrollUntilVisible(find.text('Seulement les aimées'), 200, scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Seulement les aimées'));
     await tester.pumpAndSettle();

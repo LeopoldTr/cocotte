@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/theme.dart';
+import '../core/cocotte.dart';
 import '../core/api.dart';
 import '../core/pictos.dart';
 import '../core/state.dart';
@@ -97,7 +99,7 @@ class _QuestionnaireState extends State<Questionnaire> {
       5 => (
         context.t.regTonEquipement,
         context.t.regEquipementAide,
-        const Cocotte(Pose.cherche, taille: 88),
+        const Cocotte(email: Email.cobalt, largeur: 110),
         const EquipementChoix(),
       ),
       6 => (context.t.qOrganisationTitre, context.t.qOrganisationIntro, null, const Organisation(jour: false)),

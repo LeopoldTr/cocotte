@@ -1,6 +1,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme.dart';
+import '../core/cocotte.dart';
 import '../core/api.dart';
 import '../core/pictos.dart';
 import '../l10n/l10n.dart';
@@ -49,7 +51,7 @@ class SessionTerminee extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Cocotte(Pose.bravo),
+            const Cocotte.fermee(email: Email.sapin, largeur: 130),
             const SizedBox(height: 8),
             Semantics(header: true, child: Text(context.t.cuiSessionTerminee, style: theme.textTheme.headlineSmall)),
             const SizedBox(height: 4),

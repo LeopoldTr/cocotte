@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
-import '../core/pictos.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
 import '../l10n/l10n.dart';
@@ -160,7 +159,7 @@ class _CoursesPageState extends State<CoursesPage> {
     if (s.listeCourses == null && !s.loading) {
       return Padding(
         padding: const EdgeInsets.all(16),
-        child: EmptyCard(t.couChargementImpossible, pose: Pose.oups),
+        child: EmptyCard(t.couChargementImpossible),
       );
     }
     if (rapport == null) {
@@ -317,7 +316,7 @@ class _CoursesPageState extends State<CoursesPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              // le compte écrit à côté : la barre safran ne porte pas seule l'information
+              // le compte écrit à côté : la barre ne porte pas seule l'information
               Padding(
                 padding: const EdgeInsets.only(right: 12),
                 child: Row(

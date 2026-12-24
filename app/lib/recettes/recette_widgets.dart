@@ -69,13 +69,15 @@ class Portions extends StatelessWidget {
             child: IconButton(tooltip: t.recMoinsPortions, icon: const Icon(LucideIcons.minus), onPressed: p > 1 ? () => onChanged(p - 1) : null),
           ),
           // le texte reste court pour tenir en largeur étroite ; l'infobulle et TalkBack disent que ce compteur sert à afficher, pas à choisir
-          Tooltip(
-            message: t.recAfficherPour(portionsDe(p)),
-            child: Semantics(
-              label: t.recAfficherPour(portionsDe(p)),
-              liveRegion: true,
-              excludeSemantics: true,
-              child: Text(portionsDe(p), style: theme.textTheme.titleSmall),
+          Flexible(
+            child: Tooltip(
+              message: t.recAfficherPour(portionsDe(p)),
+              child: Semantics(
+                label: t.recAfficherPour(portionsDe(p)),
+                liveRegion: true,
+                excludeSemantics: true,
+                child: Text(portionsDe(p), style: theme.textTheme.titleSmall),
+              ),
             ),
           ),
           Semantics(

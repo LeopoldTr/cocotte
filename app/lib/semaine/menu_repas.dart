@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/cocotte.dart';
 import '../core/api.dart';
-import '../core/icones.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
@@ -32,7 +32,7 @@ Future<void> menuRepas(BuildContext context, Json week, Service srv, List<Servic
         shrinkWrap: true,
         children: [
           ListTile(
-            leading: IllustrationRecette(srv.id, largeur: 48),
+            leading: CocotteRecette(srv.id, largeur: 64),
             title: Text(srv.plat),
             subtitle: Text(repas(srv.jour, srv.moment)),
             trailing: fiche == null ? null : const Icon(LucideIcons.chevronRight),

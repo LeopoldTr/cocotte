@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/theme.dart';
+import '../core/cocotte.dart';
 import '../core/api.dart';
 import '../core/pictos.dart';
 import '../core/state.dart';
@@ -79,7 +81,7 @@ class _Carte extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: Semantics(header: true, child: Text(context.t.progObjectif, style: theme.textTheme.titleMedium?.copyWith(color: scheme.onTertiaryContainer)))),
-                if (tenues >= objectif) const Cocotte(Pose.bravo, taille: 40),
+                if (tenues >= objectif) const Cocotte.fermee(email: Email.sapin, largeur: 48),
               ],
             ),
             Text(context.t.progSemainesDansBudget(tenues, objectif), style: encre),

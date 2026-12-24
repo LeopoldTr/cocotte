@@ -2,10 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
-import '../core/pictos.dart';
-import '../core/theme.dart';
 import '../core/ui.dart';
 import '../l10n/l10n.dart';
+import 'accueil.dart';
 
 // Avant d'avoir un jeton : créer le foyer avec son prénom, ou en rejoindre un avec le code d'invitation.
 // Ouvert depuis le sélecteur de foyer (debut : 'creer' ou 'code'), il ajoute un autre foyer à ce téléphone et se referme au retour.
@@ -128,7 +127,7 @@ class _OnboardingState extends State<Onboarding> {
         if (!didPop && !busy) retour();
       },
       child: switch (etape) {
-        'accueil' => _accueil(context),
+        'accueil' => Accueil(onCreer: () => aller('creer'), onRejoindre: () => aller('code')),
         'creer' => _ecran(context, widget.debut == null ? context.t.onbCreerFoyer : context.t.foyersCreer, [
           _intro(context, context.t.onbIntroCreer),
           // un deuxième foyer se distingue du premier par son nom (« Les Arcs ») ; sans nom, « Foyer de <prénom> »
@@ -227,75 +226,6 @@ class _OnboardingState extends State<Onboarding> {
   Future<void> _nouveau() async {
     if (vide(nouveau, context.t.onbIndiqueTonPrenom)) return;
     await rejoindre({'nom': nouveau.text.trim()});
-  }
-
-  Widget _accueil(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final etapes = [
-      (Picto.recettes, context.t.onbEtape1),
-      (Picto.courses, context.t.onbEtape2),
-      (Picto.cuisine, context.t.onbEtape3),
-    ];
-    return Scaffold(
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          // décorative : le titre dit déjà de quoi il s'agit
-          // le bas s'efface en transparence : il se fond dans le fond, clair comme sombre
-          ShaderMask(
-            blendMode: BlendMode.dstIn,
-            shaderCallback: fonduBas.createShader,
-            child: Image.asset('assets/illustrations/accueil.webp', fit: BoxFit.cover, excludeFromSemantics: true),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(header: true, child: Text(context.t.onbTitre, style: theme.textTheme.headlineMedium, textAlign: TextAlign.center)),
-                const SizedBox(height: 8),
-                Text(
-                  context.t.onbSousTitre,
-                  style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                Semantics(header: true, child: Text(context.t.onbCommentCaMarche, style: theme.textTheme.titleMedium)),
-                const SizedBox(height: 8),
-                for (final (i, (icone, texte)) in etapes.indexed)
-                  Card.filled(
-                    color: scheme.surfaceContainerHigh,
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: scheme.tertiaryContainer,
-                        foregroundColor: scheme.onTertiaryContainer,
-                        child: Semantics(label: context.t.onbEtapeN(i + 1), child: PictoImage(icone)),
-                      ),
-                      title: Text(texte, style: theme.textTheme.titleSmall),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      // épinglés sous le pouce : l'illustration ne repousse jamais les actions hors de l'écran
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(identifier: 'accueil-creer', child: FilledButton(onPressed: () => aller('creer'), child: Text(context.t.onbCreerFoyer))),
-              const SizedBox(height: 12),
-              Semantics(identifier: 'accueil-rejoindre', child: FilledButton.tonal(onPressed: () => aller('code'), child: Text(context.t.onbRejoindreFoyer))),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   Widget _ecran(BuildContext context, String titre, List<Widget> contenu) {

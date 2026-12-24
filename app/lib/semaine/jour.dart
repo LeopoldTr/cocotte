@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/cocotte.dart';
 import '../core/api.dart';
-import '../core/icones.dart';
 import '../core/pictos.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
@@ -66,7 +66,7 @@ class JourValide extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
               children: [
-                Padding(padding: const EdgeInsets.only(right: 12), child: IllustrationRecette(srv.id, largeur: 48)),
+                Padding(padding: const EdgeInsets.only(right: 12), child: CocotteRecette(srv.id, largeur: 64)),
                 if (srv.congele) const Padding(padding: EdgeInsets.only(right: 4), child: PictoImage(Picto.congelateur, taille: 16)),
                 Expanded(child: Text('${srv.plat} · ${portionsDe(srv.parts)}${qui.isEmpty ? '' : ' · $qui'}')),
                 for (final id in srv.mangeurs)

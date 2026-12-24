@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:lucide_icons_flutter/lucide_icons_600.dart';
 
 import '../courses/achats.dart';
 import '../courses/courses.dart';
@@ -20,6 +19,7 @@ import '../recettes/decouvrir.dart';
 import '../recettes/recettes_page.dart';
 import '../semaine/semaine_page.dart';
 import 'api.dart';
+import 'barre.dart';
 import 'rappels.dart';
 import 'state.dart';
 import 'weeks.dart';
@@ -148,7 +148,6 @@ class _HomeState extends State<Home> {
         child: enfant!,
       ),
       child: Scaffold(
-      extendBody: true,
       // seule Semaine garde une barre, pour choisir la semaine : ailleurs le titre redirait l'onglet actif de la barre du bas
       appBar: tab != 0 ? null : AppBar(
         centerTitle: true,
@@ -190,53 +189,15 @@ class _HomeState extends State<Home> {
               ],
             ),
             ),
-      // barre flottante en pilule : SafeArea absorbe le geste système pour que NavigationBar ne le rajoute pas
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.only(bottom: 12),
-        child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Material(
-        shape: const StadiumBorder(),
-        clipBehavior: Clip.antiAlias,
-        elevation: 3,
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        // l'indicateur de l'onglet actif ne touche pas le bord arrondi de la pilule
-        child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: NavigationBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        selectedIndex: tab,
-        onDestinationSelected: (i) {
+      bottomNavigationBar: BarreOnglets(
+        actif: Onglet.values[tab],
+        noms: {Onglet.semaine: context.t.ongletSemaine, Onglet.courses: context.t.ongletCourses, Onglet.recettes: context.t.ongletRecettes, Onglet.foyer: context.t.ongletFoyer},
+        restants: articlesRestants(s.listeCourses),
+        onChoisir: (o) {
           // en entrant, l'autre téléphone a pu changer le foyer ; en sortant, l'objectif et le budget suivent les profils
-          if (i != tab && (i == 3 || tab == 3)) s.refresh();
-          setState(() => tab = i);
+          if (o.index != tab && (o == Onglet.foyer || tab == Onglet.foyer.index)) s.refresh();
+          setState(() => tab = o.index);
         },
-        destinations: [
-          Semantics(identifier: 'onglet-semaine', child: NavigationDestination(icon: const Icon(LucideIcons.calendarDays), selectedIcon: const Icon(LucideIcons600.calendarDays), label: context.t.ongletSemaine)),
-          Semantics(
-            identifier: 'onglet-courses',
-            child: NavigationDestination(
-              icon: Badge(
-                isLabelVisible: articlesRestants(s.listeCourses) > 0,
-                label: Text('${articlesRestants(s.listeCourses)}'),
-                child: const Icon(LucideIcons.shoppingBasket),
-              ),
-              selectedIcon: Badge(
-                isLabelVisible: articlesRestants(s.listeCourses) > 0,
-                label: Text('${articlesRestants(s.listeCourses)}'),
-                child: const Icon(LucideIcons600.shoppingBasket),
-              ),
-              label: context.t.ongletCourses,
-            ),
-          ),
-          Semantics(identifier: 'onglet-recettes', child: NavigationDestination(icon: const Icon(LucideIcons.bookOpen), selectedIcon: const Icon(LucideIcons600.bookOpen), label: context.t.ongletRecettes)),
-          Semantics(identifier: 'onglet-foyer', child: NavigationDestination(icon: const Icon(LucideIcons.house), selectedIcon: const Icon(LucideIcons600.house), label: context.t.ongletFoyer)),
-        ],
-      ),
-      ),
-      ),
-      ),
       ),
       ),
     );

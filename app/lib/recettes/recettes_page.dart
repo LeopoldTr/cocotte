@@ -3,7 +3,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
 import '../core/weeks.dart';
-import '../core/pictos.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
 import '../l10n/l10n.dart';
@@ -78,7 +77,7 @@ class _RecettesPageState extends State<RecettesPage> {
           ),
         ),
       ),
-      if (recettes.isEmpty) Padding(padding: const EdgeInsets.all(16), child: EmptyCard(context.t.recAucuneAvecFiltres, pose: Pose.cherche)),
+      if (recettes.isEmpty) Padding(padding: const EdgeInsets.all(16), child: EmptyCard(context.t.recAucuneAvecFiltres)),
     ];
     // le catalogue fait ~250 recettes : seules les tuiles visibles se construisent
     final liste = ListView.builder(

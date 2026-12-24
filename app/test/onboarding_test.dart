@@ -23,8 +23,7 @@ void main() {
     final corps = <Map<String, Object?>>[];
     await tester.pumpWidget(BatchApp(client: fakeServer(calls, corps: corps), today: DateTime(2026, 9, 26)));
     await tester.pumpAndSettle();
-    expect(find.text('Batch cooking en famille'), findsOneWidget);
-    expect(find.text('Comment ça marche'), findsOneWidget);
+    expect(find.textContaining('la semaine on'), findsOneWidget);
     expect(find.textContaining('jeton'), findsNothing);
 
     await tester.tap(find.text('Créer notre foyer'));
@@ -32,7 +31,7 @@ void main() {
     // le retour Android revient à l'accueil au lieu de quitter l'app
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Comment ça marche'), findsOneWidget);
+    expect(find.textContaining('la semaine on'), findsOneWidget);
     await tester.tap(find.text('Créer notre foyer'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Créer le foyer'));

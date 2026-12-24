@@ -1,3 +1,4 @@
+import 'package:batch_cooking/core/cocotte.dart';
 import 'package:batch_cooking/core/icones.dart';
 import 'package:batch_cooking/cuisine/cuisine_page.dart';
 import 'package:batch_cooking/cuisine/etape.dart';
@@ -110,7 +111,7 @@ void main() {
     // le retour seul, plus d'icône d'action
     expect(find.descendant(of: barre, matching: find.byType(IconButton)), findsOneWidget);
     expect(find.descendant(of: barre, matching: find.byType(BackButton)), findsOneWidget);
-    expect(find.descendant(of: barre, matching: find.byType(IllustrationRecette)), findsNothing);
+    expect(find.descendant(of: barre, matching: find.byType(CocotteRecette)), findsNothing);
     expect(find.byTooltip('Toutes les étapes'), findsNothing);
     expect(find.byTooltip('Voir la recette'), findsNothing);
     expect(find.descendant(of: find.byType(CuisinePage), matching: find.byType(RefreshIndicator)), findsNothing);

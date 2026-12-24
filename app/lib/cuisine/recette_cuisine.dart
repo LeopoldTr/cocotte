@@ -2,7 +2,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
-import '../core/pictos.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
 import '../l10n/l10n.dart';
@@ -64,7 +63,7 @@ class _RecetteCuisineState extends State<RecetteCuisine> {
     final total = globaux.length;
     final vue = widget.vue;
     if (globaux.every(a.fait)) {
-      return ListView(padding: const EdgeInsets.all(16), children: [EmptyCard(context.t.cuiRecetteTerminee(widget.plat['nom'] as String), pose: Pose.bravo)]);
+      return ListView(padding: const EdgeInsets.all(16), children: [EmptyCard(context.t.cuiRecetteTerminee(widget.plat['nom'] as String), fini: true)]);
     }
     final i = globaux[vue];
     return Column(
@@ -120,7 +119,7 @@ class _RecetteCuisineState extends State<RecetteCuisine> {
   }
 }
 
-// Un point par étape : faite (safran), affichée (anneau), à faire (gris) ; toucher un point y amène.
+// Un point par étape : faite (lavande), affichée (anneau), à faire (gris) ; toucher un point y amène.
 class PointsEtapes extends StatelessWidget {
   const PointsEtapes({super.key, required this.faites, required this.vue, required this.onVue});
 

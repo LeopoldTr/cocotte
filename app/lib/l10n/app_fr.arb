@@ -195,20 +195,9 @@
   },
   "onbProfilAutreTel": "Ce profil est utilisé sur un autre téléphone, qui sera déconnecté.",
   "onbCestMoi": "C'est moi",
-  "onbTitre": "Batch cooking en famille",
+  "onbTitre": "Dimanche on cuisine,\nla semaine on mange.",
   "onbSousTitre": "Les repas de toute la semaine, préparés ensemble en une seule session.",
-  "onbCommentCaMarche": "Comment ça marche",
-  "onbEtape1": "Choisissez les recettes de la semaine",
-  "onbEtape2": "L'app fait la liste de courses",
-  "onbEtape3": "Cuisinez tout en une session guidée",
-  "onbEtapeN": "Étape {n}",
-  "@onbEtapeN": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
+  "onbCommentCaMarche": "Choisis les recettes de la semaine : l'app fait la liste de courses, puis te guide pour tout cuisiner en une fois.",
   "qEtapeSur": "Étape {n}/{total}",
   "@qEtapeSur": {
     "placeholders": {

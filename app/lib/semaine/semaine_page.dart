@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
 import '../core/home.dart';
-import '../core/pictos.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
@@ -73,7 +72,6 @@ class _SemainePageState extends State<SemainePage> {
                 padding: const EdgeInsets.all(16),
                 child: EmptyCard(
                   t.semSemaineIntrouvable,
-                  pose: Pose.oups,
                   action: Semantics(identifier: 'revenir-semaine', child: TextButton(onPressed: s.revenir, child: Text(t.semRevenir))),
                 ),
               );
@@ -97,7 +95,6 @@ class _SemainePageState extends State<SemainePage> {
               padding: const EdgeInsets.all(16),
               child: EmptyCard(
                 t.semSemaineErreur,
-                pose: Pose.oups,
                 action: TextButton(onPressed: s.refresh, child: Text(t.semReessayer)),
               ),
             );

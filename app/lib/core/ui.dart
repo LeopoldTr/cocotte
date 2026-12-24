@@ -9,11 +9,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../l10n/l10n.dart';
 import 'api.dart';
-import 'pictos.dart';
+import 'cocotte.dart';
 import 'state.dart';
+import 'theme.dart';
 import 'weeks.dart';
 
-// la barre de navigation flotte sur les onglets (Scaffold.extendBody) : la fin d'une liste d'onglet remonte au-dessus
+// en plein écran, la fin d'une liste remonte au-dessus du geste système ; dans un onglet, la barre du bas l'absorbe déjà
 EdgeInsets sousLaBarre(BuildContext context, EdgeInsets p) => p.copyWith(bottom: p.bottom + MediaQuery.paddingOf(context).bottom);
 
 Future<void> partagerTexte(String texte) => SharePlus.instance.share(ShareParams(text: texte));
@@ -82,27 +83,25 @@ Future<bool> confirmer(BuildContext context, {required String titre, required St
     ) ==
     true;
 
+// Rien à montrer, un échec ou une fin : une cocotte vide, ou couvercle posé quand c'est fini, et ce qu'on peut faire.
 class EmptyCard extends StatelessWidget {
-  const EmptyCard(this.message, {super.key, this.action, this.pose = Pose.repos});
+  const EmptyCard(this.message, {super.key, this.action, this.fini = false});
 
   final String message;
   final Widget? action;
-  // l'humeur de Cocotte : oups pour un échec, cherche pour une recherche vide, bravo pour une fin
-  final Pose pose;
+  final bool fini;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            Cocotte(pose),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
-            if (action != null) ...[const SizedBox(height: 12), action!],
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        children: [
+          fini ? const Cocotte.fermee(email: Email.sapin, largeur: 160) : const Cocotte(email: Email.sapin, largeur: 160),
+          const SizedBox(height: 16),
+          Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
+          if (action != null) ...[const SizedBox(height: 12), action!],
+        ],
       ),
     );
   }

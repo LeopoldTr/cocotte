@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/cocotte.dart';
 import '../core/api.dart';
-import '../core/icones.dart';
 import '../core/pictos.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
@@ -81,7 +81,7 @@ class CarteRecette extends StatelessWidget {
                         dimension: 84,
                         child: Stack(
                           children: [
-                            IllustrationRecette(r['id'] as String),
+                            CocotteRecette(r['id'] as String, largeur: 88),
                             // l'icône change de forme, pas seulement la couleur de la carte ; choisie, elle retire d'un geste
                             Positioned(
                               right: 0,

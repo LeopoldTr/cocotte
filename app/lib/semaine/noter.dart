@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/cocotte.dart';
 import '../core/api.dart';
-import '../core/icones.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
@@ -49,7 +49,7 @@ class PlatsDeLaSemaine extends StatelessWidget {
                           constraints: const BoxConstraints(minHeight: 48),
                           child: Row(
                             children: [
-                              Padding(padding: const EdgeInsets.only(right: 12), child: IllustrationRecette(r['id'] as String, largeur: 40)),
+                              Padding(padding: const EdgeInsets.only(right: 12), child: CocotteRecette(r['id'] as String, largeur: 56)),
                               Expanded(child: Text(r['nom'])),
                             ],
                           ),

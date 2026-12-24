@@ -46,7 +46,7 @@ class EnteteEtape extends StatelessWidget {
   }
 }
 
-// « Faite » ou « Faite par Camille » : une puce safran avec sa coche, pas seulement une couleur
+// « Faite » ou « Faite par Camille » : une puce lavande avec sa coche, pas seulement une couleur
 class PuceFaite extends StatelessWidget {
   const PuceFaite({super.key, this.par});
 

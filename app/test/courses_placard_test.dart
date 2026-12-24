@@ -1,3 +1,4 @@
+import 'package:batch_cooking/core/barre.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,7 +53,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();
-    expect(tester.widget<Badge>(find.byType(Badge).first).isLabelVisible, isTrue);
+    expect(tester.widget<BarreOnglets>(find.byType(BarreOnglets)).restants, 1);
     expect(find.text('1 article à acheter · 0,36 €'), findsOneWidget);
     expect(find.text('1 sur 2'), findsOneWidget);
     expect(find.text('Placard : vérifie que tu en as'), findsNothing);
@@ -66,7 +67,7 @@ void main() {
 
     expect(find.text('Tout est acheté'), findsOneWidget);
     expect(find.text('2 sur 2'), findsOneWidget);
-    expect(tester.widget<Badge>(find.byType(Badge).first).isLabelVisible, isFalse);
+    expect(tester.widget<BarreOnglets>(find.byType(BarreOnglets)).restants, 0);
   });
 
   testWidgets('the « J\'en ai déjà » action puts a cupboard line back without ticking it', (tester) async {

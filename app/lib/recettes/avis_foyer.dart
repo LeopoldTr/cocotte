@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lucide_icons_flutter/lucide_icons_600.dart';
 
+import '../core/cocotte.dart';
 import '../core/api.dart';
-import '../core/pictos.dart';
 import '../core/theme.dart';
 import '../l10n/l10n.dart';
 
@@ -54,7 +54,7 @@ class BadgeFoyer extends StatelessWidget {
 Future<void> feterMatch(BuildContext context, Json r) => showDialog<void>(
   context: context,
   builder: (dialog) => AlertDialog(
-    icon: const Cocotte(Pose.bravo, taille: 120),
+    icon: const Cocotte.fermee(email: Email.framboise, largeur: 150),
     title: Text(context.t.recMatchTitre),
     content: Text(context.t.recMatchTexte(r['nom'] as String), textAlign: TextAlign.center),
     actions: [Semantics(identifier: 'match-ok', child: FilledButton(onPressed: () => Navigator.pop(dialog), child: Text(context.t.recSuper)))],

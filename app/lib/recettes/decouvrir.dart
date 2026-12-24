@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/cocotte.dart';
 import '../core/api.dart';
 import '../core/icones.dart';
 import '../core/pictos.dart';
@@ -182,7 +183,6 @@ class _DecouvrirState extends State<Decouvrir> {
       corps = Center(
         child: EmptyCard(
           erreur!,
-          pose: Pose.oups,
           action: widget.accueil
               ? FilledButton(onPressed: widget.onFini, child: Text(t.continuer))
               : FilledButton(onPressed: _charger, child: Text(t.recReessayer)),
@@ -200,7 +200,7 @@ class _DecouvrirState extends State<Decouvrir> {
               : epuise
               ? (cartes.isEmpty ? t.recPlusDeNouvelles : t.recToutesVues)
               : t.recSessionTerminee,
-          pose: Pose.bravo,
+          fini: true,
           action: Wrap(
             alignment: WrapAlignment.center,
             spacing: 8,
@@ -314,7 +314,7 @@ class _Carte extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: LayoutBuilder(builder: (_, c) => IllustrationRecette(r['id'] as String, largeur: c.maxWidth, ratio: c.maxWidth / c.maxHeight))),
+            Expanded(child: FondRecette(r['id'] as String)),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(

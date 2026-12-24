@@ -315,7 +315,7 @@ class _Teinte extends StatelessWidget {
   }
 }
 
-// le tampon posé sur la carte : « J'aime » à gauche, « Passer » à droite, « Cette semaine » au centre en safran
+// le tampon posé sur la carte : « J'aime » à gauche, « Passer » à droite, « Cette semaine » au centre en lavande
 class _Tampon extends StatelessWidget {
   const _Tampon(this.reponse, this.force);
 
