@@ -94,8 +94,13 @@ test("an allergy changed at home reaches the unfinished trip, and the trip can n
   // son propre profil, par l'autre route
   await call("PUT", "/moi/preferences", { exclus: ["fenouil"], a_eviter: [], aime: [], notes: "" }, f.jeton)
   assert.deepEqual((await fiche(t.jeton, "Alex")).preferences.exclus, ["fenouil"])
-  // le séjour fini garde ce qu'il était
-  heure = "2026-10-09T13:00:00Z"
+  // fini à Paris, le dernier midi reste à prendre à Los Angeles (5 h 30 là-bas)
+  heure = "2026-10-09T12:30:00Z"
+  await call("PUT", `/membres/${lina.id}`, { profil: { allergenes: ["arachides", "sesame"] } }, f.jeton)
+  assert.deepEqual((await la()).profil.allergenes.sort(), ["arachides", "sesame", "soja"])
+  await call("PUT", `/membres/${lina.id}`, { profil: { allergenes: ["arachides"] } }, f.jeton)
+  // le séjour fini partout garde ce qu'il était
+  heure = "2026-10-10T13:00:00Z"
   await call("PUT", `/membres/${lina.id}`, { profil: { allergenes: ["arachides", "oeufs"] } }, f.jeton)
   assert.deepEqual((await la()).profil.allergenes.sort(), ["arachides", "soja"])
 })

@@ -123,9 +123,9 @@ export function foyerServices(deps: Dependances) {
     planifier({ semaine, budget: ctx.foyer.reglages.budget_max, choix, personnes: ctx.convives, debut: ctx.debut, depart: ctx.depart, catalogue: data.catalog })
 
   // Le profil d'une personne, et dans la même écriture celui de ses fiches de séjours pas encore finis : une allergie ajoutée à la maison y arrive.
-  // Un séjour annulé suit aussi : il peut reprendre. Ce que la fiche du séjour a en propre (une allergie dite sur place, ses repas) reste.
+  // Fini à Paris, il peut rester un repas à prendre plus à l'ouest : l'allergie arrive encore un jour. Un séjour annulé suit aussi : il peut reprendre. Ce que la fiche du séjour a en propre (une allergie dite sur place, ses repas) reste.
   const modifier = (id: string, p: z.infer<typeof Personne>) => {
-    const prochain = repasDe(prochainCreneau(now()))
+    const prochain = repasDe(prochainCreneau(now()) - 2)
     return db.query(
       `with avant as (select id, profil, preferences from membres where id = $1 for update),
        apres as (update membres m set nom = coalesce($2, m.nom), profil = avant.profil || $3::text::jsonb, preferences = avant.preferences || $4::text::jsonb
