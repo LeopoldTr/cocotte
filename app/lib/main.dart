@@ -40,6 +40,11 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
   late Espaces _espaces;
   AppState? state;
   bool ready = false;
+  // le foyer du prochain repas, la dernière fois qu'on l'a calculé : l'app ne change d'elle-même que lorsqu'il change
+  String? _applique;
+  // les séjours à venir et la maison quittée : chargés pour leurs seuls rappels
+  List<AppState> _autres = const [];
+  late final AppLifecycleListener _reveil;
 
   @override
   List<Espace> get espaces => List.unmodifiable(_espaces.liste);
@@ -50,8 +55,12 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
   @override
   void initState() {
     super.initState();
-    Espaces.lire().then((e) {
+    _reveil = AppLifecycleListener(onResume: _suivreLeMoment);
+    Espaces.lire().then((e) async {
       _espaces = e;
+      _applique = _foyerDuMoment;
+      if (_applique case final id? when id != e.actif) await e.activer(id);
+      if (!mounted) return;
       if (e.courant case final c?) {
         final s = state = _etat(c);
         s.refresh().then((_) {
@@ -61,6 +70,39 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
       }
       setState(() => ready = true);
     });
+  }
+
+  @override
+  void dispose() {
+    _reveil.dispose();
+    super.dispose();
+  }
+
+  String? get _foyerDuMoment => foyerApplique(_espaces.liste, prochainCreneau(AppState.heure(widget.today)), _espaces.actif);
+
+  // Le départ ou le retour est arrivé : l'app ouvre l'autre foyer, sauf si un minuteur tourne en cuisine. Entre-temps, celui qu'on a choisi reste.
+  Future<void> _suivreLeMoment() async {
+    if (!ready || state == null || state!.minuteurs.isNotEmpty) return;
+    final avant = _applique;
+    final id = _applique = _foyerDuMoment;
+    if (id != null && id != avant && id != _espaces.actif) await basculer(id);
+  }
+
+  Future<void> _chargerAutres() async {
+    if (widget.rappels == null) return;
+    final affiche = state;
+    final maintenant = AppState.heure(widget.today);
+    final sejour = _espaces.courant?.sejour;
+    final maison = sejour == null ? null : _espaces.liste.where((e) => e.sejour == null).firstOrNull;
+    final autres = [
+      for (final e in _espaces.liste)
+        if (e.id != _espaces.actif && (e.id == maison?.id || (e.sejour?.ouvert(maintenant) ?? false))) AppState(Api(client: widget.client, jeton: e.jeton), espace: e.id, onLogout: () {}, today: widget.today),
+    ];
+    if (autres.isEmpty && _autres.isEmpty) return;
+    await Future.wait([for (final s in autres) s.chargerPourRappels()]);
+    if (!identical(state, affiche)) return;
+    _autres = [for (final s in autres) if (s.me != null) s];
+    affiche?.programmerRappels();
   }
 
   // un lien d'invitation ouvert déjà connecté : son foyer s'ajoute à côté du courant, ou s'affiche s'il est déjà là
@@ -84,6 +126,7 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
       rappels: widget.rappels,
       partager: widget.partager ?? partagerTexte,
       onEvenement: (ev) => _messager.currentState?.showSnackBar(snack(phrase(ev))),
+      autres: () => identical(state, s) ? _autres : const [],
       today: widget.today,
     );
     s.addListener(() {
@@ -102,7 +145,9 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
   Future<void> _afficher(Espace e) async {
     final s = _etat(e);
     setState(() => state = s);
+    _autres = const [];
     await s.refresh();
+    await _chargerAutres();
   }
 
   // Le foyer est lu avant de quitter l'embarquement : il décide du premier écran (questionnaire, bienvenue ou semaine).
@@ -112,8 +157,30 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
     state?.abandonner();
     final s = _etat(e)..bienvenue = bienvenue;
     await s.refresh();
+    if (await _relierAMaMaison(s)) await s.refresh();
     _quitterCourant();
     setState(() => state = s);
+    _applique = _foyerDuMoment;
+    if (s.sejour != null) await synchroniser();
+  }
+
+  // Invité à un séjour avec sa propre maison sur ce téléphone : ses deux fiches sont à lui, ses allergies et ses absences suivent.
+  Future<bool> _relierAMaMaison(AppState s) async {
+    final maison = _espaces.liste.where((e) => e.sejour == null && e.id != s.espace).firstOrNull;
+    if (s.sejour == null || maison == null) return false;
+    try {
+      await s.api.post('/moi/espaces/relier', {'jeton': maison.jeton});
+      return true;
+    } on Exception {
+      // déjà reliées, ou hors ligne : le séjour s'ouvre quand même
+      return false;
+    }
+  }
+
+  @override
+  Future<void> prevoir(Json reponse) async {
+    await _espaces.ajouter(reponse['jeton'] as String, reponse['foyer'] as Json, afficher: false);
+    await state?.refresh();
   }
 
   @override
@@ -143,6 +210,8 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
     if (s == null || s.abandonne) return;
     try {
       if (await _espaces.synchroniser(s.api) && mounted) setState(() {});
+      await _suivreLeMoment();
+      if (identical(state, s)) await _chargerAutres();
     } on Exception {
       return;
     }

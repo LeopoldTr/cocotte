@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/sejours_textes.dart';
 import '../core/state.dart';
 import '../core/ui.dart';
 import '../l10n/l10n.dart';
@@ -43,20 +44,21 @@ class BoutonFoyers extends StatelessWidget {
 }
 
 Future<void> ouvrirFoyers(BuildContext context) {
-  final selecteur = AppScope.of(context).selecteur!;
+  final AppState(:selecteur!, :maintenant) = AppScope.of(context);
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    builder: (context) => _Foyers(selecteur),
+    builder: (context) => _Foyers(selecteur, maintenant),
   );
 }
 
 // À l'ouverture, les autres foyers de la personne rejoignent la liste.
 class _Foyers extends StatefulWidget {
-  const _Foyers(this.selecteur);
+  const _Foyers(this.selecteur, this.maintenant);
 
   final Selecteur selecteur;
+  final DateTime maintenant;
 
   @override
   State<_Foyers> createState() => _FoyersState();
@@ -94,7 +96,10 @@ class _FoyersState extends State<_Foyers> {
         selected: affiche,
         leading: InitialeFoyer(e.nom),
         title: Text(nom),
-        subtitle: affiche ? Text(context.t.foyersAffiche) : null,
+        subtitle: switch ([if (affiche) context.t.foyersAffiche, if (e.sejour case final x?) datesSejour(x, widget.maintenant)]) {
+          [] => null,
+          final lignes => Text(lignes.join('. ')),
+        },
         onTap: () => _puis(context, () => selecteur.basculer(e.id)),
         trailing: Semantics(
           key: ValueKey('oublier-${e.id}'),
@@ -117,7 +122,9 @@ class _FoyersState extends State<_Foyers> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Semantics(header: true, child: Text(context.t.foyersTitre, style: theme.textTheme.titleLarge)),
           ),
-          for (final e in selecteur.espaces) _ligne(context, e),
+          // un séjour fini ou annulé quitte la liste ; il se relit depuis Foyer
+          for (final e in selecteur.espaces)
+            if (e.id == selecteur.actif || (e.sejour?.ouvert(widget.maintenant) ?? true)) _ligne(context, e),
           const Divider(),
           Semantics(
             identifier: 'creer-autre-foyer',

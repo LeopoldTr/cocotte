@@ -134,6 +134,7 @@ class _HomeState extends State<Home> {
     if (s.premiersGouts) return Decouvrir(taille: 15, onFini: s.finirPremiersGouts);
     // onglet autre que Semaine → Semaine ; modification en cours sur Semaine → on l'annule ; sinon comportement normal (quitter l'app)
     // ValueListenableBuilder : canPop doit suivre _retourSemaine sans que tout Home se reconstruise à chaque changement
+    final titre = s.titreSemaine(s.affichee);
     return ValueListenableBuilder<VoidCallback?>(
       valueListenable: _retourSemaine,
       builder: (context, retour, enfant) => PopScope(
@@ -153,14 +154,15 @@ class _HomeState extends State<Home> {
       appBar: tab != 0 ? null : AppBar(
         titleSpacing: 20,
         // en grand texte, le titre passe sur deux lignes
-        toolbarHeight: MediaQuery.textScalerOf(context).scale(10) > 11 ? 76 : 56,
-        title: Text(semaineDu(s.affichee, s.debutDe(s.affichee)), maxLines: 2, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.onSurface)),
+        // et sur trois quand il nomme aussi le foyer, pour que la date reste entière
+        toolbarHeight: MediaQuery.textScalerOf(context).scale(10) > 11 ? (titre.length > 24 ? 100 : 76) : 56,
+        title: Text(titre, maxLines: titre.length > 24 ? 3 : 2, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.onSurface)),
         actions: [
           // le foyer affiché, et les autres de ce téléphone au toucher
           const BoutonFoyers(),
           // ‹ › : des semaines passées jusqu'à la suivante de l'active, pas au-delà
           Semantics(identifier: 'semaine-precedente', child: IconButton(tooltip: context.t.semainePrecedente, icon: const Icon(LucideIcons.chevronLeft), onPressed: s.semainePrecedente)),
-          Semantics(identifier: 'semaine-suivante', child: IconButton(tooltip: context.t.semaineSuivante, icon: const Icon(LucideIcons.chevronRight), onPressed: s.affichee == s.prochaine ? null : s.semaineSuivante)),
+          Semantics(identifier: 'semaine-suivante', child: IconButton(tooltip: context.t.semaineSuivante, icon: const Icon(LucideIcons.chevronRight), onPressed: s.affichee == s.prochaine || s.finDuSejour ? null : s.semaineSuivante)),
           const SizedBox(width: 6),
         ],
         bottom: s.loading ? const PreferredSize(preferredSize: Size.fromHeight(4), child: LinearProgressIndicator()) : null,

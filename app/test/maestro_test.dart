@@ -5,11 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Chaque id: visé par un flow de maestro/ existe dans lib/ : un renommage casse ce test, pas l'E2E sur l'émulateur.
 void main() {
+  // posé par Semantics, ou donné par id: aux pièces communes (LienSouligne, ChoixMots, GrandChamp)
+  final declare = RegExp(r'\bid(entifier)?: ');
   // les identifiants de lib/, découpés autour de leur part interpolée (${…} ou $nom)
   List<List<String>> identifiants() => [
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')))
-      for (final ligne in f.readAsLinesSync().where((l) => l.contains('identifier:')))
-        for (final m in RegExp(r"'((?:\$\{[^}]*\}|[^'])*)'").allMatches(ligne.substring(ligne.indexOf('identifier:'))))
+      for (final ligne in f.readAsLinesSync().where((l) => l.contains(declare)))
+        for (final m in RegExp(r"'((?:\$\{[^}]*\}|[^'])*)'").allMatches(ligne.substring(ligne.indexOf(declare))))
           m[1]!.split(RegExp(r'\$\{[^}]*\}|\$\w+')),
   ];
 

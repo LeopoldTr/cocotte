@@ -176,7 +176,7 @@ class _RappelsState extends State<RappelsReglage> {
     final s = AppScope.of(context);
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final rappels = s.rappelsAVenir;
+    final rappels = s.rappelsDesFoyers;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(

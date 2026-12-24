@@ -109,7 +109,7 @@ class BandeAujourdhui extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(width: place, child: Text(titre, textScaler: echelleTitre(context), style: _styleTitre(context, titre, place))),
+                SizedBox(width: place, child: Text(titre, textScaler: echelleTitre(context), style: styleTitre(context, titre, Theme.of(context).textTheme.displaySmall!, place))),
                 const SizedBox(height: 12),
                 SizedBox(width: place - 12, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: details)),
               ],
@@ -126,7 +126,7 @@ class BandeAujourdhui extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,
       children: [
-        Text(titre, textScaler: echelleTitre(context), style: _styleTitre(context, titre, largeur - 40)),
+        Text(titre, textScaler: echelleTitre(context), style: styleTitre(context, titre, Theme.of(context).textTheme.displaySmall!, largeur - 40)),
         if (ids.isNotEmpty)
           Center(
             child: Wrap(children: [for (final id in ids.take(2)) CocotteRecette(id, largeur: min(ids.length > 1 ? 150 : 270, largeur - 40))]),
@@ -135,16 +135,4 @@ class BandeAujourdhui extends StatelessWidget {
       ],
     ),
   );
-
-  // un mot long (« champignons »), ou deux liés par une insécable, rétrécit le titre au lieu de se couper au milieu
-  TextStyle _styleTitre(BuildContext context, String titre, double largeur) {
-    final style = Theme.of(context).textTheme.displaySmall!;
-    var plusLong = 0.0;
-    for (final mot in titre.split(' ')) {
-      final p = TextPainter(text: TextSpan(text: mot, style: style), textDirection: TextDirection.ltr, textScaler: echelleTitre(context))..layout();
-      plusLong = max(plusLong, p.width);
-      p.dispose();
-    }
-    return plusLong <= largeur ? style : style.copyWith(fontSize: style.fontSize! * largeur / plusLong * .98);
-  }
 }

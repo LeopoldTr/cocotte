@@ -16,6 +16,7 @@ import 'nom.dart';
 import 'profil_champs.dart';
 import 'progression.dart';
 import 'reglages.dart';
+import 'sejours.dart';
 
 // le nom d'un réglage dans « a modifié les réglages : budget, … » ; une clé ajoutée côté serveur s'affiche telle quelle
 String _nomReglage(String cle) {
@@ -58,6 +59,9 @@ String phrase(Json e) {
     'renomme' => t.evenementRenomme(qui, '${details['nom'] ?? ''}').trim(),
     'code' => t.evenementCode(qui),
     'reglages' => cles.isEmpty ? t.evenementReglages(qui) : t.evenementReglagesDetail(qui, cles.join(', ')),
+    'sejour' => t.evenementSejour(qui, nom),
+    'dates' => t.evenementDates(qui),
+    'annule' => t.evenementAnnule(qui),
     _ => t.evenementAutre(qui),
   };
 }
@@ -89,7 +93,7 @@ class FoyerPage extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final evenements = List<Json>.from(me['evenements'] ?? const []);
-    final rappels = s.rappelsAVenir.length;
+    final rappels = s.rappelsDesFoyers.length;
     return RefreshIndicator(
       onRefresh: s.refresh,
       child: ListView(
@@ -132,6 +136,8 @@ class FoyerPage extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 24),
+          const BandesSejours(),
           const SizedBox(height: 24),
           ChampNombre(label: context.t.foyerBudgetSemaine, suffixe: '€', valeur: s.reglages['budget_max'], min: 1, max: 1000, onValide: (n) => s.regler({'budget_max': n})),
           const AValider(),

@@ -13,7 +13,7 @@ void main() {
   });
 
   testWidgets('the household connects its own assistant with the MCP address and a one-time code, and can disconnect it', (tester) async {
-    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.physicalSize = const Size(1200, 6000);
     addTearDown(tester.view.reset);
     final copies = <String>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {

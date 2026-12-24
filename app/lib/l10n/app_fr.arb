@@ -2370,5 +2370,296 @@
   "foyersOublierTexte": "Le foyer, ses personnes et ses semaines restent. Pour le retrouver ici, il faudra son code d'invitation.",
   "foyersOublierAction": "Oublier",
   "onbNomFoyer": "Nom du foyer (facultatif)",
-  "onbNomFoyerExemple": "Par exemple : Les Arcs"
+  "onbNomFoyerExemple": "Par exemple : Les Arcs",
+  "semaineDuFoyer": "{nom}, semaine du {date}",
+  "@semaineDuFoyer": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rappelDuFoyer": "{nom} : {titre}",
+  "@rappelDuFoyer": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "titre": {
+        "type": "String"
+      }
+    }
+  },
+  "evenementSejour": "{qui} a prévu un séjour : {nom}",
+  "@evenementSejour": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      },
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "evenementDates": "{qui} a changé les dates du séjour",
+  "@evenementDates": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      }
+    }
+  },
+  "evenementAnnule": "{qui} a annulé le séjour",
+  "@evenementAnnule": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      }
+    }
+  },
+  "sejDansJours": "{jours, plural, =0{aujourd'hui} =1{demain} other{dans {jours} jours}}",
+  "@sejDansJours": {
+    "placeholders": {
+      "jours": {
+        "type": "int"
+      }
+    }
+  },
+  "sejEnCours": "en ce moment",
+  "sejRepasProche": "{jour} {moment}",
+  "@sejRepasProche": {
+    "placeholders": {
+      "jour": {
+        "type": "String"
+      },
+      "moment": {
+        "type": "String"
+      }
+    }
+  },
+  "sejRepasLoin": "{moment, select, midi{le {date} à midi} other{le {date} au soir}}",
+  "@sejRepasLoin": {
+    "placeholders": {
+      "moment": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sejDates": "Premier repas {premier}, dernier {dernier}.",
+  "@sejDates": {
+    "placeholders": {
+      "premier": {
+        "type": "String"
+      },
+      "dernier": {
+        "type": "String"
+      }
+    }
+  },
+  "sejAvec": "Avec {noms}.",
+  "@sejAvec": {
+    "placeholders": {
+      "noms": {
+        "type": "String"
+      }
+    }
+  },
+  "sejPreparer": "Préparer les repas",
+  "sejVoir": "Voir {nom}",
+  "@sejVoir": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "sejPrevoir": "Prévoir un séjour",
+  "sejChoisirDates": "Choisir les dates",
+  "sejPrevoirAide": "La maison ne cuisine pas pour les absents.",
+  "sejPasses": "Séjours finis ou annulés",
+  "sejChangerDates": "Changer les dates",
+  "sejDonnerDates": "{nom} est un séjour ? Donne-lui des dates",
+  "@sejDonnerDates": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "sejAnnuleTitre": "Séjour annulé",
+  "sejFiniTitre": "Séjour fini",
+  "sejAnnuleAide": "Tout reste lisible. De nouvelles dates le font reprendre.",
+  "sejOu": "On part où ?",
+  "sejLieu": "Lieu du séjour",
+  "sejLieuExemple": "Le chalet",
+  "sejLieuVide": "Donne un nom au séjour.",
+  "sejPremierRepas": "Premier repas là-bas",
+  "sejDernierRepas": "Dernier repas là-bas",
+  "sejDateLue": "{question} : {date}",
+  "@sejDateLue": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sejOrdre": "Le dernier repas vient après le premier.",
+  "sejQui": "Qui vient ?",
+  "sejToi": "toi",
+  "sejVient": "vient",
+  "sejReste": "reste",
+  "sejInvite": "Invité",
+  "sejInviteEst": "invité",
+  "sejAjouterInvite": "Ajouter un invité",
+  "sejAllergies": "{nom} a une allergie : {allergies}.",
+  "@sejAllergies": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "allergies": {
+        "type": "String"
+      }
+    }
+  },
+  "sejSuivent": "Les allergies, le régime et les goûts de chacun suivent.",
+  "sejPrevoirAction": "Prévoir ce séjour",
+  "sejPrevu": "{nom} est prévu.",
+  "@sejPrevu": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "sejInviteTitre": "Qui d'autre ?",
+  "sejInviteAllergies": "Des allergies ?",
+  "sejInviteAide": "Demande-lui : elles comptent à chaque repas du séjour.",
+  "sejModifier": "Changer le séjour",
+  "sejDater": "C'est un séjour",
+  "sejQuiEstQui": "Qui est qui à la maison ?",
+  "sejQuiEstQuiAide": "La maison ne cuisinera pas pour eux pendant le séjour, et leurs allergies suivront.",
+  "sejPersonne": "quelqu'un d'autre",
+  "sejAnnuler": "Annuler ce séjour",
+  "sejAnnulerTitre": "Annuler ce séjour ?",
+  "sejAnnulerTexte": "Tout le monde est de nouveau attendu à la maison. Les semaines déjà validées ne bougent pas : elles te diront ce qui change.",
+  "sejGarder": "Garder",
+  "sejChange": "Les dates ont changé",
+  "sejChangeAide": "{n, plural, =1{Une semaine est déjà validée. Elle reste telle quelle tant que tu ne la refais pas.} other{{n} semaines sont déjà validées. Elles restent telles quelles tant que tu ne les refais pas.}}",
+  "@sejChangeAide": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sejPrevuTitre": "{nom} est prévu",
+  "@sejPrevuTitre": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "sejChevauche": "{qui} est aussi attendu ailleurs ces jours-là ({nom}). Le séjour qui commence le plus tard compte.",
+  "@sejChevauche": {
+    "placeholders": {
+      "qui": {
+        "type": "String"
+      },
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "sejAutreSejour": "un autre séjour",
+  "sejVoirSemaine": "Voir la semaine",
+  "sejOk": "C'est noté",
+  "sejToutLeMondePart": "{quand}, tout le monde part",
+  "@sejToutLeMondePart": {
+    "placeholders": {
+      "quand": {
+        "type": "String"
+      }
+    }
+  },
+  "sejToutLeMondeParti": "Personne à la maison",
+  "sejNiRepas": "Ni repas ni courses jusqu'au retour, {retour}.",
+  "@sejNiRepas": {
+    "placeholders": {
+      "retour": {
+        "type": "String"
+      }
+    }
+  },
+  "sejNiRepasSemaine": "Ni repas ni courses cette semaine.",
+  "sejHorsDates": "Pas de repas du séjour cette semaine.",
+  "sejAFinir": "À finir avant {quand}",
+  "@sejAFinir": {
+    "placeholders": {
+      "quand": {
+        "type": "String"
+      }
+    }
+  },
+  "sejAFinirPlat": "{plat}, {portions}, jusqu'au {date}",
+  "@sejAFinirPlat": {
+    "placeholders": {
+      "plat": {
+        "type": "String"
+      },
+      "portions": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sejAFinirPlatCongeler": "{plat}, {portions}, jusqu'au {date}, à congeler ou à emporter",
+  "@sejAFinirPlatCongeler": {
+    "placeholders": {
+      "plat": {
+        "type": "String"
+      },
+      "portions": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sejAFinirArticle": "{article}, jusqu'au {date}",
+  "@sejAFinirArticle": {
+    "placeholders": {
+      "article": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sejSans": "{nom} manque {n, plural, =1{1 repas} other{{n} repas}} cette semaine.",
+  "@sejSans": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sejRefaire": "Refaire la semaine"
 }

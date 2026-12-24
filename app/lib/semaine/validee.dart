@@ -9,6 +9,7 @@ import '../core/ui.dart';
 import '../courses/depense.dart';
 import '../cuisine/carte_session.dart';
 import '../l10n/l10n.dart';
+import 'absences.dart';
 import 'bande_aujourdhui.dart';
 import 'bandes.dart';
 import 'noter.dart';
@@ -50,6 +51,8 @@ class Validee extends StatelessWidget {
     }
 
     final semaine = [for (var j = 1; j <= 7; j++) RepasDuJour(s, week, j)];
+    final absences = Absences(week);
+    final depart = absences.depart?.$1;
     final passes = semaine.where((r) => r.passe).toList();
     // une allergie déclarée après la validation, ou un allergène écrit dans une recette : à lire avant de cuisiner
     final allergies = List<Json>.from(week['rapport']?['errors'] ?? const []).where((e) => e['code'] == 'allergene');
@@ -67,8 +70,15 @@ class Validee extends StatelessWidget {
           if (week['foyer_change'] == true) _BanniereFoyerChange(week),
           // le soir des courses passé, sans dépense notée
           const DepenseAttendue(),
+          if (semaine.first.aujourdhui == 0) ..._avantDepart(),
           if (passes.isNotEmpty) BandePasses(passes),
-          for (final r in semaine.where((r) => !r.passe)) ..._jour(r),
+          for (final r in semaine.where((r) => !r.passe)) ...[
+            if (!r.vide || !absences.jourVide(r.jour)) ..._jour(r),
+            if (r.estAujourdhui) ..._avantDepart(),
+            if (r.jour == depart) BandeDepart(absences),
+          ],
+          LigneAbsents(week),
+          if (depart == null) const SejourProche(),
           // le plan d'abord ; les restes servent avant les prochaines courses
           if (restes.isNotEmpty) _Restes(restes),
           bouton('modifier-selection', LucideIcons.pencil, context.t.semModifierSelection, onModifier),
@@ -77,9 +87,12 @@ class Validee extends StatelessWidget {
     );
   }
 
+  List<Widget> _avantDepart() => [if (week['avant_depart'] case final Json a) BandeAvantDepart(a)];
+
   List<Widget> _jour(RepasDuJour r) => [
     r.estAujourdhui ? BandeAujourdhui(r) : BandeJour(r),
-    if (r.aFinir.$1.isNotEmpty) BandeLimite(r),
+    // le jour du départ, « à finir avant » le dit déjà
+    if (r.aFinir.$1.isNotEmpty && (week['avant_depart'] == null || r.jour != Absences(week).depart?.$1)) BandeLimite(r),
   ];
 }
 
@@ -152,7 +165,7 @@ class _BanniereFoyerChange extends StatelessWidget {
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(context.t.semFoyerChange, style: theme.textTheme.titleSmall?.copyWith(color: scheme.onSurface)),
+          Text(quoiDeChange(context, week), style: theme.textTheme.titleSmall?.copyWith(color: scheme.onSurface)),
           TextButton(onPressed: () => _recalculer(context), child: Text(context.t.semRecalculer)),
         ],
       ),
