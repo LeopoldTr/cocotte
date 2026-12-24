@@ -175,6 +175,8 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
           for (final n in [c['nom'], ...List<String>.from(c['alias'])]) n as String: c['icone'] as String,
     };
     notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    if (!abandonne) await ecrireCache(prefs, cle('cache-icones'), icones);
   }
 
   Future<void> refresh() async {
@@ -242,7 +244,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     if (abandonne) return;
     if (avecRecettes) await ecrireCache(prefs, cle('cache-recettes'), recettes);
     if (abandonne) return;
-    await ecrireCache(prefs, cle('cache'), {'le': (_donneesDu = DateTime.now()).toIso8601String(), 'me': me, 'week': week, 'semainePassee': semainePassee, 'suivante': suivante, 'icones': icones});
+    await ecrireCache(prefs, cle('cache'), {'le': (_donneesDu = DateTime.now()).toIso8601String(), 'me': me, 'week': week, 'semainePassee': semainePassee, 'suivante': suivante});
   }
 
   // relue toutes les 8 s en cuisine : c'est souvent elle qui découvre la première que le réseau manque, ou qu'il est revenu

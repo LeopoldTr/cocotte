@@ -1,4 +1,7 @@
 // Sans réseau, puis au retour : la liste de courses ne bouge pas sous le doigt, un toucher ne coche jamais la ligne voisine.
+import 'dart:convert';
+
+import 'package:batch_cooking/core/api.dart';
 import 'package:batch_cooking/core/bandeaux.dart';
 import 'package:batch_cooking/core/state.dart';
 import 'package:batch_cooking/courses/ligne.dart';
@@ -161,5 +164,77 @@ void main() {
     await tester.tap(ligneDe('carotte'));
     await tester.pumpAndSettle();
     expect(envoyees, ['carotte']);
+  });
+
+  List<Json> enAttente(WidgetTester tester) => AppScope.of(tester.element(find.byType(LigneArticle).first)).coches;
+
+  testWidgets('a proxy answering 404 while the API is down loses no tick', (tester) async {
+    final envoyees = <String>[];
+    var arretee = true;
+    await ouvrir(tester, compter(envoyees, (nom) async => arretee ? http.Response('404 page not found', 404) : null));
+    await tester.tap(ligneDe('carotte'));
+    await tester.pumpAndSettle();
+    expect(envoyees, isEmpty);
+    expect(enAttente(tester), hasLength(1));
+    arretee = false;
+    await tester.tap(find.bySemanticsIdentifier('courses-reessayer').hitTestable());
+    await tester.pumpAndSettle();
+    expect(envoyees, ['carotte']);
+    expect(enAttente(tester), isEmpty);
+  });
+
+  testWidgets('the same article ticked offline in two weeks keeps both ticks', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'courses-attente': jsonEncode([
+        {'semaine': '2026-W41', 'nom': 'carotte', 'body': {'coche': true}},
+      ]),
+    });
+    await ouvrir(tester, compter([], (nom) async => throw http.ClientException('hors ligne')));
+    await tester.tap(ligneDe('carotte'));
+    await tester.pumpAndSettle();
+    expect([for (final o in enAttente(tester)) o['semaine']], ['2026-W41', '2026-W40']);
+  });
+
+  testWidgets('a tick sent once the network is back also reads the catalogue missed at launch', (tester) async {
+    var coupe = false;
+    final serveur = serveurCourses(coursesPleines(pris: const []));
+    final client = MockClient((r) async => coupe ? throw http.ClientException('hors ligne') : relayer(serveur, r));
+    await ouvrir(tester, client);
+    coupe = true;
+    await tester.pumpWidget(const SizedBox());
+    await ouvrir(tester, client);
+    coupe = false;
+    await tester.tap(ligneDe('carotte'));
+    await tester.pumpAndSettle();
+    expect(AppScope.of(tester.element(find.byType(LigneArticle).first)).catalogue, isNotEmpty);
+  });
+
+  test('loading a household for its reminders keeps its ingredient drawings', () async {
+    final serveur = serveurCourses(coursesPleines());
+    AppState etat(http.Client client) => AppState(Api(client: client, jeton: 'tok'), espace: 'e1', onLogout: () {}, today: DateTime(2026, 9, 26));
+    await etat(serveur).refresh();
+    await etat(serveur).chargerPourRappels();
+    await Future<void>.delayed(Duration.zero);
+    final coupe = etat(MockClient((r) async => throw http.ClientException('hors ligne')));
+    await coupe.refresh();
+    expect(coupe.icones['carotte'], 'carrot');
+  });
+
+  testWidgets('a tick on its way while another household opens is not sent again on return', (tester) async {
+    final envoyees = <String>[];
+    await ouvrir(
+      tester,
+      compter(envoyees, (nom) async {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        return null;
+      }),
+    );
+    await tester.tap(ligneDe('carotte'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+    final prefs = await SharedPreferences.getInstance();
+    expect(envoyees, ['carotte']);
+    expect(prefs.getString(prefs.getKeys().singleWhere((c) => c.endsWith('courses-attente'))), '[]');
   });
 }

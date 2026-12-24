@@ -26,8 +26,7 @@ mixin Coches<T extends StatefulWidget> on State<T> {
     await synchroniser();
   }
 
-  Future<void> _sauverAttente() async {
-    final s = AppScope.of(context);
+  Future<void> _sauverAttente(AppState s) async {
     await (await SharedPreferences.getInstance()).setString(s.cle('courses-attente'), jsonEncode(s.coches));
   }
 
@@ -45,8 +44,19 @@ mixin Coches<T extends StatefulWidget> on State<T> {
       while (mounted && AppScope.of(context).coches.isNotEmpty) {
         if (!await _envoyerUne(AppScope.of(context))) return;
       }
+      if (mounted) await _lireCatalogue(AppScope.of(context));
     } finally {
       _envoi = null;
+    }
+  }
+
+  // lancée sans réseau, l'app n'a pas pu le lire : il revient avec lui
+  Future<void> _lireCatalogue(AppState s) async {
+    if (s.loading || s.catalogue.isNotEmpty) return;
+    try {
+      await s.loadCatalogue();
+    } on Exception {
+      // la coche est partie ; le prochain rafraîchissement le relira
     }
   }
 
@@ -54,47 +64,58 @@ mixin Coches<T extends StatefulWidget> on State<T> {
   Future<bool> _envoyerUne(AppState s) async {
     final op = s.coches.first;
     final semaine = op['semaine'] as String;
-    String? refus;
+    final Json reponse;
     try {
-      final reponse = await s.api.put('/semaines/$semaine/courses/${op['nom']}', op['body'] as Json) as Json;
-      // au lancement, la semaine n'est pas encore lue ; une semaine trop ancienne ne l'est plus
-      if (s.semaineDe(semaine) case final w?) {
-        s.setWeek(mergerCoche(w, reponse));
-      } else if (semaine == s.semaine) {
-        await s.loadWeek();
-      }
+      reponse = await s.api.put('/semaines/$semaine/courses/${op['nom']}', op['body'] as Json) as Json;
     } on Exception catch (e) {
-      // refusée pour de bon : la garder bloquerait toutes les suivantes
-      if (e is! ApiError || !const [400, 404, 409].contains(e.status)) {
-        if (e is! ApiError) s.signalerHorsLigne();
-        if (mounted) {
-          setState(() {
-            horsLigne = true;
-            for (final o in s.coches) {
-              echouee(o['nom'] as String);
-            }
-          });
-        }
-        return false;
+      // refusée pour de bon par l'API : la garder bloquerait toutes les suivantes
+      if (e is ApiError && e.parApi && const [400, 404, 409].contains(e.status)) {
+        await _retirer(s, op);
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(snack(e.toString(), dessus: 16));
+        return mounted;
       }
-      refus = e.toString();
+      if (e is! ApiError || !e.parApi) s.signalerHorsLigne();
+      if (mounted) {
+        setState(() {
+          horsLigne = true;
+          for (final o in s.coches) {
+            echouee(o['nom'] as String);
+          }
+        });
+      }
+      return false;
     }
-    if (!mounted) return false;
-    setState(() => horsLigne = false);
+    final w = s.semaineDe(semaine);
+    if (w != null) s.setWeek(mergerCoche(w, reponse));
+    await _retirer(s, op);
+    // au lancement, la semaine n'est pas encore lue ; une semaine trop ancienne ne l'est plus
+    if (w == null && mounted && semaine == s.semaine) {
+      try {
+        await s.loadWeek();
+      } on Exception {
+        // la coche est partie : la semaine se relira au prochain rafraîchissement
+      }
+    }
+    return mounted;
+  }
+
+  // Partie ou refusée, elle quitte la file, même si l'on a changé de foyer entre-temps : elle repartirait au retour.
+  Future<void> _retirer(AppState s, Json op) async {
     s.attendre([for (final o in s.coches) if (!identical(o, op)) o]);
+    if (mounted) setState(() => horsLigne = false);
     s.enLigne();
-    await _sauverAttente();
-    if (refus != null && mounted) ScaffoldMessenger.of(context).showSnackBar(snack(refus, dessus: 16));
-    return true;
+    // un foyer oublié n'a plus de file à écrire
+    if ((await SharedPreferences.getInstance()).containsKey(s.cle('courses-attente'))) await _sauverAttente(s);
   }
 
   // Coche optimiste : affichée tout de suite, envoyée dans la foulée, gardée en file si le réseau manque.
   Future<void> cocher(AppState s, String nom, Json body) async {
+    final semaine = s.semaineCourses;
     s.attendre([
-      ...s.coches.where((o) => o['nom'] != nom),
-      {'semaine': s.semaineCourses, 'nom': nom, 'body': body},
+      ...s.coches.where((o) => o['nom'] != nom || o['semaine'] != semaine),
+      {'semaine': semaine, 'nom': nom, 'body': body},
     ]);
-    await _sauverAttente();
+    await _sauverAttente(s);
     await synchroniser();
   }
 }

@@ -24,7 +24,7 @@ extension _Sauvegarde on AppState {
     if (c == null || r == null) return;
     me = c['me'];
     // les dessins des ingrédients viennent du catalogue, qui n'est pas gardé : seuls leurs noms le sont
-    if (icones.isEmpty) icones = Map<String, String>.from(c['icones'] as Map? ?? const {});
+    if (icones.isEmpty) icones = Map<String, String>.from(lireCache(prefs, cle('cache-icones')) as Map? ?? const {});
     recettes = List<Json>.from(r);
     // la semaine enregistrée a pu devenir la précédente (vendredi) : elle sert alors à « Aujourd'hui »
     final w = c['week'] as Json?;
