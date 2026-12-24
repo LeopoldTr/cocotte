@@ -244,7 +244,10 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     if (abandonne) return;
     if (avecRecettes) await ecrireCache(prefs, cle('cache-recettes'), recettes);
     if (abandonne) return;
-    await ecrireCache(prefs, cle('cache'), {'le': (_donneesDu = DateTime.now()).toIso8601String(), 'me': me, 'week': week, 'semainePassee': semainePassee, 'suivante': suivante});
+    // une voisine pas encore relue garde sa copie enregistrée
+    final avant = semainePassee == null || suivante == null ? lireCache(prefs, cle('cache')) as Json? : null;
+    Json? voisine(Json? w, String champ, String id) => w ?? (avant?[champ]?['semaine'] == id ? avant![champ] as Json : null);
+    await ecrireCache(prefs, cle('cache'), {'le': (_donneesDu = DateTime.now()).toIso8601String(), 'me': me, 'week': week, 'semainePassee': voisine(semainePassee, 'semainePassee', shiftWeek(semaine, -1)), 'suivante': voisine(suivante, 'suivante', prochaine)});
   }
 
   // relue toutes les 8 s en cuisine : c'est souvent elle qui découvre la première que le réseau manque, ou qu'il est revenu
@@ -263,8 +266,6 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     horsLigne = null;
     notifyListeners();
   }
-
-  bool _rassemble = false;
 
   // date des données affichées : celle du dernier chargement réussi
   DateTime? _donneesDu;
@@ -320,7 +321,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
       semaineVue = w;
     }
     notifyListeners();
-    if (me != null && !_rassemble) _sauver();
+    if (me != null) _sauver();
   }
 
   // jour : le jour de la semaine (1 lundi … 7 dimanche) où la recette est cuisinée le soir, null pour la session ; absent, le serveur garde le sien

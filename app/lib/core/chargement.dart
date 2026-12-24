@@ -10,17 +10,7 @@ extension Chargement on AppState {
 
   Future<void> _loadTrois() => Future.wait([loadWeek(), _loadSemainePassee(), _loadSuivante()]);
 
-  // les trois s'enregistrent ensemble, une fois lues : la première arrivée effacerait ses voisines du cache
   Future<void> _chargerSemaines() async {
-    _rassemble = true;
-    try {
-      await _lireSemaines();
-    } finally {
-      _rassemble = false;
-    }
-  }
-
-  Future<void> _lireSemaines() async {
     semaine = _aPreparer;
     await _loadTrois();
     // le plan visé a déjà commencé et sa session est passée : sans menu (foyer tout neuf, semaine oubliée),

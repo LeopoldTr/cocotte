@@ -277,4 +277,31 @@ void main() {
     await coupe.refresh();
     expect((coupe.semainePassee?['semaine'], coupe.suivante?['semaine']), ('2026-W39', '2026-W41'));
   });
+
+  test('what is done during a refresh that then fails stays on screen', () async {
+    final serveur = serveurCourses(coursesPleines(pris: const []));
+    var echoue = false;
+    final s = AppState(
+      Api(
+        client: MockClient((r) async {
+          if (echoue && r.url.path.endsWith('W39')) {
+            await Future<void>.delayed(const Duration(milliseconds: 50));
+            throw http.ClientException('hors ligne');
+          }
+          return relayer(serveur, r);
+        }),
+        jeton: 'tok',
+      ),
+      espace: 'e1',
+      onLogout: () {},
+      today: DateTime(2026, 9, 26),
+    );
+    await s.refresh();
+    echoue = true;
+    final relecture = s.refresh();
+    await Future<void>.delayed(const Duration(milliseconds: 25));
+    s.setWeek({...s.week!, 'temoin': true});
+    await relecture;
+    expect((s.horsLigne != null, s.week!['temoin']), (true, true));
+  });
 }
