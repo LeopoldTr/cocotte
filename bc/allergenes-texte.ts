@@ -3,6 +3,7 @@ import type { Lexique, Occurrence } from "./allergenes-lexique.ts"
 import { EMOJIS, FAITS_MAISON } from "./allergenes-mots.ts"
 import { contexteDe, excuse, niees } from "./allergenes-negation.ts"
 import type { Contexte, Excuse } from "./allergenes-negation.ts"
+import { autreVersion } from "./allergenes-version.ts"
 import { lookup } from "./catalogue.ts"
 import { lieux } from "./messages/regimes.ts"
 import type { Texte } from "./messages.ts"
@@ -15,7 +16,8 @@ export type RecetteLue = { ingredients: Line[]; nom?: string; description?: stri
 
 // excuse : « repris » pour « les pâtes » tout court, qui peuvent être celles que le nom de la recette dit sans gluten
 type Mention = { allergene: Allergene; mot: string; cle: string; excuse?: Excuse }
-type Lecture = { mentions: Mention[]; sansGluten: string[] }
+// double : le texte laisse entendre une seconde version pour d'autres personnes
+type Lecture = { mentions: Mention[]; sansGluten: string[]; double: boolean }
 
 // Une proposition, sans ponctuation : ni une expression ni une négation ne passent une virgule
 function lireProposition(texte: string, ctx: Contexte, nie: boolean, lexique: Lexique): Mention[] {
@@ -30,13 +32,11 @@ const nettoyer = (brut: string) => brut.normalize("NFC").replace(/[\u00ad\u200b-
 const COUPE = /(?:[^\p{L}\p{N}\s'’-]|\s-\s|\n)+/u
 const PHRASE = /(?:[.!?…]+(?=\s|$)|\n)+/u
 
-// ce que le texte seul n'excuse pas : « repris » attend de savoir ce que dit le nom de la recette
-const RESTENT = new Set<Excuse | undefined>([undefined, "repris"])
 function lire(brut: string, lexique: Lexique): Lecture {
   const texte = nettoyer(brut)
   const ctx = contexteDe(texte, motsDe(texte, lexique), lexique)
   const lues = texte.split(PHRASE).flatMap((phrase) => phrase.split(COUPE).flatMap((p) => lireProposition(p, ctx, /gluten/i.test(phrase), lexique)))
-  return { mentions: lues.filter((x) => RESTENT.has(x.excuse)), sansGluten: lues.filter((x) => x.allergene === "gluten" && x.excuse === "garanti").map((x) => x.cle) }
+  return { mentions: lues, double: autreVersion(texte), sansGluten: lues.filter((x) => x.allergene === "gluten" && x.excuse === "garanti").map((x) => x.cle) }
 }
 
 const lus = new WeakMap<Lexique, Map<string, Lecture>>()
@@ -48,8 +48,10 @@ function lectureDe(texte: string, cat: Catalog): Lecture {
   return memo(connus, texte, () => lire(texte, lexique))
 }
 
+// ce que le texte seul n'excuse pas : « repris » attend de savoir ce que dit le nom de la recette
+const RESTENT = new Set<Excuse | undefined>([undefined, "repris"])
 // Les allergènes qu'un texte nomme, avec le mot tel qu'écrit
-export const allergenesDuTexte = (texte: string, cat: Catalog): Mention[] => lectureDe(texte, cat).mentions
+export const allergenesDuTexte = (texte: string, cat: Catalog): Mention[] => lectureDe(texte, cat).mentions.filter((x) => RESTENT.has(x.excuse))
 
 const verifie = (cat: Catalog, nom: string) => {
   const found = lookup(cat, nom)
@@ -82,9 +84,13 @@ export type MentionRecette = { allergene: Allergene; mot: string; ou: Texte[] }
 export function allergenesDesTextes(r: RecetteLue, cat: Catalog): MentionRecette[] {
   const faits = faitsMaison(r, cat)
   const sansGluten = new Set(lectureDe(r.nom ?? "", cat).sansGluten)
-  const promis = (x: Mention) => x.allergene === "gluten" && x.excuse === "repris" && sansGluten.has(x.cle)
-  const mentions = textesDe(r, cat).flatMap(([ou, texte]) => allergenesDuTexte(texte, cat).map((x) => ({ ...x, ou })))
-  return [...Map.groupBy(mentions.filter((x) => !faits.has(x.cle) && !promis(x)), (x) => `${x.allergene}|${x.cle}`).values()].map((xs) => ({
+  const promis = (x: Mention) => x.allergene === "gluten" && sansGluten.has(x.cle)
+  const lus = textesDe(r, cat).map(([ou, texte]) => ({ ou, ...lectureDe(texte, cat) }))
+  // une seconde version, où qu'elle soit dite, retire toutes les excuses de la recette
+  const double = lus.some((l) => l.double)
+  const excusee = (x: Mention) => !double && (x.excuse === "repris" ? promis(x) : !!x.excuse)
+  const mentions = lus.flatMap(({ ou, mentions }) => mentions.map((x) => ({ ...x, ou })))
+  return [...Map.groupBy(mentions.filter((x) => !faits.has(x.cle) && !excusee(x)), (x) => `${x.allergene}|${x.cle}`).values()].map((xs) => ({
     allergene: xs[0].allergene,
     mot: xs[0].mot,
     ou: [...new Map(xs.map((x) => [x.ou.fr, x.ou])).values()],

@@ -167,3 +167,45 @@ test("everyday cooking does not ask for a confirmation", () => {
   const phrases = ["Faire blondir l'oignon", "Saler et poivrer", "Rincer le riz en grains", "Taboulé de chou-fleur en semoule", "Essuyer avec la patte"]
   assert.deepEqual(phrases.flatMap((x) => allergenesDuTexte(x, reel).map((l) => `${x} → ${l.allergene}`)), [])
 })
+
+const NOM = "Pâtes sans gluten à la bolognaise"
+const lue = (champs: object) => ({ nom: NOM, ingredients: [], ...champs })
+const etapes = (...textes: string[]) => ({ etapes: textes.map((texte) => ({ texte })) })
+const ingredient = (nom: string) => ({ ingredients: [{ nom, qte: 1, unite: "g" as const }] })
+const gluten = (champs: object) => allergenesDesTextes(lue(champs), reel).some((x) => x.allergene === "gluten")
+
+test("a second version for other people, told in another text, takes back every « sans » of the recipe, in both orders", () => {
+  const sans = "Cuire les pâtes"
+  const indices = [
+    "Cuire les classiques pour les autres", "Cuire les normales à part", "Cuire aussi des ordinaires", "Des blanches pour les autres", "Servir le reste de la famille", "Version avec des blanches", "Des blanches pour Léo", "Celles de Léo cuisent à part",
+    "Pour ceux qui préfèrent, des blanches", "Des blanches pour nous", "Cook the regular ones", "Serve the others", "Des normalles à part",
+  ]
+  const placees = indices.flatMap((x): [string, object][] => [
+    [`étape puis étape : ${x}`, etapes(sans, x)],
+    [`étape puis étape, inversées : ${x}`, etapes(x, sans)],
+    [`étape puis jour J : ${x}`, { ...etapes(sans), jour_j: x }],
+    [`jour J puis étape : ${x}`, { ...etapes(x), jour_j: sans }],
+    [`étape puis rangement : ${x}`, { ...etapes(sans), rangement: x }],
+    [`rangement puis étape : ${x}`, { ...etapes(x), rangement: sans }],
+    [`ingrédient et étape : ${x}`, { ...ingredient(x), ...etapes(sans) }],
+    [`description et étape : ${x}`, { description: x, ...etapes(sans) }],
+  ])
+  assert.deepEqual(placees.filter(([, champs]) => !gluten(champs)).map(([cas]) => cas), [])
+  assert.equal(gluten({ ...ingredient("spirales sans gluten"), ...etapes("Cuire les classiques pour les autres") }), true)
+  assert.equal(gluten({ ...ingredient("spirales classiques"), ...etapes("Cuire les spirales sans gluten") }), true)
+  const arachides = (nom: string, ...textes: string[]) => allergenesDesTextes({ nom, ingredients: [], ...etapes(...textes) }, reel).some((x) => x.allergene === "arachides")
+  assert.equal(arachides("Nouilles sautées sans cacahuètes", "Cuire le riz", "En parsemer pour les autres"), true)
+  assert.equal(arachides("Nouilles sautées sans cacahuètes", "Cuire le riz"), false)
+})
+
+test("an everyday turn of phrase is not a second version", () => {
+  const phrases = ["Ajouter les autres ingrédients", "Mélanger aux autres légumes", "Un grand classique de la cuisine italienne", "Un classique", "Un plat classique", "Dorer d'un côté puis de l'autre", "Cuire le riz dans une casserole, les légumes dans une autre", "Cuire le riz à part", "Garder le reste de la sauce", "Parfait pour les enfants", "Une recette traditionnelle", "Servir à température normale", "Pour la sauce, mixer", "Pour La Sauce", "Un plat pour Noël", "Congeler les autres portions"]
+  assert.deepEqual(phrases.filter((x) => gluten(etapes("Cuire les pâtes", x))), [])
+})
+
+test("every French cheese with a protected name is milk, and the cattle of the same name is not", () => {
+  const fromages = mots("Abondance, Banon, Beaufort, Bleu d'Auvergne, Bleu de Gex, Bleu des Causses, Bleu du Vercors-Sassenage, Brie de Meaux, Brie de Melun, Brocciu, Camembert de Normandie, Cantal, Chabichou du Poitou, Chaource, Charolais, Chevrotin, Comté, Crottin de Chavignol, Époisses, Fourme d'Ambert, Fourme de Montbrison, Laguiole, Langres, Livarot, Mâconnais, Maroilles, Mont d'Or, Vacherin du Haut-Doubs, Morbier, Munster, Géromé, Neufchâtel, Ossau-Iraty, Pélardon, Picodon, Pont-l'Évêque, Pouligny-Saint-Pierre, Reblochon, Rigotte de Condrieu, Rocamadour, Roquefort, Saint-Nectaire, Sainte-Maure de Touraine, Salers, Selles-sur-Cher, Tome des Bauges, Tomme céronnée, Valençay, Brillat-Savarin, Cancoillotte, Emmental de Savoie, Gruyère, Raclette de Savoie, Saint-Marcellin, Soumaintrain, Tomme de Savoie, Tomme des Pyrénées")
+  assert.deepEqual(passent("lait", fromages.flatMap((x) => [x, `Servir avec ${x} et du riz`, `Parsemer de ${x} râpé`])), [])
+  assert.deepEqual(bloquent("lait", ["Saler et poivrer", "Saler le bœuf", "entrecôte charolaise", "bœuf charolais", "viande de Salers", "vin du Mâconnais"]), [])
+  assert.deepEqual(passent("sulfites", ["vin du Mâconnais"]), [])
+})
