@@ -169,7 +169,7 @@ class _RecetteDetailState extends State<RecetteDetail> {
         ],
       ),
       // un plat que quelqu'un d'ici ne peut pas manger ne se propose pas ; déjà choisi ou au menu, sa barre reste
-      bottomNavigationBar: choisies == 0 && (widget.onPortions != null || widget.prevu == null) && !_dansUnPlan(s) && allergiesDuFoyer(s, r).any((a) => a.presents.isNotEmpty) ? const _AutrePlat() : BarreParts(
+      bottomNavigationBar: choisies == 0 && (widget.onPortions != null || (widget.prevu == null && !_dansUnPlan(s))) && allergiesDuFoyer(s, r).any((a) => a.presents.isNotEmpty) ? const _AutrePlat() : BarreParts(
         nom: r['nom'] as String,
         p: p,
         pas: onPortions == null ? 1 : widget.pas,

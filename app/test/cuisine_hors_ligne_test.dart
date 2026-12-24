@@ -151,6 +151,8 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
     expect(parties, ['1 true', '2 true']);
     expect(await file(), isEmpty);
+    // Semaine a relu ce qui est parti après la fermeture
+    expect(find.text('Reprendre'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

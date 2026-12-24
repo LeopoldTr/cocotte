@@ -56,23 +56,27 @@ class _CuisinePageState extends State<CuisinePage> {
     if (_attente != null) return;
     _attente = AppScope.of(context).etapes
       ..addListener(_relireAttente)
-      ..onRefus = (erreur) => ScaffoldMessenger.of(context).showSnackBar(snack(erreur));
+      ..onRefus = _direRefus;
     unawaited(_synchroniser());
   }
+
+  void _direRefus(String erreur) => ScaffoldMessenger.of(context).showSnackBar(snack(erreur));
 
   void _relireAttente() => setState(() {});
 
   Future<void> _synchroniser() async {
+    // page fermée entre-temps, Semaine montre quand même ce qui vient de partir
+    final s = AppScope.of(context);
     await _attente!.envoyer();
-    if (mounted) await AppScope.of(context).loadWeek().catchError((_) {});
+    await s.loadWeek().catchError((_) {});
   }
 
   @override
   void dispose() {
     poll?.cancel();
-    _attente
-      ?..removeListener(_relireAttente)
-      ..onRefus = null;
+    _attente?.removeListener(_relireAttente);
+    // rouverte pendant qu'elle se fermait, la cuisine a déjà donné le sien
+    if (_attente?.onRefus == _direRefus) _attente?.onRefus = null;
     WakelockPlus.disable().catchError((_) {});
     super.dispose();
   }
@@ -271,7 +275,7 @@ class _CuisinePageState extends State<CuisinePage> {
     setState(() => _enEnvoi.add(i));
     final ok = await _attente!.ajouter(i + 1, {'fait': valeur});
     // la relecture avant de rendre la main : l'étape reste faite à l'écran
-    if (mounted) await s.loadWeek().catchError((_) {});
+    await s.loadWeek().catchError((_) {});
     if (mounted) setState(() => _enEnvoi.remove(i));
     return ok;
   }

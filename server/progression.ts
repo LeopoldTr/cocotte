@@ -16,7 +16,7 @@ export function routesProgression(app: Hono<Env>, { db, now }: Semaines) {
     if (!MOIS.test(mois)) throw new HttpError(400, [http.moisFormat()])
     const m = c.get("membre")
     const semaines = await db.query<{ semaine: string; menu: Menu | null; budget: number; depense_reelle: number | null }>(
-      "select semaine, menu, budget, depense_reelle from semaines where foyer_id = $1 and semaine = any($2)",
+      "select semaine, menu, coalesce(nullif((menu->'params'->>'budget')::float8, 0), budget) as budget, depense_reelle from semaines where foyer_id = $1 and semaine = any($2)",
       [m.foyer_id, semainesDuMois(mois)],
     )
     return c.json(bilanMois(mois, semaines))

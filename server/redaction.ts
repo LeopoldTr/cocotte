@@ -66,7 +66,7 @@ export function redactionServices(s: Semaines) {
       repas: ctx.creneaux,
       portions: objectif,
       budget: ctx.budget,
-      reglages: (({ equipement, lieu_courses, jours_off, jour_courses, pret, pays, ...r }) => r)(foyer.reglages),
+      reglages: (({ equipement, lieu_courses, jours_off, jour_courses, pret, pays, ...r }) => ({ ...r, budget_max: ctx.budget }))(foyer.reglages),
       equipement: foyer.reglages.equipement,
       lieu_courses: foyer.reglages.lieu_courses,
       contraintes: contraintes(ctx.convives, data.catalog),

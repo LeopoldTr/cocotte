@@ -53,3 +53,13 @@ test("a short trip only spends the budget of its own meals, whatever its dates w
   // l'app lit toujours le budget d'une semaine pleine, comme avant
   assert.equal((await call("GET", "/moi", undefined, la.jeton)).body.foyer.reglages.budget_max, 140)
 })
+
+test("the month judges a trip on the budget its validated week had, not on the one of the day it was first opened", async () => {
+  heure = "2026-10-01T08:00:00Z"
+  const f = await newFoyer("Maison", "Alex")
+  await call("PUT", "/foyer/reglages", { budget_max: 140 }, f.jeton)
+  await call("GET", "/semaines/2026-W41", undefined, f.jeton)
+  await rawDb.query("update semaines set menu = jsonb_build_object('params', jsonb_build_object('budget', 80)), depense_reelle = 100 where foyer_id = $1", [f.foyer.id])
+  const { semaines } = (await call("GET", "/progression", undefined, f.jeton)).body
+  assert.deepEqual(semaines.filter((s: { budget: number }) => s.budget).map((s: { etat: string; budget: number }) => [s.etat, s.budget]), [["hors_budget", 80]])
+})

@@ -94,9 +94,10 @@ export function semaineAPreparer(now: Date, depart: number, sejour: Dates | null
 }
 // Le budget réglé vaut pour une semaine pleine ; un séjour qui tient dans un seul plan (sept jours depuis l'arrivée) n'en dépense que ses repas
 export const budgetDuPlan = (parSemaine: number, sejour: Dates | null) => {
-  if (!sejour) return parSemaine
+  const plein = Math.round(parSemaine * 100) / 100
+  if (!sejour) return plein
   const [debut, fin] = [creneauDe(sejour.debut), creneauDe(sejour.fin)]
-  return fin < creneauDe({ jour: sejour.debut.jour, moment: "midi" }) + 14 ? Math.max(1, Math.round((parSemaine * (fin - debut + 1)) / 14)) : parSemaine
+  return fin < creneauDe({ jour: sejour.debut.jour, moment: "midi" }) + 14 ? Math.max(1, Math.round((parSemaine * (fin - debut + 1)) / 14)) : plein
 }
 // Le jour de session d'un séjour : la veille de l'arrivée, pour que son plan parte du premier jour
 export const sessionDuSejour = (d: Dates) => ((new Date(`${d.debut.jour}T00:00:00Z`).getUTCDay() || 7) + 5) % 7 + 1
