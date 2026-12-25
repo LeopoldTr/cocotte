@@ -3,7 +3,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- minuteurs à l'heure : le Play Store réserve USE_EXACT_ALARM aux réveils, l'utilisateur accorde celle-ci depuis l'app -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- la copie hors ligne contient les allergies du foyer : jamais dans la sauvegarde Google du téléphone -->
     <application
+        android:allowBackup="false"
         android:label="Cocotte"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

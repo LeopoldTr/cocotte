@@ -6,7 +6,7 @@ UN FOYER, PLUSIEURS TÉLÉPHONES
 Crée ton foyer avec un simple prénom, puis invite les autres avec un lien ou un code. Chacun indique son régime, ses allergies, ses goûts et les repas qu'il prend à la maison. Pour un enfant ou un proche sans téléphone, le foyer remplit sa fiche.
 
 LA SEMAINE EN QUELQUES TOUCHES
-L'app propose des plats de son catalogue, choisis pour tout le monde. Tu règles les portions et tu vois tout de suite le coût, les repas couverts et la durée de cuisine. Les plats qui se gardent le moins sont servis en premier, les autres vont au congélateur.
+L'app propose des plats de son catalogue, choisis pour tout le monde. Tu règles les portions et tu vois tout de suite le coût et les repas couverts, puis la durée de cuisine avant de valider. Les plats qui se gardent le moins sont servis en premier ; ce qui ne tiendrait pas au frigo va au congélateur.
 
 LA LISTE DE COURSES, RANGÉE PAR RAYON
 Les quantités de toutes les recettes sont additionnées, avec un prix estimé. Ce que tu as peut-être déjà au placard est à part. La liste se coche à plusieurs et reste lisible sans réseau, au fond du magasin.

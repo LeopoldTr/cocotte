@@ -98,7 +98,21 @@ jobs:
             -v "$PWD:/work" -w /work -v batch-cooking-pub:/root/.pub-cache -v batch-cooking-gradle:/root/.gradle "$IMG" \
             sh -c "sh scripts/flutter-gate.sh && cd app && $build; s=\$?; chown -R $(id -u):$(id -g) /work; exit \$s" &
           wait $!
-      # le bundle du Play Store (--dart-define=PLAY) : pas servi par l'API, à envoyer dans la Play Console
+      - name: Publish release
+        if: env.RELEASE == 'true' && env.PLAY_SEUL != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p /opt/batch-cooking/releases
+          cp app/build/app/outputs/flutter-apk/app-release.apk /opt/batch-cooking/releases/batch-cooking.apk
+          # le bundle du Play Store (--dart-define=PLAY) : pas servi par l'API, à envoyer dans la Play Console
+          cp app/build/app/outputs/bundle/release/app-release.aab /opt/batch-cooking/releases/batch-cooking.aab
+          # le build web remplace l'ancien par deux renommages (copié à côté d'abord) : /web/ n'est jamais vide, aucun fichier d'une version précédente ne traîne
+          r=/opt/batch-cooking/releases
+          rm -rf "$r/web.nouveau" "$r/web.ancien" && cp -R app/build/web "$r/web.nouveau"
+          if [ -d "$r/web" ]; then mv "$r/web" "$r/web.ancien"; fi
+          mv "$r/web.nouveau" "$r/web" && rm -rf "$r/web.ancien"
+          echo "{\"build\": $BUILD}" > /opt/batch-cooking/releases/version.json
+      # le bundle du Play Store (--dart-define=PLAY) : à télécharger depuis le run, puis à envoyer dans la Play Console
       - name: Play Store bundle
         if: env.RELEASE == 'true'
         uses: actions/upload-artifact@v4
@@ -107,18 +121,6 @@ jobs:
           path: app/build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
-      - name: Publish release
-        if: env.RELEASE == 'true' && env.PLAY_SEUL != 'true'
-        run: |
-          set -euo pipefail
-          mkdir -p /opt/batch-cooking/releases
-          cp app/build/app/outputs/flutter-apk/app-release.apk /opt/batch-cooking/releases/batch-cooking.apk
-          # le build web remplace l'ancien par deux renommages (copié à côté d'abord) : /web/ n'est jamais vide, aucun fichier d'une version précédente ne traîne
-          r=/opt/batch-cooking/releases
-          rm -rf "$r/web.nouveau" "$r/web.ancien" && cp -R app/build/web "$r/web.nouveau"
-          if [ -d "$r/web" ]; then mv "$r/web" "$r/web.ancien"; fi
-          mv "$r/web.nouveau" "$r/web" && rm -rf "$r/web.ancien"
-          echo "{\"build\": $BUILD}" > /opt/batch-cooking/releases/version.json
       # le dossier du runner reste sur le serveur d'un job à l'autre : la clé n'y survit pas à la release, même ratée ou annulée
       - name: Erase signing key
         if: always()
