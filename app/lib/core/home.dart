@@ -161,17 +161,19 @@ class _HomeState extends State<Home> {
               children: [
                 // Courses le pose elle-même, sans pousser sa liste
                 if (s.horsLigne != null && tab != Onglet.courses.index) BandeauHorsLigne(s.horsLigne!),
-                if (_maj case final int build)
-                  BandeauMaj(
-                    onPlusTard: () {
-                      plusTard(build);
-                      setState(() => _maj = null);
-                    },
-                    onInstaller: () {
-                      setState(() => _maj = null);
-                      launchUrl(Uri.parse('${s.api.base}/app/batch-cooking.apk'), mode: LaunchMode.externalApplication);
-                    },
-                  ),
+                // constante : l'adresse de l'APK n'entre pas dans le binaire du Play Store
+                if (!surPlay)
+                  if (_maj case final int build)
+                    BandeauMaj(
+                      onPlusTard: () {
+                        plusTard(build);
+                        setState(() => _maj = null);
+                      },
+                      onInstaller: () {
+                        setState(() => _maj = null);
+                        launchUrl(Uri.parse('${s.api.base}/app/batch-cooking.apk'), mode: LaunchMode.externalApplication);
+                      },
+                    ),
                 // les minuteurs de la session restent visibles hors de la cuisine ; les toucher y ramène, sur leur recette
                 BandeauMinuteurs(
                   onOuvrir: (m) {
