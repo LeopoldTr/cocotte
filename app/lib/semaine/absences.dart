@@ -23,8 +23,14 @@ class Absences {
   // aucun repas de ce jour à la maison
   bool jourVide(int jour) => vide(jour, 'midi') && vide(jour, 'soir');
 
+  // tout le monde est parti ; dans un séjour, avant l'arrivée et après le départ, personne n'est encore ou n'est plus là : ce n'est pas une absence
+  bool parti(int jour, String moment) {
+    final sejour = Sejour.lire(week['sejour']);
+    return vide(jour, moment) && (sejour == null || sejour.comprend(creneau(dateDuJour(week, jour), moment)));
+  }
+
   // le premier jour où la maison se vide, et le repas qui commence l'absence
-  (int, RepasDate)? get depart => switch (_absents.where((x) => x['vide'] == true).firstOrNull) {
+  (int, RepasDate)? get depart => switch (_absents.where((x) => parti(x['jour'] as int, x['moment'] as String)).firstOrNull) {
     final x? => (x['jour'] as int, (jour: dateDuJour(week, x['jour'] as int), moment: x['moment'] as String)),
     null => null,
   };
@@ -71,7 +77,7 @@ class BandeDepart extends StatelessWidget {
     final (fond, texte) = BandeEncre.couleurs(context);
     final depart = absences.depart!.$2;
     // vide dès le premier repas : l'absence a pu commencer avant cette semaine
-    final parti = absences.vide(1, 'midi') || creneau(depart.jour, depart.moment) <= prochainCreneau(s.maintenant);
+    final parti = absences.parti(1, 'midi') || creneau(depart.jour, depart.moment) <= prochainCreneau(s.maintenant);
     final retour = absences.retour;
     return BandeCocotte(
       fond: fond,

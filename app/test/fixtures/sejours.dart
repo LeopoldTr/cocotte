@@ -68,13 +68,31 @@ Map<String, Object?> semaineDepart() {
   };
 }
 
+// la semaine validée du chalet : rien avant l'arrivée du mercredi soir ni après le départ du vendredi midi
+Map<String, Object?> semaineChalet() {
+  final pleine = semainePleine();
+  final jours = (pleine['rapport']! as Map)['planning'] as List;
+  bool ici(int jour, Object? moment) => (jour == 3 && moment == 'soir') || jour == 4 || (jour == 5 && moment == 'midi');
+  return {
+    ...pleine,
+    'objectif': 16,
+    'sejour': {'id': 'f2', ...datesChalet, 'annule': false},
+    'rapport': {
+      'planning': [
+        for (final j in jours.cast<Map<String, Object?>>()) {'jour': j['jour'], 'repas': [for (final r in (j['repas']! as List).cast<Map<String, Object?>>()) if (ici(j['jour']! as int, r['moment'])) r]},
+      ],
+    },
+    'absents': [for (var j = 1; j <= 7; j++) for (final m in const ['midi', 'soir']) if (!ici(j, m)) _absent(j, m, _tous, true)],
+  };
+}
+
 // les changements que rend l'annulation du chalet
 const changementsChalet = [
   {'foyer': {'id': 'f1', 'nom': 'Maison'}, 'semaine': '2026-W40', 'textes': ['Alex sera là : 4 repas à prévoir, de mercredi soir à vendredi midi']},
 ];
 
-// Un serveur par jeton : « tok » la maison, « chalet » le séjour ; les séjours créés rejoignent la liste ; sans [dates], le chalet est un foyer relié d'avant les séjours. [semaine] : la 2026-W40 de la maison.
-MockClient serveurSejours({List<String>? calls, List<Map<String, Object?>>? corps, Map<String, Object?>? semaine, bool dates = true}) {
+// Un serveur par jeton : « tok » la maison, « chalet » le séjour ; les séjours créés rejoignent la liste ; sans [dates], le chalet est un foyer relié d'avant les séjours. [semaine] : la 2026-W40 de la maison, [duChalet] celle du séjour.
+MockClient serveurSejours({List<String>? calls, List<Map<String, Object?>>? corps, Map<String, Object?>? semaine, Map<String, Object?>? duChalet, bool dates = true}) {
   final moiChalet = chaletMoi();
   if (!dates) (moiChalet['foyer'] as Map)['sejour'] = null;
   final maison = serveurPlan(semaine), chalet = fakeServer([], moi: moiChalet);
@@ -91,6 +109,7 @@ MockClient serveurSejours({List<String>? calls, List<Map<String, Object?>>? corp
     return switch (route) {
       'GET /moi/espaces' => json({'espaces': la ? [maisonVue, ...crees] : [seul, ...crees], 'ici': la ? seul : maisonVue}),
       'GET /moi' when !la => json(maisonMoi()),
+      'GET /semaines/2026-W40' when la && duChalet != null => json(duChalet),
       'POST /moi/sejours' => () {
         final b = jsonDecode(r.body) as Map<String, dynamic>;
         final foyer = {'id': 'f3', 'nom': b['nom'], 'code': 'LAMER026', 'sejour': {'debut': b['debut'], 'fin': b['fin']}, 'personnes': ['Alex', 'Emma', 'Noé']};

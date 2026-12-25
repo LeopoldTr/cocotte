@@ -5,6 +5,8 @@ import 'package:batch_cooking/core/api.dart';
 import 'package:batch_cooking/core/home.dart';
 import 'package:batch_cooking/core/state.dart';
 import 'package:batch_cooking/main.dart';
+import 'package:batch_cooking/semaine/absences.dart';
+import 'package:batch_cooking/semaine/bandes.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -50,11 +52,11 @@ void main() {
     expect([for (final d in [DateTime(2026, 10), DateTime(2026, 12, 28), DateTime(2027, 1, 4), DateTime(2027, 3)]) semaineAPreparer(d, 7, s)], ['2026-W53', '2026-W53', '2027-W01', '2027-W01']);
   });
 
-  Future<void> ouvrir(WidgetTester tester, DateTime quand, {FakeRappels? rappels, List<String>? calls, List<Map<String, Object?>>? corps, Map<String, Object?>? semaine}) async {
+  Future<void> ouvrir(WidgetTester tester, DateTime quand, {FakeRappels? rappels, List<String>? calls, List<Map<String, Object?>>? corps, Map<String, Object?>? semaine, Map<String, Object?>? duChalet}) async {
     tester.view.physicalSize = const Size(1200, 7000);
     addTearDown(tester.view.reset);
     FlutterSecureStorage.setMockInitialValues(maisonEtChalet());
-    await tester.pumpWidget(BatchApp(client: serveurSejours(calls: calls, corps: corps, semaine: semaine), today: quand, rappels: rappels));
+    await tester.pumpWidget(BatchApp(client: serveurSejours(calls: calls, corps: corps, semaine: semaine, duChalet: duChalet), today: quand, rappels: rappels));
     await tester.pumpAndSettle();
   }
 
@@ -168,6 +170,30 @@ void main() {
     await ouvrir(tester, DateTime(2026, 9, 26, 10), semaine: semaine);
     expect(find.text('Personne à la maison'), findsOneWidget);
     expect(find.textContaining('tout le monde part'), findsNothing);
+  });
+
+  testWidgets('a trip that starts in the evening and ends at noon never says the home is empty', (tester) async {
+    await ouvrir(tester, DateTime(2026, 9, 28, 10), duChalet: semaineChalet());
+    await tester.tap(find.bySemanticsIdentifier('changer-foyer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Le chalet'));
+    await tester.pumpAndSettle();
+    expect(etat(tester).espace, 'e2');
+    // les jours du séjour, et eux seuls
+    expect([for (final b in tester.widgetList<BandeJour>(find.byType(BandeJour))) b.r.jour], [3, 4, 5]);
+    expect(find.byType(BandeDepart), findsNothing);
+  });
+
+  test('only the meals of the trip can be missed: before the arrival and after the departure is no absence', () {
+    final semaine = semaineChalet();
+    final absents = semaine['absents']! as List;
+    expect(Absences(semaine).depart, isNull);
+    // dans une maison, les mêmes repas sans personne restent une absence, avec son retour
+    final maison = Absences({...semaine, 'sejour': null});
+    expect([maison.depart?.$1, maison.depart?.$2.moment, maison.retour?.jour.day, maison.retour?.moment], [1, 'midi', 30, 'soir']);
+    // tous partis ailleurs pendant le séjour : une vraie absence
+    final ailleurs = Absences({...semaine, 'absents': [...absents.take(5), {'jour': 4, 'moment': 'midi', 'noms': ['Alex'], 'vide': true}, ...absents.skip(5)]});
+    expect([ailleurs.depart?.$1, ailleurs.parti(1, 'midi'), ailleurs.retour?.jour.day, ailleurs.retour?.moment], [4, false, 1, 'soir']);
   });
 
   testWidgets('reminders cover the trip from home, each with its name, and the home goes quiet while away', (tester) async {
