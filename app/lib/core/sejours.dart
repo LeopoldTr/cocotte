@@ -34,6 +34,7 @@ class Sejour {
 
   int get premier => creneau(debut.jour, debut.moment);
   int get dernier => creneau(fin.jour, fin.moment);
+  bool comprend(int c) => premier <= c && c <= dernier;
 
   // les repas que paie son budget quand il tient dans un seul plan, comme budgetDuPlan de bc/sejours.ts ; null : un budget par semaine
   int? get repasDuBudget => dernier < creneau(debut.jour, 'midi') + 14 ? dernier - premier + 1 : null;
