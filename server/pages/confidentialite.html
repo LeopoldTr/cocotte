@@ -12,14 +12,17 @@
 </head>
 <body>
 <h1>Politique de confidentialité</h1>
-<p>Dernière mise à jour : 4 novembre 2026. Cette politique s'applique à l'application Android « Cocotte » (dev.tripot.batch_cooking) et à son serveur batch.tripot.dev, édités par Léopold Tripot, particulier, en France.</p>
+<p>Dernière mise à jour : 25 décembre 2026. Cette politique s'applique à l'application Android « Cocotte » (dev.tripot.batch_cooking) et à son serveur batch.tripot.dev, édités par Léopold Tripot, particulier, en France.</p>
 
 <h2>Ce que l'application enregistre</h2>
 <ul>
-  <li><strong>Le foyer</strong> : son nom, son code d'invitation et ses réglages (budget, jour de cuisine, matériel, place au congélateur…).</li>
+  <li><strong>Le foyer</strong> : son nom, son code d'invitation et ses réglages (pays, budget, jours de cuisine et de courses, matériel, place au congélateur…).</li>
   <li><strong>Les personnes du foyer</strong> : un prénom ou surnom, le régime (omnivore, végétarien…), les allergènes à éviter, les aliments aimés ou exclus et les repas pris à la maison. Les allergènes et le régime sont des informations liées à la santé : ils servent uniquement à écarter les recettes qui ne conviennent pas.</li>
-  <li><strong>Ce que le foyer crée</strong> : recettes, notes, menus de la semaine, liste de courses, minuteurs et progression de la session de cuisine.</li>
+  <li><strong>Les séjours</strong> : leur nom, leurs dates et leurs personnes, invités compris, avec les mêmes informations que dans un foyer. La fiche d'une personne du foyer y est recopiée.</li>
+  <li><strong>Ce que le foyer crée</strong> : recettes, notes, mémos, avis sur les recettes, menus de la semaine, liste de courses, montant dépensé s'il est saisi, minuteurs et progression de la session de cuisine.</li>
+  <li><strong>L'activité du foyer</strong> : qui a changé quoi et quand (prénom, action, date), montrée aux membres dans l'onglet Foyer.</li>
   <li><strong>Un jeton d'appareil</strong>, aléatoire, qui relie ce téléphone au foyer. Le serveur n'en garde qu'une empreinte (SHA-256).</li>
+  <li><strong>Un journal technique</strong> des requêtes reçues par le serveur (adresse IP, heure, adresse demandée), pour la sécurité et le dépannage. Il ne sert ni à te localiser ni à te suivre.</li>
 </ul>
 <p>L'application ne demande ni adresse e-mail, ni numéro de téléphone, ni localisation, ni contacts. Elle ne contient ni publicité, ni outil de mesure d'audience, ni traceur.</p>
 
@@ -28,13 +31,16 @@
 
 <h2>Qui y a accès</h2>
 <ul>
-  <li>Les membres du même foyer, qui partagent la semaine, les recettes et les courses.</li>
-  <li>L'assistant que tu connectes toi-même (Claude, ChatGPT…), s'il y en a un : il lit les préférences et contraintes du foyer pour rédiger des recettes, selon les conditions de son éditeur. Tu le déconnectes depuis l'onglet Foyer.</li>
+  <li>Les membres du même foyer ou du même séjour, qui partagent les fiches des personnes, la semaine, les recettes et les courses.</li>
+  <li>Toute personne à qui tu donnes le code d'invitation : elle peut rejoindre le foyer. Tu changes ce code quand tu veux dans l'onglet Foyer.</li>
+  <li>L'assistant que tu connectes toi-même (Claude, ChatGPT…), s'il y en a un : il lit les prénoms, régimes, allergènes, goûts et repas des personnes, le budget, les menus et les avis du foyer pour rédiger des recettes, et les traite selon les conditions de son éditeur. Rien ne lui est envoyé tant que tu ne l'as pas connecté avec un code donné par l'application. Tu le déconnectes depuis l'onglet Foyer.</li>
 </ul>
 <p>Les données sont hébergées en France, sur un serveur personnel de l'éditeur. Les échanges entre l'application et le serveur sont chiffrés (HTTPS).</p>
 
 <h2>Combien de temps</h2>
-<p>Tant que le foyer existe. Une personne qui quitte le foyer est effacée immédiatement ; supprimer le foyer efface aussitôt toutes ses données.</p>
+<p>Tant que le foyer existe. Quand une personne quitte le foyer, sa fiche est effacée immédiatement ; son prénom reste dans l'activité du foyer jusqu'à la suppression de celui-ci. Supprimer le foyer efface aussitôt toutes ses données de l'application.</p>
+<p>Chaque séjour est un foyer à part : le supprimer, ou le quitter, se fait depuis ce séjour. Supprimer le foyer de la maison n'efface pas les séjours.</p>
+<p>Les données effacées restent dans les sauvegardes du serveur, qui ne servent qu'à le réparer après une panne, jusqu'à leur remplacement par de plus récentes.</p>
 
 <h2>Tes droits</h2>
 <p>Tu peux consulter et modifier tes données dans l'application (onglet Foyer), les effacer toi-même (voir <a href="/suppression">Supprimer ses données</a>), ou écrire à <a href="mailto:leopold.tripot@gmail.com">leopold.tripot@gmail.com</a> pour toute demande d'accès, de rectification, d'effacement ou de portabilité (RGPD). Tu peux aussi saisir la CNIL (cnil.fr).</p>

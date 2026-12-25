@@ -1,27 +1,31 @@
-Les repas de toute la semaine, préparés ensemble en une seule session.
+Tous les repas de la semaine, préparés en une seule session de cuisine.
 
-Cocotte organise la semaine de tout le foyer : on choisit les recettes, l'app fait les courses et déroule la session de cuisine, étape par étape.
+Cocotte organise la semaine du foyer : on choisit les plats, l'app prépare la liste de courses et déroule la cuisine, étape par étape.
 
-★ UN FOYER, PLUSIEURS TÉLÉPHONES
-Crée ton foyer, puis invite les autres avec un code. Chacun indique son régime (omnivore, végétarien, végétalien…), ses allergies, ce qu'il aime ou n'aime pas et les repas qu'il prend à la maison. Un enfant ou un proche sans téléphone ? Le foyer le déclare pour lui.
+UN FOYER, PLUSIEURS TÉLÉPHONES
+Crée ton foyer avec un simple prénom, puis invite les autres avec un lien ou un code. Chacun indique son régime, ses allergies, ses goûts et les repas qu'il prend à la maison. Pour un enfant ou un proche sans téléphone, le foyer remplit sa fiche.
 
-★ LA SEMAINE EN QUELQUES TOUCHES
-L'app propose des idées de recettes adaptées à tout le monde. Tu choisis les plats et le nombre de portions, et tu vois en direct le coût, le nombre de portions par rapport à l'objectif du foyer et la durée estimée de la session. Les plats qui se gardent le moins sont servis en premier, les autres partent au congélateur.
+LA SEMAINE EN QUELQUES TOUCHES
+L'app propose des plats de son catalogue, choisis pour tout le monde. Tu règles les portions et tu vois tout de suite le coût, les repas couverts et la durée de cuisine. Les plats qui se gardent le moins sont servis en premier, les autres vont au congélateur.
 
-★ LA LISTE DE COURSES, RANGÉE PAR RAYON
-Quantités additionnées sur toutes les recettes, arrondies aux conditionnements du commerce, avec le prix estimé. Les produits du placard à vérifier sont à part, les allergies du foyer sont signalées, et la liste se partage en un geste. Elle reste consultable sans réseau, au fond du magasin.
+LA LISTE DE COURSES, RANGÉE PAR RAYON
+Les quantités de toutes les recettes sont additionnées, avec un prix estimé. Ce que tu as peut-être déjà au placard est à part. La liste se coche à plusieurs et reste lisible sans réseau, au fond du magasin.
 
-★ UNE SEULE SESSION DE CUISINE
-Le jour J, l'app enchaîne les étapes de toutes les recettes dans un ordre pensé pour gagner du temps, en regroupant les gestes communs : on épluche tous les oignons d'un coup. Gros texte lisible de loin, minuteurs partagés entre les téléphones, à un ou à deux en cuisine.
+LA CUISINE, PAS À PAS
+Les étapes en grand, les doses à chaque geste, des minuteurs partagés entre les téléphones. À un ou à deux en cuisine.
 
-★ ET PENDANT LA SEMAINE
-« Aujourd'hui » montre ce qu'on mange ce midi et ce soir, et rappelle quels plats sortir du congélateur la veille.
+EN VACANCES AUSSI
+Prévois un séjour avec ses dates et ses invités : régimes et allergies suivent, et la maison ne cuisine pas pour les absents.
 
-★ CE QUI LA REND DIFFÉRENTE
-• Valeurs nutritionnelles calculées à partir de la table CIQUAL de l'Anses
-• Chaque recette a sa propre illustration peinte à la gouache
-• Des recettes du monde entier, en évitant de répéter les mêmes plats d'une semaine à l'autre
+ET PENDANT LA SEMAINE
+L'app montre ce qu'on mange ce soir et rappelle les plats à sortir du congélateur.
 
-Gratuit, sans publicité, sans compte e-mail.
+BON À SAVOIR
+• Pas d'adresse e-mail à donner, pas de publicité.
+• Les valeurs nutritionnelles viennent de la table Ciqual de l'Anses. Les prix, les durées et les valeurs sont des estimations.
+• Les recettes du catalogue et leurs photos ont été créées avec l'aide d'une intelligence artificielle. Les photos sont des illustrations.
+• Tu peux connecter ton propre assistant (facultatif) pour qu'il écrive des recettes, que Cocotte vérifie avant de les ajouter.
+• L'app est en français et en anglais, les recettes sont en français.
 
-Ce que l'app ne fait pas : elle ne commande pas tes courses et ne livre rien. Les idées de recettes sont proposées par une intelligence artificielle : relis toujours les étiquettes en cas d'allergie.
+ALLERGIES ET SANTÉ
+Cocotte écarte les recettes qui contiennent un allergène déclaré, mais ce contrôle ne voit pas tout : lis toujours les étiquettes et la recette entière. Cocotte n'est pas un dispositif médical et ne diagnostique, ne traite, ne guérit ni ne prévient aucune maladie. Pour un régime ou une allergie, demande conseil à un professionnel de santé.

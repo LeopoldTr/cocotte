@@ -1,8 +1,14 @@
 name: App
 
 # Une fusion sur main ne construit pas l'APK (sa PR l'a déjà vérifiée) ; une release la publie : `gh workflow run App --ref main`.
+# `-f play_seul=true` ne construit que l'AAB signé du Play Store, à télécharger dans les artefacts du run : le site garde son APK et son web.
 on:
   workflow_dispatch:
+    inputs:
+      play_seul:
+        description: "Seulement l'AAB du Play Store, sans rien publier sur le site"
+        type: boolean
+        default: false
   pull_request:
     paths: ["app/**", ".github/workflows/app.yml", "scripts/flutter-gate.sh", "scripts/flutter.Dockerfile"]
 
@@ -46,6 +52,7 @@ jobs:
     env:
       # Les PR touchant l'Android natif construisent un bundle Play (debug) pour attraper une config cassée ; seule une release lancée sur main construit et publie l'APK signée.
       RELEASE: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+      PLAY_SEUL: ${{ inputs.play_seul == true }}
     steps:
       # un run annulé tue le conteneur Flutter avant son chown : on rend au runner ce qu'il a laissé en root, sinon le checkout échoue
       - name: Rendre le dossier au runner
@@ -74,7 +81,9 @@ jobs:
           n=$((GITHUB_RUN_NUMBER + 300)); echo "BUILD=$n" >> "$GITHUB_ENV"
           # le web est servi par l'API sous /web/ : toujours construit, pour qu'une PR attrape un code qui ne compile pas pour le navigateur
           web="flutter build web --release --base-href /web/ --no-web-resources-cdn --dart-define=BUILD=$n"
-          if [ "$RELEASE" = true ]; then build="$web && flutter build apk --release --build-number=$n --dart-define=BUILD=$n && flutter build appbundle --release --build-number=$n --dart-define=PLAY=true"
+          aab="flutter build appbundle --release --build-number=$n --dart-define=PLAY=true"
+          if [ "$RELEASE" = true ] && [ "$PLAY_SEUL" = true ]; then build="$aab"
+          elif [ "$RELEASE" = true ]; then build="$web && flutter build apk --release --build-number=$n --dart-define=BUILD=$n && $aab"
           elif [ "$BUILD_APK" = true ]; then build="$web && flutter build appbundle --debug --target-platform android-arm64 --dart-define=PLAY=true"
           else build="$web"; fi
           # le conteneur écrit en root : on rend le dossier au runner, sinon le checkout suivant ne peut pas le nettoyer
@@ -89,14 +98,21 @@ jobs:
             -v "$PWD:/work" -w /work -v batch-cooking-pub:/root/.pub-cache -v batch-cooking-gradle:/root/.gradle "$IMG" \
             sh -c "sh scripts/flutter-gate.sh && cd app && $build; s=\$?; chown -R $(id -u):$(id -g) /work; exit \$s" &
           wait $!
-      - name: Publish release
+      # le bundle du Play Store (--dart-define=PLAY) : pas servi par l'API, à envoyer dans la Play Console
+      - name: Play Store bundle
         if: env.RELEASE == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cocotte-play-${{ env.BUILD }}
+          path: app/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish release
+        if: env.RELEASE == 'true' && env.PLAY_SEUL != 'true'
         run: |
           set -euo pipefail
           mkdir -p /opt/batch-cooking/releases
           cp app/build/app/outputs/flutter-apk/app-release.apk /opt/batch-cooking/releases/batch-cooking.apk
-          # le bundle du Play Store (--dart-define=PLAY) : pas servi par l'API, à envoyer dans la Play Console
-          cp app/build/app/outputs/bundle/release/app-release.aab /opt/batch-cooking/releases/batch-cooking.aab
           # le build web remplace l'ancien par deux renommages (copié à côté d'abord) : /web/ n'est jamais vide, aucun fichier d'une version précédente ne traîne
           r=/opt/batch-cooking/releases
           rm -rf "$r/web.nouveau" "$r/web.ancien" && cp -R app/build/web "$r/web.nouveau"
