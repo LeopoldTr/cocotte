@@ -38,6 +38,10 @@ For any UI work, use the `designing-mobile-ui` project skill. CI (`.github/workf
 
 Every end-to-end check goes through the `verifier-app` project skill (`scripts/verif/`: doctor, launch, drive, evidence, cleanup). It runs a throwaway API and Postgres, a throwaway AVD restored from its clean snapshot and a debug APK, and replays the Maestro flows of `app/maestro/` for free (ideas are added through the MCP with fixed recipes, `scripts/verif/recettes-factices.ts`). Never drive the emulator by hand with `adb input`, uiautomator dumps and screenshots read one by one, never against production data or the emulator logged into the real household, never on port 3100 (watch-orca). Any UI change ships with its flow updated.
 
+### Proving a change
+
+The pre-push hook is the full suite: run the tests of what changed, then push, without `npm run verifier` first. Risky here, so checked by a verifier before the merge: `server/migrations/`; sign-in and household access (the token guard in `server/app.ts` and `server/http.ts`, `server/foyers.ts`, `server/comptes.ts`, `server/oauth*.ts`, `server/mcp.ts`, `membres.compte` in `server/sejours.ts`); privacy (`server/pages/`, erasing a household or a trip); allergy checks (`bc/regimes.ts`, `bc/allergenes*`).
+
 ### Gates
 
 lefthook (installed by `npm install`) runs oxlint, tsc, the fallow ratchet and `scripts/gardes.ts` on commit, the commit-message style on commit-msg, and the full CI gate on push. `main` has no branch protection (the repo is public, so GitHub offers it, but it is not enabled): the pre-push hook is the lock — never `--no-verify`. GitHub auto-merge is off too: once a PR's CI is green, merge it with `gh pr merge --merge`; never push to `main` directly. A recurring mistake becomes an entry in `scripts/gardes.ts` (regex ban or pinned line, with what to do and why). No file may exceed 400 lines (oxlint `max-lines`, `scripts/gardes.ts` for Dart): split before adding. Complexity debt is the committed `.fallow/health-baseline.json`; regenerate it only in a behavior-preserving move, where its diff shows the same functions at new paths.
