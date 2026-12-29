@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
 import '../core/feuille.dart';
+import '../core/messages.dart';
 import '../core/mots.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
@@ -157,7 +158,8 @@ class _ChoixState extends State<Choix> {
 
   Future<void> valider() async {
     final s = AppScope.of(context);
-    final messenger = ScaffoldMessenger.of(context);
+    // la semaine validée remplace cette page : le message est celui de l'écran, pas le sien
+    final messenger = ScaffoldMessenger.of(Navigator.of(context).context);
     final t = context.t;
     // revalider une semaine où des étapes sont déjà faites les réorganiserait : on prévient avant
     if (!await confirmerRecalcul(context, widget.week['menu']) || !mounted) return;
@@ -184,16 +186,19 @@ class _ChoixState extends State<Choix> {
     final s = AppScope.of(context);
     final theme = Theme.of(context);
     final week = widget.week;
-    if (proposition) return CompositionEnCours(budget: week['budget'] as num);
+    if (proposition) return ZoneMessages(jusquAuBas: true, child: CompositionEnCours(budget: week['budget'] as num));
     final lisible = langueDemandee == t.localeName;
     // illisible, il ne cache pas une semaine remplie entre-temps sur un autre téléphone : réessayer la remplacerait
     if (erreurProposition case final raison? when lisible || (week['propositions'] as List).isEmpty) {
-      return Column(
+      return ZoneMessages(
+        jusquAuBas: true,
+        child: Column(
         children: [
           // le repas du jour reste lisible pendant qu'on prépare la semaine d'après
           const AujourdhuiAilleurs(),
           Expanded(child: CompositionImpossible(raison: lisible ? raison : null, rienNeTient: lisible && rienNeTient, reglage: reglageEnCause, onAssistant: ideesDeLAssistant, onReessayer: proposer, onChoisir: () => setState(() => erreurProposition = null))),
         ],
+        ),
       );
     }
     final semaine = week['semaine'] as String;
@@ -244,7 +249,8 @@ class _ChoixState extends State<Choix> {
     return Column(
       children: [
         Expanded(
-          child: RefreshIndicator(
+          child: ZoneMessages(
+            child: RefreshIndicator(
             onRefresh: s.refresh,
             child: ListView(
               padding: const EdgeInsets.only(bottom: 8),
@@ -292,6 +298,7 @@ class _ChoixState extends State<Choix> {
                 ActionFeuille(LucideIcons.bookOpen, t.semToutesRecettes, id: 'toutes-recettes', onTap: () => bibliotheque(context, choix.portions, choisir, pas)),
                 ActionFeuille(LucideIcons.sparkles, t.semIdeesAssistant, id: 'idees-assistant', onTap: ideesDeLAssistant),
               ],
+            ),
             ),
           ),
         ),

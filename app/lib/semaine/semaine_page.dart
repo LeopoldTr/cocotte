@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/api.dart';
 import '../core/ecran_vide.dart';
 import '../core/home.dart';
+import '../core/messages.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
@@ -107,12 +108,14 @@ class _SemainePageState extends State<SemainePage> {
     // personne ne mange ici de la semaine : rien à proposer
     if (week['menu'] == null && week['objectif'] == 0) return const SemaineSansPersonne();
     // une clé par semaine : passer de l'active à la suivante ne garde pas les portions en cours de l'autre
-    return Choix(
-      week,
+    return MessagesDePage(
       key: ValueKey(week['semaine']),
-      onAnnuler: week['menu'] == null ? null : () => run(context, () => _annuler(week)),
-      onValide: _quitterModification,
-      onCourses: widget.onValide,
+      builder: (context) => Choix(
+        week,
+        onAnnuler: week['menu'] == null ? null : () => run(context, () => _annuler(week)),
+        onValide: _quitterModification,
+        onCourses: widget.onValide,
+      ),
     );
   }
 }

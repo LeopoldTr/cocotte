@@ -4,6 +4,8 @@ import 'package:batch_cooking/core/ecran_vide.dart';
 import 'package:batch_cooking/core/ui.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:batch_cooking/semaine/barre_choix.dart';
+import 'package:batch_cooking/semaine/choix.dart';
+import 'package:batch_cooking/semaine/idees.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +37,20 @@ void main() {
       expect(tester.getRect(bouton).bottom, lessThan(barre(tester).top));
       await accessible(tester);
       handle.dispose();
+    });
+
+    testWidgets('removing a dish says so above the total, never over it, $nom', (tester) async {
+      ecran(tester, taille, texte: texte, sombre: sombre);
+      await tester.pumpWidget(BatchApp(client: serveurPlan(semaineAChoisir(choisis: {'dahl', 'chili', 'tajine', 'patate'})), today: DateTime(2026, 9, 26, 20)));
+      await tester.pumpAndSettle();
+      final bande = tester.getRect(find.byType(BarreChoix));
+      retirerAvecAnnuler(tester.element(find.byType(Choix)), 'Dahl de lentilles corail', 6, (_) {});
+      await tester.pumpAndSettle();
+      final message = tester.getRect(find.descendant(of: find.byType(SnackBar), matching: find.byType(Material)).first);
+      expect(message.bottom, lessThanOrEqualTo(bande.top));
+      expect(message.bottom, greaterThan(bande.top - 24));
+      expect((message.left, message.right), (barre(tester).left, barre(tester).right));
+      expect(find.text('Annuler').hitTestable(), findsOneWidget);
     });
 
     testWidgets('a message floats as wide as the bottom bar, above it, $nom', (tester) async {
