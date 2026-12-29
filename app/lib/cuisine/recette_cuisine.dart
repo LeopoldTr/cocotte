@@ -158,6 +158,8 @@ class _RecetteCuisineState extends State<RecetteCuisine> {
           padding: const EdgeInsets.only(bottom: 16),
           child: DessinPuisTexte(
             hauteur: c.maxHeight - 16,
+            // sans doses à lire dedans, la cocotte peut devenir petite
+            mini: doses.isEmpty ? .25 : .5,
             dessin: Padding(
               padding: const EdgeInsets.only(bottom: 14),
               child: SizedBox(

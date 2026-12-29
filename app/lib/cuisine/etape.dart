@@ -49,11 +49,17 @@ class EtapeCuisine extends StatelessWidget {
         children: [
           // un nœud TalkBack par geste, comme une ligne de liste
           for (final g in gestesDe(step)) Semantics(container: true, child: Text.rich(TextSpan(style: texte, children: _insecables(avecQuantites(g, facteur, gras))))),
-          for (final m in minuteurs)
-            Semantics(
-              key: ValueKey('minuteur-$m'),
-              identifier: 'minuteur-$m',
-              child: OutlinedButton.icon(icon: const Icon(LucideIcons.timer), label: Text(context.t.cuiMinuteurMin(m)), onPressed: () => onMinuteur!(m)),
+          if (minuteurs.isNotEmpty)
+            Wrap(
+              spacing: 10,
+              children: [
+                for (final m in minuteurs)
+                  Semantics(
+                    key: ValueKey('minuteur-$m'),
+                    identifier: 'minuteur-$m',
+                    child: OutlinedButton.icon(icon: const Icon(LucideIcons.timer), label: Text(context.t.cuiMinuteurMin(m)), onPressed: () => onMinuteur!(m)),
+                  ),
+              ],
             ),
         ],
       ),
