@@ -28,7 +28,7 @@ void main() {
     expect(find.text('Allergies du foyer : fruits à coque, arachides'), findsOneWidget);
     expect(find.text('Lis l\'étiquette des produits signalés, des traces sont possibles. Le contrôle ne voit pas tout : lis aussi chaque recette.'), findsOneWidget);
     // l'allergène est nommé sur la ligne, et lu en entier
-    expect(find.descendant(of: ligneDe('tahini'), matching: find.text('fruits à coque, arachides ?')), findsOneWidget);
+    expect(find.descendant(of: ligneDe('tahini'), matching: find.text('fruits à coque, arachides\u00a0?')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Étiquette à vérifier : fruits à coque, arachides')), findsWidgets);
     // la tomate n'a pas d'étiquette
     expect(find.descendant(of: ligneDe('tomate'), matching: find.textContaining('?')), findsNothing);
@@ -36,7 +36,7 @@ void main() {
 
     await tester.tap(find.bySemanticsIdentifier('placard'));
     await tester.pumpAndSettle();
-    expect(find.text('arachides ?'), findsOneWidget);
+    expect(find.text('arachides\u00a0?'), findsOneWidget);
     handle.dispose();
   });
 

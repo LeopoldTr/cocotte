@@ -93,7 +93,7 @@ void main() {
       bool? reponse;
       await _poser(
         tester,
-        Scaffold(body: Builder(builder: (context) => TextButton(onPressed: () async => reponse = await confirmer(context, titre: 'Supprimer « Chez nous » ?', texte: 'Les menus, les listes et les recettes du foyer sont effacés pour tout le monde.', action: 'Supprimer'), child: const Text('ouvrir')))),
+        Scaffold(body: Builder(builder: (context) => TextButton(onPressed: () async => reponse = await confirmer(context, titre: 'Supprimer «\u00a0Chez nous\u00a0»\u00a0?', texte: 'Les menus, les listes et les recettes du foyer sont effacés pour tout le monde.', action: 'Supprimer'), child: const Text('ouvrir')))),
       );
       await tester.tap(find.text('ouvrir'));
       await tester.pumpAndSettle();
@@ -110,7 +110,7 @@ void main() {
       String? nomChoisi;
       await _poser(
         tester,
-        Scaffold(body: Builder(builder: (context) => TextButton(onPressed: () async => nomChoisi = await demander(context, titre: 'Comment s\'appelle ton foyer ?', label: 'Nom du foyer', action: 'Enregistrer', valeur: 'Chez nous'), child: const Text('ouvrir')))),
+        Scaffold(body: Builder(builder: (context) => TextButton(onPressed: () async => nomChoisi = await demander(context, titre: 'Comment s\'appelle ton foyer\u00a0?', label: 'Nom du foyer', action: 'Enregistrer', valeur: 'Chez nous'), child: const Text('ouvrir')))),
       );
       await tester.tap(find.text('ouvrir'));
       await tester.pumpAndSettle();

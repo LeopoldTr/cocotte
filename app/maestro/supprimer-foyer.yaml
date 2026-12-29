@@ -9,7 +9,7 @@ appId: dev.tripot.batch_cooking
 - tapOn: { id: "foyer-compte" }
 - tapOn: { id: "supprimer-foyer" }
 # le titre et le texte du dialogue forment un seul nœud accessible : on ne teste que le début
-- assertVisible: "Supprimer « .*"
+- assertVisible: "Supprimer «..*"
 - tapOn: { id: "confirmer" }
 - assertVisible: "Créer notre foyer"
 # le jeton du téléphone ne vaut plus rien : relancer l'app ramène sur l'accueil

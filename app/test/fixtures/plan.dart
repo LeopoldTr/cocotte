@@ -129,7 +129,7 @@ Map<String, Object?> semaineAChoisir({Set<String> choisis = const {'dahl', 'chil
                 'ok': !bloque,
                 'plat': bloque ? 'nouilles' : null,
                 'titre': 'Marie est allergique aux arachides',
-                'detail': bloque ? '« Nouilles sautées au poulet » contient : cacahuète.' : 'Aucune arachide dans les ingrédients.',
+                'detail': bloque ? '«\u00a0Nouilles sautées au poulet\u00a0» contient : cacahuète.' : 'Aucune arachide dans les ingrédients.',
               },
             ],
             'etiquettes': 9,

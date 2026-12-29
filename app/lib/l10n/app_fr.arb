@@ -93,7 +93,7 @@
   "semainePrecedente": "Semaine précédente",
   "semaineSuivante": "Semaine suivante",
   "horsLigneTitre": "Pas de réseau",
-  "horsLigneTitreCourses": "Pas de réseau au magasin ?",
+  "horsLigneTitreCourses": "Pas de réseau au magasin ?",
   "horsLigneCourses": "Coche quand même : tout partira au retour.",
   "horsLigneDonnees": "Ce que tu vois date de {jour}, {heure}.",
   "@horsLigneDonnees": {
@@ -129,7 +129,7 @@
       }
     }
   },
-  "rappelBatchTitre": "Demain, batch : les courses sont faites ?",
+  "rappelBatchTitre": "Demain, batch : les courses sont faites ?",
   "rappelBatchCorps": "La session de cuisine est prévue {jour}.",
   "@rappelBatchCorps": {
     "placeholders": {
@@ -144,7 +144,7 @@
   "canalRappelsDescription": "Sortir un plat du congélateur, choisir la semaine",
   "canalMinuteurs": "Minuteurs",
   "canalMinuteursDescription": "Fin d'un minuteur de cuisine",
-  "depenseTitre": "Combien as-tu dépensé ?",
+  "depenseTitre": "Combien as-tu dépensé ?",
   "depenseCorps": "Note le total des courses de la semaine du {date} pour suivre ton budget.",
   "@depenseCorps": {
     "placeholders": {
@@ -162,7 +162,7 @@
       }
     }
   },
-  "invitationPartage": "Rejoins notre foyer sur Cocotte : ouvre {web} dans ton navigateur, ou installe l'app Android {lien} puis choisis « Rejoindre un foyer » avec le code {code}",
+  "invitationPartage": "Rejoins notre foyer sur Cocotte : ouvre {web} dans ton navigateur, ou installe l'app Android {lien} puis choisis « Rejoindre un foyer » avec le code {code}",
   "@invitationPartage": {
     "placeholders": {
       "web": {
@@ -190,7 +190,7 @@
   "onbRejoindreLeFoyer": "Rejoindre le foyer",
   "onbIndiqueTonPrenom": "Indique ton prénom",
   "onbIndiqueLeCode": "Indique le code d'invitation",
-  "onbCestBienToi": "C'est bien toi, {nom} ?",
+  "onbCestBienToi": "C'est bien toi, {nom} ?",
   "@onbCestBienToi": {
     "placeholders": {
       "nom": {
@@ -217,12 +217,12 @@
   "qEtapePrecedente": "Étape précédente",
   "qPersonnesTitre": "Qui mange à la maison ?",
   "qPersonnesIntro": "Même sans téléphone : les enfants comptent aussi.",
-  "qRegimesTitre": "Qui évite quoi ?",
+  "qRegimesTitre": "Qui évite quoi ?",
   "qRegimesIntro": "Une allergie vaut pour toute la cuisine : aucun plat de la semaine n'en aura dans ses ingrédients.",
-  "qJourTitre": "Quel jour on cuisine ?",
-  "qJoursSansPlan": "Des jours sans Cocotte ?",
+  "qJourTitre": "Quel jour on cuisine ?",
+  "qJoursSansPlan": "Des jours sans Cocotte ?",
   "qRepasIntro": "Touche un repas pour le changer.",
-  "qCoursesTitre": "Et les courses ?",
+  "qCoursesTitre": "Et les courses ?",
   "qOrganisationTitre": "Un {jour} à ta mesure",
   "qFinTitre": "La cocotte est pleine !",
   "qPortionsParSemaine": "{n, plural, one{{n} portion par semaine} other{{n} portions par semaine}}",
@@ -238,7 +238,7 @@
   "qRappelsActives": "Rappels activés",
   "qRappelsRefuses": "Rappels refusés : tu peux les activer dans les réglages du téléphone.",
   "qInvitationTexte": "Envoie ton lien, ou ce code à taper dans l'app :",
-  "qBienvenue": "Bienvenue {nom} !",
+  "qBienvenue": "Bienvenue {nom} !",
   "@qBienvenue": {
     "placeholders": {
       "nom": {
@@ -780,8 +780,8 @@
       }
     }
   },
-  "assistantEtape3TexteSemaine": "« Rédige les recettes de ma semaine. » Elles arrivent dans l'onglet Semaine, à choisir comme les autres idées.",
-  "assistantEtape3TexteDate": "« Rédige les recettes de la semaine {semaine}. » Elles arrivent dans l'onglet Semaine, à choisir comme les autres idées.",
+  "assistantEtape3TexteSemaine": "« Rédige les recettes de ma semaine. » Elles arrivent dans l'onglet Semaine, à choisir comme les autres idées.",
+  "assistantEtape3TexteDate": "« Rédige les recettes de la semaine {semaine}. » Elles arrivent dans l'onglet Semaine, à choisir comme les autres idées.",
   "@assistantEtape3TexteDate": {
     "placeholders": {
       "semaine": {
@@ -790,7 +790,7 @@
     }
   },
   "assistantDeconnecterBouton": "Déconnecter mes assistants",
-  "assistantDeconnecterTitre": "Déconnecter tes assistants ?",
+  "assistantDeconnecterTitre": "Déconnecter tes assistants ?",
   "assistantDeconnecterTexte": "Ils ne pourront plus lire ton foyer ni ajouter de recettes. Pour en reconnecter un, il faudra un nouveau code.",
   "assistantDeconnecter": "Déconnecter",
   "assistantsDeconnectes": "Assistants déconnectés",
@@ -806,11 +806,11 @@
   "compteQuitterFoyer": "Quitter le foyer",
   "compteSupprimerFoyer": "Supprimer le foyer et ses données",
   "compteConfidentialite": "Confidentialité",
-  "compteChangerCodeTitre": "Changer le code ?",
+  "compteChangerCodeTitre": "Changer le code ?",
   "compteChangerCodeTexte": "L'ancien code ne marchera plus ; les personnes déjà dans le foyer restent connectées.",
   "compteChangerCode": "Changer le code",
-  "compteSeDeconnecterTitre": "Se déconnecter ?",
-  "compteSeDeconnecterTexte": "Ton profil reste dans le foyer. Pour revenir, choisis « Rejoindre un foyer » avec le code {code}.",
+  "compteSeDeconnecterTitre": "Se déconnecter ?",
+  "compteSeDeconnecterTexte": "Ton profil reste dans le foyer. Pour revenir, choisis « Rejoindre un foyer » avec le code {code}.",
   "@compteSeDeconnecterTexte": {
     "placeholders": {
       "code": {
@@ -819,10 +819,10 @@
     }
   },
   "compteSeDeconnecter": "Se déconnecter",
-  "compteQuitterTitre": "Quitter le foyer ?",
+  "compteQuitterTitre": "Quitter le foyer ?",
   "compteQuitterTexte": "Ton profil et tes préférences seront supprimés. Pour revenir, il faudra rejoindre le foyer avec son code d'invitation.",
   "compteQuitter": "Quitter",
-  "compteSupprimerTitre": "Supprimer « {nom} » ?",
+  "compteSupprimerTitre": "Supprimer « {nom} » ?",
   "@compteSupprimerTitre": {
     "placeholders": {
       "nom": {
@@ -861,7 +861,7 @@
       }
     }
   },
-  "personneRetirerTitre": "Retirer {nom} ?",
+  "personneRetirerTitre": "Retirer {nom} ?",
   "@personneRetirerTitre": {
     "placeholders": {
       "nom": {
@@ -1300,7 +1300,7 @@
   "semRaisonDejaMange": "Déjà mangé récemment",
   "semRaisonPasEnvie": "Pas envie",
   "semRaisonAutre": "Autre…",
-  "semPourquoiPas": "Pourquoi pas pour nous ?",
+  "semPourquoiPas": "Pourquoi pas pour nous ?",
   "semRaison": "Raison",
   "semOk": "OK",
   "semRetiree": "{nom} retirée",
@@ -1366,7 +1366,7 @@
       }
     }
   },
-  "semRetirerPlatTitre": "Retirer {plat} ?",
+  "semRetirerPlatTitre": "Retirer {plat} ?",
   "@semRetirerPlatTitre": {
     "placeholders": {
       "plat": {
@@ -1396,7 +1396,7 @@
   "semNosPlats": "Nos plats",
   "semPasAime": "pas aimé",
   "semAime": "aimé",
-  "semEtLaSemaineDerniere": "Et la semaine dernière ?",
+  "semEtLaSemaineDerniere": "Et la semaine dernière ?",
   "semReessayer": "Réessayer",
   "semPlusLeger": "Plus léger",
   "semPlusReconfortant": "Plus réconfortant",
@@ -1437,7 +1437,7 @@
   "semAucuneSemaine": "Aucune semaine choisie",
   "semRienCuisine": "Cette semaine-là, rien n'a été cuisiné avec Cocotte.",
   "semSemaineErreur": "Impossible de charger la semaine.",
-  "semRecalculerTitre": "Recalculer le déroulé ?",
+  "semRecalculerTitre": "Recalculer le déroulé ?",
   "semRecalculerTexte": "{n, plural, one{{n} étape faite sera réorganisée} other{{n} étapes faites seront réorganisées}}",
   "@semRecalculerTexte": {
     "placeholders": {
@@ -1535,11 +1535,11 @@
       }
     }
   },
-  "recOnFaitComment": "On fait comment ?",
+  "recOnFaitComment": "On fait comment ?",
   "recKcalLaPart": "kcal",
   "recAimeeParFoyer": "Aimée par tout le foyer",
-  "recMatchTitre": "Premier match du foyer !",
-  "recMatchTexte": "Tout le foyer aime « {nom} ». Elle passera en priorité dans les semaines proposées.",
+  "recMatchTitre": "Premier match du foyer !",
+  "recMatchTexte": "Tout le foyer aime « {nom} ». Elle passera en priorité dans les semaines proposées.",
   "@recMatchTexte": {
     "placeholders": {
       "nom": {
@@ -1638,19 +1638,19 @@
     }
   },
   "recCo2Moyenne": "Le CO2 affiché est une moyenne sur l'année : hors saison, ces produits viennent souvent d'une serre chauffée ou de loin, leur empreinte réelle est plus élevée (une tomate cerise en hiver, par exemple).",
-  "recMemoAbandonnerTitre": "Abandonner le mémo en cours ?",
+  "recMemoAbandonnerTitre": "Abandonner le mémo en cours ?",
   "recMemoAbandonnerTexte": "Ce que tu viens d’écrire sera perdu.",
   "recMemoContinuer": "Continuer la saisie",
   "recMemoAbandonner": "Abandonner",
   "recMemoTitre": "Mémo du foyer",
-  "recMemoQuestion": "Un mot sur ce plat ?",
+  "recMemoQuestion": "Un mot sur ce plat ?",
   "recMemoAstuce": "Moins de sel, doubler l’ail…",
   "recMemoAjouter": "Ajouter un mémo",
   "recMemoModifier": "Modifier le mémo",
   "recRechercher": "Rechercher",
   "recEnvie": "Qu'est-ce qui te fait envie ?",
   "recNomDePlat": "Un nom de plat",
-  "recPlatsPour": "{n, plural, one{{n} plat} other{{n} plats}} pour « {q} »",
+  "recPlatsPour": "{n, plural, one{{n} plat} other{{n} plats}} pour « {q} »",
   "@recPlatsPour": {
     "placeholders": {
       "n": {
@@ -1670,7 +1670,7 @@
     }
   },
   "recAucunPlatNeVa": "Aucun plat ne te va",
-  "recRienAuNom": "Rien au nom de « {q} »",
+  "recRienAuNom": "Rien au nom de « {q} »",
   "@recRienAuNom": {
     "placeholders": {
       "q": {
@@ -2053,7 +2053,7 @@
   },
   "recUnIngredient": "Un ingrédient",
   "recUneEtape": "Une étape",
-  "recCaSeGarde": "Ça se garde ?",
+  "recCaSeGarde": "Ça se garde ?",
   "recSeGardeJours": "{n, plural, =0{À manger le jour même} one{{n} jour au frigo} other{{n} jours au frigo}}",
   "@recSeGardeJours": {
     "placeholders": {
@@ -2071,7 +2071,7 @@
   "recQuitterTexte": "Ce que tu viens d'écrire sera perdu.",
   "recQuitter": "Quitter",
   "recContinuerRecette": "Continuer la recette",
-  "recQuelleCuisine": "Quelle cuisine ?",
+  "recQuelleCuisine": "Quelle cuisine ?",
   "recModifierRecette": "Modifier la recette",
   "recDuCatalogue": "Recette du catalogue partagé : tes modifications en feront la version de ton foyer.",
   "recNomRecette": "Nom de la recette",
@@ -2128,7 +2128,7 @@
       }
     }
   },
-  "recSemaineComplete": "Ta semaine est déjà complète : tes J'aime t'attendent dans « Tu as aimé ».",
+  "recSemaineComplete": "Ta semaine est déjà complète : tes J'aime t'attendent dans « Tu as aimé ».",
   "recAjouteesSemaine": "{n, plural, one{Ajoutée} other{Ajoutées}} à ta semaine : {noms}.",
   "@recAjouteesSemaine": {
     "placeholders": {
@@ -2141,7 +2141,7 @@
     }
   },
   "recReessayer": "Réessayer",
-  "recNoteAccueil": "C'est noté ! Les semaines proposées partiront de tes goûts.",
+  "recNoteAccueil": "C'est noté ! Les semaines proposées partiront de tes goûts.",
   "recPlusDeNouvelles": "Plus de nouvelles recettes à découvrir pour l'instant.",
   "recToutesVues": "Tu as vu toutes les nouvelles recettes.",
   "recSessionTerminee": "Session terminée : tes goûts sont notés.",
@@ -2206,7 +2206,7 @@
       }
     }
   },
-  "couAjouterArticle": "On ajoute quoi ?",
+  "couAjouterArticle": "On ajoute quoi ?",
   "couIlEnFaut": "il en faut {besoin}",
   "@couIlEnFaut": {
     "placeholders": {
@@ -2232,7 +2232,7 @@
     }
   },
   "couChanger": "Changer",
-  "couDansLePanierDate": "{nom} dans le panier : noter sa date de péremption ?",
+  "couDansLePanierDate": "{nom} dans le panier : noter sa date de péremption ?",
   "@couDansLePanierDate": {
     "placeholders": {
       "nom": {
@@ -2335,7 +2335,7 @@
       }
     }
   },
-  "couPlacardVerifie": "Dans ton placard ?",
+  "couPlacardVerifie": "Dans ton placard ?",
   "couNoteDepense": "Note ce que tu as dépensé pour suivre ton budget de {budget}.",
   "@couNoteDepense": {
     "placeholders": {
@@ -2400,7 +2400,7 @@
     }
   },
   "couAllergiesTexte": "Lis l'étiquette des produits signalés, des traces sont possibles. Le contrôle ne voit pas tout : lis aussi chaque recette.",
-  "couEtiquetteDe": "{liste} ?",
+  "couEtiquetteDe": "{liste} ?",
   "@couEtiquetteDe": {
     "placeholders": {
       "liste": {
@@ -2731,7 +2731,7 @@
       }
     }
   },
-  "foyersOublierTitre": "Oublier « {nom} » sur ce téléphone ?",
+  "foyersOublierTitre": "Oublier « {nom} » sur ce téléphone ?",
   "@foyersOublierTitre": {
     "placeholders": {
       "nom": {
@@ -2768,7 +2768,7 @@
   },
   "qInviteQuelquUn": "Quelqu'un vient aussi ?",
   "qEnvoyerLien": "Envoyer le lien",
-  "semOnCuisineQuoi": "On cuisine quoi {jour} ?",
+  "semOnCuisineQuoi": "On cuisine quoi {jour} ?",
   "@semOnCuisineQuoi": {
     "placeholders": {
       "jour": {
@@ -2776,7 +2776,7 @@
       }
     }
   },
-  "semOnCuisineQuoiSansJour": "On cuisine quoi ?",
+  "semOnCuisineQuoiSansJour": "On cuisine quoi ?",
   "semAllergiePlatsChoisis": "{titre}. {detail} de tes plats choisis.",
   "@semAllergiePlatsChoisis": {
     "placeholders": {
@@ -2879,7 +2879,7 @@
   "semACorrigerTitre": "À corriger avant de valider",
   "semPlatBloque": "Ce plat bloque la semaine",
   "semRetirerCePlat": "Retirer ce plat",
-  "semQuandCuisiner": "Quand le cuisiner ?",
+  "semQuandCuisiner": "Quand le cuisiner ?",
   "semOnRemplit": "On remplit la cocotte",
   "semOnRemplitDetail": "Les favoris du foyer d'abord, puis le catalogue, à {budget} au plus.",
   "@semOnRemplitDetail": {
@@ -3171,7 +3171,7 @@
   "sejPrevoirAide": "La maison ne cuisine pas pour les absents.",
   "sejPasses": "Séjours finis ou annulés",
   "sejChangerDates": "Changer les dates",
-  "sejDonnerDates": "{nom} est un séjour ? Donne-lui des dates",
+  "sejDonnerDates": "{nom} est un séjour ? Donne-lui des dates",
   "@sejDonnerDates": {
     "placeholders": {
       "nom": {
@@ -3182,7 +3182,7 @@
   "sejAnnuleTitre": "Séjour annulé",
   "sejFiniTitre": "Séjour fini",
   "sejAnnuleAide": "Tout reste lisible. De nouvelles dates le font reprendre.",
-  "sejOu": "On part où ?",
+  "sejOu": "On part où ?",
   "sejLieu": "Lieu du séjour",
   "sejLieuExemple": "Le chalet",
   "sejLieuVide": "Donne un nom au séjour.",
@@ -3200,7 +3200,7 @@
     }
   },
   "sejOrdre": "Le dernier repas vient après le premier.",
-  "sejQui": "Qui vient ?",
+  "sejQui": "Qui vient ?",
   "sejToi": "toi",
   "sejVient": "vient",
   "sejReste": "reste",
@@ -3228,16 +3228,16 @@
       }
     }
   },
-  "sejInviteTitre": "Qui d'autre ?",
-  "sejInviteAllergies": "Des allergies ?",
+  "sejInviteTitre": "Qui d'autre ?",
+  "sejInviteAllergies": "Des allergies ?",
   "sejInviteAide": "Demande-lui : elles comptent à chaque repas du séjour.",
   "sejModifier": "Changer le séjour",
   "sejDater": "C'est un séjour",
-  "sejQuiEstQui": "Qui est qui à la maison ?",
+  "sejQuiEstQui": "Qui est qui à la maison ?",
   "sejQuiEstQuiAide": "La maison ne cuisinera pas pour eux pendant le séjour, et leurs allergies suivront.",
   "sejPersonne": "quelqu'un d'autre",
   "sejAnnuler": "Annuler ce séjour",
-  "sejAnnulerTitre": "Annuler ce séjour ?",
+  "sejAnnulerTitre": "Annuler ce séjour ?",
   "sejAnnulerTexte": "Tout le monde est de nouveau attendu à la maison. Les semaines déjà validées ne bougent pas : elles te diront ce qui change.",
   "sejGarder": "Garder",
   "sejChange": "Les dates ont changé",

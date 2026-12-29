@@ -157,7 +157,7 @@ void lot7Tests() {
       'menu': {'plats': []},
       'rapport': {'planning': []},
     };
-    expect(s.rappelsAVenir, [(DateTime(2026, 9, 26, 19), 'Demain, batch : les courses sont faites ?', 'La session de cuisine est prévue dimanche.')]);
+    expect(s.rappelsAVenir, [(DateTime(2026, 9, 26, 19), 'Demain, batch : les courses sont faites\u00a0?', 'La session de cuisine est prévue dimanche.')]);
   });
 
   testWidgets('the household page lists the upcoming reminders, turns them off, and asks again for a refused permission', (tester) async {
@@ -175,12 +175,12 @@ void lot7Tests() {
     await tester.pumpAndSettle();
     expect(rappels.demandes, 1);
     expect(find.text('Autoriser'), findsNothing);
-    expect(find.text('Demain, batch : les courses sont faites ?'), findsOneWidget);
+    expect(find.text('Demain, batch : les courses sont faites\u00a0?'), findsOneWidget);
     expect(rappels.programmes.last, isNotEmpty);
     await tester.tap(find.text('coupés'));
     await tester.pumpAndSettle();
     expect(rappels.programmes.last, isEmpty);
-    expect(find.text('Demain, batch : les courses sont faites ?'), findsNothing);
+    expect(find.text('Demain, batch : les courses sont faites\u00a0?'), findsNothing);
     expect((await SharedPreferences.getInstance()).getBool('rappels-coupes'), isTrue);
   });
 
