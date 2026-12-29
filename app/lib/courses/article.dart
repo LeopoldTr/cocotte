@@ -96,7 +96,8 @@ class LigneCourse extends StatelessWidget {
       ],
       dessous: [
         if (c['placard'] == true && !coche) LienSouligne(t.couJenAiDeja, key: ValueKey('deja-${repere(nom)}'), id: 'deja-${repere(nom)}', onTap: onRepasser),
-        if (coche && perissable(c) && !enPlace) PeremptionLigne(c: c, peremption: peremption, onNoter: onNoter),
+        // cochée sur place, la ligne n'invite pas à noter une date, mais montre celle qu'on vient de noter
+        if (coche && perissable(c) && (!enPlace || peremption != null)) PeremptionLigne(c: c, peremption: peremption, onNoter: onNoter),
       ],
     );
     return enPlace ? ConstrainedBox(constraints: BoxConstraints(minHeight: hauteur!), child: ligne) : ligne;

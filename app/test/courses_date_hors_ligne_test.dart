@@ -73,9 +73,31 @@ void main() {
       await choisirLe26(tester);
       expect(find.text('blanc de poulet'), findsOneWidget);
       expect(estCoche(tester, 'blanc de poulet'), isTrue);
+      expect(find.textContaining('À consommer avant le'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('a double tap on OK notes the date and ticks nothing under the button', (tester) async {
+    await ouvrir(tester);
+    await tester.tap(find.text('blanc de poulet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Noter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('26'));
+    final ou = tester.getCenter(find.text('OK'));
+    await tester.tapAt(ou);
+    await tester.pump(const Duration(milliseconds: 120));
+    final voiles = tester.widgetList<AbsorbPointer>(find.byType(AbsorbPointer)).where((x) => x.absorbing);
+    expect(voiles, isNotEmpty);
+    await tester.tapAt(ou);
+    await tester.pumpAndSettle();
+    expect(estCoche(tester, 'riz basmati'), isFalse);
+    // passé ce délai, la liste répond de nouveau
+    await tester.tap(find.text('riz basmati'));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('dating an item bought before the network went leaves it among what is taken', (tester) async {
     await ouvrir(tester, cochees: [
