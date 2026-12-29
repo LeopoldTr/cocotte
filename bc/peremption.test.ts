@@ -120,6 +120,9 @@ test("once the shopping date has passed, what is still missing is bought now, no
   assert.deepEqual(["2026-12-21", "2026-12-26", "2026-12-27", "2026-12-29"].map((j) => fraicheur("2026-12-21", dinde, j).se_garde), [false, false, true, true])
   // deux achats, dès le 25 puis le 29 : il en reste un à faire jusqu'au 29
   assert.deepEqual(["2026-12-26", "2026-12-29"].map((j) => fraicheur("2026-12-21", deuxFois, j).se_garde), [false, true])
+  // et le premier, déjà en retard, se dit pour aujourd'hui
+  assert.deepEqual(fraicheur("2026-12-21", deuxFois, "2026-12-26").achats, ["2026-12-26", "2026-12-29"])
+  assert.equal(fraicheur("2026-12-21", deuxFois, "2026-12-26").acheter_des, "2026-12-26")
   // des courses encore à venir ne changent pas
   assert.equal(fraicheur("2026-12-26", dinde, "2026-12-20").se_garde, false)
 })

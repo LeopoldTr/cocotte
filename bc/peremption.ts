@@ -85,7 +85,8 @@ export const plageDesDates = (aujourdhui: string) => ({ min: ajouter(aujourdhui,
 // La date des courses passée, ce qui manque encore s'achète aujourd'hui au plus tôt : une date déjà atteinte n'est plus « plus tard ».
 export function fraicheur(achat: string, c: Pick<Cuissons, "premiere" | "achats">, aujourdhui = achat) {
   const avant = c.premiere < achat ? c.premiere : null
-  return { se_garde: !avant && plusTard(achat, aujourdhui) >= (c.achats.at(-1) as string), acheter_des: c.achats[0], achats: c.achats, cuisson_avant_courses: avant }
+  const achats = aujourdhui > achat ? [...new Set(c.achats.map((d) => plusTard(d, aujourdhui)))] : c.achats
+  return { se_garde: !avant && plusTard(achat, aujourdhui) >= (c.achats.at(-1) as string), acheter_des: achats[0], achats, cuisson_avant_courses: avant }
 }
 
 // Le jour qu'un emballage acheté aux courses doit atteindre : la fin de la première fenêtre que ces courses servent encore, la première sans date

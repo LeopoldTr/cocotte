@@ -149,7 +149,8 @@ appId: dev.tripot.batch_cooking
     element: "(?s).*À consommer avant le.*"
     centerElement: true
 
-# la date des courses avancée de trois semaines : le frais ne tiendrait pas, il attend à part avec la date au plus tôt où l'acheter
+# la date des courses avancée de trois semaines : le frais ne tiendrait pas, il attend à part avec la date au plus tôt où l'acheter ;
+# si cette date est déjà là (session de la semaine passée ou proche), plus rien n'attend et la bande n'existe pas (bc/peremption.test.ts couvre la règle)
 - scrollUntilVisible:
     element: { id: "date-courses" }
     centerElement: true
@@ -161,4 +162,9 @@ appId: dev.tripot.batch_cooking
 - scrollUntilVisible:
     element: { id: "plus-tard" }
     centerElement: true
-- assertVisible: "(?s).*Dès le.*"
+    optional: true
+- runFlow:
+    when:
+      visible: { id: "plus-tard" }
+    commands:
+      - assertVisible: "(?s).*(Dès le|À acheter en).*"
