@@ -61,6 +61,8 @@ Future<void> bibliotheque(BuildContext context, int Function(String) portions, F
   final s = AppScope.of(context);
   final t = context.t;
   final recherche = TextEditingController();
+  final hauteur = DraggableScrollableController();
+  var montee = false;
   // le SnackBar « Ajoutée » attend que la feuille soit bien fermée : affiché pendant la transition, son délai ne se déclenche jamais
   final choisi = await showModalBottomSheet<String>(
     context: context,
@@ -72,8 +74,19 @@ Future<void> bibliotheque(BuildContext context, int Function(String) portions, F
       child: StatefulBuilder(
       builder: (sheet, setSheet) {
         final recettes = recettesFiltrees(s.recettes, recherche.text);
-        return DraggableScrollableSheet(
+        // le clavier prend le bas de l'écran : la feuille monte au-dessus de lui, jusqu'en haut, pour que les résultats se voient
+        final clavier = MediaQuery.viewInsetsOf(sheet).bottom;
+        if (clavier > 0 && !montee) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (hauteur.isAttached) hauteur.jumpTo(1);
+          });
+        }
+        montee = clavier > 0;
+        return Padding(
+          padding: EdgeInsets.only(bottom: clavier),
+          child: DraggableScrollableSheet(
           expand: false,
+          controller: hauteur,
           builder: (_, controller) {
             final entete = [
               Padding(
@@ -86,7 +99,8 @@ Future<void> bibliotheque(BuildContext context, int Function(String) portions, F
                 onChanged: (_) => setSheet(() {}),
               ),
               const SizedBox(height: 8),
-              Align(
+              // comme dans l'onglet Recettes : pendant une recherche qui trouve, la place va aux résultats
+              if (recherche.text.trim().isEmpty || recettes.isEmpty) Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   icon: const Icon(LucideIcons.plus),
@@ -119,6 +133,7 @@ Future<void> bibliotheque(BuildContext context, int Function(String) portions, F
               },
             );
           },
+          ),
         );
       },
     ),

@@ -5,6 +5,10 @@ appId: dev.tripot.batch_cooking
 ---
 - tapOn: { id: "onglet-recettes" }
 - assertVisible: { id: "bibliotheque-dinde-au-riz-et-aux-carottes" }
+# créer une recette se fait d'ici ; rien d'écrit, le retour ramène à la liste
+- tapOn: { id: "creer-recette" }
+- assertVisible: { id: "editeur-enregistrer" }
+- back
 - tapOn: { id: "filtres" }
 - assertVisible: "La portion coûte au plus"
 - tapOn: { id: "filtres-regime-vegetarien" }
