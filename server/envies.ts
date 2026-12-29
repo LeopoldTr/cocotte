@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs"
 import type { Hono } from "hono"
 import { z } from "zod"
 import { affinite, gout, type Signal } from "../bc/gouts.ts"
+import type { Langue } from "../bc/messages.ts"
+import { ENVIES_EN } from "../bc/messages/referentiel.ts"
 import type { Db } from "./db.ts"
 import type { Env } from "./http.ts"
 import { NON_COPIEE, VISIBLE } from "./visibles.ts"
@@ -91,7 +93,8 @@ const PUCES = {
 }
 const SAISON_DU_MOIS = ["hiver", "hiver", "entre", "entre", "entre", "ete", "ete", "ete", "entre", "entre", "hiver", "hiver"] as const
 // mois de saison du foyer (hémisphère sud décalé) ; null sous les tropiques, sans saisons marquées
-export const pucesDuMois = (mois: number | null) => PUCES[mois === null ? "entre" : SAISON_DU_MOIS[mois - 1]].map((id) => vocabulaire.find((v) => v.id === id) ?? { id, libelle: id })
+export const pucesDuMois = (mois: number | null, langue: Langue) =>
+  PUCES[mois === null ? "entre" : SAISON_DU_MOIS[mois - 1]].map((id) => ({ id, libelle: (langue === "en" ? ENVIES_EN[id] : vocabulaire.find((v) => v.id === id)?.libelle) ?? id }))
 export const Envie = z.enum(vocabulaire.map((v) => v.id) as [string, ...string[]])
 
 export function routesEnvies(app: Hono<Env>, db: Db) {
