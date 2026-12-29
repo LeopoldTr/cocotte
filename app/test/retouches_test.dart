@@ -39,7 +39,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('removing a dish says so above the total, never over it, $nom', (tester) async {
+    testWidgets('a message shows above the total, never over it, and follows from tab to tab, $nom', (tester) async {
       ecran(tester, taille, texte: texte, sombre: sombre);
       await tester.pumpWidget(BatchApp(client: serveurPlan(semaineAChoisir(choisis: {'dahl', 'chili', 'tajine', 'patate'})), today: DateTime(2026, 9, 26, 20)));
       await tester.pumpAndSettle();
@@ -50,6 +50,12 @@ void main() {
       expect(message.bottom, lessThanOrEqualTo(bande.top));
       expect(message.bottom, greaterThan(bande.top - 24));
       expect((message.left, message.right), (barre(tester).left, barre(tester).right));
+      expect(find.text('Annuler').hitTestable(), findsOneWidget);
+      // d'un onglet à l'autre, il reste, juste au-dessus de la barre
+      await tester.tap(find.byKey(const ValueKey('onglet-recettes')));
+      await tester.pump();
+      await tester.pump();
+      expect(tester.getRect(find.descendant(of: find.byType(SnackBar), matching: find.byType(Material)).first).bottom, greaterThan(barre(tester).top - 24));
       expect(find.text('Annuler').hitTestable(), findsOneWidget);
     });
 

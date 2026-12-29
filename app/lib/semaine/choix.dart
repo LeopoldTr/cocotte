@@ -158,8 +158,7 @@ class _ChoixState extends State<Choix> {
 
   Future<void> valider() async {
     final s = AppScope.of(context);
-    // la semaine validée remplace cette page : le message est celui de l'écran, pas le sien
-    final messenger = ScaffoldMessenger.of(Navigator.of(context).context);
+    final messenger = ScaffoldMessenger.of(context);
     final t = context.t;
     // revalider une semaine où des étapes sont déjà faites les réorganiserait : on prévient avant
     if (!await confirmerRecalcul(context, widget.week['menu']) || !mounted) return;
@@ -186,19 +185,16 @@ class _ChoixState extends State<Choix> {
     final s = AppScope.of(context);
     final theme = Theme.of(context);
     final week = widget.week;
-    if (proposition) return ZoneMessages(jusquAuBas: true, child: CompositionEnCours(budget: week['budget'] as num));
+    if (proposition) return CompositionEnCours(budget: week['budget'] as num);
     final lisible = langueDemandee == t.localeName;
     // illisible, il ne cache pas une semaine remplie entre-temps sur un autre téléphone : réessayer la remplacerait
     if (erreurProposition case final raison? when lisible || (week['propositions'] as List).isEmpty) {
-      return ZoneMessages(
-        jusquAuBas: true,
-        child: Column(
+      return Column(
         children: [
           // le repas du jour reste lisible pendant qu'on prépare la semaine d'après
           const AujourdhuiAilleurs(),
           Expanded(child: CompositionImpossible(raison: lisible ? raison : null, rienNeTient: lisible && rienNeTient, reglage: reglageEnCause, onAssistant: ideesDeLAssistant, onReessayer: proposer, onChoisir: () => setState(() => erreurProposition = null))),
         ],
-        ),
       );
     }
     final semaine = week['semaine'] as String;
@@ -249,8 +245,7 @@ class _ChoixState extends State<Choix> {
     return Column(
       children: [
         Expanded(
-          child: ZoneMessages(
-            child: RefreshIndicator(
+          child: RefreshIndicator(
             onRefresh: s.refresh,
             child: ListView(
               padding: const EdgeInsets.only(bottom: 8),
@@ -299,10 +294,10 @@ class _ChoixState extends State<Choix> {
                 ActionFeuille(LucideIcons.sparkles, t.semIdeesAssistant, id: 'idees-assistant', onTap: ideesDeLAssistant),
               ],
             ),
-            ),
           ),
         ),
-        BarreChoix(
+        BandeMesuree(
+          child: BarreChoix(
           week,
           total: choix.total,
           plats: choix.plats,
@@ -311,6 +306,7 @@ class _ChoixState extends State<Choix> {
           aCorriger: blocages.isEmpty ? null : (blocages.every((b) => b.plat != null) ? t.semPlatsARetirer({for (final b in blocages) b.plat}.length) : t.semACorriger),
           onValider: () => ouvrirAvantDeValider(context, widget.week, valider),
           onAnnuler: widget.onAnnuler,
+        ),
         ),
       ],
     );

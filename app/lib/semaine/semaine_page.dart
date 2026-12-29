@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../core/api.dart';
 import '../core/ecran_vide.dart';
 import '../core/home.dart';
-import '../core/messages.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
@@ -49,7 +48,8 @@ class _SemainePageState extends State<SemainePage> {
 
   void _entrerModification(Json week) {
     setState(() => modifier = week['semaine'] as String);
-    widget.retour?.value = () => run(context, () => _annuler(week));
+    // la semaine telle qu'elle est au retour, pas à l'entrée : c'est l'écart avec le menu qu'on défait
+    widget.retour?.value = () => run(context, () => _annuler(AppScope.of(context).semaineDe(modifier!)!));
   }
 
   void _quitterModification() {
@@ -108,14 +108,12 @@ class _SemainePageState extends State<SemainePage> {
     // personne ne mange ici de la semaine : rien à proposer
     if (week['menu'] == null && week['objectif'] == 0) return const SemaineSansPersonne();
     // une clé par semaine : passer de l'active à la suivante ne garde pas les portions en cours de l'autre
-    return MessagesDePage(
+    return Choix(
+      week,
       key: ValueKey(week['semaine']),
-      builder: (context) => Choix(
-        week,
-        onAnnuler: week['menu'] == null ? null : () => run(context, () => _annuler(week)),
-        onValide: _quitterModification,
-        onCourses: widget.onValide,
-      ),
+      onAnnuler: week['menu'] == null ? null : () => run(context, () => _annuler(week)),
+      onValide: _quitterModification,
+      onCourses: widget.onValide,
     );
   }
 }
