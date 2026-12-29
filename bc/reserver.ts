@@ -41,25 +41,54 @@ const comblesDe = (m: Menu) => m.plats.filter((p) => m.combles?.some((c) => c.pl
 // un plat comblé garde son seul repas tant que ses portions n'ont pas bougé
 const combles = <C extends Choix>(avant: Menu, o: Refait<C>) => tenir(comblesDe(avant).flatMap(servicesDe), o).filter((x) => x.par.choisies === avant.plats.find((p) => p.id === x.plat)?.portions)
 
-// les repas échangés, tant qu'il reste assez de portions du plat
-function echanges<C extends Choix>(avant: Menu, o: Refait<C>, pris: Tenu<C>[]): Tenu<C>[] {
-  const reste = new Map(o.choix.map((c) => [c.id, c.choisies]))
-  const services = avant.plats.filter((p) => !pris.some((x) => x.plat === p.id)).flatMap(servicesDe)
-  const arranges = services.filter((x) => avant.echanges?.some((r) => est(r, x.r))).sort((a, b) => creneau(a.r) - creneau(b.r))
-  return tenir(arranges, o).filter((x) => {
-    const apres = (reste.get(x.plat) ?? 0) - x.parts
-    if (apres >= 0) reste.set(x.plat, apres)
-    return apres >= 0
+// Qui s'ajoute à table, ou n'y avait pas de plat, partage le plat du repas échangé tant qu'il en reste : la table n'est pas coupée en deux.
+function rejoints<C extends Choix>(x: Tenu<C>, avant: Menu, o: Refait<C>, libre: number): Tenu<C> {
+  const servis = avant.plats.flatMap(servicesDe).filter((y) => est(x.r, y.r)).flatMap((y) => y.mangeurs)
+  const autres = o.personnes.filter((p) => p.repas[caseDe(x.r, o.depart)] && !servis.includes(p.id) && o.peut(x.par, [p.id]))
+  const parts = autres.reduce((n, p) => n + p.part, x.parts)
+  if (parts - x.parts > libre) return x
+  const ids = new Set([...x.mangeurs, ...autres.map((p) => p.id)])
+  return { ...x, parts, mangeurs: o.personnes.filter((p) => ids.has(p.id)).map((p) => p.id) }
+}
+
+function rejoindre<C extends Choix>(xs: Tenu<C>[], avant: Menu, o: Refait<C>, reste: Map<string, number>): Tenu<C>[] {
+  const vus = new Set<number>()
+  return xs.map((x) => {
+    // deux plats au même repas : les nouveaux ne prennent que le premier
+    if (vus.has(creneau(x.r))) return x
+    vus.add(creneau(x.r))
+    const y = rejoints(x, avant, o, reste.get(x.plat) as number)
+    reste.set(x.plat, (reste.get(x.plat) as number) - (y.parts - x.parts))
+    return y
   })
 }
 
+// les repas échangés, tant qu'il reste assez de portions du plat
+function echanges<C extends Choix>(avant: Menu, o: Refait<C>, pris: Tenu<C>[]): Tenu<C>[] {
+  // une semaine importée sans échange peut n'avoir aucun jour à lire
+  if (!avant.echanges?.length) return []
+  const reste = new Map(o.choix.map((c) => [c.id, c.choisies]))
+  const services = avant.plats.filter((p) => !pris.some((x) => x.plat === p.id)).flatMap(servicesDe)
+  const arranges = services.filter((x) => avant.echanges?.some((r) => est(r, x.r))).sort((a, b) => creneau(a.r) - creneau(b.r))
+  const tenus = tenir(arranges, o).filter((x) => {
+    const apres = (reste.get(x.plat) as number) - x.parts
+    if (apres >= 0) reste.set(x.plat, apres)
+    return apres >= 0
+  })
+  return rejoindre(tenus, avant, o, reste)
+}
+
 const somme = (xs: Service[]) => xs.reduce((n, x) => n + x.parts, 0)
+
+// le même plat au même repas ne fait qu'un service
+const reunir = (xs: Service[]) =>
+  [...Map.groupBy(xs, (x) => creneau(x.r)).values()].map((ys) => ({ ...ys[0], parts: somme(ys), mangeurs: ys.flatMap((y) => y.mangeurs) })).sort((a, b) => creneau(a.r) - creneau(b.r))
 
 // le plat retrouve ses portions entières et ses repas réservés, dans l'ordre de la semaine
 function completer<C extends Choix>(p: Plat, xs: Tenu<C>[]): Plat {
   if (!xs.length) return p
   const c = xs[0].par
-  const tous = [...servicesDe(p), ...xs].sort((a, b) => creneau(a.r) - creneau(b.r))
+  const tous = reunir([...servicesDe(p), ...xs])
   return {
     ...p,
     portions: c.choisies,
@@ -82,12 +111,12 @@ function autour<C extends Choix>(seuls: Tenu<C>[], echanges: Tenu<C>[], o: Refai
   return seuls.reduce<Menu>((m, x) => poser(m, x.r, x.par, x.mangeurs, o.personnes, x.par.jour_cuisson ?? null), entier)
 }
 
-// Les plans à essayer, du plus fidèle à ce qui était arrangé au plan neuf ; un plan qui ne commence plus le même jour ne parle plus des mêmes repas
-export function plansFideles<C extends Choix>(avant: Menu | null, o: Refait<C>): Menu[] {
-  const neuf = o.planifie(o.choix, o.personnes)
-  if (!avant || departDuPlan(avant, 1) !== o.depart) return [neuf]
+// Les plans à essayer, du plus fidèle à ce qui était arrangé au plan neuf ; si tout ne tient pas, sans les échanges d'un seul plat, puis sans aucun.
+export function* plansFideles<C extends Choix>(avant: Menu | null, o: Refait<C>): Generator<Menu, undefined> {
+  // un plan qui ne commence plus le même jour ne parle plus des mêmes repas
+  if (!avant || departDuPlan(avant, 1) !== o.depart) return
   const seuls = combles(avant, o)
   const echangees = echanges(avant, o, seuls)
-  const essais = [echangees, []].filter((xs) => xs.length + seuls.length)
-  return [...essais.map((xs) => autour(seuls, xs, o)), neuf]
+  const sans = [...new Set(echangees.map((x) => x.plat))].map((id) => echangees.filter((x) => x.plat !== id))
+  for (const xs of [echangees, ...sans, []].filter((e) => e.length + seuls.length)) yield autour(seuls, xs, o)
 }

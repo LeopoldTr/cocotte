@@ -105,6 +105,9 @@ test("weeks imported without quantities come back without a report instead of sc
   const week = (await call("GET", "/semaines/2026-W48", undefined, f.jeton)).body
   assert.equal(week.menu.plats[0].nom, "Pitas")
   assert.equal(week.rapport, null)
+  // y choisir un plat la replanifie sans lire les jours qu'elle n'a pas
+  const r = (await call("POST", "/recettes", recette("Dinde A", "levantine"), f.jeton)).body
+  assert.equal((await call("PUT", `/semaines/2026-W48/recettes/${r.id}`, { portions: 4 }, f.jeton)).status, 200)
 })
 
 test("imported weeks give their recipes the steps of the session, shared preparations included", async () => {
