@@ -48,8 +48,8 @@ mixin _Minuteurs on ChangeNotifier {
     return refresh();
   }
 
-  Future<void> demarrerMinuteur(String nom, num minutes, {String? plat, int? etape}) async {
-    final reponse = await api.post('/semaines/$semaine/minuteurs', {'nom': nom, 'minutes': minutes, 'plat': ?plat, 'etape': ?etape}) as Json;
+  Future<void> demarrerMinuteur(String nom, num minutes, {String? fin, String? plat, int? etape}) async {
+    final reponse = await api.post('/semaines/$semaine/minuteurs', {'nom': nom, 'minutes': minutes, 'fin': ?fin, 'plat': ?plat, 'etape': ?etape}) as Json;
     setWeek({...week!, 'minuteurs': List<Json>.from(reponse['minuteurs'])});
   }
 
@@ -57,7 +57,8 @@ mixin _Minuteurs on ChangeNotifier {
   Future<void> remettreMinuteur(Json m) async {
     if (minuteurs.any((x) => x['id'] == m['id'])) return;
     final reste = DateTime.parse(m['fin'] as String).difference(maintenant).inMilliseconds;
-    await demarrerMinuteur(m['nom'] as String, max(reste, 1000) / 60000, plat: m['plat'] as String?, etape: m['etape'] as int?);
+    // sa fin telle quelle : la durée seule y ajouterait l'écart entre l'horloge du téléphone et celle du serveur
+    await demarrerMinuteur(m['nom'] as String, max(reste, 1000) / 60000, fin: reste > 1000 ? m['fin'] as String : null, plat: m['plat'] as String?, etape: m['etape'] as int?);
   }
 
   // Arrêter un minuteur qui a sonné sur une cuisson termine son étape ; l'annuler avant, non.
