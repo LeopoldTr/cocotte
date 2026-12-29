@@ -14,6 +14,8 @@ export type Refait<C extends Choix> = {
   choix: C[]
   personnes: Mangeur[]
   depart: number
+  // le créneau du prochain repas (0 : jour 1 midi)
+  debut: number
   peut: (par: C, mangeurs: string[]) => boolean
   planifie: (choix: C[], personnes: Mangeur[]) => Menu
 }
@@ -41,24 +43,33 @@ const comblesDe = (m: Menu) => m.plats.filter((p) => m.combles?.some((c) => c.pl
 // un plat comblé garde son seul repas tant que ses portions n'ont pas bougé
 const combles = <C extends Choix>(avant: Menu, o: Refait<C>) => tenir(comblesDe(avant).flatMap(servicesDe), o).filter((x) => x.par.choisies === avant.plats.find((p) => p.id === x.plat)?.portions)
 
+// le seul plat que quelqu'un peut manger lui reste : un autre ne le rejoint que s'il est dans le même cas
+const seulPlat = <C extends Choix>(id: string, o: Refait<C>) => {
+  const siens = o.choix.filter((c) => o.peut(c, [id]))
+  return siens.length === 1 ? siens[0].id : null
+}
+
 // Qui s'ajoute à table, ou n'y avait pas de plat, partage le plat du repas échangé tant qu'il en reste : la table n'est pas coupée en deux.
-function rejoints<C extends Choix>(x: Tenu<C>, avant: Menu, o: Refait<C>, libre: number): Tenu<C> {
-  const servis = avant.plats.flatMap(servicesDe).filter((y) => est(x.r, y.r)).flatMap((y) => y.mangeurs)
-  const autres = o.personnes.filter((p) => p.repas[caseDe(x.r, o.depart)] && !servis.includes(p.id) && o.peut(x.par, [p.id]))
+function rejoints<C extends Choix>(x: Tenu<C>, libres: Mangeur[], o: Refait<C>, reste: number): Tenu<C> {
+  const garde = o.personnes.some((p) => seulPlat(p.id, o) === x.plat)
+  const autres = libres.filter((p) => o.peut(x.par, [p.id]) && (!garde || seulPlat(p.id, o) === x.plat))
   const parts = autres.reduce((n, p) => n + p.part, x.parts)
-  if (parts - x.parts > libre) return x
+  if (parts - x.parts > reste) return x
   const ids = new Set([...x.mangeurs, ...autres.map((p) => p.id)])
   return { ...x, parts, mangeurs: o.personnes.filter((p) => ids.has(p.id)).map((p) => p.id) }
 }
 
 function rejoindre<C extends Choix>(xs: Tenu<C>[], avant: Menu, o: Refait<C>, reste: Map<string, number>): Tenu<C>[] {
-  const vus = new Set<number>()
+  const tous = avant.plats.flatMap(servicesDe)
+  const places = new Set(tous.flatMap((y) => y.mangeurs.map((id) => `${id} ${creneau(y.r)}`)))
   return xs.map((x) => {
-    // deux plats au même repas : les nouveaux ne prennent que le premier
-    if (vus.has(creneau(x.r))) return x
-    vus.add(creneau(x.r))
-    const y = rejoints(x, avant, o, reste.get(x.plat) as number)
+    const i = creneau(x.r)
+    // un repas passé garde ses mangeurs
+    if (i < o.debut) return x
+    const libres = o.personnes.filter((p) => p.repas[caseDe(x.r, o.depart)] && !places.has(`${p.id} ${i}`))
+    const y = rejoints(x, libres, o, reste.get(x.plat) as number)
     reste.set(x.plat, (reste.get(x.plat) as number) - (y.parts - x.parts))
+    for (const id of y.mangeurs) places.add(`${id} ${i}`)
     return y
   })
 }
