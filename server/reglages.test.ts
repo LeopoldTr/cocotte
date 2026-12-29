@@ -4,8 +4,8 @@ import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { PGlite } from "@electric-sql/pglite"
-import { migrate, type Db } from "./db.ts"
+import { baseVide } from "./bases-tests.ts"
+import { migrate } from "./db.ts"
 import { call, newFoyer, recette } from "./fixtures.ts"
 
 const TOUS = Array(14).fill("maison")
@@ -45,8 +45,7 @@ test("migrating turns the free-text equipment into typed values and fills in the
   const dir = mkdtempSync(join(tmpdir(), "mig-"))
   const source = new URL("./migrations/", import.meta.url)
   for (const f of readdirSync(source).filter((f) => f < "017")) copyFileSync(new URL(f, source), join(dir, f))
-  const pg = new PGlite()
-  const db: Db = { query: async (text, params = []) => (await pg.query(text, params)).rows as any, exec: async (text) => void (await pg.exec(text)) }
+  const db = await baseVide()
   await migrate(db, pathToFileURL(dir + "/"))
   const avant = { budget_max: 100, session_max_min: 240, anti_repetition_semaines: 4, cuisines: ["turque"], contenants: "", lieu: "", style: "", cuisiniers: 2, jour_session: 7, congelateur: null, pret: true }
   const foyer = (nom: string, materiel: string[]) => db.query("insert into foyers (nom, code, reglages) values ($1, $1, $2::text::jsonb)", [nom, JSON.stringify({ ...avant, materiel })])
