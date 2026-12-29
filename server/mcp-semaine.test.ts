@@ -63,7 +63,7 @@ test("ecarter_recettes removes the idea and keeps the reason for the next brief"
   await client.close()
 })
 
-test("planifier_semaine replans a validated week after the choice changed: the stored menu follows, ticked steps restart", async () => {
+test("planifier_semaine replans a validated week after the choice changed: the stored menu follows, a new dish starts unticked", async () => {
   const { f, client, outil, get } = await semaine("2026-W50")
   assert.match(texte(await outil("planifier_semaine")), /Plan validé/)
   assert.deepEqual((await get()).menu.plats.map((p: any) => p.nom), ["Dinde A"])
@@ -77,7 +77,7 @@ test("planifier_semaine replans a validated week after the choice changed: the s
   await outil("choisir_recettes", { choix: [{ nom: "Dinde A", portions: 0 }, { nom: "Dinde B", portions: 4 }] })
   assert.deepEqual((await get()).menu.plats.map((p: any) => p.nom), ["Dinde A"])
   const refait = await outil("planifier_semaine")
-  assert.match(texte(refait), /Plan recalculé : .*étapes déjà cochées sont perdues/)
+  assert.match(texte(refait), /Plan recalculé : .*étapes déjà cochées .*conservés/)
   assert.match(texte(refait), /menu validé/)
   const menu = (await get()).menu
   assert.deepEqual(menu.plats.map((p: any) => p.nom), ["Dinde B"])

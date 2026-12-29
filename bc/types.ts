@@ -71,6 +71,8 @@ export type Plat = {
   froid?: boolean
   // jour du plan où il est cuisiné pour le dîner, au lieu de la session ; sa conservation compte depuis ce jour
   jour_cuisson?: number
+  // déjà cuisiné quand le plan a été refait : le jour du plan où il l'a été (0 : la veille du jour 1)
+  cuit?: number
 }
 export type Usage = { plat: string; nom: string; qte: number; unite: string; coupe: string }
 export type Step = {
@@ -109,6 +111,8 @@ export type Menu = {
   signature?: string
   // recettes et portions au moment du plan : une recette modifiée depuis fait replanifier
   empreinte?: string
+  // les repas que le foyer a échangés à la main
+  echanges?: { jour: number; moment: Moment }[]
 }
 export type Regime = "omnivore" | "pescetarien" | "vegetarien" | "vegetalien"
 // Quelqu'un qui mange les plats de la session, et ce qu'il ne peut ou ne veut pas manger

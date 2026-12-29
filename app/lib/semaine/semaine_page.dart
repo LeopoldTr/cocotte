@@ -135,13 +135,6 @@ String? grille(Json membre, int weekday, String moment) {
   return i < repas.length ? repas[i] : null;
 }
 
-// Recalculer le plan réorganise la session de cuisine : on prévient si des étapes sont déjà faites.
-Future<bool> confirmerRecalcul(BuildContext context, Json? menu) async {
-  final faites = List<Json>.from(menu?['session'] ?? const []).where((e) => e['fait'] == true).length;
-  if (faites == 0) return true;
-  return confirmer(context, titre: context.t.semRecalculerTitre, texte: context.t.semRecalculerTexte(faites), action: context.t.semRecalculer);
-}
-
 void ouvrirRecette(BuildContext context, String id, {num? portions, void Function(int)? onPortions, int pas = 2}) {
   final s = AppScope.of(context);
   final prevu = portions != null && portions > 0 ? portions.round() : null;
