@@ -1,4 +1,5 @@
 // L'étape se lit jusqu'au bout sans défiler : c'est la cocotte qui laisse la place.
+import 'package:batch_cooking/core/ui.dart';
 import 'package:batch_cooking/cuisine/cuisine_page.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -19,14 +20,17 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  Future<void> ouvrir(WidgetTester tester, List<List<Object>> gestes, Size taille) async {
+  Future<void> ouvrir(WidgetTester tester, List<List<Object>> gestes, Size taille, {List<int> minuteurs = const []}) async {
     ecran(tester, taille);
-    final etapes = [etape(gestes, pour: ['dahl'], min: 15)];
+    final etapes = [etape(gestes, pour: ['dahl'], min: 15, minuteurs: minuteurs)];
     await tester.pumpWidget(BatchApp(client: serveurCuisine(etapes: etapes, minuteurs: []), today: dimanche));
     await tester.pumpAndSettle();
     ouvrirCuisine(tester.element(find.byType(NavigationBar)));
     await tester.pumpAndSettle();
   }
+
+  // un téléphone courant, moins les barres du système
+  const utile = Size(411, 860);
 
   // entière, au-dessus des flèches
   void lisible(WidgetTester tester, String texte) {
@@ -47,6 +51,17 @@ void main() {
     }
   });
 
+  testWidgets('a long step with its timers is read whole on a common phone', (tester) async {
+    await ouvrir(tester, [
+      <Object>['Éplucher les carottes et les couper en rondelles de 5 mm.'],
+      <Object>['Chauffer l\'huile dans la cocotte, ajouter les carottes et le sel, puis laisser dorer 5 min en remuant.'],
+      <Object>['Couvrir d\'eau et laisser mijoter 20 min à feu doux.'],
+      <Object>['Goûter, rectifier le sel, puis laisser réduire 5 min sans couvercle avant de répartir dans 4 boîtes et de laisser refroidir.'],
+    ], utile, minuteurs: [5, 20]);
+    lisible(tester, 'laisser refroidir');
+    lisible(tester, 'Minuteur 20 min');
+  });
+
   testWidgets('with many doses, their list tightens so that the last sentence shows', (tester) async {
     await ouvrir(tester, [
       <Object>['Mélanger ', dose(3, 'cs'), ' de ', ingredient('sauce soja'), ', ', dose(2, 'cs'), ' de ', ingredient('miel'), ', ', dose(40, 'g'), ' de ', ingredient('gingembre'), ' et ', dose(1, 'cc'), ' de ', ingredient('piment en flocons'), '.'],
@@ -64,6 +79,20 @@ void main() {
     await tester.pumpAndSettle();
     lisible(tester, 'Saler avec');
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a message on two lines leaves the step readable', (tester) async {
+    await ouvrir(tester, [
+      <Object>['Préparer les ingrédients de : Poulet aux poivrons et riz thaï (blanc de poulet, poivron rouge, riz thaï, huile neutre).'],
+      <Object>['Saler avec 4 g de sel.'],
+    ], utile);
+    ScaffoldMessenger.of(tester.element(find.byType(CuisinePage))).showSnackBar(
+      snack('Tu passes à Poulet aux poivrons et riz thaï', action: SnackBarAction(label: 'Rester', onPressed: () {}), dessus: 52),
+    );
+    await tester.pumpAndSettle();
+    final message = tester.getRect(find.descendant(of: find.byType(SnackBar), matching: find.byType(Material)).first);
+    expect(message.height, greaterThan(60));
+    expect(tester.getRect(find.textContaining('Saler avec', findRichText: true).last).bottom, lessThanOrEqualTo(message.top));
   });
 
   testWidgets('the message about the step just done hides neither the next one nor its button', (tester) async {

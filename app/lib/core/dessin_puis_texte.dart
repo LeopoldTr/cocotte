@@ -26,8 +26,8 @@ class _RenduDessinPuisTexte extends RenderBox with ContainerRenderObjectMixin<Re
   double _hauteur, _mini;
   double _echelle = 1;
 
-  // une ligne de message, moins la marge déjà sous le texte
-  static const _message = 40.0;
+  // un message de deux lignes, moins la marge déjà sous le texte
+  static const _message = 64.0;
 
   void regler(double hauteur, double mini) {
     if (hauteur == _hauteur && mini == _mini) return;
