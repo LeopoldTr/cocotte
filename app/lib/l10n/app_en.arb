@@ -343,6 +343,7 @@
   "semMomentACuisiner": "{moment} {plats}, to cook",
   "semMomentRienPour": "{moment}, nothing for {qui}",
   "semACuisinerCeSoir": "To cook tonight",
+  "semUneFoisCuisine": "Once cooked: {consigne}",
   "semACuisinerLeSoir": "To cook that evening",
   "semCongele": "In the freezer",
   "semEmporterPour": "To go: {qui}",
