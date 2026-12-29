@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
+import '../core/icones.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
@@ -67,7 +68,7 @@ class _RecettesPageState extends State<RecettesPage> {
     final recettes = trouvees.where(filtres.garde).toList();
     final teintes = teintesDe(recettes);
     final filtree = filtres.puces.isNotEmpty;
-    final cuisines = {for (final r in s.recettes) r['cuisine'] as String}.toList()..sort();
+    final cuisines = {for (final r in s.recettes) r['cuisine'] as String}.toList()..sort((a, b) => nomCuisine(a).compareTo(nomCuisine(b)));
     final titre = switch ((q.isEmpty, recettes.length)) {
       (true, final n) when filtree => n == 0 ? t.recAucunPlatNeVa : t.recPlatsVont(n),
       (true, _) => t.recEnvie,
