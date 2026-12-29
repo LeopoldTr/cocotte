@@ -1363,7 +1363,17 @@
       }
     }
   },
-  "semRetirerPlatTexte": "Ses étapes quittent la session et ses repas restent à prévoir. La liste de courses est recalculée.",
+  "semRetirerPlatTexte": "{n, plural, =1{Ce repas reste à prévoir : {repas}.} other{Ses {n} repas restent à prévoir : {repas}.}} Ses étapes quittent la session et la liste de courses est recalculée.",
+  "@semRetirerPlatTexte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "repas": {
+        "type": "String"
+      }
+    }
+  },
   "semPlatRetire": "{plat} retiré de la semaine",
   "@semPlatRetire": {
     "placeholders": {
@@ -1379,6 +1389,17 @@
   "semReessayer": "Réessayer",
   "semPlusLeger": "Plus léger",
   "semPlusReconfortant": "Plus réconfortant",
+  "semRemplacerRepas": "Ses {n} repas changent : {repas}.",
+  "@semRemplacerRepas": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "repas": {
+        "type": "String"
+      }
+    }
+  },
   "semRemplacerTitre": "Remplacer {nom}",
   "@semRemplacerTitre": {
     "placeholders": {

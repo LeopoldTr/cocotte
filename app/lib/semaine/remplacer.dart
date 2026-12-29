@@ -14,11 +14,12 @@ import '../recettes/filtres.dart';
 import 'bandes.dart';
 
 // « Remplacer » : 2 ou 3 recettes qui tiennent à la place du plat, à portions égales, puis l'échange ; une direction les retrie.
+// repas : ceux du plat dans le plan validé, qui changent tous
 // appliquer : l'échange dans le plan validé (PUT /plan/plats), à la place de celui de la sélection
-Future<void> remplacer(BuildContext context, String semaine, Json r, {Future<dynamic> Function(String par)? appliquer}) async {
+Future<void> remplacer(BuildContext context, String semaine, Json r, {List<String> repas = const [], Future<dynamic> Function(String par)? appliquer}) async {
   final s = AppScope.of(context);
   final t = context.t;
-  final par = await feuille<Json>(context, couleur: Theme.of(context).colorScheme.surface, builder: (_) => _Alternatives(semaine, r));
+  final par = await feuille<Json>(context, couleur: Theme.of(context).colorScheme.surface, builder: (_) => _Alternatives(semaine, r, repas));
   if (par == null || !context.mounted) return;
   await run(context, () async {
     final id = par['id'] as String;
@@ -34,10 +35,11 @@ Future<void> remplacer(BuildContext context, String semaine, Json r, {Future<dyn
 }
 
 class _Alternatives extends StatefulWidget {
-  const _Alternatives(this.semaine, this.r);
+  const _Alternatives(this.semaine, this.r, this.repas);
 
   final String semaine;
   final Json r;
+  final List<String> repas;
 
   @override
   State<_Alternatives> createState() => _AlternativesState();
@@ -78,6 +80,7 @@ class _AlternativesState extends State<_Alternatives> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Semantics(header: true, namesRoute: true, child: Text(t.semRemplacerTitre(widget.r['nom'] as String), textScaler: echelleTitre(context), style: theme.textTheme.headlineLarge)),
+              if (widget.repas.length > 1) Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.semRemplacerRepas(widget.repas.length, widget.repas.join(', ')), style: theme.textTheme.bodyLarge)),
               ChoixMots(
                 [
                   (valeur: 'frais_leger', texte: t.semPlusLeger, id: 'direction-frais_leger', lu: null),
