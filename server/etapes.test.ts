@@ -1,13 +1,10 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { PGlite } from "@electric-sql/pglite"
-import { migrate, type Db } from "./db.ts"
+import { baseMigree } from "./bases-tests.ts"
 import { structurerExistantes } from "./etapes.ts"
 
 test("recipes and cooking sessions written before structured steps get them once, at startup", async () => {
-  const pg = new PGlite()
-  const db: Db = { query: async (text, params = []) => (await pg.query(text, params)).rows as any, exec: async (text) => void (await pg.exec(text)) }
-  await migrate(db)
+  const db = await baseMigree()
   const [{ id }] = await db.query<{ id: string }>("insert into foyers (nom, code, reglages) values ('F', 'C', '{}') returning id")
   const etapes = [{ texte: "Verser 30 ml d'huile ; mijoter 20 min.", min: 25 }]
   await db.query("insert into recettes (foyer_id, contenu) values ($1, $2::text::jsonb)", [id, JSON.stringify({ nom: "Dal", etapes })])
