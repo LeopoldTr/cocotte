@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:lucide_icons_flutter/lucide_icons_600.dart';
 
 import '../core/api.dart';
+import '../core/icones.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
@@ -125,7 +126,7 @@ class _RecetteDetailState extends State<RecetteDetail> {
         : null;
     final horsSaison = List<String>.from(r['hors_saison'] ?? const []);
     final faits = [
-      t.recCuisineDe('${r['cuisine']}'),
+      t.recCuisineDe(nomCuisine(r['cuisine'])),
       if (regime != null || piquant) [?regime, if (piquant) t.recPiquant].join(', '),
       majuscule(r['congelable'] == true ? t.recSeCongele : t.recNeSeCongelePas),
       if (horsSaison.isNotEmpty) t.recHorsSaisonNoms(horsSaison.join(', ')),

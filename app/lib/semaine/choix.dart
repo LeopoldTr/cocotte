@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
 import '../core/feuille.dart';
+import '../core/messages.dart';
 import '../core/mots.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
@@ -295,7 +296,8 @@ class _ChoixState extends State<Choix> {
             ),
           ),
         ),
-        BarreChoix(
+        BandeMesuree(
+          child: BarreChoix(
           week,
           total: choix.total,
           plats: choix.plats,
@@ -304,6 +306,7 @@ class _ChoixState extends State<Choix> {
           aCorriger: blocages.isEmpty ? null : (blocages.every((b) => b.plat != null) ? t.semPlatsARetirer({for (final b in blocages) b.plat}.length) : t.semACorriger),
           onValider: () => ouvrirAvantDeValider(context, widget.week, valider),
           onAnnuler: widget.onAnnuler,
+        ),
         ),
       ],
     );
