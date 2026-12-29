@@ -119,6 +119,7 @@ class LigneAjout extends StatelessWidget {
       nom: nom,
       coche: coche,
       onTap: onCocher,
+      attente: a['attente'] == true ? t.couHorsLigneSync : null,
       details: [if (!coche && a['par'] != null) t.couAjoutePar(a['par'] as String)],
       tete: coche ? null : IconButton(tooltip: t.couSupprimerNom(nom), icon: const Icon(LucideIcons.x), onPressed: onSupprimer),
     );

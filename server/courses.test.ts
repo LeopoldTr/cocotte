@@ -43,11 +43,20 @@ test("personal items are added, ticked and removed by anyone in the household", 
   assert.deepEqual((await call("GET", "/semaines/2026-W46", undefined, f.jeton)).body.ajouts.map((x: any) => x.rayon), [null, "Fruits et légumes"])
   await call("DELETE", `/semaines/2026-W46/courses/ajouts/${champi.body.id}`, undefined, f.jeton)
 
+  // renvoyé après une réponse perdue, un article garde l'id du téléphone et ne se double pas
+  const id = "7d9f3c1e-5b1a-4a55-9d0b-0f7f6f1c2a10"
+  for (let i = 0; i < 2; i++) assert.deepEqual((await call("POST", "/semaines/2026-W46/courses/ajouts", { nom: "piles", id }, f.jeton)).body.id, id)
+  assert.equal((await call("GET", "/semaines/2026-W46", undefined, f.jeton)).body.ajouts.filter((x: any) => x.nom === "piles").length, 1)
+  assert.equal((await call("POST", "/semaines/2026-W46/courses/ajouts", { nom: "piles", id: "pas-un-uuid" }, f.jeton)).status, 400)
+
   const autre = await newFoyer("Autres", "Zoé")
   await call("GET", "/semaines/2026-W46", undefined, autre.jeton)
   assert.equal((await call("PATCH", `/semaines/2026-W46/courses/ajouts/${a.body.id}`, { coche: false }, autre.jeton)).status, 404)
   assert.equal((await call("DELETE", `/semaines/2026-W46/courses/ajouts/${a.body.id}`, undefined, autre.jeton)).status, 404)
   assert.equal((await call("DELETE", "/semaines/2026-W46/courses/ajouts/pas-un-uuid", undefined, f.jeton)).status, 404)
+  // l'id d'un article d'un autre foyer ne le montre ni ne le change
+  assert.equal((await call("POST", "/semaines/2026-W46/courses/ajouts", { nom: "vol", id }, autre.jeton)).status, 404)
+  assert.equal((await call("DELETE", `/semaines/2026-W46/courses/ajouts/${id}`, undefined, f.jeton)).status, 204)
   assert.equal((await call("POST", "/semaines/2026-W46/courses/ajouts", { nom: "" }, f.jeton)).status, 400)
   assert.equal((await call("DELETE", `/semaines/2026-W46/courses/ajouts/${a.body.id}`, undefined, f.jeton)).status, 204)
   assert.deepEqual((await call("GET", "/semaines/2026-W46", undefined, sam.jeton)).body.ajouts, [])

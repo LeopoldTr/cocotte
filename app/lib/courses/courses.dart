@@ -98,11 +98,19 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
     _bandeau = false;
   }
 
+  Future<void> _envoyerCeQuiAttend() async {
+    await synchroniser();
+    if (mounted) await AppScope.of(context).envoyerTout();
+  }
+
+  // le réseau revient sans prévenir : ce qui attend repart tout seul, quel que soit l'onglet
+  late final Timer _relance = Timer.periodic(const Duration(seconds: 15), (_) => unawaited(_envoyerCeQuiAttend()));
+
   // ce qui attend part d'abord ; sans rien en attente, ou lancée sans réseau, on relit la liste et le catalogue
   Future<void> _reessayer() async {
     final s = AppScope.of(context);
-    await synchroniser();
-    if (mounted && !horsLigne && (s.horsLigne != null || s.catalogue.isEmpty)) await s.refresh();
+    await _envoyerCeQuiAttend();
+    if (mounted && !horsLigne && s.envois.isEmpty && (s.horsLigne != null || s.catalogue.isEmpty)) await s.refresh();
   }
 
   @override
@@ -114,11 +122,13 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
   @override
   void initState() {
     super.initState();
+    _relance;
     _charger();
   }
 
   @override
   void dispose() {
+    _relance.cancel();
     _defilement.dispose();
     super.dispose();
   }
@@ -261,7 +271,7 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
     return RefreshIndicator(
       onRefresh: () async {
         await s.refresh();
-        await synchroniser();
+        await _envoyerCeQuiAttend();
         if (mounted && s.horsLigne == null) setState(_ranger);
       },
       child: NotificationListener<ScrollUpdateNotification>(

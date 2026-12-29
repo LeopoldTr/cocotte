@@ -2300,6 +2300,14 @@
       }
     }
   },
+  "couDepenseGardee": "Pas de réseau : {montant} gardés, envoyés à son retour.",
+  "@couDepenseGardee": {
+    "placeholders": {
+      "montant": {
+        "type": "String"
+      }
+    }
+  },
   "couHorsLigneSync": "sera envoyé",
   "couJenAiDeja": "J'en ai déjà, retirer de la liste",
   "couAjoutePar": "Ajouté par {par}",

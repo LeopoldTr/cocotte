@@ -162,3 +162,22 @@ appId: dev.tripot.batch_cooking
     element: { id: "plus-tard" }
     centerElement: true
 - assertVisible: "(?s).*Dès le.*"
+
+# sans réseau, un article perso se garde quand même : listé avec « sera envoyé », il part tout seul au retour
+- setAirplaneMode: enabled
+- scrollUntilVisible:
+    element: { id: "courses-ajout" }
+    direction: UP
+- tapOn: { id: "courses-ajout" }
+- inputText: "piles"
+- hideKeyboard
+- tapOn: { id: "courses-ajouter" }
+- scrollUntilVisible:
+    element: { id: "article-piles" }
+    centerElement: true
+- assertVisible: "(?s).*piles.*sera envoyé.*"
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: "(?s).*sera envoyé.*"
+    timeout: 45000
+- assertVisible: { id: "article-piles" }

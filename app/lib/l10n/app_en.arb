@@ -689,6 +689,7 @@
   "couPeremption": "Use by {date}",
   "couPeremptionAide": "Date on the pack",
   "couPeremptionCourte": "Expires on {date}, before the day it is cooked ({cuisson})",
+  "couDepenseGardee": "No connection: {montant} saved, sent once you are back online.",
   "couHorsLigneSync": "will be sent",
   "couJenAiDeja": "I already have it, take it off the list",
   "couAjoutePar": "Added by {par}",
