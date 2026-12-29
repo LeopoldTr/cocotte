@@ -84,7 +84,7 @@ jobs:
           aab="flutter build appbundle --release --build-number=$n --dart-define=PLAY=true"
           if [ "$RELEASE" = true ] && [ "$PLAY_SEUL" = true ]; then build="$aab"
           elif [ "$RELEASE" = true ]; then build="$web && flutter build apk --release --build-number=$n --dart-define=BUILD=$n && $aab"
-          elif [ "$BUILD_APK" = true ]; then build="$web && flutter build appbundle --debug --target-platform android-arm64 --dart-define=PLAY=true"
+          elif [ "$BUILD_APK" = true ]; then build="$web && flutter build apk --release --build-number=$n --dart-define=BUILD=$n && $aab"
           else build="$web"; fi
           # le conteneur écrit en root : on rend le dossier au runner, sinon le checkout suivant ne peut pas le nettoyer
           # un seul travail lourd à la fois sur le serveur : ce verrou est aussi celui des contrôles Flutter et de la compilation Rust de MovieGate
