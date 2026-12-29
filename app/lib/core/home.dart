@@ -111,7 +111,9 @@ class _HomeState extends State<Home> with RestorationMixin {
 
   // l'app peut rester des jours en arrière-plan : la semaine a pu changer (vendredi) ou l'autre téléphone l'a modifiée
   void _reprendre() {
-    AppScope.of(context).refresh();
+    AppScope.of(context)
+      ..reprogrammerMinuteurs()
+      ..refresh();
     _proposeUpdate();
   }
 
