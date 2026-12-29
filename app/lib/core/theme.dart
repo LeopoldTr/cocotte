@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'couleurs.dart';
@@ -44,6 +45,13 @@ TextTheme _textes(TextTheme base) {
   );
 }
 
+// L'heure et la batterie du téléphone, lisibles sur le fond de l'app : sombres sur un fond clair, claires sur un fond sombre.
+SystemUiOverlayStyle heure({required Brightness fond}) => SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarBrightness: fond,
+  statusBarIconBrightness: fond == Brightness.light ? Brightness.dark : Brightness.light,
+);
+
 ThemeData theme(Brightness b) {
   final c = couleurs(b);
   final base = ThemeData(colorScheme: c, useMaterial3: true, fontFamily: 'Figtree');
@@ -55,7 +63,7 @@ ThemeData theme(Brightness b) {
   return base.copyWith(
     scaffoldBackgroundColor: c.surface,
     textTheme: textes,
-    appBarTheme: AppBarThemeData(backgroundColor: c.surface, surfaceTintColor: Colors.transparent, scrolledUnderElevation: 0, titleTextStyle: t.headlineSmall?.copyWith(color: c.onSurface)),
+    appBarTheme: AppBarThemeData(systemOverlayStyle: heure(fond: b), backgroundColor: c.surface, surfaceTintColor: Colors.transparent, scrolledUnderElevation: 0, titleTextStyle: t.headlineSmall?.copyWith(color: c.onSurface)),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(shape: arrondi, padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10), minimumSize: const Size(64, 56), textStyle: t.titleLarge),
     ),
