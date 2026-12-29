@@ -1,3 +1,4 @@
+import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -61,28 +62,46 @@ class _RecetteEditorState extends State<RecetteEditor> {
       );
   }
 
+  // ce que la page envoie, et ce qui dit si on y a touché
+  Json get _saisie => {
+    'nom': nom.text,
+    'description': description.text.trim(),
+    'cuisine': cuisine ?? '',
+    'portions': portions,
+    'frigo_jours': frigo,
+    'congelable': congelable,
+    'froid': froid,
+    'jour_j': donnees?['jour_j'] ?? '',
+    'rangement': donnees?['rangement'] ?? '',
+    'ingredients': [
+      for (final l in lignes.where((l) => l.nom.isNotEmpty)) {'nom': l.nom, 'qte': _nombre(l.qte.text) ?? 0, 'unite': l.unite},
+    ],
+    'etapes': [
+      for (final e in etapes.where((e) => e.texte.text.trim().isNotEmpty)) {'texte': e.texte.text.trim(), 'min': num.tryParse(e.min.text) ?? 0},
+    ],
+  };
+
+  late final String _depart = jsonEncode(_saisie);
+
+  // une recette écrite à la main ne part pas sur un simple retour
+  Future<void> _quitter() async {
+    final t = context.t;
+    if (jsonEncode(_saisie) != _depart && !await confirmer(context, titre: t.recQuitterTitre, texte: t.recQuitterTexte, action: t.recQuitter, garder: t.recContinuerRecette)) return;
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _depart;
+  }
+
   Future<void> save() async {
     final s = AppScope.of(context);
     final t = context.t;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    final body = {
-      'nom': nom.text,
-      'description': description.text.trim(),
-      'cuisine': cuisine ?? '',
-      'portions': portions,
-      'frigo_jours': frigo,
-      'congelable': congelable,
-      'froid': froid,
-      'jour_j': donnees?['jour_j'] ?? '',
-      'rangement': donnees?['rangement'] ?? '',
-      'ingredients': [
-        for (final l in lignes.where((l) => l.nom.isNotEmpty)) {'nom': l.nom, 'qte': _nombre(l.qte.text) ?? 0, 'unite': l.unite},
-      ],
-      'etapes': [
-        for (final e in etapes.where((e) => e.texte.text.trim().isNotEmpty)) {'texte': e.texte.text.trim(), 'min': num.tryParse(e.min.text) ?? 0},
-      ],
-    };
+    final body = _saisie;
     setState(() {
       busy = true;
       erreurs = [];
@@ -94,7 +113,7 @@ class _RecetteEditorState extends State<RecetteEditor> {
       // une recette du catalogue modifiée devient une copie du foyer, d'un autre id, qui prend sa place dans les semaines à venir
       final copie = resultat != null && resultat['id'] != r!['id'];
       if (copie) await Future.wait([s.charger(s.semaine), s.charger(s.prochaine)]);
-      navigator.pop(resultat?['id'] as String?);
+      if (mounted) navigator.pop(resultat?['id'] as String?);
       // la recette éditée fait partie du menu validé : la liste et le déroulé ne la reflètent pas tant qu'on ne recalcule pas
       if (resultat?['dans_semaine'] == true) {
         messenger.showSnackBar(
@@ -113,6 +132,9 @@ class _RecetteEditorState extends State<RecetteEditor> {
       }
     } on ApiError catch (e) {
       setState(() => erreurs = e.erreurs);
+    } on Exception {
+      // la page reste ouverte, avec tout ce qui est écrit
+      if (mounted) setState(() => erreurs = [t.pasDeConnexion]);
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -130,7 +152,12 @@ class _RecetteEditorState extends State<RecetteEditor> {
     final texte = theme.textTheme.bodyLarge;
     Widget titre(String t) => Semantics(container: true, header: true, child: Text(t, textScaler: echelleTitre(context), style: theme.textTheme.headlineSmall));
     final pois = Teinte.pois.de(context);
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (sorti, _) {
+        if (!sorti) _quitter();
+      },
+      child: Scaffold(
       appBar: AppBar(
         backgroundColor: _fond.de(context),
         titleTextStyle: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.onSurface),
@@ -230,6 +257,7 @@ class _RecetteEditorState extends State<RecetteEditor> {
               ),
           ],
         ),
+      ),
       ),
     );
   }
