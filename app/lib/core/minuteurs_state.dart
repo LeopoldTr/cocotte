@@ -53,12 +53,12 @@ mixin _Minuteurs on ChangeNotifier {
     setWeek({...week!, 'minuteurs': List<Json>.from(reponse['minuteurs'])});
   }
 
-  // Remis après une étape cochée trop tôt : la cuisson n'a pas cessé, il sonne à l'heure prévue (tout de suite si elle vient de passer).
+  // Remis après une étape cochée trop tôt ou un appui long : la cuisson n'a pas cessé, il sonne à l'heure prévue (tout de suite si elle vient de passer).
   Future<void> remettreMinuteur(Json m) async {
     if (minuteurs.any((x) => x['id'] == m['id'])) return;
     final reste = DateTime.parse(m['fin'] as String).difference(maintenant).inMilliseconds;
     // sa fin telle quelle : la durée seule y ajouterait l'écart entre l'horloge du téléphone et celle du serveur
-    await demarrerMinuteur(m['nom'] as String, max(reste, 1000) / 60000, fin: reste > 1000 ? m['fin'] as String : null, plat: m['plat'] as String?, etape: m['etape'] as int?);
+    await demarrerMinuteur(m['nom'] as String, reste.clamp(1000, 24 * 3600000) / 60000, fin: reste > 1000 ? m['fin'] as String : null, plat: m['plat'] as String?, etape: m['etape'] as int?);
   }
 
   // Arrêter un minuteur qui a sonné sur une cuisson termine son étape ; l'annuler avant, non.
