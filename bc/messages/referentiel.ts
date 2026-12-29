@@ -43,3 +43,15 @@ export const RAYONS_EN: Record<(typeof RAYONS)[number], string> = {
   Épices: "Spices",
   Surgelés: "Frozen",
 }
+
+// Les envies proposées d'un toucher ; le vocabulaire français (data/envies.json) sert aussi de version aux envies enregistrées, il ne change pas
+export const ENVIES_EN: Record<string, string> = {
+  reconfortant: "Comforting",
+  frais_leger: "Fresh and light",
+  gourmand: "Indulgent",
+  depaysant: "From afar",
+  classique: "Family classic",
+  parfume: "Spicy and fragrant",
+  festif: "For guests",
+  estival: "Summery",
+}
