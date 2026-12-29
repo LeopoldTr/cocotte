@@ -41,11 +41,13 @@ class RepasDuJour {
   // cuisinée le soir même plutôt qu'à la session
   bool cuisineeCeJour(Service srv) => _plat(srv.id)?['jour_cuisson'] == jour;
 
-  // « Réchauffer 3 min au micro-ondes »
+  // « Réchauffer 3 min au micro-ondes » ; tant qu'il reste une étape du plat à cocher, « Une fois cuisiné : réchauffer… »
   String? consigne(Service srv) => switch (_plat(srv.id)?['jour_j']) {
-    final String texte when texte.trim().isNotEmpty => texte.trim(),
+    final String texte when texte.trim().isNotEmpty => _aCuisiner(srv.id) ? traduction.semUneFoisCuisine(minuscule(texte.trim())) : texte.trim(),
     _ => null,
   };
+
+  bool _aCuisiner(String plat) => List<Json>.from(week['menu']?['session'] ?? const []).any((e) => e['fait'] != true && List<String>.from(e['pour'] ?? const []).contains(plat));
 
   Json? _plat(String id) => List<Json>.from(week['menu']?['plats'] ?? const []).where((p) => p['id'] == id).firstOrNull;
 
