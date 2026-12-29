@@ -89,7 +89,7 @@ void a11yTests() {
     await accessible(tester);
     await tester.tap(find.text('Emma'));
     await tester.pumpAndSettle();
-    expect(find.text('Bienvenue Emma !'), findsOneWidget);
+    expect(find.text('Bienvenue Emma\u00a0!'), findsOneWidget);
     await accessible(tester);
     handle.dispose();
   });

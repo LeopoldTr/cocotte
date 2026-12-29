@@ -42,6 +42,13 @@ const INTERDITS: Interdit[] = [
     pourquoi: "une SnackBar avec action sans persist: false reste affichée sous TalkBack et masque « Valider » (ec6efed, #25)",
   },
   {
+    id: "insecable",
+    fichiers: /^app\/lib\/l10n\/app_fr\.arb$/,
+    motif: / [?!»]|« /,
+    faire: "mets une espace insécable (U+00A0) avant ? ! » et après «",
+    pourquoi: "sur certaines largeurs, le « ? » de « On cuisine quoi samedi ? » passait seul à la ligne",
+  },
+  {
     id: "decimal",
     fichiers: DART_LIB,
     sauf: /^app\/lib\/core\/weeks\.dart$/,

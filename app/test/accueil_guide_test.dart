@@ -40,7 +40,7 @@ void main() {
   testWidgets('the session day and the days off come before the meal grid, which then leaves the days off out', (tester) async {
     final corps = await ouvrirEtape(tester, 2);
     expect(find.text('3 sur 8'), findsOneWidget);
-    expect(find.text('Quel jour on cuisine ?'), findsOneWidget);
+    expect(find.text('Quel jour on cuisine\u00a0?'), findsOneWidget);
     await toucher(tester, find.byKey(const ValueKey('choix-jour-session-samedi')));
     expect(corps.last, reglage({'jour_session': 6}));
     expect(find.text('Les repas vont du dimanche au samedi suivant.'), findsOneWidget);
@@ -70,7 +70,7 @@ void main() {
   testWidgets('the shopping step saves the day, lets it be unsaid, and saves the place', (tester) async {
     final corps = await ouvrirEtape(tester, 4);
     expect(find.text('5 sur 8'), findsOneWidget);
-    expect(find.text('Et les courses ?'), findsOneWidget);
+    expect(find.text('Et les courses\u00a0?'), findsOneWidget);
     await toucher(tester, find.byKey(const ValueKey('choix-jour-courses-samedi')));
     expect(corps.last, reglage({'jour_courses': 6}));
     await toucher(tester, find.byKey(const ValueKey('choix-jour-courses-samedi')));

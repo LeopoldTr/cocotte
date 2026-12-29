@@ -86,7 +86,7 @@ void main() {
       s.voirCourses('2026-W41');
       expect(s.listeCourses?['semaine'], '2026-W41');
       // la veille de chacune des deux sessions
-      expect(s.rappelsAVenir.map((r) => r.$2), contains('Demain, batch : les courses sont faites ?'));
+      expect(s.rappelsAVenir.map((r) => r.$2), contains('Demain, batch : les courses sont faites\u00a0?'));
       expect(s.rappelsAVenir.where((r) => r.$1 == DateTime(2026, 10, 3, 19)), hasLength(1));
     });
 

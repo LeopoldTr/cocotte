@@ -200,7 +200,7 @@ void main() {
     final rappels = FakeRappels();
     await ouvrir(tester, DateTime(2026, 9, 24, 10), rappels: rappels);
     final titres = [for (final (quand, titre, _) in rappels.programmes.last) (quand, titre)];
-    expect(titres.map((r) => r.$2), containsAll(['Maison : Demain, batch : les courses sont faites ?', 'Le chalet : Choisis le menu de la semaine prochaine']));
+    expect(titres.map((r) => r.$2), containsAll(['Maison : Demain, batch : les courses sont faites\u00a0?', 'Le chalet : Choisis le menu de la semaine prochaine']));
     await tester.pumpWidget(const SizedBox());
 
     // au chalet, la maison se tait jusqu'au retour

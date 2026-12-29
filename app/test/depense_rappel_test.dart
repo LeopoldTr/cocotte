@@ -104,7 +104,7 @@ void main() {
   }
 
   final carte = find.byType(DepenseAttendue);
-  final titre = find.descendant(of: carte, matching: find.text('Combien as-tu dépensé ?'));
+  final titre = find.descendant(of: carte, matching: find.text('Combien as-tu dépensé\u00a0?'));
 
   testWidgets('le soir des courses passé, la carte demande la dépense et disparaît une fois notée', (tester) async {
     await ouvrir(tester, DateTime(2026, 9, 27, 18));
@@ -136,7 +136,7 @@ void main() {
     await ouvrir(tester, DateTime(2026, 9, 27, 21), rappels: rappels);
     rappels.depenseDemandee.value = '2026-W40';
     await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byType(PageQuestion), matching: find.text('Combien as-tu dépensé ?')), findsOneWidget);
+    expect(find.descendant(of: find.byType(PageQuestion), matching: find.text('Combien as-tu dépensé\u00a0?')), findsOneWidget);
     expect(rappels.depenseDemandee.value, isNull);
   });
 

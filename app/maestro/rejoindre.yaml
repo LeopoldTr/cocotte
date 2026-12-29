@@ -18,7 +18,7 @@ appId: dev.tripot.batch_cooking
 - tapOn: { id: "membre-camille" }
 - tapOn: { id: "confirmer" }
 # qui rejoint dit ce qu'il mange, puis arrive sur la semaine
-- assertVisible: "Bienvenue Camille !"
+- assertVisible: "Bienvenue Camille.!"
 - tapOn: { id: "c-est-parti" }
 # puis ses goûts sur le catalogue, avant la semaine
 - assertVisible: "Tes goûts, 1 sur .*"

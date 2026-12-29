@@ -121,7 +121,7 @@ void main() {
 
     await tester.tap(find.text('tomate'));
     await tester.pumpAndSettle();
-    expect(find.text('tomate dans le panier : noter sa date de péremption ?'), findsOneWidget);
+    expect(find.text('tomate dans le panier : noter sa date de péremption\u00a0?'), findsOneWidget);
     await tester.tap(find.widgetWithText(SnackBarAction, 'Noter'));
     await tester.pumpAndSettle();
     expect(find.text("Date lue sur l'emballage"), findsOneWidget);

@@ -94,7 +94,7 @@ appId: dev.tripot.batch_cooking
     centerElement: true
 - tapOn: { id: "foyer-compte" }
 - tapOn: { id: "supprimer-foyer" }
-- assertVisible: "Supprimer « La mer.*"
+- assertVisible: "Supprimer «.La mer.*"
 - tapOn: { id: "confirmer" }
 - assertVisible: "Semaine du .*"
 - tapOn: { id: "onglet-foyer" }

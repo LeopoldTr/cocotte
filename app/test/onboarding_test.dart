@@ -87,7 +87,7 @@ void main() {
 
     await tester.tap(find.text('Suivant'));
     await tester.pumpAndSettle();
-    expect(find.text('Qui évite quoi ?'), findsOneWidget);
+    expect(find.text('Qui évite quoi\u00a0?'), findsOneWidget);
     expect(find.textContaining('toute la cuisine'), findsOneWidget);
     expect(find.textContaining('lis toujours la recette et l\'étiquette'), findsOneWidget);
     expect(find.text('Aucune allergie'), findsNWidgets(2));
@@ -196,7 +196,7 @@ void main() {
 
     await tester.tap(find.text('Suivant'));
     await tester.pumpAndSettle();
-    expect(find.text('Et les courses ?'), findsOneWidget);
+    expect(find.text('Et les courses\u00a0?'), findsOneWidget);
     expect((await SharedPreferences.getInstance()).getInt(await cleAffichee('questionnaire-etape')), 4);
   });
 

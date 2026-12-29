@@ -56,7 +56,7 @@ void main() {
     expect(tester.widget<BarreOnglets>(find.byType(BarreOnglets)).restants, 1);
     expect(find.text('Encore\n1 article'), findsOneWidget);
     expect(find.text('0,36 € environ, 1 sur 2 dans le panier'), findsOneWidget);
-    expect(find.text('Dans ton placard ?'), findsNothing);
+    expect(find.text('Dans ton placard\u00a0?'), findsNothing);
     expect(ligneDe('cumin'), findsOneWidget);
 
     // taper la ligne (hors de la case et de l'action) la coche, comme une course normale

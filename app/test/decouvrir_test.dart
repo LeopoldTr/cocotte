@@ -170,14 +170,14 @@ void main() {
     expect(find.text('Cette semaine'), findsNothing);
     await tester.tap(find.text('J\'aime'));
     await tester.pumpAndSettle();
-    expect(find.text('Premier match du foyer !'), findsOneWidget);
-    expect(find.textContaining('Tout le foyer aime « Curry de pois chiches »'), findsOneWidget);
+    expect(find.text('Premier match du foyer\u00a0!'), findsOneWidget);
+    expect(find.textContaining('Tout le foyer aime «\u00a0Curry de pois chiches\u00a0»'), findsOneWidget);
     await tester.tap(find.text('Super'));
     await tester.pumpAndSettle();
     // Marie n'a pas encore vu le gratin : un seul « J'aime », pas de match
     await tester.tap(find.text('J\'aime'));
     await tester.pumpAndSettle();
-    expect(find.text('Premier match du foyer !'), findsNothing);
+    expect(find.text('Premier match du foyer\u00a0!'), findsNothing);
 
     await tester.tap(find.text('Retour aux recettes'));
     await tester.pumpAndSettle();

@@ -99,7 +99,7 @@ void main() {
     expect(corps.last, {
       'POST /foyers/rejoindre': {'code': 'arcs 2026', 'membre': 'm3'},
     });
-    expect(find.text('Bienvenue Emma !'), findsOneWidget);
+    expect(find.text('Bienvenue Emma\u00a0!'), findsOneWidget);
 
     final enregistres = await foyersEnregistres();
     expect([for (final e in enregistres['liste'] as List) (e['nom'], e['jeton'])], [('Foyer Test', 'tok'), ('Les Arcs', 'tok2')]);
@@ -190,7 +190,7 @@ void main() {
     await ouvrirSelecteur(tester, 'Foyer Test');
     await tester.tap(find.byTooltip('Oublier Les Arcs sur ce téléphone'));
     await tester.pumpAndSettle();
-    expect(find.text('Oublier « Les Arcs » sur ce téléphone ?'), findsOneWidget);
+    expect(find.text('Oublier «\u00a0Les Arcs\u00a0» sur ce téléphone\u00a0?'), findsOneWidget);
     await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
     expect((await foyersEnregistres())['liste'], hasLength(2));

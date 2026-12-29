@@ -53,7 +53,7 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'Noé');
     await tester.tap(find.text('Rejoindre le foyer'));
     await tester.pumpAndSettle();
-    expect(find.text('Bienvenue Noé !'), findsOneWidget);
+    expect(find.text('Bienvenue Noé\u00a0!'), findsOneWidget);
     await tester.tap(find.text('C\'est parti'));
     await tester.pumpAndSettle();
 
@@ -66,7 +66,7 @@ void main() {
       {'PUT /recettes/c1/avis': {'avis': 'aime'}},
       {'PUT /recettes/c2/avis': {'avis': 'passe'}},
     ]));
-    expect(find.text('C\'est noté ! Les semaines proposées partiront de tes goûts.'), findsOneWidget);
+    expect(find.text('C\'est noté\u00a0! Les semaines proposées partiront de tes goûts.'), findsOneWidget);
     await tester.tap(find.text('C\'est parti'));
     await tester.pumpAndSettle();
     expect(find.text('Semaine du 28 sept.'), findsOneWidget);
