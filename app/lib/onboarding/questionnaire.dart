@@ -7,6 +7,7 @@ import '../core/mots.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
+import '../core/vient_d_arriver.dart';
 import '../core/weeks.dart';
 import '../foyer/grille_repas.dart';
 import '../foyer/habitudes.dart';
@@ -90,10 +91,12 @@ class _QuestionnaireState extends State<Questionnaire> {
         onRetour: etape == 0 ? null : () => aller(etape - 1),
         contenu: contenu,
         pied: etape == 3 ? _total(s) : null,
-        action: Semantics(
-          key: ValueKey(derniere),
-          identifier: derniere ? 'questionnaire-terminer' : 'questionnaire-suivant',
-          child: FilledButton(onPressed: derniere ? terminer : () => aller(etape + 1), child: Text(derniere ? t.qCestParti : t.suivant)),
+        action: VientDArriver(
+          child: Semantics(
+            key: ValueKey(derniere),
+            identifier: derniere ? 'questionnaire-terminer' : 'questionnaire-suivant',
+            child: FilledButton(onPressed: derniere ? terminer : () => aller(etape + 1), child: Text(derniere ? t.qCestParti : t.suivant)),
+          ),
         ),
       ),
     );
