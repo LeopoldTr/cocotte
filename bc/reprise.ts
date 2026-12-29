@@ -2,6 +2,7 @@ import { DAY } from "./commun.ts"
 import { est, permuter, presents, repasDe } from "./echange.ts"
 import type { Repas } from "./echange.ts"
 import { dateDeCuisson, dateDuJourDuPlan } from "./jour-de-cuisson.ts"
+import { servicesDe } from "./reserver.ts"
 import { departDuPlan } from "./semaine.ts"
 import type { Menu, Plat, Step } from "./types.ts"
 
@@ -28,13 +29,20 @@ const servis = (m: Menu, r: Repas) =>
 
 const dans = (rs: Repas[], r: Repas) => rs.some((x) => est(r, x))
 
+// chacun y retrouve déjà le plat qu'il y avait ; un autre plat a pu s'ajouter pour qui n'en avait pas
+const toujoursServi = (avant: Menu, menu: Menu, r: Repas) => {
+  const de = (m: Menu) => m.plats.flatMap(servicesDe).filter((x) => est(r, x.r)).flatMap((x) => x.mangeurs.map((id) => `${x.plat} ${id}`))
+  const ici = new Set(de(menu))
+  return servis(avant, r) !== "" && de(avant).every((x) => ici.has(x))
+}
+
 // un repas que le nouveau plan laisse vide ne se remplit pas en vidant un repas plus proche
 const videPlusTot = (menu: Menu, r: Repas, x: Repas) => servis(menu, r) === "" && (x.jour - r.jour || x.moment.localeCompare(r.moment)) < 0
 
 // le plan où le repas r retrouve le plat qu'on y avait mis, pris à un repas où ce plan le sert ; null si aucun ne convient
 function remettre(avant: Menu, menu: Menu, r: Repas, gardes: Repas[], valable: (m: Menu) => boolean): Menu | null {
   const [voulu, ici] = [servis(avant, r), servis(menu, r)]
-  if (ici === voulu) return menu
+  if (ici === voulu || toujoursServi(avant, menu, r)) return menu
   // d'abord le repas qui attendait lui-même ce qu'on lui rend, puis un repas qu'on n'a jamais échangé
   const rang = (x: Repas) => (servis(avant, x) === ici ? 0 : 1 + Number(dans(avant.echanges ?? [], x)))
   const essais = repasDe(menu).filter((x) => servis(menu, x) === voulu && !dans(gardes, x) && !videPlusTot(menu, r, x) && presents(menu, x) === presents(menu, r))

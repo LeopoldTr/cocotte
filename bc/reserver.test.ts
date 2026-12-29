@@ -1,0 +1,51 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { check } from "./check.ts"
+import { echangerT, est } from "./echange.ts"
+import type { Repas } from "./echange.ts"
+import { catalog, data } from "./fixtures.ts"
+import { planifier } from "./planning.ts"
+import type { Choix } from "./planning.ts"
+import { replanifier } from "./replanifier.ts"
+import { servicesDe } from "./reserver.ts"
+import type { Mangeur, Menu } from "./types.ts"
+
+const gens = (...ids: string[]): Mangeur[] => ids.map((id) => ({ id, nom: id, part: 1, micro_ondes: true, repas: Array(14).fill("maison"), regime: "omnivore", sans_porc: false, allergenes: [], exclus: [], a_eviter: [] }))
+const recette = (id: string, choisies: number): Choix => ({ id, nom: `Plat ${id}`, cuisine: "levantine", portions: 2, choisies, ingredients: [{ nom: "riz basmati", qte: 160, unite: "g" }], frigo_jours: 4, congelable: true, etapes: [{ texte: "Cuire le riz", min: 20 }] })
+const refaire = (avant: Menu | null, choix: Choix[], personnes: Mangeur[]) =>
+  replanifier(avant, { choix, personnes, depart: 1, peut: () => true, planifie: (xs, qui) => planifier({ semaine: "2026-W45", budget: 100, choix: xs, personnes: qui, debut: 0, depart: 1, catalogue: catalog }) }, (m) => check(m, data())).menu
+const table = (m: Menu, r: Repas) => m.plats.flatMap(servicesDe).filter((x) => est(r, x.r)).map((x) => `${x.plat}:${x.mangeurs.toSorted().join("")}`).sort().join(" ")
+const echange = (m: Menu, a: Repas, b: Repas) => {
+  const r = echangerT(m, a, b, catalog)
+  assert.deepEqual(r.erreurs, [])
+  return r.menu
+}
+const midi = (jour: number): Repas => ({ jour, moment: "midi" })
+const soir = (jour: number): Repas => ({ jour, moment: "soir" })
+
+const trois = gens("x", "y", "z")
+const choix = ["a", "b", "c", "d"].map((id) => recette(id, 6))
+const arrange = () => echange(echange(refaire(null, choix, trois), soir(4), midi(6)), midi(2), soir(2))
+const echangees = [midi(2), soir(2), soir(4), midi(6)]
+
+test("cutting the portions of one dish leaves the swapped meals of the others to the same people", () => {
+  const avant = arrange()
+  for (const { id } of choix) {
+    const apres = refaire(avant, choix.map((c) => (c.id === id ? { ...c, choisies: 3 } : c)), trois)
+    const autres = echangees.filter((r) => !table(avant, r).startsWith(id))
+    assert.deepEqual(autres.map((r) => table(apres, r)), autres.map((r) => table(avant, r)), id)
+    // il en reste pour un repas : le premier échangé avec ce plat le garde
+    const siens = echangees.filter((r) => table(avant, r).startsWith(id))
+    if (siens.length) assert.equal(table(apres, siens[0]), table(avant, siens[0]), id)
+    const p = apres.plats.find((x) => x.id === id)
+    assert.deepEqual([p?.portions, p?.ingredients[0].qte, p?.parts?.reduce((n, x) => n + x, 0)], [3, 240, 3])
+  }
+})
+
+test("someone who leaves the table frees the swapped meals, and nobody eats twice", () => {
+  const avant = arrange()
+  const partis = trois.map((p) => (p.id === "z" ? { ...p, repas: p.repas.map(() => null) } : p))
+  const apres = refaire(avant, choix, partis)
+  assert.ok(apres.plats.every((p) => p.mangeurs?.every((qui) => !qui.includes("z"))))
+  for (const jour of [1, 2, 3, 4, 5, 6, 7]) for (const r of [midi(jour), soir(jour)]) assert.ok(table(apres, r).replace(/\w:| /g, "").length <= 2)
+})
