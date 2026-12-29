@@ -17,8 +17,8 @@ Future<void> _envoyer(BuildContext context, AppState s, Json op) async {
   }
 }
 
-// Sur sa propre page, un grand champ ; le serveur range l'article dans son rayon quand il le connaît
-Future<void> ajouterAjout(BuildContext context, AppState s) async {
+// Sur sa propre page, un grand champ ; le serveur range l'article dans son rayon quand il le connaît. montrer reçoit son id dès qu'il part.
+Future<void> ajouterAjout(BuildContext context, AppState s, {required void Function(String id) montrer}) async {
   final t = context.t;
   final nom = await demander(
     context,
@@ -32,7 +32,9 @@ Future<void> ajouterAjout(BuildContext context, AppState s) async {
     email: Email.cobalt,
   );
   if (nom == null || !context.mounted) return;
-  await _envoyer(context, s, {'type': 'ajout', 'id': nouvelId(), 'nom': nom});
+  final id = nouvelId();
+  montrer(id);
+  await _envoyer(context, s, {'type': 'ajout', 'id': id, 'nom': nom});
 }
 
 Future<void> cocherAjout(BuildContext context, AppState s, String id, bool coche) => _envoyer(context, s, {'type': 'cocher', 'id': id, 'coche': coche});
