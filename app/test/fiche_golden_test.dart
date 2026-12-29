@@ -31,6 +31,9 @@ Future<void> _fiche(WidgetTester tester, String repere) async {
   await _recettes(tester);
   final bande = find.byKey(ValueKey('bibliotheque-$repere'));
   await tester.scrollUntilVisible(bande, 150, scrollable: find.byType(Scrollable).first);
+  // à demi visible, elle serait sous la barre du bas
+  await Scrollable.ensureVisible(tester.element(bande), alignment: .5);
+  await tester.pumpAndSettle();
   await tester.tap(bande);
   await tester.pumpAndSettle();
 }
