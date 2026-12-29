@@ -144,6 +144,7 @@ appId: dev.tripot.batch_cooking
 - assertVisible: ".* remplacée par .*"
 - tapOn: { id: "options-.*", index: 0 }
 - tapOn: { id: "retirer-plat" }
+- assertVisible: "(?s).*(Ses . repas restent|Ce repas reste) à prévoir.*"
 - assertVisible: "Retirer .*"
 # on garde le plat pour la suite du parcours (le retrait par l'API est couvert par les tests)
 - tapOn: { id: "garder" }

@@ -167,6 +167,28 @@ void main() {
     expect(find.text('Dal de lentilles corail retiré de la semaine'), findsOneWidget);
   });
 
+  testWidgets('replacing or removing a dish from one meal says which other meals change too', (tester) async {
+    final plan = planValide('2026-W44', 3, {
+      1: [service('soir', 'dal', 'Dal de lentilles corail', ['ines'])],
+      3: [service('midi', 'dal', 'Dal de lentilles corail', ['ines'])],
+    });
+    await ouvrir(tester, serveur(2, {'2026-W44': plan}, depart: 3), DateTime(2026, 10, 26, 10));
+    await ouvrirLeJour(tester, 'mercredi');
+    final options = find.bySemanticsLabel('Options : Dal de lentilles corail, mercredi soir');
+    await tester.tap(options);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remplacer ce plat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ses 2 repas changent : mercredi soir, vendredi midi.'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tester.tap(options);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Retirer de la semaine'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ses 2 repas restent à prévoir : mercredi soir, vendredi midi.'), findsOneWidget);
+  });
+
   test('a tuesday session: reminders the evening before the session, the eve of a frozen meal, and 2 days before the next session', () {
     final s = AppState(Api(), espace: 'e1', onLogout: () {}, today: DateTime(2026, 10, 26, 10))
       ..me = moiSession(2)

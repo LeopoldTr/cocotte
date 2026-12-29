@@ -22,6 +22,8 @@ Future<void> menuRepas(BuildContext context, Json week, Service srv, List<Servic
   // une étape cochée en cuisine : le plat est commencé, le reste de la session en dépend
   final commence = List<Json>.from(week['menu']['session'] ?? const []).any((e) => (e['pour'] as List).contains(srv.id) && e['fait'] == true);
   String repas(int jour, String moment) => '${jourDe(week, jour)} ${momentTexte(moment)}';
+  // remplacer ou retirer vaut pour le plat entier : tous ses repas, pas seulement celui qu'on a touché
+  final siens = {for (final x in creneaux) if (x.id == srv.id) repas(x.jour, x.moment)}.toList();
   final action = await feuille<String>(
     context,
     couleur: teinte.de(context),
@@ -45,9 +47,9 @@ Future<void> menuRepas(BuildContext context, Json week, Service srv, List<Servic
     case 'fiche':
       ouvrirRecette(context, srv.id, portions: portionsCuisinees(week['menu'], srv.id) ?? srv.parts);
     case 'remplacer':
-      await remplacer(context, semaine, {'id': srv.id, 'nom': srv.plat}, appliquer: (par) => s.api.put('/semaines/$semaine/plan/plats/${srv.id}', {'par': par}));
+      await remplacer(context, semaine, {'id': srv.id, 'nom': srv.plat}, repas: siens, appliquer: (par) => s.api.put('/semaines/$semaine/plan/plats/${srv.id}', {'par': par}));
     case 'retirer':
-      await _retirer(context, semaine, srv);
+      await _retirer(context, semaine, srv, siens);
     case 'echanger':
       await _echanger(context, week, srv, creneaux, premierJour, repas);
   }
@@ -126,10 +128,10 @@ Future<void> _echanger(BuildContext context, Json week, Service srv, List<Servic
 }
 
 // Retirer ne se défait pas d'un toucher (le plat quitte le plan) : la conséquence est dite avant, ses repas restent à prévoir
-Future<void> _retirer(BuildContext context, String semaine, Service srv) async {
+Future<void> _retirer(BuildContext context, String semaine, Service srv, List<String> repas) async {
   final s = AppScope.of(context);
   final t = context.t;
-  if (!await confirmer(context, titre: t.semRetirerPlatTitre(srv.plat), texte: t.semRetirerPlatTexte, action: t.retirer, garder: t.semLeGarder) || !context.mounted) return;
+  if (!await confirmer(context, titre: t.semRetirerPlatTitre(srv.plat), texte: t.semRetirerPlatTexte(repas.length, repas.join(', ')), action: t.retirer, garder: t.semLeGarder) || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
   await run(context, () async {
     s.setWeek(await s.api.delete('/semaines/$semaine/plan/plats/${srv.id}') as Json);
