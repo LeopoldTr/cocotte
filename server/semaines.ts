@@ -148,7 +148,7 @@ export function semaineServices(s: Foyers & Recettes) {
     // sans date choisie, le jour habituel des courses avant la session, sinon aujourd'hui
     const achat = w.date_courses ?? achatParDefaut(rapport && w.menu, ctx.foyer.reglages.jour_courses, ctx.aujourdhui)
     const cuissons = rapport && w.menu ? cuissonsDesArticles(w.menu, data.catalog, data.reference) : new Map()
-    const conservation = <L extends { nom: string }>(lignes: L[]) => conservationDesCourses(lignes, { cuissons, cat: data.catalog, ref: data.reference, achat })
+    const conservation = <L extends { nom: string }>(lignes: L[]) => conservationDesCourses(lignes, { cuissons, cat: data.catalog, ref: data.reference, achat, aujourdhui: ctx.aujourdhui })
     const courses = rapport && conservation(rapport.courses)
     const cochees = casesCochees(cases, rapport, cuissons, achat)
     return {
