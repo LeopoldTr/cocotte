@@ -252,7 +252,8 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
         locale: Locale(langue),
         supportedLocales: langues,
         localeResolutionCallback: resoudreLangue,
-        builder: kIsWeb ? (context, child) => LargeurTelephone(child: child!) : null,
+        // les pages sans barre du haut garderaient le réglage de la page quittée
+        builder: (context, child) => AnnotatedRegion(value: heure(fond: Theme.of(context).brightness), child: kIsWeb ? LargeurTelephone(child: child!) : child!),
         localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
         home: !ready
             ? const Scaffold(body: Center(child: CircularProgressIndicator()))

@@ -86,7 +86,7 @@ class CongelateurPage extends StatelessWidget {
       (parJour[srv.jour] ??= []).add(srv);
     }
     return Scaffold(
-      appBar: AppBar(backgroundColor: Froid.fond, foregroundColor: Froid.texte),
+      appBar: AppBar(systemOverlayStyle: heure(fond: Brightness.dark), backgroundColor: Froid.fond, foregroundColor: Froid.texte),
       body: ListView(
         padding: sousLaBarre(context, EdgeInsets.zero),
         children: [
