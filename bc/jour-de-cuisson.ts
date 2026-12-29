@@ -14,9 +14,13 @@ export const dateDuJourDuPlan = (m: Pick<Menu, "semaine" | "depart">, j: number)
 // Le jour du plan où une semaine planifiée en cours de route cuisine ses plats de session : celui de son premier repas si c'est un dîner, la veille si c'est un déjeuner
 export const jourDeRattrapage = (m: Pick<Menu, "premier_repas">) => m.premier_repas && m.premier_repas.jour - Number(m.premier_repas.moment === "midi")
 
+// Le jour du plan où ce plat a été cuisiné, ou le sera à part de la session
+export const jourDuPlat = (p: Pick<Plat, "jour_cuisson" | "cuit">) => p.cuit ?? (p.jour_cuisson || undefined)
+
 // Le jour où un plat est cuisiné : le soir de son jour de cuisson ; sinon la session, ou le rattrapage d'une semaine dont la session était déjà passée
-export function dateDeCuisson(m: Calendrier & Pick<Menu, "premier_repas">, p: Pick<Plat, "jour_cuisson">): Date {
-  if (p.jour_cuisson) return dateDuJourDuPlan(m, p.jour_cuisson)
+export function dateDeCuisson(m: Calendrier & Pick<Menu, "premier_repas">, p: Pick<Plat, "jour_cuisson" | "cuit">): Date {
+  const jour = jourDuPlat(p)
+  if (jour !== undefined) return dateDuJourDuPlan(m, jour)
   const session = jourDeSession(m)
   const j = jourDeRattrapage(m)
   if (j === undefined) return session

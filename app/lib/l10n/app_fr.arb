@@ -1429,15 +1429,6 @@
   "semAucuneSemaine": "Aucune semaine choisie",
   "semRienCuisine": "Cette semaine-là, rien n'a été cuisiné avec Cocotte.",
   "semSemaineErreur": "Impossible de charger la semaine.",
-  "semRecalculerTitre": "Recalculer le déroulé ?",
-  "semRecalculerTexte": "{n, plural, one{{n} étape faite sera réorganisée} other{{n} étapes faites seront réorganisées}}",
-  "@semRecalculerTexte": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "semRecalculer": "Recalculer",
   "semModifierSelection": "Modifier la sélection",
   "semRestes": "{n, plural, one{{n} reste à finir} other{{n} restes à finir}}",
