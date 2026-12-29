@@ -12,8 +12,8 @@ import type { Mangeur, Menu } from "./types.ts"
 
 const gens = (...ids: string[]): Mangeur[] => ids.map((id) => ({ id, nom: id, part: 1, micro_ondes: true, repas: Array(14).fill("maison"), regime: "omnivore", sans_porc: false, allergenes: [], exclus: [], a_eviter: [] }))
 const recette = (id: string, choisies: number): Choix => ({ id, nom: `Plat ${id}`, cuisine: "levantine", portions: 2, choisies, ingredients: [{ nom: "riz basmati", qte: 160, unite: "g" }], frigo_jours: 4, congelable: true, etapes: [{ texte: "Cuire le riz", min: 20 }] })
-const refaire = (avant: Menu | null, choix: Choix[], personnes: Mangeur[]) =>
-  replanifier(avant, { choix, personnes, depart: 1, peut: () => true, planifie: (xs, qui) => planifier({ semaine: "2026-W45", budget: 100, choix: xs, personnes: qui, debut: 0, depart: 1, catalogue: catalog }) }, (m) => check(m, data())).menu
+const refaire = (avant: Menu | null, choix: Choix[], personnes: Mangeur[], { debut = 0, peut = () => true }: { debut?: number; peut?: (c: Choix, ids: string[]) => boolean } = {}) =>
+  replanifier(avant, { choix, personnes, depart: 1, debut, peut, planifie: (xs, qui) => planifier({ semaine: "2026-W45", budget: 100, choix: xs, personnes: qui, debut, depart: 1, catalogue: catalog }) }, (m) => check(m, data())).menu
 const table = (m: Menu, r: Repas) => m.plats.flatMap(servicesDe).filter((x) => est(r, x.r)).map((x) => `${x.plat}:${x.mangeurs.toSorted().join("")}`).sort().join(" ")
 const echange = (m: Menu, a: Repas, b: Repas) => {
   const r = echangerT(m, a, b, catalog)
@@ -48,6 +48,20 @@ test("someone who joins the table shares the swapped dish, one line per dish and
   const apres = refaire(avant, choix, trois)
   for (const r of [midi(1), soir(1), midi(2), soir(2)]) assert.equal(table(apres, r), table(avant, r).replace("xy", "xyz"))
   for (const p of apres.plats) assert.equal(new Set(p.jours.map((j, k) => `${j} ${p.repas?.[k]}`)).size, p.jours.length)
+})
+
+test("someone who joins takes neither the only dish of another, nor a meal already past", () => {
+  const vege = (c: Choix, ids: string[]) => c.id === "v" || !ids.includes("x")
+  const [v, d] = [{ ...recette("v", 14), nom: "Végé" }, { ...recette("d", 14), ingredients: [{ nom: "filet de dinde", qte: 260, unite: "g" }] }]
+  const table2 = gens("x", "y").map((p) => (p.id === "x" ? { ...p, exclus: ["filet de dinde"] } : p))
+  const avant = echange(refaire(null, [v, d], table2, { peut: vege }), midi(1), soir(2))
+  const apres = refaire(avant, [v, { ...d, choisies: 28 }], [...table2, ...gens("z")], { peut: vege })
+  assert.ok(![midi(1), soir(2)].some((r) => /v:\w*z/.test(table(apres, r))), "z ne prend pas le plat de x")
+  assert.ok(!apres.non_couverts?.some((n) => n.mangeurs.includes("x")))
+
+  const deux = refaire(null, [recette("a", 10), recette("b", 10)], gens("x", "y"))
+  const passe = refaire(echange(deux, midi(1), soir(1)), [recette("a", 10), recette("b", 10)], trois, { debut: 4 })
+  for (const r of [midi(1), soir(1)]) assert.doesNotMatch(table(passe, r), /z/)
 })
 
 test("one swap that no longer holds does not undo the others", () => {
