@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'cocotte.dart';
 import 'theme.dart';
+import 'ui.dart';
 
 // Un écran sans contenu (rien à acheter, rien à cuisiner, une erreur) : une grande cocotte en haut, ce qui se passe, et une seule chose à faire.
 class EcranVide extends StatelessWidget {
@@ -33,7 +34,7 @@ class EcranVide extends StatelessWidget {
               Expanded(
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 16),
+                  padding: action == null ? sousLaBarre(context, const EdgeInsets.only(bottom: 16)) : const EdgeInsets.only(bottom: 16),
                   children: [
                     SizedBox(
                       height: Cocotte.hauteur(pot) + 14,
@@ -62,7 +63,7 @@ class EcranVide extends StatelessWidget {
                   ],
                 ),
               ),
-              if (action != null) Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 12), child: action),
+              if (action != null) Padding(padding: sousLaBarre(context, const EdgeInsets.fromLTRB(20, 8, 20, 12)), child: action),
             ],
           );
         },

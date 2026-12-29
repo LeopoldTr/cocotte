@@ -59,7 +59,7 @@ class _Scene extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (actions.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 4, children: actions)),
+                if (actions.isNotEmpty) Padding(padding: sousLaBarre(context, const EdgeInsets.fromLTRB(20, 20, 20, 16)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 4, children: actions)),
               ],
             ),
           ),

@@ -7,6 +7,7 @@ import '../core/mots.dart';
 import '../core/sejours_textes.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
+import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../foyer/sejours.dart';
 import '../l10n/l10n.dart';
@@ -102,6 +103,7 @@ class SemaineSansPersonne extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: s.refresh,
       child: ListView(
+        padding: sousLaBarre(context, EdgeInsets.zero),
         children: [
           BandeCocotte(
             fond: fond,

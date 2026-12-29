@@ -171,7 +171,7 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
     return Stack(
       children: [
         Positioned.fill(child: _liste(context)),
-        if (hors) Positioned(left: 0, right: 0, bottom: 0, child: BandeauCoursesHorsLigne(onReessayer: _reessayer)),
+        if (hors) Positioned(left: 0, right: 0, bottom: MediaQuery.paddingOf(context).bottom, child: BandeauCoursesHorsLigne(onReessayer: _reessayer)),
       ],
     );
   }
