@@ -13,6 +13,9 @@
   "unitePortions": "portions",
   "uniteMin": "min",
   "pasDeConnexion": "Pas de connexion, réessaie plus tard.",
+  "verifieConnexion": "Vérifie la connexion, puis réessaie.",
+  "recErreurTitre": "Les recettes ne sont\npas arrivées",
+  "foyErreurTitre": "Le foyer n'est\npas arrivé",
   "erreurServeur": "Le serveur a répondu une erreur ({code}), réessaie plus tard.",
   "@erreurServeur": {
     "placeholders": {
