@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
 import '../core/cocotte.dart';
+import '../core/dessin_puis_texte.dart';
 import '../core/doses.dart';
 import '../core/mots.dart';
 import '../core/state.dart';
@@ -148,21 +149,24 @@ class _RecetteCuisineState extends State<RecetteCuisine> {
       builder: (context, c) {
         if (dePres(context, doses)) {
           return SingleChildScrollView(
-            child: ConstrainedBox(constraints: BoxConstraints(minHeight: c.maxHeight), child: CocottePenchee(doses, email: email, dessous: SurCreme(actif: true, child: texte))),
+            child: ConstrainedBox(constraints: BoxConstraints(minHeight: c.maxHeight), child: CocottePenchee(doses, email: email, hauteur: c.maxHeight, dessous: SurCreme(actif: true, child: texte))),
           );
         }
         // plus large que l'écran, ses anses en sortent ; sur un petit téléphone elle laisse voir le début du texte
         final largeur = min(c.maxWidth * 1.31, c.maxHeight * (doses.isEmpty ? .7 : .64) * 270 / 220);
-        return ListView(
+        return SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 16),
-          children: [
-            SizedBox(
-              height: Cocotte.hauteur(largeur) * .98,
-              child: OverflowBox(minWidth: 0, minHeight: 0, maxWidth: double.infinity, maxHeight: double.infinity, child: _cocotte(context, step, i, id, email, doses, icones, largeur)),
+          child: DessinPuisTexte(
+            hauteur: c.maxHeight - 16,
+            dessin: Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: SizedBox(
+                height: Cocotte.hauteur(largeur) * .98,
+                child: OverflowBox(minWidth: 0, minHeight: 0, maxWidth: double.infinity, maxHeight: double.infinity, child: _cocotte(context, step, i, id, email, doses, icones, largeur)),
+              ),
             ),
-            const SizedBox(height: 14),
-            texte,
-          ],
+            texte: texte,
+          ),
         );
       },
     );
