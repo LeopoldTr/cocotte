@@ -132,6 +132,8 @@ class _HomeState extends State<Home> {
         child: enfant!,
       ),
       child: Scaffold(
+      // la barre flotte : la page se voit autour d'elle, et chacune garde sa dernière ligne au-dessus (MediaQuery.padding)
+      extendBody: true,
       // seule Semaine garde une barre, pour choisir la semaine : ailleurs le titre redirait l'onglet actif de la barre du bas
       appBar: tab != 0 ? null : AppBar(
         titleSpacing: 20,

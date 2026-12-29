@@ -14,7 +14,7 @@ import 'state.dart';
 import 'theme.dart';
 import 'weeks.dart';
 
-// en plein écran, la fin d'une liste remonte au-dessus du geste système ; dans un onglet, la barre du bas l'absorbe déjà
+// la fin d'une liste remonte au-dessus du geste système en plein écran, de la barre flottante dans un onglet
 EdgeInsets sousLaBarre(BuildContext context, EdgeInsets p) => p.copyWith(bottom: p.bottom + MediaQuery.paddingOf(context).bottom);
 
 Future<void> partagerTexte(String texte) => SharePlus.instance.share(ShareParams(text: texte));
