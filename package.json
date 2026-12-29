@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test",
+    "pretest": "node server/bases-tests.ts",
+    "test": "node --test --test-concurrency=3",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --quiet",
     "gardes": "node scripts/gardes.ts",

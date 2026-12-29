@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:batch_cooking/core/icones.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,6 +52,35 @@ void main() {
     expect(find.text('Dinde tomate'), findsNothing);
     expect(find.text('Tofu satay'), findsOneWidget);
     expect(find.text('vegetarian'), findsOneWidget);
+  });
+
+  test('every cuisine offered by the server has an English name, one added by a household stays as written', () {
+    final source = File('../server/schemas.ts').readAsStringSync();
+    final cuisines = List<String>.from(jsonDecode(RegExp(r'cuisines: (\[".*?\])').firstMatch(source)![1]!) as List);
+    expect(cuisines, hasLength(greaterThan(10)));
+    Intl.defaultLocale = 'en';
+    expect([for (final c in cuisines) if (nomCuisine(c) == c) c], isEmpty);
+    expect(nomCuisine('bretonne'), 'bretonne');
+    Intl.defaultLocale = 'fr';
+    expect(nomCuisine('mexicaine'), 'mexicaine');
+  });
+
+  testWidgets('the cuisine of a recipe is told in English in the filters and on its page', (tester) async {
+    await ouvrirRecettesEn(tester);
+    final nom = nomCuisine(recette['cuisine']);
+    expect(nom, isNot(recette['cuisine']));
+    await tester.tap(find.text('Filters'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text(nom), 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text(nom));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining(RegExp(r'^See \d')));
+    await tester.pumpAndSettle();
+    expect(find.text(nom), findsOneWidget);
+    await tester.tap(find.text('Dinde tomate'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('$nom cooking', skipOffstage: false), findsWidgets);
+    expect(find.textContaining('${recette['cuisine']}', skipOffstage: false), findsNothing);
   });
 
   testWidgets('an app set to English gets the English recipe sheet, from tabs to nutrition', (tester) async {

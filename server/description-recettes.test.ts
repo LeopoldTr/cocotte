@@ -4,10 +4,10 @@ import { copyFileSync, mkdtempSync, readdirSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
-import { PGlite } from "@electric-sql/pglite"
+import { baseVide } from "./bases-tests.ts"
 import { errs, data, menu, plat } from "../bc/fixtures.ts"
 import type { Menu } from "../bc/types.ts"
-import { migrate, type Db } from "./db.ts"
+import { migrate } from "./db.ts"
 
 const MIGRATIONS = new URL("./migrations/", import.meta.url)
 const DESCRIPTION = readdirSync(MIGRATIONS).find((f) => f.endsWith("_description_recettes.sql"))!
@@ -16,8 +16,7 @@ const DESCRIPTION = readdirSync(MIGRATIONS).find((f) => f.endsWith("_description
 async function migree(noms: string[], ecartee: string) {
   const dir = mkdtempSync(join(tmpdir(), "mig-"))
   for (const f of readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql") && f < DESCRIPTION)) copyFileSync(new URL(f, MIGRATIONS), join(dir, f))
-  const pg = new PGlite()
-  const db: Db = { query: async (text, params = []) => (await pg.query(text, params)).rows as any, exec: async (text) => void (await pg.exec(text)) }
+  const db = await baseVide()
   await migrate(db, pathToFileURL(dir + "/"))
   const [{ id }] = await db.query("insert into foyers (nom, code, reglages) values ('F', 'C', '{}') returning id")
   for (const nom of noms) await db.query("insert into recettes (foyer_id, contenu) values ($1, $2::text::jsonb)", [id, JSON.stringify({ nom, cuisine: "levantine" })])

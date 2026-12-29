@@ -1,8 +1,8 @@
 // L'API de test partagée : chaque fichier de test qui l'importe a sa base PGlite, migrée avant ses tests
 import { before } from "node:test"
-import { PGlite } from "@electric-sql/pglite"
+import { baseMigree } from "./bases-tests.ts"
 import { createApp, loadData } from "./app.ts"
-import { migrate, type Db } from "./db.ts"
+import type { Db } from "./db.ts"
 import { ajouterAuCatalogue, type Meta } from "./partage.ts"
 
 // une horloge avant toutes les semaines des tests : chacune est servie dès le lundi midi
@@ -13,9 +13,7 @@ export let rawDb: Db
 export let app: ReturnType<typeof createApp>
 
 before(async () => {
-  const pg = new PGlite()
-  const db: Db = { query: async (text, params = []) => (await pg.query(text, params)).rows as any, exec: async (text) => void (await pg.exec(text)) }
-  await migrate(db)
+  const db = await baseMigree()
   rawDb = db
   app = createApp({ now: AVANT, db, data: loadData(new URL("..", import.meta.url)) })
   call = async (method, path, body, jeton) => {

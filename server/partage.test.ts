@@ -4,8 +4,8 @@ import { copyFileSync, mkdtempSync, readdirSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
-import { PGlite } from "@electric-sql/pglite"
-import { migrate, type Db } from "./db.ts"
+import { baseVide } from "./bases-tests.ts"
+import { migrate } from "./db.ts"
 import { VERSION, vocabulaire } from "./envies.ts"
 import { auCatalogue, call, newFoyer, rawDb, recette } from "./fixtures.ts"
 
@@ -99,8 +99,7 @@ test("migrating turns the stored catalogue checks into problems, severity read f
   const dir = mkdtempSync(join(tmpdir(), "mig-"))
   const source = new URL("./migrations/", import.meta.url)
   for (const f of readdirSync(source).filter((f) => f < "024")) copyFileSync(new URL(f, source), join(dir, f))
-  const pg = new PGlite()
-  const db: Db = { query: async (text, params = []) => (await pg.query(text, params)).rows as any, exec: async (text) => void (await pg.exec(text)) }
+  const db = await baseVide()
   await migrate(db, pathToFileURL(dir + "/"))
   const ancien = {
     erreurs: ["[catalogue] ingrédient inconnu : \"sriracha\" (Plat)", "[regime] la recette n'est pas végétarien", "[doublon] même plat que « Gratin » (distance 0.00)", "sans préfixe"],

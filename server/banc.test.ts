@@ -6,12 +6,12 @@ import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import { readFileSync, writeFileSync } from "node:fs"
 import { before, test } from "node:test"
-import { PGlite } from "@electric-sql/pglite"
+import { baseMigree } from "./bases-tests.ts"
 import { createApp, loadData } from "./app.ts"
 import { FOYERS, type FoyerDuBanc } from "./banc/foyers.ts"
 import { manquements, suivies, type Banc, type Manquements, type Semaine } from "./banc/mesures.ts"
 import { RECETTES } from "./banc/recettes.ts"
-import { migrate, type Db } from "./db.ts"
+import type { Db } from "./db.ts"
 import { ajouterAuCatalogue } from "./partage.ts"
 
 // la semaine des fêtes et la 53e semaine de l'année
@@ -24,9 +24,7 @@ const manques: Manquements = { allergene: [], regime: [], limite: [], repas: [] 
 const lignes: Record<string, string | number>[] = []
 
 async function base(): Promise<Db> {
-  const pg = new PGlite()
-  const db: Db = { query: async (text, params = []) => (await pg.query(text, params)).rows as any, exec: async (text) => void (await pg.exec(text)) }
-  await migrate(db)
+  const db = await baseMigree()
   // l'ordre des recettes et de la sélection vient de cree_le : une horloge de compteur évite les égalités départagées par des uuid tirés au sort
   await db.exec(`create sequence banc_ordre;
     alter table recettes alter column cree_le set default timestamptz '2026-01-01' + nextval('banc_ordre') * interval '1 second';

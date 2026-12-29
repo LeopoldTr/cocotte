@@ -1,8 +1,7 @@
 import { before, test } from "node:test"
 import assert from "node:assert/strict"
-import { PGlite } from "@electric-sql/pglite"
+import { baseMigree } from "../../server/bases-tests.ts"
 import { createApp, loadData } from "../../server/app.ts"
-import { migrate, type Db } from "../../server/db.ts"
 import { semerCatalogue } from "./catalogue-factice.ts"
 import { IDEES } from "./recettes-factices.ts"
 import { foyerType, semaineValidee } from "./foyer-type.ts"
@@ -10,9 +9,7 @@ import { foyerType, semaineValidee } from "./foyer-type.ts"
 // le chemin gratuit du skill verifier-app : si les contrôles du serveur changent, ce test casse avant les flows Maestro
 let appel: Parameters<typeof foyerType>[0]
 before(async () => {
-  const pg = new PGlite()
-  const db: Db = { query: async (text, params = []) => (await pg.query(text, params)).rows as any, exec: async (text) => void (await pg.exec(text)) }
-  await migrate(db)
+  const db = await baseMigree()
   await semerCatalogue(db, loadData(new URL("../../", import.meta.url)))
   const app = createApp({ now: () => new Date("2026-09-01T08:00:00Z"), db, data: loadData(new URL("../../", import.meta.url)) })
   appel = async (method, path, body, jeton) => {

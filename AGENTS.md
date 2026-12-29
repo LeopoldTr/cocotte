@@ -9,7 +9,7 @@ Household batch-cooking planner: a TypeScript API (`server/`) on top of a menu-c
 Node 24 runs `.ts` files directly (type stripping) — there is no build step. `tsconfig.json` enforces `erasableSyntaxOnly`: no enums, namespaces or parameter properties, and relative imports keep their `.ts` extension.
 
 ```sh
-npm test                                  # node --test (every *.test.ts, next to its module)
+npm test                                  # node --test, three files at a time (every *.test.ts, next to its module)
 node --test server/foyers.test.ts         # one file
 node --test --test-name-pattern="invite" server/foyers.test.ts   # one test
 npm run typecheck                         # tsc --noEmit
@@ -21,7 +21,7 @@ node bc.ts catalogue [terme]              # list catalog entries with CIQUAL map
 node bc.ts ciqual <terme>                 # search the CIQUAL table
 ```
 
-API tests run on in-memory PGlite; `server/postgres.test.ts` only runs when `TEST_DATABASE_URL` is set (CI provides a Postgres 17 service).
+API tests run on in-memory PGlite, loaded from an already migrated copy (`baseMigree`, `baseVide` in `server/bases-tests.ts`; never `new PGlite()` in a test: 1 GB per file); `server/postgres.test.ts` only runs when `TEST_DATABASE_URL` is set (CI provides a Postgres 17 service).
 
 Server entry: `DATABASE_URL=... node server/main.ts`. The server makes no LLM call and reads no API key: recipes come from the shared catalogue, the household's editor, or the user's own assistant through the MCP (`POST /mcp`, OAuth with a one-time code from the app; the phone token works too). An unknown ingredient is always rejected.
 

@@ -2,8 +2,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
+import '../core/ecran_vide.dart';
 import '../core/home.dart';
 import '../core/state.dart';
+import '../core/theme.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
@@ -46,7 +48,8 @@ class _SemainePageState extends State<SemainePage> {
 
   void _entrerModification(Json week) {
     setState(() => modifier = week['semaine'] as String);
-    widget.retour?.value = () => run(context, () => _annuler(week));
+    // la semaine telle qu'elle est au retour, pas à l'entrée : c'est l'écart avec le menu qu'on défait
+    widget.retour?.value = () => run(context, () => _annuler(AppScope.of(context).semaineDe(modifier!)!));
   }
 
   void _quitterModification() {
@@ -79,12 +82,12 @@ class _SemainePageState extends State<SemainePage> {
               );
       }
       if (vue['menu'] == null) {
-        return Padding(
-          padding: const EdgeInsets.all(16),
-          child: EmptyCard(
-            t.semAucuneSemaine,
-            action: Semantics(identifier: 'revenir-semaine', child: TextButton(onPressed: s.revenir, child: Text(t.semRevenir))),
-          ),
+        return EcranVide(
+          titre: t.semAucuneSemaine,
+          texte: t.semRienCuisine,
+          fond: Teinte.lavande,
+          fermee: true,
+          action: Semantics(identifier: 'revenir-semaine', child: FilledButton(onPressed: s.revenir, child: Text(t.semRevenir))),
         );
       }
       return Validee(vue, lecture: true, onRevenir: s.revenir);
