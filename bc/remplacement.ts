@@ -14,7 +14,7 @@ const siennes = (s: Step[], id: string) => s.filter((e) => e.pour.includes(id))
 
 const commencee = (m: Menu, id: string) => siennes(m.session ?? [], id).some((e) => e.fait)
 const partagee = (m: Menu, id: string) => siennes(m.session ?? [], id).some((e) => e.pour.length > 1) || (m.preparations ?? []).some((x) => id in x.repartition)
-const dejaLa = (m: Menu, par: Choix | null) => m.plats.find((x) => x.id === par?.id)?.nom
+export const dejaLa = (m: Menu, par: Choix | null) => m.plats.find((x) => x.id === par?.id)?.nom
 
 // ce qui empêche de toucher au plat : commencé, mêlé à un autre plat (ancien déroulé commun, préparation partagée), ou remplacé par un plat déjà là
 function bloque(m: Menu, p: Plat, par: Choix | null): Texte | null {
@@ -25,7 +25,7 @@ function bloque(m: Menu, p: Plat, par: Choix | null): Texte | null {
 }
 
 // la recette prend les repas, les portions et les mangeurs du plat qu'elle remplace
-const servie = (p: Plat, c: Choix): Plat => ({
+export const servie = (p: Plat, c: Choix): Plat => ({
   ...p,
   id: c.id,
   nom: c.nom,
@@ -37,6 +37,7 @@ const servie = (p: Plat, c: Choix): Plat => ({
   ingredients: c.ingredients.map((l) => ({ ...l, qte: round2((l.qte * p.portions) / c.portions) })),
   rangement: c.rangement,
   jour_j: c.jour_j,
+  cuit: undefined,
 })
 
 type NonCouvert = NonNullable<Menu["non_couverts"]>[number]
@@ -58,20 +59,23 @@ function decouverts(m: Menu, p: Plat): NonCouvert[] {
 // le repas d'un plat retiré n'est plus à garder tel quel : un nouveau plan peut le servir
 const echangesSans = (m: Menu, p: Plat) => m.echanges?.filter((r) => !p.jours.some((jour, k) => est(r, { jour, moment: p.repas?.[k] })))
 
+export const etapesDe = (c: Choix): Step[] => (c.etapes ?? []).map((e) => ({ texte: e.texte, min: e.min, ...structurer(e.texte), pour: [c.id], fait: false }))
+
 // ses étapes prennent la place des anciennes dans la session, à la position de la première
 function session(s: Step[], id: string, par: Choix | null): Step[] {
   const debut = s.findIndex((e) => e.pour.includes(id))
-  const nouvelles: Step[] = par ? (par.etapes ?? []).map((e) => ({ texte: e.texte, min: e.min, ...structurer(e.texte), pour: [par.id], fait: false })) : []
+  const nouvelles = par ? etapesDe(par) : []
   const reste = s.filter((e) => !e.pour.includes(id))
   const ou = debut < 0 ? reste.length : s.slice(0, debut).filter((e) => !e.pour.includes(id)).length
   return [...reste.slice(0, ou), ...nouvelles, ...reste.slice(ou)]
 }
 
-const avecPlats = (m: Menu, plats: Plat[]) => ({ ...m, plats, params: { ...m.params, plats: plats.length, portions: plats.reduce((n, x) => n + x.portions, 0) } })
+export const avecPlats = (m: Menu, plats: Plat[]) => ({ ...m, plats, params: { ...m.params, plats: plats.length, portions: plats.reduce((n, x) => n + x.portions, 0) } })
 
 const change = (m: Menu, p: Plat, par: Choix): Menu => ({
   ...avecPlats(m, m.plats.map((x) => (x.id === p.id ? servie(x, par) : x))),
   session: session(m.session ?? [], p.id, par),
+  ...(m.combles ? { combles: m.combles.map((c) => (c.plat === p.id ? { ...c, plat: par.id } : c)) } : {}),
 })
 
 const retire = (m: Menu, p: Plat): Menu => ({
@@ -79,6 +83,7 @@ const retire = (m: Menu, p: Plat): Menu => ({
   session: session(m.session ?? [], p.id, null),
   non_couverts: decouverts(m, p),
   echanges: echangesSans(m, p),
+  combles: m.combles?.filter((c) => c.plat !== p.id),
 })
 
 export function remplacerPlatT(m: Menu, id: string, par: Choix | null): { menu: Menu; erreurs: Texte[] } {

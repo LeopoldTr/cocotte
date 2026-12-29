@@ -146,8 +146,17 @@ appId: dev.tripot.batch_cooking
 - tapOn: { id: "retirer-plat" }
 - assertVisible: "(?s).*(Ses . repas restent|Ce repas reste) à prévoir.*"
 - assertVisible: "Retirer .*"
-# on garde le plat pour la suite du parcours (le retrait par l'API est couvert par les tests)
-- tapOn: { id: "garder" }
+- tapOn: { id: "confirmer" }
+# ses repas restent vides : chacun se remplit depuis son jour, pour ce seul repas
+- scrollUntilVisible:
+    element: { id: "remplir-.*" }
+- tapOn: { id: "remplir-.*", index: 0 }
+- assertVisible: "Un plat pour .*"
+- extendedWaitUntil:
+    visible: { id: "alternative-.*" }
+    timeout: 15000
+- tapOn: { id: "alternative-.*", index: 0 }
+- assertVisible: ".* prévu .*"
 # les chevrons et le glissé passent d'un jour à l'autre, jusqu'à samedi, le dernier du plan
 - back
 - scrollUntilVisible:
