@@ -7,6 +7,7 @@ import '../core/api.dart';
 import '../core/bande.dart';
 import '../core/cocotte.dart';
 import '../core/compteur.dart';
+import '../core/icones.dart';
 import '../core/mots.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
@@ -251,7 +252,7 @@ class _RecetteEditorState extends State<RecetteEditor> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     titre(t.recQuelleCuisine),
-                    ChoixMots<String>([for (final c in choixCuisines) (valeur: c, texte: c, id: 'editeur-cuisine-${repere(c)}', lu: null)], choisis: {?cuisine}, onChoisir: (c) => setState(() => cuisine = c)),
+                    ChoixMots<String>([for (final c in choixCuisines) (valeur: c, texte: nomCuisine(c), id: 'editeur-cuisine-${repere(c)}', lu: null)], choisis: {?cuisine}, onChoisir: (c) => setState(() => cuisine = c)),
                   ],
                 ),
               ),

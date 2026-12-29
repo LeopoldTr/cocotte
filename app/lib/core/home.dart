@@ -23,6 +23,7 @@ import '../semaine/semaine_page.dart';
 import 'api.dart';
 import 'bandeaux.dart';
 import 'barre.dart';
+import 'messages.dart';
 import 'rappels.dart';
 import 'state.dart';
 import 'theme.dart';
@@ -72,6 +73,8 @@ class _HomeState extends State<Home> with RestorationMixin {
   // le build à proposer, tant qu'on n'y a pas répondu
   int? _maj;
   final _retourSemaine = RetourSemaine();
+  // la hauteur de la bande du total, au choix des plats ; 0 ailleurs
+  final _bande = Bande();
   // Android garde l'app en arrière-plan des jours : on revérifie à chaque retour au premier plan.
   late final AppLifecycleListener _lifecycle;
 
@@ -102,6 +105,7 @@ class _HomeState extends State<Home> with RestorationMixin {
     _lifecycle.dispose();
     _onglet.dispose();
     _retourSemaine.dispose();
+    _bande.dispose();
     super.dispose();
   }
 
@@ -119,6 +123,25 @@ class _HomeState extends State<Home> with RestorationMixin {
     if (build == null || !mounted) return;
     setState(() => _maj = build);
   }
+
+  // un message flotte au-dessus de tout ce qui est ici : la place de la bande s'ajoute à la barre, sans rien cacher ni prendre les touchers
+  Widget _surLaBande(Widget barre) => ValueListenableBuilder(
+    valueListenable: _bande,
+    builder: (_, bande, _) => Column(mainAxisSize: MainAxisSize.min, children: [SizedBox(height: tab == Onglet.semaine.index ? bande : 0), barre]),
+  );
+
+  // la page, elle, ne laisse sous sa dernière ligne que la barre
+  Widget _sansLaBande(Widget page) => PlaceMessages(
+    bande: _bande,
+    child: ValueListenableBuilder(
+      valueListenable: _bande,
+      child: page,
+      builder: (context, bande, page) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(data: media.copyWith(padding: media.padding.copyWith(bottom: media.padding.bottom - (tab == Onglet.semaine.index ? bande : 0))), child: page!);
+      },
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +193,7 @@ class _HomeState extends State<Home> with RestorationMixin {
       body: s.loading && s.me == null
           ? const SemaineEnAttente()
           // dans le corps et non sous l'AppBar : à hauteur libre, le grand texte n'écrase plus la barre du haut
-          : SafeArea(
+          : _sansLaBande(SafeArea(
               bottom: false,
               child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -215,8 +238,8 @@ class _HomeState extends State<Home> with RestorationMixin {
                 ),
               ],
             ),
-            ),
-      bottomNavigationBar: BarreOnglets(
+            )),
+      bottomNavigationBar: _surLaBande(BarreOnglets(
         actif: Onglet.values[tab],
         noms: {Onglet.semaine: context.t.ongletSemaine, Onglet.courses: context.t.ongletCourses, Onglet.recettes: context.t.ongletRecettes, Onglet.foyer: context.t.ongletFoyer},
         restants: articlesRestants(s.listeCourses, s.cochesDe(s.semaineCourses)),
@@ -225,7 +248,7 @@ class _HomeState extends State<Home> with RestorationMixin {
           if (o.index != tab && (o == Onglet.foyer || tab == Onglet.foyer.index)) s.refresh();
           setState(() => tab = o.index);
         },
-      ),
+      )),
       ),
     );
   }

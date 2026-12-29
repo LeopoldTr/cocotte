@@ -1,6 +1,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import 'cocotte.dart';
 import 'state.dart';
 import 'theme.dart';
@@ -23,6 +24,29 @@ class FoodIcon extends StatelessWidget {
     return icone == null ? empty : DessinIngredient(icone, taille: size, repli: empty);
   }
 }
+
+// Les cuisines sont des mots de recette, en français dans les données ; les filtres et les fiches les disent dans la langue de l'app.
+// Une cuisine ajoutée par un foyer reste comme il l'a écrite.
+String nomCuisine(Object? cuisine) => (langue == 'en' ? _enAnglais['$cuisine'.toLowerCase()] : null) ?? '$cuisine';
+
+const _enAnglais = {
+  'levantine': 'Levantine',
+  'turque': 'Turkish',
+  'grecque': 'Greek',
+  'marocaine': 'Moroccan',
+  'persane': 'Persian',
+  'géorgienne': 'Georgian',
+  'indienne': 'Indian',
+  'thaïlandaise': 'Thai',
+  'vietnamienne': 'Vietnamese',
+  'coréenne': 'Korean',
+  'japonaise': 'Japanese',
+  'mexicaine': 'Mexican',
+  'américaine': 'American',
+  'italienne': 'Italian',
+  'espagnole': 'Spanish',
+  'française': 'French',
+};
 
 const _drapeaux = {
   'levantine': '🇱🇧',
@@ -54,7 +78,7 @@ class Drapeau extends StatelessWidget {
     final d = _drapeaux[cuisine?.toLowerCase()];
     if (d == null) return SizedBox.square(dimension: size);
     return Tooltip(
-      message: cuisine!,
+      message: nomCuisine(cuisine),
       child: Text(d, style: TextStyle(fontSize: size)),
     );
   }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/api.dart';
 import '../core/cocotte.dart';
 import '../core/feuille.dart';
+import '../core/icones.dart';
 import '../core/mots.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
@@ -63,7 +64,7 @@ Future<void> ouvrirPlat(
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        EnteteFeuille(id: id, titre: r['nom'] as String, details: [[r['cuisine'], if (prix != null) t.semParPortion(euros(prix))].join(', '), if (n > 0) portionsDe(n)]),
+        EnteteFeuille(id: id, titre: r['nom'] as String, details: [[nomCuisine(r['cuisine']), if (prix != null) t.semParPortion(euros(prix))].join(', '), if (n > 0) portionsDe(n)]),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
           child: Column(

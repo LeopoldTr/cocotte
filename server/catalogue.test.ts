@@ -4,9 +4,9 @@ import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { PGlite } from "@electric-sql/pglite"
+import { baseVide } from "./bases-tests.ts"
 import { createApp, loadAdded, loadData } from "./app.ts"
-import { migrate, type Db } from "./db.ts"
+import { migrate } from "./db.ts"
 import { AVANT, call, rawDb, newFoyer, recette } from "./fixtures.ts"
 
 test("the catalog is served for ingredient autocomplete", async () => {
@@ -90,8 +90,7 @@ test("migrating gives the ingredients already learned to the oldest household", 
   const dir = mkdtempSync(join(tmpdir(), "mig-"))
   const source = new URL("./migrations/", import.meta.url)
   for (const f of readdirSync(source).filter((f) => f < "009")) copyFileSync(new URL(f, source), join(dir, f))
-  const pg = new PGlite()
-  const db: Db = { query: async (text, params = []) => (await pg.query(text, params)).rows as any, exec: async (text) => void (await pg.exec(text)) }
+  const db = await baseVide()
   await migrate(db, pathToFileURL(dir + "/"))
   const foyer = async (code: string, cree_le: string) => (await db.query("insert into foyers (nom, code, reglages, cree_le) values ('F', $1, '{}', $2) returning id", [code, cree_le]))[0].id
   await foyer("BBBB2222", "2026-10-01")
@@ -107,8 +106,7 @@ test("migrating splits potatoes, apples and pasta in the recipes, by what the re
   const dir = mkdtempSync(join(tmpdir(), "mig-"))
   const source = new URL("./migrations/", import.meta.url)
   for (const f of readdirSync(source).filter((f) => f < "025")) copyFileSync(new URL(f, source), join(dir, f))
-  const pg = new PGlite()
-  const db: Db = { query: async (text, params = []) => (await pg.query(text, params)).rows as any, exec: async (text) => void (await pg.exec(text)) }
+  const db = await baseVide()
   await migrate(db, pathToFileURL(dir + "/"))
   const [{ id }] = await db.query("insert into foyers (nom, code, reglages) values ('F', 'CCCC3333', '{}') returning id")
   const ajoute = (nom: string, etape: string, ...ing: string[]) =>
@@ -139,8 +137,7 @@ test("migrating reclassifies the split potatoes and apples by the recipe's name 
   const dir = mkdtempSync(join(tmpdir(), "mig-"))
   const source = new URL("./migrations/", import.meta.url)
   for (const f of readdirSync(source).filter((f) => f < "026")) copyFileSync(new URL(f, source), join(dir, f))
-  const pg = new PGlite()
-  const db: Db = { query: async (text, params = []) => (await pg.query(text, params)).rows as any, exec: async (text) => void (await pg.exec(text)) }
+  const db = await baseVide()
   await migrate(db, pathToFileURL(dir + "/"))
   const [{ id }] = await db.query("insert into foyers (nom, code, reglages) values ('F', 'DDDD4444', '{}') returning id")
   const ajoute = (nom: string, ing: string, cree_le = "2026-11-01") =>
