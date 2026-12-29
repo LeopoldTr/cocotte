@@ -4,9 +4,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../core/cocotte.dart';
 import '../core/api.dart';
 import '../core/icones.dart';
+import '../core/mots.dart';
+import '../core/state.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
+import 'allergies.dart';
 import 'avis_foyer.dart';
 import 'doses.dart';
 import 'filtres.dart';
@@ -57,6 +60,8 @@ class RecetteTile extends StatelessWidget {
             ],
           ),
         ),
+        // avant le choix : la même mention que dans l'onglet Recettes
+        for (final m in mentionsAllergie(AppScope.of(context), r)) Padding(padding: const EdgeInsets.only(top: 4), child: Mention(m)),
         if (r['avis_foyer'] != null) Padding(padding: const EdgeInsets.only(top: 4), child: BadgeFoyer(r)),
       ],
     ),

@@ -105,7 +105,8 @@ Future<void> bibliotheque(BuildContext context, int Function(String) portions, F
             // le catalogue fait ~250 recettes : seules les tuiles visibles se construisent
             return ListView.builder(
               controller: controller,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              // la dernière recette reste au-dessus de la barre de gestes
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewPaddingOf(sheet).bottom),
               itemCount: entete.length + recettes.length,
               itemBuilder: (_, i) {
                 if (i < entete.length) return entete[i];
