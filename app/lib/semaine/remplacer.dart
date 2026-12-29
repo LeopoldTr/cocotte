@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/api.dart';
 import '../core/cocotte.dart';
 import '../core/feuille.dart';
+import '../core/icones.dart';
 import '../core/mots.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
@@ -163,7 +164,7 @@ class _Alternative extends StatelessWidget {
       spacing: 4,
       children: [
         Text(a['nom'] as String, textScaler: echelleTitre(context), style: theme.textTheme.titleLarge),
-        Text([a['cuisine'], duree(dureeRecette(a)), t.semParPortion(euros(a['cout_portion'] as num))].join(', '), style: theme.textTheme.bodyMedium),
+        Text([nomCuisine(a['cuisine']), duree(dureeRecette(a)), t.semParPortion(euros(a['cout_portion'] as num))].join(', '), style: theme.textTheme.bodyMedium),
         for (final x in aEviter(a)) LigneIcone(LucideIcons.circleAlert, x),
         if (a['avis_foyer'] != null) BadgeFoyer(a),
       ],

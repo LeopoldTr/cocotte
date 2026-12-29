@@ -57,7 +57,7 @@ class RecetteTile extends StatelessWidget {
           TextSpan(
             children: [
               WidgetSpan(alignment: PlaceholderAlignment.middle, child: Drapeau(r['cuisine'], size: 14)),
-              TextSpan(text: ' ${context.t.recMetaListe(r['cuisine'] as String, duree(dureeRecette(r)), euros(r['cout_portion'] as num))}'),
+              TextSpan(text: ' ${context.t.recMetaListe(nomCuisine(r['cuisine']), duree(dureeRecette(r)), euros(r['cout_portion'] as num))}'),
             ],
           ),
         ),

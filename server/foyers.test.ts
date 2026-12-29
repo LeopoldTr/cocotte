@@ -5,9 +5,9 @@ import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { PGlite } from "@electric-sql/pglite"
+import { baseVide } from "./bases-tests.ts"
 import { createApp, loadData } from "./app.ts"
-import { migrate, type Db } from "./db.ts"
+import { migrate } from "./db.ts"
 import { AVANT, call, rawDb, newFoyer, PROFIL, repas, recette } from "./fixtures.ts"
 
 test("creating a household returns an invite code and a device token", async () => {
@@ -233,8 +233,7 @@ test("migrating moves the household's exclusions to every member and fills in th
   const dir = mkdtempSync(join(tmpdir(), "mig-"))
   const source = new URL("./migrations/", import.meta.url)
   for (const f of readdirSync(source).filter((f) => f < "008")) copyFileSync(new URL(f, source), join(dir, f))
-  const pg = new PGlite()
-  const db: Db = { query: async (text, params = []) => (await pg.query(text, params)).rows as any, exec: async (text) => void (await pg.exec(text)) }
+  const db = await baseVide()
   await migrate(db, pathToFileURL(dir + "/"))
   const avant = { budget_max: 80, portions_semaine: 20, session_max_min: 240, anti_repetition_semaines: 4, cuisines: ["turque"], exclus: ["coriandre", "abats"], a_eviter: ["poisson"], materiel: [], contenants: "", lieu: "", style: "" }
   const foyer = async (nom: string, code: string, reglages = avant) =>
