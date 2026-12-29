@@ -4,6 +4,7 @@ import { menuCo2, niveauCo2 } from "./co2.ts"
 import { round2 } from "./commun.ts"
 import { boites } from "./conservation.ts"
 import { controles, dureeBatch } from "./controles.ts"
+import { suffit } from "./courses.ts"
 import { peremptionCourte } from "./peremption.ts"
 import type { Cuissons } from "./peremption.ts"
 import type { Choix } from "./planning.ts"
@@ -123,10 +124,13 @@ export const totalCourses = (rapport: Rapport, cases: Case[]) => {
 
 const achatsDu = (rapport: Rapport | null) => new Map((rapport ? [...rapport.courses, ...rapport.placard] : []).map((x) => [x.nom, x.achat]))
 
-// a_jour faux : la quantité à acheter a changé depuis la coche (revalidation), la case ne vaut plus ; peremption_courte : la date lue tombe avant le jour que l'achat de ces courses doit atteindre (limiteDe)
+// a_jour faux : il faut en acheter plus que ce qui a été coché (revalidation), la case ne vaut plus ; moins, l'article est déjà acheté ; peremption_courte : la date lue tombe avant le jour que l'achat de ces courses doit atteindre (limiteDe)
 export function casesCochees(cases: Case[], rapport: Rapport | null, cuissons: Map<string, Cuissons> = new Map(), courses: string | null = null) {
   const achats = achatsDu(rapport)
-  const aJour = (x: Case) => x.achat === null || achats.get(x.nom) === x.achat
+  const aJour = (x: Case) => {
+    const achat = achats.get(x.nom)
+    return x.achat === null || achat === x.achat || (!!achat && suffit(x.achat, achat))
+  }
   return cases.filter((x) => x.coche).map((x) => ({ nom: x.nom, achat: x.achat, par: x.par, acheter: x.acheter, a_jour: aJour(x), ...peremptionDe(x.peremption, cuissons.get(x.nom), courses) }))
 }
 

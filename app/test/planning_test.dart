@@ -303,7 +303,7 @@ void semainePlanningTests() {
     expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, LucideIcons.chevronRight).last).onPressed, isNull);
   });
 
-  testWidgets('a foyer change banners the validated week, and recalculating warns about steps already done', (tester) async {
+  testWidgets('a foyer change banners the validated week, and recalculating asks nothing: the steps already done stay done', (tester) async {
     tester.view.physicalSize = const Size(1200, 4000);
     addTearDown(tester.view.reset);
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
@@ -316,15 +316,6 @@ void semainePlanningTests() {
     await tester.pumpAndSettle();
     expect(find.text('Le foyer a changé depuis la validation'), findsOneWidget);
     await tester.tap(find.text('Recalculer'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('1 étape faite sera réorganisée'), findsOneWidget);
-    await tester.tap(find.text('Annuler'));
-    await tester.pumpAndSettle();
-    expect(calls, isNot(contains('POST /semaines/2026-W40/plan')));
-
-    await tester.tap(find.text('Recalculer'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Recalculer').last);
     await tester.pumpAndSettle();
     expect(calls, contains('POST /semaines/2026-W40/plan'));
   });

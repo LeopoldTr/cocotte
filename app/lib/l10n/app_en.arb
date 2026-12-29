@@ -438,8 +438,6 @@
   "semAucuneSemaine": "No week chosen",
   "semRienCuisine": "Nothing was cooked with Cocotte that week.",
   "semSemaineErreur": "Couldn't load the week.",
-  "semRecalculerTitre": "Recalculate the cooking plan?",
-  "semRecalculerTexte": "{n, plural, =1{1 completed step will be rearranged} other{{n} completed steps will be rearranged}}",
   "semRecalculer": "Recalculate",
   "semModifierSelection": "Edit the selection",
   "semRestes": "{n, plural, =1{1 leftover to use up} other{{n} leftovers to use up}}",

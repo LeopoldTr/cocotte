@@ -24,7 +24,6 @@ import 'idees.dart';
 import 'noter.dart';
 import 'remplacer.dart';
 import 'selection.dart';
-import 'semaine_page.dart';
 import 'tuile_plat.dart';
 
 class Choix extends StatefulWidget {
@@ -160,8 +159,6 @@ class _ChoixState extends State<Choix> {
     final s = AppScope.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final t = context.t;
-    // revalider une semaine où des étapes sont déjà faites les réorganiserait : on prévient avant
-    if (!await confirmerRecalcul(context, widget.week['menu']) || !mounted) return;
     // on reste sur Semaine : « Voir » ouvre les courses depuis le SnackBar
     final onCourses = widget.onCourses;
     final onValide = widget.onValide;
