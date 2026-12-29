@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import 'cocotte.dart';
 import 'theme.dart';
 import 'ui.dart';
@@ -70,4 +71,16 @@ class EcranVide extends StatelessWidget {
       ),
     );
   }
+}
+
+// Rien n'a jamais pu être lu : ce n'est pas une page vide
+class EcranNonCharge extends StatelessWidget {
+  const EcranNonCharge(this.titre, {super.key, required this.onReessayer});
+
+  final String titre;
+  final VoidCallback onReessayer;
+
+  @override
+  Widget build(BuildContext context) =>
+      EcranVide(titre: titre, texte: context.t.verifieConnexion, fond: Teinte.ciel, email: Email.framboise, action: FilledButton(onPressed: onReessayer, child: Text(context.t.semReessayer)));
 }
