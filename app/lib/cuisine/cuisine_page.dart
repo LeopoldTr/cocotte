@@ -256,7 +256,7 @@ class _CuisinePageState extends State<CuisinePage> {
             if (vue != null) s.vueCuisine[depuis] = vue;
           }),
         ),
-        dessus: 88,
+        dessus: 52,
       ),
     );
   }
@@ -325,8 +325,8 @@ class _CuisinePageState extends State<CuisinePage> {
               if (mounted) setState(() => s.vueCuisine[platId] = vue);
             },
           ),
-          // au-dessus du bouton du bas : le geste suivant reste sous le pouce
-          dessus: 88,
+          // au-dessus des flèches et du bouton, sous la consigne (DessinPuisTexte lui garde sa place) : la suite se lit et se touche tout de suite
+          dessus: 52,
         ),
       );
     }());
