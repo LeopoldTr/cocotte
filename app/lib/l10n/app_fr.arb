@@ -2570,6 +2570,7 @@
     }
   },
   "cuiAutoriser": "Autoriser",
+  "cuiNotificationsBloquees": "Android bloque les notifications : garde l'app ouverte, sinon le minuteur ne sonnera pas.",
   "cuiAlarmes": "Écran éteint, Android peut faire sonner les minuteurs en retard.",
   "cuiEtapePrecedente": "Étape précédente",
   "cuiEtapeSuivante": "Étape suivante",

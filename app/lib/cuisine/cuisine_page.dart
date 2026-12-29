@@ -41,6 +41,21 @@ class _CuisinePageState extends State<CuisinePage> {
   Timer? poll;
   EtapesEnAttente? _attente;
   final Set<int> _enEnvoi = {};
+  // le bouton du bas change de sens sous le doigt : un second toucher dans la foulée cocherait une étape jamais lue
+  Timer? _repos;
+  bool _fige = false;
+
+  void _reposer() {
+    _repos?.cancel();
+    _fige = true;
+    _repos = Timer(const Duration(milliseconds: 600), () => _fige = false);
+  }
+
+  VoidCallback _unToucher(VoidCallback action) => () {
+    if (_fige) return;
+    _reposer();
+    action();
+  };
 
   @override
   void initState() {
@@ -74,6 +89,7 @@ class _CuisinePageState extends State<CuisinePage> {
   @override
   void dispose() {
     poll?.cancel();
+    _repos?.cancel();
     _attente?.removeListener(_relireAttente);
     // rouverte pendant qu'elle se fermait, la cuisine a déjà donné le sien
     if (_attente?.onRefus == _direRefus) _attente?.onRefus = null;
@@ -105,7 +121,7 @@ class _CuisinePageState extends State<CuisinePage> {
       corps = EcranVide(titre: context.t.cuiRienTitre, texte: context.t.cuiEtapesIci, fond: Teinte.ciel, email: Email.framboise);
     } else if (a.terminee) {
       corps = SessionTerminee(a.plats, List<Json>.from(s.week?['etiquettes'] ?? const []));
-      barre = _bas(Semantics(identifier: 'voir-repas', child: FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.t.cuiVoirRepas, textAlign: TextAlign.center))));
+      barre = _bas(Semantics(identifier: 'voir-repas', child: FilledButton(onPressed: _unToucher(() => Navigator.of(context).pop()), child: Text(context.t.cuiVoirRepas, textAlign: TextAlign.center))));
     } else {
       final id = plat['id'] as String;
       final globaux = a.etapesDe(id);
@@ -251,7 +267,7 @@ class _CuisinePageState extends State<CuisinePage> {
     final suivante = a.plat(a.proposee(sauf: id));
     if (finie) {
       if (suivante == null) return null;
-      return barreEtape(context, fait: true, envoi: false, onTerminer: () {}, onDefaire: () {}, suivante: suivante['nom'] as String, onSuivante: () => choisir(suivante['id'] as String));
+      return barreEtape(context, fait: true, envoi: false, onTerminer: () {}, onDefaire: () {}, suivante: suivante['nom'] as String, onSuivante: _unToucher(() => choisir(suivante['id'] as String)));
     }
     final i = globaux[vue];
     final prochaine = [...globaux.skip(vue + 1), ...globaux.take(vue)].where((g) => !a.fait(g)).firstOrNull;
@@ -259,15 +275,15 @@ class _CuisinePageState extends State<CuisinePage> {
       context,
       fait: a.fait(i),
       envoi: _enEnvoi.contains(i),
-      onTerminer: () => _terminer(s, a, globaux, vue, id),
-      onDefaire: () => _envoyer(s, i, false),
+      onTerminer: _unToucher(() => _terminer(s, a, globaux, vue, id)),
+      onDefaire: _unToucher(() => _envoyer(s, i, false)),
       // une cuisson déjà lancée ne se relance pas : sonnée, l'étape se termine
       minuteur: a.minuteurLie(i) == null ? minuteurFinal(a.steps[i]) : null,
-      onLancer: () => _lancer(s, a, plat, i, vue),
+      onLancer: _unToucher(() => _lancer(s, a, plat, i, vue)),
       enCuisson: a.cuisson(i) != null,
       autre: suivante == null ? null : nomCourt(suivante['nom'] as String),
-      onAutre: suivante == null ? null : () => choisir(suivante['id'] as String),
-      onEtapeSuivante: prochaine == null ? null : () => voir(globaux.indexOf(prochaine)),
+      onAutre: suivante == null ? null : _unToucher(() => choisir(suivante['id'] as String)),
+      onEtapeSuivante: prochaine == null ? null : _unToucher(() => voir(globaux.indexOf(prochaine))),
     );
   }
 
@@ -321,6 +337,8 @@ class _CuisinePageState extends State<CuisinePage> {
     final min = minuteurFinal(a.steps[i]);
     if (min == null) return;
     final id = plat['id'] as String;
+    // figé jusqu'à la réponse, puis le temps de voir la nouvelle recette : un réseau lent ne lance pas deux minuteurs
+    _repos?.cancel();
     await _demarrer(s, traduction.cuiMinuteurNom(plat['nom'] as String, vue + 1), min, plat: id, etape: i + 1, avantDeProposer: () {
       s.vueCuisine[id] = vue;
       if (a.proposee(sauf: id) case final autre?) _passerA(s, a, autre, depuis: id);
@@ -329,16 +347,24 @@ class _CuisinePageState extends State<CuisinePage> {
 
   bool _alarmeProposee = false;
 
-  // Sans l'autorisation des alarmes, Android peut retarder la sonnerie écran éteint : proposé une fois, au premier minuteur.
+  // Sans les notifications, le minuteur est muet ; sans l'autorisation des alarmes, Android peut retarder la sonnerie écran éteint : proposé une fois, au premier minuteur.
   // avantDeProposer : ce qui doit s'afficher avant la proposition (le changement de recette d'une cuisson lancée)
   Future<void> _demarrer(AppState s, String nom, int min, {String? plat, int? etape, VoidCallback? avantDeProposer}) async {
     final messenger = ScaffoldMessenger.of(context);
     final t = context.t;
     await run(context, () => s.demarrerMinuteur(nom, min, plat: plat, etape: etape));
     if (!mounted) return;
+    _reposer();
     avantDeProposer?.call();
     final rappels = s.rappels;
-    if (rappels == null || _alarmeProposee || await rappels.minuteursALHeure()) return;
+    if (rappels == null || _alarmeProposee) return;
+    // qui a rejoint le foyer n'a jamais vu la demande d'Android : sans elle, rien ne sonne app fermée
+    if (!await rappels.permis() && !await rappels.demanderPermission()) {
+      _alarmeProposee = true;
+      messenger.showSnackBar(snack(t.cuiNotificationsBloquees, duration: const Duration(seconds: 8)));
+      return;
+    }
+    if (await rappels.minuteursALHeure()) return;
     _alarmeProposee = true;
     messenger.showSnackBar(
       snack(

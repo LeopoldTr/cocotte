@@ -746,6 +746,7 @@
   "cuiEtapeNonEnregistree": "Step not saved",
   "cuiEtapeFaite": "Step {n} done",
   "cuiAutoriser": "Allow",
+  "cuiNotificationsBloquees": "Android is blocking notifications: keep the app open, or the timer won't ring.",
   "cuiAlarmes": "With the screen off, Android may ring timers late.",
   "cuiEtapePrecedente": "Previous step",
   "cuiEtapeSuivante": "Next step",
