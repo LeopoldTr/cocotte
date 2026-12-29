@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/api.dart';
 import '../core/bande.dart';
 import '../core/crans.dart';
+import '../core/ecran_vide.dart';
 import '../core/langue.dart';
 import '../core/mots.dart';
 import '../core/pictos.dart';
@@ -98,8 +99,8 @@ class FoyerPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final me = s.me;
-    if (me == null) return const SizedBox();
     final t = context.t;
+    if (me == null) return s.loading ? const SizedBox() : EcranNonCharge(t.foyErreurTitre, onReessayer: s.refresh);
     final grand = texteAgrandi(context);
     final demies = [
       // pas de notifications programmées dans le navigateur

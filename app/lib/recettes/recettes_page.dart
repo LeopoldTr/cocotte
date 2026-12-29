@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
+import '../core/ecran_vide.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
@@ -58,6 +59,7 @@ class _RecettesPageState extends State<RecettesPage> {
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final t = context.t;
+    if (s.me == null && !s.loading) return EcranNonCharge(t.recErreurTitre, onReessayer: s.refresh);
     final week = s.semaineDe(s.cible);
     final addable = week != null && week['menu'] == null;
     final pas = (week?['pas'] as num?)?.round() ?? 2;
