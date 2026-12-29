@@ -42,12 +42,13 @@ bool aimeeDuFoyer(Json r) {
 }
 
 // Le seul constructeur de SnackBar : avec une action, persist par défaut la laisse affichée sous TalkBack et elle masque « Valider »
-// au-dessus d'un bouton fixe en bas de page (dessus), elle flotte pour ne jamais le masquer
+// arrondie, elle flotte de la largeur de la barre du bas ; dessus : l'écart à laisser au-dessus d'un bouton fixe en bas de page
 // annuler : l'action « Annuler » qui défait ce que le message annonce
-SnackBar snack(String texte, {SnackBarAction? action, VoidCallback? annuler, Duration duration = const Duration(seconds: 4), double? dessus}) =>
+SnackBar snack(String texte, {SnackBarAction? action, VoidCallback? annuler, Duration duration = const Duration(seconds: 4), double dessus = 8}) =>
     SnackBar(content: Text(texte), persist: false, action: action ?? (annuler == null ? null : SnackBarAction(label: traduction.annuler, onPressed: annuler)), duration: duration,
-      behavior: dessus == null ? null : SnackBarBehavior.floating,
-      margin: dessus == null ? null : EdgeInsets.fromLTRB(16, 0, 16, dessus),
+      behavior: SnackBarBehavior.floating,
+      shape: const RoundedRectangleBorder(borderRadius: Arrondi.grand),
+      margin: EdgeInsets.fromLTRB(16, 0, 16, dessus),
     );
 
 // Exécute une action réseau et affiche les erreurs de l'API en bas de l'écran.

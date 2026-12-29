@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/api.dart';
 import '../core/cocotte.dart';
+import '../core/icones.dart';
 import '../core/mots.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
@@ -76,7 +77,7 @@ class PageDeck extends StatelessWidget {
                       spacing: 4,
                       children: [
                         ExcludeSemantics(child: Text(r['nom'] as String, textScaler: echelleTitre(context), style: theme.textTheme.displayMedium?.copyWith(fontSize: 36))),
-                        Text(t.recMetaDecouvrir(duree(dureeRecette(r)), euros(r['cout_portion'] as num), '${r['cuisine']}'), style: theme.textTheme.titleMedium),
+                        Text(t.recMetaDecouvrir(duree(dureeRecette(r)), euros(r['cout_portion'] as num), nomCuisine(r['cuisine'])), style: theme.textTheme.titleMedium),
                         for (final m in mentions) Mention(m),
                         for (final a in allergiesDuFoyer(s, r))
                           if (a.presents.isEmpty) Text(constatAllergie(a), style: fait),

@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../core/api.dart';
 import '../core/bande.dart';
 import '../core/cocotte.dart';
+import '../core/icones.dart';
 import '../core/mots.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
@@ -90,7 +91,7 @@ class _PageFiltresState extends State<_PageFiltres> {
                 Teinte.menthe.de(context),
                 t.recCuisine,
                 ChoixMots<String>(
-                  [for (final c in widget.cuisines) (valeur: c, texte: c, id: 'filtres-cuisine-${repere(c)}', lu: null)],
+                  [for (final c in widget.cuisines) (valeur: c, texte: nomCuisine(c), id: 'filtres-cuisine-${repere(c)}', lu: null)],
                   choisis: f.pays,
                   plusieurs: true,
                   onChoisir: (c) => _basculer(f.pays, c),

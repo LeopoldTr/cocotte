@@ -74,6 +74,52 @@ void main() {
     },
   };
 
+  testWidgets('leaving a change with the Android back gives the server back the portions of the validated menu', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3000);
+    addTearDown(tester.view.reset);
+    FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
+    final serveur = fakeServer([]);
+    final envois = <int>[];
+    Map<String, Object?> semaine(int portions) => {
+      ...semaineAvecCourses(),
+      'propositions': [
+        {'id': 'p1', 'recette': recette, 'portions': portions, 'jour': null},
+      ],
+      'menu': {
+        'plats': [
+          {'id': 'r1', 'nom': 'Dinde tomate', 'portions': 4, 'jours': [1, 2], 'repas': ['midi', 'soir'], 'frigo_jours': 2, 'congelable': true},
+        ],
+        'session': <Object>[],
+      },
+    };
+    await tester.pumpWidget(
+      BatchApp(
+        client: MockClient((r) async {
+          switch ('${r.method} ${r.url.path}') {
+            case 'GET /semaines/2026-W40':
+              return json(semaine(envois.lastOrNull ?? 4));
+            case 'PUT /semaines/2026-W40/recettes/r1':
+              envois.add((jsonDecode(r.body) as Map)['portions'] as int);
+              return json(semaine(envois.last));
+          }
+          return relayer(serveur, r);
+        }),
+        today: DateTime(2026, 9, 26),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Modifier la sélection'));
+    await tester.tap(find.text('Modifier la sélection'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Ajouter des portions : Dinde tomate'));
+    await tester.pumpAndSettle();
+    expect(envois, [greaterThan(4)]);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(envois.last, 4);
+    expect(find.text('Modifier la sélection'), findsOneWidget);
+  });
+
   testWidgets('‹ › reads a past week without selection, lets you rate its dishes, and Revenir restores the current week', (tester) async {
     tester.view.physicalSize = const Size(1200, 3000);
     addTearDown(tester.view.reset);

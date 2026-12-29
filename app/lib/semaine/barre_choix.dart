@@ -25,7 +25,8 @@ class BarreChoix extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t;
     final theme = Theme.of(context);
-    final (fond, texte) = BandeEncre.couleurs(context);
+    // claire : la barre du bas, à l'encre, s'en détache
+    final fond = Teinte.pois.de(context), texte = theme.colorScheme.onSurface;
     final apercu = week['apercu'] as Json?;
     final objectif = week['objectif'] as num;
     final budget = week['budget'] as num;
@@ -65,8 +66,6 @@ class BarreChoix extends StatelessWidget {
       identifier: 'valider',
       child: FilledButton(
         style: FilledButton.styleFrom(
-          backgroundColor: BandeEncre.bouton,
-          foregroundColor: encre,
           disabledBackgroundColor: Colors.transparent,
           disabledForegroundColor: texte.withValues(alpha: .75),
           side: pret ? null : BorderSide(color: texte.withValues(alpha: .75), width: 2),
@@ -78,6 +77,8 @@ class BarreChoix extends StatelessWidget {
     final annuler = onAnnuler == null ? null : TextButton(style: TextButton.styleFrom(foregroundColor: texte), onPressed: onAnnuler, child: Text(t.annuler));
     return Material(
       color: fond,
+      // un fil la sépare d'un plat vert juste au-dessus
+      shape: Border(top: BorderSide(color: texte.withValues(alpha: .3))),
       child: SafeArea(
         top: false,
         child: Padding(

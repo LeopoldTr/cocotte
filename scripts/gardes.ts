@@ -18,6 +18,14 @@ const DART_TEXTES = /^app\/lib\/(?!l10n\/).*\.dart$/
 const MAESTRO = /^app\/maestro\/.*\.ya?ml$/
 const INTERDITS: Interdit[] = [
   {
+    id: "pglite",
+    fichiers: /\.ts$/,
+    sauf: /^(server\/bases-tests|scripts\/gardes)\.ts$/,
+    motif: /new PGlite\(/,
+    faire: "prends baseMigree() ou baseVide() de server/bases-tests.ts",
+    pourquoi: "une base créée dans chaque fichier de test lui coûtait 1 Go : cinq en parallèle dépassaient les 6 Go des runners, tués trois fois le 2026-12-29",
+  },
+  {
     id: "prefixe-probleme",
     fichiers: /^(server\/[^/]+\.ts|bc\/[^/]+\.ts|app\/lib\/.*\.dart)$/,
     sauf: /\.test\.ts$/,
