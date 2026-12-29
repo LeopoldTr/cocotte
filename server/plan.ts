@@ -132,12 +132,12 @@ export function routesPlan(app: Hono<Env>, s: Semaines) {
   app.post("/semaines/:semaine/minuteurs", async (c) => {
     const { m, week } = await semaineDuMembre(c)
     // plat et etape : la cuisson qu'il surveille, finie quand il sonne
-    const body = await parse(
-      c.req,
-      z.object({ nom: text, minutes: z.number().positive().max(24 * 60), plat: z.string().max(100).optional(), etape: z.number().int().min(1).optional() }),
-    )
+    const Duree = z.number().positive().max(24 * 60)
+    // fin : un minuteur remis garde la sienne, quelle que soit l'heure du téléphone
+    const Fin = z.iso.datetime().refine((x) => Date.parse(x) <= now().getTime() + 24 * 3_600_000)
+    const body = await parse(c.req, z.object({ nom: text, minutes: Duree, fin: Fin.optional(), plat: z.string().max(100).optional(), etape: z.number().int().min(1).optional() }))
     const lien = body.plat && body.etape ? { plat: body.plat, etape: body.etape } : {}
-    const minuteur: Minuteur = { id: randomUUID(), nom: body.nom, fin: new Date(now().getTime() + body.minutes * 60_000).toISOString(), par: m.nom, ...lien }
+    const minuteur: Minuteur = { id: randomUUID(), nom: body.nom, fin: body.fin ?? new Date(now().getTime() + body.minutes * 60_000).toISOString(), par: m.nom, ...lien }
     // ajout atomique : deux minuteurs lancés en même temps ne s'écrasent pas
     const [row] = await db.query<{ minuteurs: Minuteur[] }>("update semaines set minuteurs = minuteurs || $1::text::jsonb where id = $2 returning minuteurs", [
       JSON.stringify([minuteur]),
