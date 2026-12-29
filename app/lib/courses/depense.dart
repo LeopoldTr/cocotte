@@ -12,6 +12,7 @@ import '../core/weeks.dart';
 import '../l10n/l10n.dart';
 
 // La dépense réelle d'une semaine, saisie au retour des courses : c'est elle qui dit si la semaine tient dans le budget.
+// Sans réseau, elle est gardée et part à son retour ; rend vrai quand le serveur l'a reçue.
 Future<bool> saisirDepense(BuildContext context, {required String semaine, num? actuelle}) async {
   final s = AppScope.of(context);
   final t = context.t;
@@ -33,15 +34,16 @@ Future<bool> saisirDepense(BuildContext context, {required String semaine, num? 
   );
   if (saisie == null) return false;
   final montant = lu(saisie)!;
+  final bool partie;
   try {
-    await s.api.put('/semaines/$semaine/depense', {'montant': montant});
+    partie = await s.envoyer({'type': 'depense', 'semaine': semaine, 'montant': montant});
   } on ApiError catch (e) {
     if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(snack(e.erreurs.join('\n')));
     return false;
   }
-  await s.charger(semaine);
   s.programmerRappels();
-  return true;
+  if (!partie && context.mounted) ScaffoldMessenger.of(context).showSnackBar(snack(t.couDepenseGardee(euros(montant))));
+  return partie;
 }
 
 // Sous la liste quand tout est acheté : demander la dépense, puis dire si la semaine tient dans le budget.

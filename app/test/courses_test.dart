@@ -199,30 +199,35 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
     SharedPreferences.setMockInitialValues({});
     final serveur = fakeServer([]);
+    String? idAjout;
     var ajouts = List<Json>.from(semaineAvecCoursesPartagees()['ajouts'] as List);
     final semaineBase = semaineAvecCoursesPartagees();
     final corps = <Map<String, Object?>>[];
     await tester.pumpWidget(
       BatchApp(
         client: MockClient((r) async {
-          final route = '${r.method} ${r.url.path}';
+          // le téléphone choisit l'id de l'article : a2 ici, pour le lire
+          final id = r.method == 'POST' ? (jsonDecode(r.body) as Map)['id'] as String? : null;
+          if (id != null) idAjout = id;
+          String lisible(String x) => idAjout == null ? x : x.replaceAll(idAjout!, 'a2');
+          final route = lisible('${r.method} ${r.url.path}');
           final body = r.body.isEmpty ? null : jsonDecode(r.body);
-          if (r.method != 'GET') corps.add({route: body});
+          if (r.method != 'GET') corps.add({route: body is Map ? ({...body}..remove('id')) : body});
           return switch (route) {
             'GET /recettes' => json([recette, satay]),
             'GET /semaines/2026-W40' => json({...semaineBase, 'ajouts': ajouts}),
             'POST /semaines/2026-W40/courses/ajouts' => () {
-              final a = {'id': 'a2', 'nom': body['nom'], 'par': 'Alex', 'coche': false};
+              final a = {'id': idAjout, 'nom': body['nom'], 'par': 'Alex', 'coche': false};
               ajouts = [...ajouts, a];
               return json(a, 201);
             }(),
             'PATCH /semaines/2026-W40/courses/ajouts/a2' => () {
-              final a = {'id': 'a2', 'nom': 'yaourts', 'par': 'Alex', 'coche': body['coche']};
-              ajouts = [for (final x in ajouts) if (x['id'] == 'a2') a else x];
+              final a = {'id': idAjout, 'nom': 'yaourts', 'par': 'Alex', 'coche': body['coche']};
+              ajouts = [for (final x in ajouts) if (x['id'] == idAjout) a else x];
               return json(a);
             }(),
             'DELETE /semaines/2026-W40/courses/ajouts/a2' => () {
-              ajouts = ajouts.where((a) => a['id'] != 'a2').toList();
+              ajouts = ajouts.where((a) => a['id'] != idAjout).toList();
               return http.Response('', 204);
             }(),
             _ => relayer(serveur, r),

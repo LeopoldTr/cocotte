@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto"
 import type { Hono } from "hono"
 import { http } from "../bc/messages/http.ts"
 import { z } from "zod"
@@ -74,8 +75,14 @@ export function routesCourses(app: Hono<Env>, { db, data, now, weekParam, weekVi
 
   app.post("/semaines/:semaine/courses/ajouts", async (c) => {
     const { m, week } = await semaineDuMembre(c)
-    const body = await parse(c.req, z.object({ nom: text }))
-    const [row] = await db.query<{ id: string; nom: string; coche: boolean }>("insert into courses_ajouts (semaine_id, nom, par) values ($1, $2, $3) returning id, nom, coche", [week.id, body.nom, m.id])
+    // id : choisi par le téléphone, qui renvoie l'article quand la réponse s'est perdue ; le même id ne l'ajoute qu'une fois
+    const body = await parse(c.req, z.object({ nom: text, id: z.uuid().optional() }))
+    const [row] = await db.query<{ id: string; nom: string; coche: boolean }>(
+      `insert into courses_ajouts (id, semaine_id, nom, par) values ($1, $2, $3, $4)
+       on conflict (id) do update set nom = courses_ajouts.nom where courses_ajouts.semaine_id = excluded.semaine_id returning id, nom, coche`,
+      [body.id ?? randomUUID(), week.id, body.nom, m.id],
+    )
+    if (!row) throw new HttpError(404, [http.article()])
     return c.json({ ...row, par: m.nom, rayon: rayonAjout(row.nom, data.catalog) }, 201)
   })
 

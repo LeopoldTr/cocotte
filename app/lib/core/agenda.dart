@@ -43,7 +43,7 @@ extension Agenda on AppState {
   // 19 h le jour des courses de la semaine cible, au retour du magasin : seulement pour un plan validé dont la dépense manque
   DateTime? get soirDesCourses {
     final w = week;
-    if (w == null || w['menu'] == null || w['depense_reelle'] != null) return null;
+    if (w == null || w['menu'] == null || avecEnvois(w, envois)['depense_reelle'] != null) return null;
     final d = dateDesCourses(dateDuJour(w, 0), jourCourses);
     return DateTime(d.year, d.month, d.day, 19);
   }

@@ -7,10 +7,14 @@ import '../core/theme.dart';
 import '../core/ui.dart';
 import '../l10n/l10n.dart';
 
-// Les articles ajoutés à la main : la semaine garde leur liste, chaque appel la remplace par la réponse du serveur.
-void mergerAjout(AppState s, Json ajout) {
-  final ajouts = List<Json>.from(s.listeCourses!['ajouts'] ?? const []).where((a) => a['id'] != ajout['id']).toList()..add(ajout);
-  s.setWeek({...s.listeCourses!, 'ajouts': ajouts});
+// Un article ajouté à la main, coché ou retiré : montré tout de suite, gardé sans réseau et envoyé à son retour.
+Future<void> _envoyer(BuildContext context, AppState s, Json op) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await s.envoyer({...op, 'semaine': s.semaineCourses});
+  } on ApiError catch (e) {
+    messenger.showSnackBar(snack(e.toString()));
+  }
 }
 
 // Sur sa propre page, un grand champ ; le serveur range l'article dans son rayon quand il le connaît
@@ -28,17 +32,16 @@ Future<void> ajouterAjout(BuildContext context, AppState s) async {
     email: Email.cobalt,
   );
   if (nom == null || !context.mounted) return;
-  await run(context, () async => mergerAjout(s, await s.api.post('/semaines/${s.semaineCourses}/courses/ajouts', {'nom': nom}) as Json));
+  await _envoyer(context, s, {'type': 'ajout', 'id': nouvelId(), 'nom': nom});
 }
 
-Future<void> cocherAjout(BuildContext context, AppState s, String id, bool coche) =>
-    run(context, () async => mergerAjout(s, await s.api.patch('/semaines/${s.semaineCourses}/courses/ajouts/$id', {'coche': coche}) as Json));
+Future<void> cocherAjout(BuildContext context, AppState s, String id, bool coche) => _envoyer(context, s, {'type': 'cocher', 'id': id, 'coche': coche});
 
-Future<void> supprimerAjout(BuildContext context, AppState s, Json a) => run(context, () async {
+Future<void> supprimerAjout(BuildContext context, AppState s, Json a) async {
   final messenger = ScaffoldMessenger.of(context);
   final t = context.t;
-  await s.api.delete('/semaines/${s.semaineCourses}/courses/ajouts/${a['id']}');
-  s.setWeek({...s.listeCourses!, 'ajouts': List<Json>.from(s.listeCourses!['ajouts'] ?? const []).where((x) => x['id'] != a['id']).toList()});
-  void remettre() => run(context, () async => mergerAjout(s, await s.api.post('/semaines/${s.semaineCourses}/courses/ajouts', {'nom': a['nom']}) as Json));
+  final envoi = _envoyer(context, s, {'type': 'retirer', 'id': a['id']});
+  void remettre() => _envoyer(context, s, {'type': 'ajout', 'id': nouvelId(), 'nom': a['nom']});
   messenger.showSnackBar(snack(t.couSupprime(a['nom'] as String), annuler: remettre));
-});
+  await envoi;
+}

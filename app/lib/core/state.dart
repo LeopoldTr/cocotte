@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,10 +27,11 @@ part 'avis.dart';
 part 'sauvegarde.dart';
 part 'edition_foyer.dart';
 part 'minuteurs_state.dart';
+part 'envois.dart';
 
 const _garderJour = Object();
 
-class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
+class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs, _Envois {
   AppState(this.api, {required this.espace, required this.onLogout, this.selecteur, this.rappels, this.partager = partagerTexte, this.onEvenement, this.autres, DateTime? today})
     : _today = today,
       semaine = targetWeek(today ?? DateTime.now());
@@ -69,6 +72,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   Json? semaineVue;
   bool chargementVue = false;
 
+  @override
   String cle(String cle) => '$espace/$cle';
 
   String get affichee => _vue ?? semaine;
@@ -81,6 +85,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   // la semaine que remplissent Semaine et Recettes : celle affichée, si on peut la modifier
   String get cible => modifiable ? affichee : semaine;
 
+  @override
   Json? semaineDe(String id) => [week, suivante, semainePassee, semaineVue].where((w) => w?['semaine'] == id).firstOrNull;
 
   // Courses montre l'active, ou la suivante une fois les deux validées
@@ -90,24 +95,15 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
 
   String get semaineCourses => deuxListes && _courses == prochaine ? prochaine : semaine;
 
-  Json? get listeCourses => semaineDe(semaineCourses);
+  Json? get listeCourses => switch (semaineDe(semaineCourses)) {
+    final w? => avecEnvois(w, envois),
+    _ => null,
+  };
 
   void voirCourses(String id) {
     _courses = id;
     notifyListeners();
   }
-  // Les coches de Courses qui attendent leur envoi, dans l'ordre : la liste et le nombre de l'onglet les comptent déjà
-  List<Json> coches = const [];
-
-  void attendre(List<Json> ops) {
-    coches = ops;
-    notifyListeners();
-  }
-
-  Map<String, Json> cochesDe(String semaine) => {
-    for (final o in coches)
-      if (o['semaine'] == semaine) o['nom'] as String: o['body'] as Json,
-  };
 
   // une proposition automatique par semaine et par lancement : l'utilisateur relance lui-même ensuite
   final Set<String> proposees = {};
@@ -195,6 +191,8 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     loading = true;
 
     notifyListeners();
+    // avant de relire : la réponse compte déjà ce qui attendait
+    await envoyerTout();
     try {
       await guard(() async {
         await Future.wait([
@@ -277,6 +275,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
     if (!loading) enLigne();
   }
 
+  @override
   void enLigne() {
     if (horsLigne == null) return;
     horsLigne = null;
@@ -287,6 +286,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs {
   DateTime? _donneesDu;
 
   // le premier échec réseau d'une action ou d'un chargement affiche la bannière, sans attendre un rafraîchissement raté
+  @override
   void signalerHorsLigne() {
     if (horsLigne != null) return;
     horsLigne = _donneesDu ?? DateTime.now();
