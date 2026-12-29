@@ -259,7 +259,8 @@ class _BatchAppState extends State<BatchApp> implements Selecteur {
             : state == null
             ? Onboarding(api: api, onReady: login, code: widget.codeInvitation)
             // chaque foyer repart de zéro : onglet, coches en attente et pages ouvertes ne passent pas de l'un à l'autre
-            : AppScope(state: state!, child: Home(key: ValueKey(state!.espace))),
+            // la reprise après une fermeture par Android ne couvre que l'accueil : posée sur MaterialApp, elle lui ferait résoudre la langue avant qu'on l'ait lue
+            : RootRestorationScope(restorationId: 'cocotte', child: AppScope(state: state!, child: Home(key: ValueKey(state!.espace)))),
       ),
     );
   }
