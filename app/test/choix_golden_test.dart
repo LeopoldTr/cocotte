@@ -15,6 +15,7 @@ import 'fixtures/semaines.dart';
 import 'fixtures/serveur.dart';
 
 const _tel = Size(360, 800), _petit = Size(360, 640);
+const _haut = Size(360, 1000);
 
 void main() {
   preparerGoldens('choix_golden_test.dart');
@@ -40,13 +41,14 @@ void main() {
 
   const bloque = {'dahl', 'nouilles'};
   const quatre = {'dahl', 'chili', 'tajine', 'patate'};
+  // _haut : la bande du total n'y coupe aucun nom de plat, dont le contraste se mesurerait contre elle
   for (final (nom, taille, sombre, texte, langue, choisis) in [
     ('choix', _tel, false, 1.0, 'fr', quatre),
     ('choix-sombre', _tel, true, 1.0, 'fr', quatre),
     ('choix-petit', _petit, false, 1.0, 'fr', quatre),
     ('choix-200', const Size(360, 1800), false, 2.0, 'fr', quatre),
-    ('choix-en', _tel, false, 1.0, 'en', <String>{}),
-    ('choix-bloque', _tel, false, 1.0, 'fr', bloque),
+    ('choix-en', _haut, false, 1.0, 'en', <String>{}),
+    ('choix-bloque', _haut, false, 1.0, 'fr', bloque),
     ('choix-bloque-sombre', _petit, true, 1.0, 'fr', bloque),
     ('choix-bloque-200', _tel, false, 2.0, 'fr', bloque),
   ]) {
