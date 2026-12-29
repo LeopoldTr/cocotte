@@ -56,8 +56,19 @@ class Home extends StatefulWidget {
   State<Home> createState() => _HomeState();
 }
 
-class _HomeState extends State<Home> {
-  int tab = 0;
+class _HomeState extends State<Home> with RestorationMixin {
+  // rendu par Android quand il a fermé l'app en arrière-plan : au magasin, on retombe sur la liste
+  final _onglet = RestorableInt(0);
+  int get tab => _onglet.value;
+  set tab(int i) => _onglet.value = i;
+
+  // chaque foyer garde le sien
+  @override
+  String get restorationId => 'accueil-${AppScope.of(context).espace}';
+
+  @override
+  void restoreState(RestorationBucket? ancien, bool initial) => registerForRestoration(_onglet, 'onglet');
+
   // le build à proposer, tant qu'on n'y a pas répondu
   int? _maj;
   final _retourSemaine = RetourSemaine();
@@ -89,6 +100,7 @@ class _HomeState extends State<Home> {
   void dispose() {
     _rappels?.depenseDemandee.removeListener(_saisirDemandee);
     _lifecycle.dispose();
+    _onglet.dispose();
     _retourSemaine.dispose();
     super.dispose();
   }
