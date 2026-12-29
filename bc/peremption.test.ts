@@ -114,6 +114,16 @@ test("one purchase must keep until the last cooking it serves; cookings further 
   assert.deepEqual(fenetres(["2026-12-27", "2026-12-28", "2026-12-30"], 1), [["2026-12-27", "2026-12-28"], ["2026-12-30"]])
 })
 
+test("once the shopping date has passed, what is still missing is bought now, not from a date already gone", () => {
+  const dinde = cuissons(["2026-12-29"], 2), deuxFois = cuissons(["2026-12-27", "2026-12-31"], 2)
+  // courses prévues le 21, dinde dès le 27
+  assert.deepEqual(["2026-12-21", "2026-12-26", "2026-12-27", "2026-12-29"].map((j) => fraicheur("2026-12-21", dinde, j).se_garde), [false, false, true, true])
+  // deux achats, dès le 25 puis le 29 : il en reste un à faire jusqu'au 29
+  assert.deepEqual(["2026-12-26", "2026-12-29"].map((j) => fraicheur("2026-12-21", deuxFois, j).se_garde), [false, true])
+  // des courses encore à venir ne changent pas
+  assert.equal(fraicheur("2026-12-26", dinde, "2026-12-20").se_garde, false)
+})
+
 test("shopping after one of an item's cookings is accepted but flagged, never counted as keeping", () => {
   // courses le 29 en plein séjour : la tomate du chili du 27 est déjà cuisinée
   assert.deepEqual(achats(["2026-12-27", "2026-12-31"], 5, "2026-12-29"), { se_garde: false, acheter_des: "2026-12-26", achats: ["2026-12-26"], cuisson_avant_courses: "2026-12-27" })

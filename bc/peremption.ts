@@ -81,10 +81,11 @@ export function achatParDefaut(m: Menu | null, jourCourses: number | null, aujou
 export const plageDesDates = (aujourdhui: string) => ({ min: ajouter(aujourdhui, -365), max: ajouter(aujourdhui, 3 * 365) })
 
 // Des courses faites le jour achat : à partir de quand acheter (le premier achat), et si elles tiennent tout.
-// Elles ne tiennent pas quand il faut plusieurs achats, ou quand une cuisson les précède (cuisson_avant_courses : la première de ces cuissons).
-export function fraicheur(achat: string, c: Pick<Cuissons, "premiere" | "achats">) {
+// Elles ne tiennent pas quand il reste un achat à faire après elles, ou quand une cuisson les précède (cuisson_avant_courses : la première de ces cuissons).
+// La date des courses passée, ce qui manque encore s'achète aujourd'hui au plus tôt : une date déjà atteinte n'est plus « plus tard ».
+export function fraicheur(achat: string, c: Pick<Cuissons, "premiere" | "achats">, aujourdhui = achat) {
   const avant = c.premiere < achat ? c.premiere : null
-  return { se_garde: !avant && c.achats.length === 1 && achat >= c.achats[0], acheter_des: c.achats[0], achats: c.achats, cuisson_avant_courses: avant }
+  return { se_garde: !avant && plusTard(achat, aujourdhui) >= (c.achats.at(-1) as string), acheter_des: c.achats[0], achats: c.achats, cuisson_avant_courses: avant }
 }
 
 // Le jour qu'un emballage acheté aux courses doit atteindre : la fin de la première fenêtre que ces courses servent encore, la première sans date
@@ -114,13 +115,13 @@ export type Conservation = {
 // Ce que chaque ligne de courses dit de sa conservation pour des courses faites le jour achat ; une ligne sans cuisson se garde
 export function conservationDesCourses<L extends { nom: string }>(
   lignes: L[],
-  o: { cuissons: Map<string, Cuissons>; cat: Catalog; ref: Pick<Reference, "garde_achat">; achat: string },
+  o: { cuissons: Map<string, Cuissons>; cat: Catalog; ref: Pick<Reference, "garde_achat">; achat: string; aujourdhui?: string },
 ): (L & Conservation)[] {
   return lignes.map((l) => {
     const it = o.cat[l.nom]
     const c = o.cuissons.get(l.nom)
     if (!it || !c) return { ...l, garde_jours: it ? gardeAchat(it, o.ref) : null, premiere_cuisson: null, derniere_cuisson: null, se_garde: true, acheter_des: null, achats: [], cuisson_avant_courses: null, limite_peremption: null, perissable: false }
     const garde = gardeAchat(it, o.ref)
-    return { ...l, garde_jours: garde, premiere_cuisson: c.premiere, derniere_cuisson: c.derniere, ...fraicheur(o.achat, c), limite_peremption: limiteDe(c, o.achat), perissable: garde <= PERISSABLE }
+    return { ...l, garde_jours: garde, premiere_cuisson: c.premiere, derniere_cuisson: c.derniere, ...fraicheur(o.achat, c, o.aujourdhui), limite_peremption: limiteDe(c, o.achat), perissable: garde <= PERISSABLE }
   })
 }
