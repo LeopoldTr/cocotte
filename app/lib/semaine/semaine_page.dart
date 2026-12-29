@@ -107,6 +107,8 @@ class _SemainePageState extends State<SemainePage> {
     if (week['menu'] != null && modifier != week['semaine']) return Validee(week, key: ValueKey(week['semaine']), onModifier: () => _entrerModification(week));
     // personne ne mange ici de la semaine : rien à proposer
     if (week['menu'] == null && week['objectif'] == 0) return const SemaineSansPersonne();
+    // pendant une relecture, la semaine active peut encore changer : on ne remplit pas celle qui va partir
+    if (s.loading && (week['propositions'] as List).isEmpty && !s.proposees.contains(week['semaine'])) return const SemaineEnAttente();
     // une clé par semaine : passer de l'active à la suivante ne garde pas les portions en cours de l'autre
     return Choix(
       week,
