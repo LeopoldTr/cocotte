@@ -371,6 +371,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs, _En
     return w['inchange'] == true;
   }
 
+  @override
   Future<void> loadRecettes() async {
     recettes = List<Json>.from(await api.get('/recettes') as List);
     notifyListeners();

@@ -62,6 +62,7 @@ class EnteteRecette extends StatelessWidget {
               if (r['photo'] == true) Text(t.recImageIllustration, style: theme.textTheme.bodyMedium),
               for (final a in allergies)
                 if (a.presents.isEmpty) Text(constatAllergie(a), style: fait),
+              for (final x in aEviter(r)) Text(x, style: fait),
               if (aime != null) Text(aime, style: fait),
             ],
           ),

@@ -15,6 +15,12 @@ test("a liked recipe never cooked yet passes every dish the household already kn
   assert.deepEqual(ordre.map((x) => x.id), ["convaincre", "match", "top", "neuve"])
 })
 
+test("a dish someone would rather avoid comes after every other, unless somebody at home liked it", () => {
+  const ordre = classer([c("evitee", { evitee: true }), c("top evitee", { evitee: true, top: true }), c("cat"), c("aimee", { evitee: true, avis_foyer: "match" })])
+  assert.deepEqual(ordre.map((x) => x.id), ["aimee", "cat", "top evitee", "evitee"])
+  assert.deepEqual(classer([c("evitee", { evitee: true }), c("cat")], (id) => (id === "evitee" ? 1 : 0.4)).map((x) => x.id), ["cat", "evitee"])
+})
+
 test("the proposed dishes vary their cuisines before repeating one", () => {
   const cs = [c("a", { cuisine: "turque" }), c("b", { cuisine: "turque" }), c("c", { cuisine: "indienne" })]
   assert.deepEqual(varier(cs, 2).map((x) => x.id), ["a", "c"])

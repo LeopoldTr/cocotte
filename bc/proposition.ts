@@ -1,13 +1,15 @@
 import type { AvisFoyer } from "./avis.ts"
 
 // L'ordre dans lequel la semaine proposée puise ses plats : les goûts du foyer d'abord, puis le reste du catalogue.
-export type Candidat = { id: string; cuisine: string; avis_foyer: AvisFoyer; top: boolean; bof: boolean; passee: boolean; catalogue: boolean; deja_cuisinee: boolean }
+export type Candidat = { id: string; cuisine: string; avis_foyer: AvisFoyer; top: boolean; bof: boolean; passee: boolean; catalogue: boolean; deja_cuisinee: boolean; evitee?: boolean }
 
 // aimée par quelqu'un du foyer (match ou à convaincre) et jamais cuisinée : l'envie du moment, que la semaine proposée sert avant tout le reste
 export const aEssayer = (c: Candidat) => c.avis_foyer !== null && !c.deja_cuisinee
 
 const RANG_AVIS = { match: 0, a_convaincre: 1, aucun: 3 }
-const rang = (c: Candidat) => Math.min(RANG_AVIS[c.avis_foyer ?? "aucun"], c.top ? 1 : 3, c.catalogue ? 2 : 3) - 2 * Number(aEssayer(c))
+// un plat que quelqu'un préfère éviter passe après tous les autres, sauf si quelqu'un du foyer l'a aimé
+const evitement = (c: Candidat) => (c.evitee && c.avis_foyer === null ? 5 : 0)
+const rang = (c: Candidat) => Math.min(RANG_AVIS[c.avis_foyer ?? "aucun"], c.top ? 1 : 3, c.catalogue ? 2 : 3) - 2 * Number(aEssayer(c)) + evitement(c)
 
 // Avec une envie, son rang (0 à 1, parmi les recettes du foyer) passe devant les goûts : un favori de l'envie reste devant, mais une recette du catalogue
 // très marquée sur l'envie passe devant un favori qui ne l'est pas. Une recette pas encore notée compte au milieu.

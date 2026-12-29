@@ -11,12 +11,13 @@ import { structurerEtape } from "../bc/etapes.ts"
 import { dishNutrition, horsBornes } from "../bc/nutrition.ts"
 import { avisFoyer } from "../bc/avis.ts"
 import type { Avis } from "../bc/avis.ts"
-import { etiquettes } from "../bc/regimes.ts"
+import { aEviterT, etiquettes } from "../bc/regimes.ts"
 import { horsSaison, moisSaison, type Pays } from "../bc/saisons.ts"
+import { rendre } from "../bc/messages.ts"
 import type { Langue, Texte } from "../bc/messages.ts"
 import { vue } from "../bc/problemes.ts"
-import type { Menu, Plat } from "../bc/types.ts"
-import type { Dependances } from "./contexte.ts"
+import type { Menu, Personne, Plat } from "../bc/types.ts"
+import type { Dependances, Foyers } from "./contexte.ts"
 import { HttpError, parse } from "./http.ts"
 import type { Env, Membre } from "./http.ts"
 import { long, Recette, WEEK } from "./schemas.ts"
@@ -24,8 +25,8 @@ import { memesIngredients } from "./photos.ts"
 import { NON_COPIEE, VISIBLE } from "./visibles.ts"
 
 // Recettes ramenées au catalogue, et ce qu'on en montre
-export function recetteServices(deps: Dependances) {
-  const { db, data, now } = deps
+export function recetteServices(deps: Foyers) {
+  const { db, data, now, mangeurs } = deps
   // Les noms d'ingrédients sont ramenés aux clés du catalogue : la recette stockée est déterministe ; un inconnu est refusé.
 
   // la recette sans ses lignes fautives, pour contrôler le reste quand même, et ce qui ne va pas
@@ -94,8 +95,8 @@ export function recetteServices(deps: Dependances) {
     return moisSaison(jour.getUTCMonth() + 1, f.pays)
   }
 
-  type Contexte = { langue?: Langue; notes?: { note: string }[]; dejaCuisinee?: boolean; avis?: Avis[]; votants?: string[]; mois?: number | null }
-  const recipeView = (row: Ligne, { langue = "fr", notes = [], dejaCuisinee = false, avis = [], votants = [], mois = null }: Contexte = {}) => ({
+  type Contexte = { langue?: Langue; notes?: { note: string }[]; dejaCuisinee?: boolean; avis?: Avis[]; votants?: string[]; mois?: number | null; personnes?: Personne[] }
+  const recipeView = (row: Ligne, { langue = "fr", notes = [], dejaCuisinee = false, avis = [], votants = [], mois = null, personnes = [] }: Contexte = {}) => ({
     id: row.id,
     auteur: row.auteur,
     ...row.contenu,
@@ -105,6 +106,8 @@ export function recetteServices(deps: Dependances) {
     // les fruits et légumes qui ne sont pas de saison ce mois-ci là où vit le foyer
     hors_saison: horsSaison(row.contenu.ingredients.map((l) => l.nom), data.catalog, mois),
     etiquettes: etiquettes(row.contenu, data.catalog),
+    // « Lina préfère éviter courgettes : courgette »
+    a_eviter: rendre(aEviterT(row.contenu, personnes, data.catalog), langue),
     notes,
     // mémo libre du foyer, non daté, distinct des retours hebdomadaires
     memo: row.memo ?? "",
@@ -131,7 +134,7 @@ export function recetteServices(deps: Dependances) {
 
   // Les recettes que le foyer voit, avec ses notes et ses avis ; le catalogue sans celles que le foyer a copiées pour les modifier
   const recettesVues = async (m: Membre, ids: string[] | null = null, langue: Langue = "fr") => {
-    const [cuisinees, rows, notes, avis, qui, mois] = await Promise.all([
+    const [cuisinees, rows, notes, avis, qui, mois, personnes] = await Promise.all([
       // déjà cuisinée : au menu validé d'une semaine passée ou en cours du foyer
       db.query("select distinct pl->>'id' as id from semaines s cross join jsonb_array_elements(s.menu->'plats') pl where s.foyer_id = $1 and s.menu is not null and s.semaine <= $2", [m.foyer_id, isoWeek(now())]),
       db.query<Ligne>(
@@ -143,11 +146,12 @@ export function recetteServices(deps: Dependances) {
       db.query("select a.recette_id, mb.nom as membre, a.avis from avis a join membres mb on mb.id = a.membre_id where mb.foyer_id = $1 order by a.cree_le", [m.foyer_id]),
       votants(m.foyer_id),
       moisDuFoyer(m),
+      mangeurs(m.foyer_id),
     ])
     const faites = new Set(cuisinees.map((r) => r.id))
     const [notesDe, avisDe] = [Map.groupBy(notes, (x) => x.recette_id), Map.groupBy(avis, (x) => x.recette_id)]
     const de = <T extends { recette_id: string }>(g: Map<string, T[]>, id: string) => (g.get(id) ?? []).map(({ recette_id, ...x }) => x)
-    return rows.map((r) => recipeView(r, { langue, notes: de(notesDe, r.id) as { note: string }[], dejaCuisinee: faites.has(r.id), avis: de(avisDe, r.id) as Avis[], votants: qui, mois }))
+    return rows.map((r) => recipeView(r, { langue, notes: de(notesDe, r.id) as { note: string }[], dejaCuisinee: faites.has(r.id), avis: de(avisDe, r.id) as Avis[], votants: qui, mois, personnes }))
   }
 
   return { canonical, autonome, examinerRecette, summary, recipeView, moisDuFoyer, visibleRecipe, recettesVues, votants }
