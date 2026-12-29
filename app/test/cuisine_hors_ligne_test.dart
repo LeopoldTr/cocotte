@@ -139,7 +139,7 @@ void main() {
       return null;
     });
     await tester.tap(find.text('Fait, suivante'));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text('Fait, suivante'));
     await tester.pump(const Duration(milliseconds: 300));
     await fermer(tester);

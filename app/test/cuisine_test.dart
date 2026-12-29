@@ -200,6 +200,7 @@ void main() {
     expect(find.text('à consommer avant le mercredi 11 novembre au soir'), findsOneWidget);
     // plus d'étape à cocher : la suite, c'est ce qu'on mange cette semaine
     expect(find.text('Fait, suivante'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 600)); // un second toucher trop rapide ne compte pas
     await tester.tap(find.text('Voir les repas de la semaine'));
     await tester.pumpAndSettle();
     expect(find.text('Tout est\ncuisiné'), findsNothing);
@@ -228,6 +229,7 @@ void main() {
 
     await tester.tap(find.text('Fait, suivante'));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text('Lancer 30 min'));
     await tester.pumpAndSettle();
     expect(find.textContaining(RegExp(r'^(29|30):\d\d$')), findsNWidgets(2));
