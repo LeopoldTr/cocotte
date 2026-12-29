@@ -1,4 +1,5 @@
 import '../core/api.dart';
+import '../core/icones.dart';
 import '../core/ui.dart';
 import '../l10n/l10n.dart';
 import '../semaine/repas_du_jour.dart' show minuscule;
@@ -72,7 +73,7 @@ class Filtres {
   }
 
   List<Puce> get puces => [
-    for (final c in pays.toList()..sort()) (cle: 'pays-${repere(c)}', label: c, retirer: () => pays.remove(c)),
+    for (final c in pays.toList()..sort()) (cle: 'pays-${repere(c)}', label: nomCuisine(c), retirer: () => pays.remove(c)),
     for (final g in Regime.values)
       if (regimes.contains(g)) (cle: 'regime-${g.name}', label: minuscule(g.label), retirer: () => regimes.remove(g)),
     if (prixMax > 0) (cle: 'prix', label: traduction.recPrixMax(prixMax), retirer: () => prixMax = 0),
