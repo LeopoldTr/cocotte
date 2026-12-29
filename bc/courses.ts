@@ -63,6 +63,16 @@ export const achatDe = (r: Row) => {
   if (pack && r.item.conditionnement) return `${r.packs} ${pluriel(r.packs, r.item.conditionnement)}`
   return !pack ? amount(r.need, r.item) : r.item.vendu_par ? `${r.packs} × ${amount(pack, r.item)}` : amount(r.packs * pack, r.item)
 }
+// un achat écrit par achatDe, relu : « 2 boîtes de 400 g » → 2 et « boîte de 400 g », sans l'équivalent en pièces
+const lireAchat = (achat: string) => {
+  const [, entier, quart, unite] = /^([\d,]*) ?([¼½¾]?) ?(.*)$/.exec(achat.replace(/ \(~.*\)$/, "")) as string[]
+  return { n: Number(entier.replace(",", ".")) + QUARTS.indexOf(quart) / 4, unite: unite.replace(/^(\S+?)s(?= |$)/, "$1") }
+}
+// ce qu'on a déjà acheté couvre-t-il ce qu'il faut maintenant ? non si les deux ne se comparent pas
+export const suffit = (achete: string, voulu: string) => {
+  const [a, v] = [lireAchat(achete), lireAchat(voulu)]
+  return a.unite === v.unite && a.n >= v.n
+}
 // un conseil court pour garder un reste
 export const conseil = (it: Item) => {
   if (it.conditionnement) return `${it.conditionnement.split(" ")[0]} entamée : à transvaser, 3 jours au frigo`

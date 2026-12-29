@@ -1,6 +1,6 @@
 import { lookup } from "./catalogue.ts"
 import { DAY, EPS } from "./commun.ts"
-import { dateDeCuisson, jourDeRattrapage, jourDeSession } from "./jour-de-cuisson.ts"
+import { dateDeCuisson, jourDeRattrapage, jourDeSession, jourDuPlat } from "./jour-de-cuisson.ts"
 import { animal } from "./regimes.ts"
 import type { Catalog, Line, Menu, Plat } from "./types.ts"
 
@@ -18,8 +18,9 @@ export function garde(p: { frigo_jours: number; ingredients: Line[] }, cat: Cata
 
 // Jours entre la cuisson d'un plat et son service au jour j : depuis son jour de cuisson, sinon depuis la session (veille du jour 1, decalage jours plus tôt)
 // une semaine planifiée en cours de route cuisine le jour de son premier dîner servi, ou la veille de son premier déjeuner, pas à la session déjà passée (dateDeCuisson)
-export function ageAuJour(p: Pick<Plat, "jour_cuisson">, j: number, m: Pick<Menu, "decalage" | "premier_repas"> = {}) {
-  if (p.jour_cuisson) return j - p.jour_cuisson
+export function ageAuJour(p: Pick<Plat, "jour_cuisson" | "cuit">, j: number, m: Pick<Menu, "decalage" | "premier_repas"> = {}) {
+  const jour = jourDuPlat(p)
+  if (jour !== undefined) return j - jour
   const session = j + (m.decalage ?? 0)
   return Math.min(session, j - (jourDeRattrapage(m) ?? -Infinity))
 }
