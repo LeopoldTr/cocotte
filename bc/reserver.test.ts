@@ -42,6 +42,23 @@ test("cutting the portions of one dish leaves the swapped meals of the others to
   }
 })
 
+test("someone who joins the table shares the swapped dish, one line per dish and meal", () => {
+  const deux = refaire(null, choix.map((c) => ({ ...c, choisies: 4 })), gens("x", "y"))
+  const avant = echange(echange(deux, midi(1), soir(2)), soir(1), midi(2))
+  const apres = refaire(avant, choix, trois)
+  for (const r of [midi(1), soir(1), midi(2), soir(2)]) assert.equal(table(apres, r), table(avant, r).replace("xy", "xyz"))
+  for (const p of apres.plats) assert.equal(new Set(p.jours.map((j, k) => `${j} ${p.repas?.[k]}`)).size, p.jours.length)
+})
+
+test("one swap that no longer holds does not undo the others", () => {
+  const seul = gens("x")
+  const [a, b] = [recette("a", 4), recette("b", 3)]
+  const c = { ...recette("c", 3), congelable: false, frigo_jours: 3 }
+  const avant = echange(echange(refaire(null, [a, b, { ...c, jour_cuisson: 4 }], seul), midi(1), soir(1)), soir(4), soir(5))
+  const apres = refaire(avant, [a, b, c], seul)
+  assert.deepEqual([table(apres, midi(1)), table(apres, soir(1))], [table(avant, midi(1)), table(avant, soir(1))])
+})
+
 test("someone who leaves the table frees the swapped meals, and nobody eats twice", () => {
   const avant = arrange()
   const partis = trois.map((p) => (p.id === "z" ? { ...p, repas: p.repas.map(() => null) } : p))
