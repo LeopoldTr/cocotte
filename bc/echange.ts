@@ -12,6 +12,7 @@ const nom = (m: Menu, r: Repas) => {
   const [jour, moment] = [nomDuJourT(m, r.jour), momentT(r.moment)]
   return t(`${jour.fr} ${moment.fr}`, `${jour.en} ${moment.en}`)
 }
+export const creneau = (r: Repas) => (r.jour - 1) * 2 + Number(r.moment === "soir")
 export const est = (r: Repas, s: { jour: number; moment?: string }) => s.jour === r.jour && s.moment === r.moment
 
 // qui mange à ce repas : les servis et ceux qui restent sans plat
@@ -31,10 +32,6 @@ export const repasDe = (m: Menu): Repas[] => {
 
 // un plan d'avant le lot 3 ne dit pas qui mange à quel repas
 const ancien = (p: Menu["plats"][number]) => !p.mangeurs || !p.repas
-
-// un plat retiré de la semaine n'a plus que des repas mangés
-const sertA = (p: Menu["plats"][number], r: Repas) => p.jours.some((jour, k) => est(r, { jour, moment: p.repas?.[k] }))
-const mange = (m: Menu, rs: Repas[]) => m.plats.filter((p) => p.retire).find((p) => rs.some((r) => sertA(p, r)))
 
 // ce qui part au congélateur ne change pas : les boîtes sont prévues, peut-être déjà faites
 function congelation(m: Menu, menu: Menu, cat: Catalog): Texte[] {
@@ -61,17 +58,18 @@ export function permuter(m: Menu, a: Repas, b: Repas): Menu {
   }
 }
 
-function refus(m: Menu, a: Repas, b: Repas): Texte | null {
+function refus(m: Menu, a: Repas, b: Repas, debut: number): Texte | null {
   if (m.plats.some(ancien)) return msg.planTropAncien()
-  const fini = mange(m, [a, b])
-  if (fini) return msg.repasMange(fini.nom)
+  const passe = [a, b].find((r) => creneau(r) < debut)
+  if (passe) return msg.repasPasse(nom(m, passe))
   return presents(m, a) === presents(m, b) ? null : msg.pasMemesPersonnes(nom(m, a), nom(m, b))
 }
 
 // Échange deux repas du plan servi : mêmes plats, mêmes portions, donc mêmes courses et même déroulé de session.
 // Refusé (erreurs non vides) si les présents diffèrent (une portion par personne et par repas) ou si ce qui part au congélateur changerait.
-export function echangerT(m: Menu, a: Repas, b: Repas, cat: Catalog): { menu: Menu; erreurs: Texte[] } {
-  const erreur = refus(m, a, b)
+// debut : le créneau du prochain repas du plan ; un repas passé ne s'échange plus
+export function echangerT(m: Menu, a: Repas, b: Repas, cat: Catalog, debut = 0): { menu: Menu; erreurs: Texte[] } {
+  const erreur = refus(m, a, b, debut)
   if (erreur) return { menu: m, erreurs: [erreur] }
   // retenus : un plan refait plus tard les remet à leur place (bc/reprise.ts)
   const echanges = [...(m.echanges ?? []), ...[a, b].filter((r) => !m.echanges?.some((x) => est(r, x)))]

@@ -1,9 +1,8 @@
-import { creneau } from "./combler.ts"
 import { DAY } from "./commun.ts"
-import { est, permuter, presents, repasDe } from "./echange.ts"
+import { creneau, est, permuter, presents, repasDe } from "./echange.ts"
 import type { Repas } from "./echange.ts"
 import { dateDeCuisson, dateDuJourDuPlan } from "./jour-de-cuisson.ts"
-import { passesDe, servicesDe } from "./reserver.ts"
+import { passesDe, servicesDe } from "./passe.ts"
 import { departDuPlan } from "./semaine.ts"
 import type { Menu, Plat, Step } from "./types.ts"
 

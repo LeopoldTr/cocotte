@@ -3,7 +3,8 @@ import { jourDeLaSemaine } from "../bc/calendrier.ts"
 import { etapes } from "../bc/messages/etapes.ts"
 import { http } from "../bc/messages/http.ts"
 import type { Texte } from "../bc/messages.ts"
-import { premierCreneau } from "../bc/sejours.ts"
+import { creneau } from "../bc/echange.ts"
+import { servicesDe } from "../bc/passe.ts"
 import { z } from "zod"
 import type { Choix } from "../bc/planning.ts"
 import { comblerT, sansPlatA } from "../bc/combler.ts"
@@ -41,7 +42,7 @@ type Suivie = { id: string; portions: number; jour: number | null }
 
 // Changer un plat du plan validé pas encore commencé, sans revalider : les autres plats, la session et ses coches restent
 export function routesPlatsPlan(app: Hono<Env>, s: Semaines) {
-  const { db, contexte, mangeablePar, weekParam, weekView, weekResponse, selection, verifier, verify, visibleRecipe } = s
+  const { db, contexte, mangeablePar, weekParam, weekView, weekResponse, selection, verifier, verify, visibleRecipe, debutDe } = s
   // une recette supprimée depuis la validation n'a plus de proposition à suivre
   // la remplaçante prend aussi le jour de cuisson du plat
   const UPSERT =
@@ -74,8 +75,8 @@ export function routesPlatsPlan(app: Hono<Env>, s: Semaines) {
     const jour = menu.plats.find((p) => p.id === id)?.jour_cuisson
     return jour ? jourDeLaSemaine(menu.depart ?? 1, jour) : null
   }
-  const appliquer = (avant: Menu, id: string, choix: Choix | null) => {
-    const r = remplacerPlatT(avant, id, choix)
+  const appliquer = (avant: Menu, id: string, choix: Choix | null, debut: number) => {
+    const r = remplacerPlatT(avant, id, choix, debut)
     if (r.erreurs.length) throw new HttpError(409, r.erreurs)
     return r.menu
   }
@@ -103,11 +104,12 @@ export function routesPlatsPlan(app: Hono<Env>, s: Semaines) {
     const week = await weekView(m, weekParam(semaine))
     const avant = await menuEnBase(db, week.id)
     const choix = await remplacante(m, avant, id, par)
-    const menu = appliquer(avant, id, choix)
+    const menu = appliquer(avant, id, choix, debutDe(await contexte(m, week.semaine), avant))
     const estime = await controle(m, avant, menu)
     const portions = portionsDe(avant, id)
     const jour = jourDe(avant, id)
-    const ajoutee = choix && { id: choix.id, portions, jour }
+    // la remplaçante n'a que les portions des repas à venir
+    const ajoutee = choix && { id: choix.id, portions: portionsDe(menu, choix.id), jour }
     await suivre(week.id, m, { id, portions: 0, jour }, ajoutee)
     await ecrire(week.id, m, avant, { ...menu, estime, empreinte: await empreinteApres(m, week, avant) }, { id, portions, jour }, ajoutee)
     return c.json(await weekResponse(m, await weekView(m, week.semaine), c.get("langue")))
@@ -119,7 +121,7 @@ export function routesPlatsPlan(app: Hono<Env>, s: Semaines) {
     const verifie = await verifier(m, week.semaine)
     const actuelles = verifie(avant).errors
     const pourEux = mangeablePar(ctx.convives)
-    const libres = (await candidatsDe(s)(m, ctx, week, envie, c.get("langue"))).filter((v) => !avant.plats.some((p) => p.id === v.id || p.nom === v.nom) && pourEux(v, mangeurs))
+    const libres = (await candidatsDe(s)(m, ctx, week, envie, c.get("langue"))).filter((v) => !avant.plats.some((p) => !p.retire && (p.id === v.id || p.nom === v.nom)) && pourEux(v, mangeurs))
     const juger = (v: Cand) => {
       const { menu, erreurs } = essai({ ...contenu(v), id: v.id, choisies: 0 })
       refuser(erreurs)
@@ -140,7 +142,9 @@ export function routesPlatsPlan(app: Hono<Env>, s: Semaines) {
   app.get("/semaines/:semaine/plan/plats/:id", async (c) => {
     const a = await lire(c)
     const id = c.req.param("id")
-    return proposer(c, a, a.avant.plats.find((p) => p.id === id)?.mangeurs?.flat() ?? [], (choix) => remplacerPlatT(a.avant, id, choix))
+    const debut = debutDe(a.ctx, a.avant)
+    const mangeurs = a.avant.plats.filter((p) => p.id === id).flatMap(servicesDe).filter((x) => creneau(x.r) >= debut).flatMap((x) => x.mangeurs)
+    return proposer(c, a, mangeurs, (choix) => remplacerPlatT(a.avant, id, choix, debut))
   })
   app.put("/semaines/:semaine/plan/plats/:id", async (c) => changer(c, c.req.param("semaine"), c.req.param("id"), (await parse(c.req, z.object({ par: z.uuid() }))).par))
   app.delete("/semaines/:semaine/plan/plats/:id", async (c) => changer(c, c.req.param("semaine"), c.req.param("id"), null))
@@ -158,7 +162,7 @@ export function routesPlatsPlan(app: Hono<Env>, s: Semaines) {
     return { r, a }
   }
   const combler = ({ avant, ctx }: Avant, r: Repas) => (choix: Choix) =>
-    comblerT(avant, r, choix, ctx.habitues, { aujourdhui: ctx.aujourdhui, debut: ctx.prochain - premierCreneau(avant.semaine, avant.depart ?? 1) })
+    comblerT(avant, r, choix, ctx.habitues, { aujourdhui: ctx.aujourdhui, debut: debutDe(ctx, avant) })
 
   app.get("/semaines/:semaine/plan/repas/:jour/:moment", async (c) => {
     const { r, a } = await lireRepas(c)

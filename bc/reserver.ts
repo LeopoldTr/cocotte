@@ -1,14 +1,16 @@
-import { creneau, partsDe, poser } from "./combler.ts"
+import { partsDe, poser } from "./combler.ts"
 import { round2 } from "./commun.ts"
 import { avantCuisson } from "./conservation.ts"
-import { est } from "./echange.ts"
+import { creneau, est } from "./echange.ts"
 import type { Repas } from "./echange.ts"
+import { garderPasse, passesDe, quand, servicesDe, somme } from "./passe.ts"
+import type { Service } from "./passe.ts"
 import type { Choix } from "./planning.ts"
-import { avecPlats } from "./remplacement.ts"
+import { avecPlats } from "./plats.ts"
 import { departDuPlan } from "./semaine.ts"
-import type { Mangeur, Menu, Moment, Plat, Step } from "./types.ts"
+import type { Mangeur, Menu, Plat } from "./types.ts"
 
-// Un repas passé ne change plus, ni de plat ni de mangeurs, et ses portions ne se resservent pas.
+// Le passé reste (bc/passe.ts) et ses portions sont comptées.
 // Les repas que le foyer a arrangés à la main (échangés, ou remplis depuis leur jour) sont réservés à leur plat et à leurs mangeurs ; un nouveau plan sert le reste autour.
 
 export type Refait<C extends Choix> = {
@@ -20,23 +22,11 @@ export type Refait<C extends Choix> = {
   peut: (par: C, mangeurs: string[]) => boolean
   planifie: (choix: C[], personnes: Mangeur[]) => Menu
 }
-type Service = { r: Repas; plat: string; parts: number; mangeurs: string[] }
 type Tenu<C> = Service & { par: C }
 
 const caseDe = (r: Repas, depart: number) => ((depart - 1) * 2 + creneau(r)) % 14
 
-// un très vieux plan ne dit ni les parts ni les mangeurs
-const lu = <T>(xs: T[] | undefined, k: number, sinon: T) => xs?.[k] ?? sinon
-export const servicesDe = (p: Plat): Service[] =>
-  p.jours.map((jour, k) => ({ r: { jour, moment: (p.repas as Moment[] | undefined)?.[k] as Moment }, plat: p.id, parts: lu(p.parts, k, 0), mangeurs: lu(p.mangeurs, k, []) }))
-
-const somme = (xs: Service[]) => xs.reduce((n, x) => n + x.parts, 0)
-
-// les repas passés de ce plat ; un très vieux plan qui n'en dit pas tout, ou une semaine importée sans jours, ne se fige pas
-const complet = (x: Service) => !!x.r.moment && x.parts > 0 && x.mangeurs.length > 0
-export const passesDe = (p: Plat, debut: number) => ((p.jours as number[] | undefined) ? servicesDe(p).filter((x) => complet(x) && creneau(x.r) < debut) : [])
-
-type Fige<C extends Choix> = { o: Refait<C>; passes: Tenu<C>[]; retires: Plat[] }
+type Fige<C extends Choix> = { o: Refait<C>; passes: Tenu<C>[]; partis: string[] }
 
 // Un plat déjà mangé reste cuisiné : au moins ce qui en a été servi, le jour où il l'a été. Retiré de la sélection, il ne garde que ses repas passés.
 function figer<C extends Choix>(avant: Menu, o: Refait<C>): Fige<C> {
@@ -46,15 +36,7 @@ function figer<C extends Choix>(avant: Menu, o: Refait<C>): Fige<C> {
     return m ? { ...c, choisies: Math.max(c.choisies, Math.ceil(somme(m.xs))), jour_cuisson: m.p.jour_cuisson } : c
   })
   const passes = choix.flatMap((par) => (manges.get(par.id)?.xs ?? []).map((x) => ({ ...x, par })))
-  const retires = [...manges.values()].filter(({ p }) => !choix.some((c) => c.id === p.id)).map(({ p, xs }) => reduit(p, xs))
-  return { o: { ...o, choix }, passes, retires }
-}
-
-const quand = (xs: Service[]) => ({ jours: xs.map((x) => x.r.jour), repas: xs.map((x) => x.r.moment), parts: xs.map((x) => x.parts), mangeurs: xs.map((x) => x.mangeurs) })
-
-function reduit(p: Plat, xs: Service[]): Plat {
-  const portions = Math.ceil(somme(xs))
-  return { ...p, ...quand(xs), retire: true, portions, ingredients: p.ingredients.map((l) => ({ ...l, qte: round2((l.qte * portions) / p.portions) })) }
+  return { o: { ...o, choix }, passes, partis: [...manges.keys()].filter((id) => !choix.some((c) => c.id === id)) }
 }
 
 // ses mangeurs y mangent encore, pour la même part, un plat qu'ils peuvent manger et qui est cuisiné à temps
@@ -143,32 +125,25 @@ function autour<C extends Choix>(seuls: Tenu<C>[], echanges: Tenu<C>[], o: Refai
   return seuls.reduce<Menu>((m, x) => poser(m, x.r, x.par, x.mangeurs, o.personnes, x.par.jour_cuisson ?? null), entier)
 }
 
-// les plats retirés, avec leurs étapes : ils ont été cuisinés et mangés
-function avecRetires(avant: Menu, m: Menu, retires: Plat[]): Menu {
-  if (!retires.length) return m
-  const plats = [...m.plats, ...retires]
-  const siennes = (e: Step) => retires.some((p) => e.pour.includes(p.id)) && e.pour.every((id) => plats.some((p) => p.id === id))
-  return { ...avecPlats(m, plats), session: [...(m.session ?? []), ...(avant.session ?? []).filter(siennes)] }
-}
-
 // tous les arrangements, puis sans ceux d'un seul plat, puis sans aucun
 const essais = <C extends Choix>(xs: Tenu<C>[]) => [xs, ...[...new Set(xs.map((x) => x.plat))].map((id) => xs.filter((x) => x.plat !== id)), []]
 
-function autourDuPasse<C extends Choix>(avant: Menu, { o, passes, retires }: Fige<C>): Menu[] {
+function autourDuPasse<C extends Choix>(avant: Menu, { o, passes, partis }: Fige<C>, sauf: string[]): Menu[] {
   const seuls = combles(avant, o)
-  const fixes = seuls.length + passes.length + retires.length
+  const fixes = seuls.length + passes.length + partis.length - sauf.length
   return essais(echanges(avant, o, seuls, passes))
-    .filter((xs) => xs.length + fixes)
-    .map((xs) => avecRetires(avant, autour(seuls, [...passes, ...xs], o), retires))
+    // sans rien à garder ni à oublier, c'est le plan neuf
+    .filter((xs) => xs.length + fixes + sauf.length)
+    .map((xs) => garderPasse(avant, autour(seuls, [...passes, ...xs], o), o.debut, sauf))
 }
 
-// tous les plats retirés, puis sans l'un d'eux (interdit à qui vient d'arriver), puis sans aucun
-const restes = (xs: Plat[]) => [xs, ...(xs.length > 1 ? xs.map((p) => xs.filter((x) => x !== p)) : []), ...(xs.length ? [[]] : [])]
+// tous les plats partis gardent leur passé, puis on en oublie le moins possible (interdits à qui vient d'arriver)
+const oublis = (ids: string[]) => ids.reduce<string[][]>((xs, id) => [...xs, ...xs.map((x) => [...x, id])], [[]]).sort((a, b) => a.length - b.length)
 
 // Les plans à essayer, du plus fidèle à ce qui était arrangé au plan neuf.
 export function* plansFideles<C extends Choix>(avant: Menu | null, neuf: Refait<C>): Generator<Menu, undefined> {
   // un plan qui ne commence plus le même jour ne parle plus des mêmes repas
   if (!avant || departDuPlan(avant, 1) !== neuf.depart) return
   const fige = figer(avant, neuf)
-  for (const retires of restes(fige.retires)) yield* autourDuPasse(avant, { ...fige, retires })
+  for (const sauf of oublis(fige.partis)) yield* autourDuPasse(avant, fige, sauf)
 }

@@ -7,7 +7,7 @@ import { catalog, data } from "./fixtures.ts"
 import { planifier } from "./planning.ts"
 import type { Choix } from "./planning.ts"
 import { replanifier } from "./replanifier.ts"
-import { servicesDe } from "./reserver.ts"
+import { servicesDe } from "./passe.ts"
 import type { Mangeur, Menu } from "./types.ts"
 
 const gens = (...ids: string[]): Mangeur[] => ids.map((id) => ({ id, nom: id, part: 1, micro_ondes: true, repas: Array(14).fill("maison"), regime: "omnivore", sans_porc: false, allergenes: [], exclus: [], a_eviter: [] }))
