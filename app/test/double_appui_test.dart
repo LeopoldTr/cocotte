@@ -3,10 +3,12 @@ import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/catalogue.dart';
+import 'fixtures/courses.dart';
 import 'fixtures/foyer.dart';
 import 'fixtures/goldens.dart';
 import 'fixtures/semaines.dart';
@@ -75,5 +77,37 @@ void main() {
       await deuxCoups(tester, id('decouvrir-aime'), ms);
       expect(id('decouvrir-fin'), findsOneWidget);
     });
+
+    for (final (quoi, semaine, ouvre, champ, texte, bouton) in [
+      ('an item', coursesPleines(), 'courses-ajout', 'champ-article', 'piles', 'courses-ajouter'),
+      ('what was spent', {...coursesPleines(), 'depense_reelle': 40}, 'saisir-depense', 'champ-depense', '42', 'depense-enregistrer'),
+    ]) {
+      testWidgets('shopping: noting $quoi touches nothing on the list under the button, $ms ms', (tester) async {
+        final coches = <String>[];
+        final serveur = serveurCourses(semaine);
+        final client = MockClient((r) {
+          if (r.method == 'PUT' && r.url.path.contains('/courses/')) coches.add(r.url.pathSegments.last);
+          return relayer(serveur, r);
+        });
+        await ouvrir(tester, client);
+        await allerAuxCourses(tester);
+        await tester.tap(id(ouvre));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.descendant(of: id(champ), matching: find.byType(TextField)), texte);
+        // le clavier tient le bouton au milieu de l'écran, au-dessus des lignes de la liste, puis se referme
+        tester.view.viewInsets = FakeViewPadding(bottom: 300 * tester.view.devicePixelRatio);
+        await tester.pumpAndSettle();
+        final place = tester.getCenter(id(bouton));
+        await tester.tapAt(place);
+        tester.view.resetViewInsets();
+        for (var t = 0; t < ms; t += 20) {
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+        await tester.tapAt(place);
+        await tester.pumpAndSettle();
+        expect(id(champ), findsNothing);
+        expect(coches, isEmpty);
+      });
+    }
   }
 }

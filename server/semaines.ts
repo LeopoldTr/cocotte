@@ -13,9 +13,10 @@ import { rendre } from "../bc/messages.ts"
 import type { Langue } from "../bc/messages.ts"
 import { vue } from "../bc/problemes.ts"
 import { achatParDefaut, conservationDesCourses, cuissonsDesArticles } from "../bc/peremption.ts"
+import { replanifier } from "../bc/replanifier.ts"
 import { menuErrors } from "../bc/schema.ts"
 import { apercuSemaine, bloquantes, casesCochees, couverts, departDuPlan, etiquettesBoites, foyerChange, jourUn, moisDeLaSemaine, placardAchete, totalCourses } from "../bc/semaine.ts"
-import type { Foyer, Menu } from "../bc/types.ts"
+import type { Foyer, Menu, Result } from "../bc/types.ts"
 import type { Foyers } from "./contexte.ts"
 import { pucesDuMois } from "./envies.ts"
 import type { Recettes } from "./recettes.ts"
@@ -26,7 +27,7 @@ import type { RecetteChoisie as Choix, Recette } from "./schemas.ts"
 
 // Une semaine lue, son plan provisoire et son rapport
 export function semaineServices(s: Foyers & Recettes) {
-  const { db, data, now, foyerOf, habitues, contexte, planifie } = s
+  const { db, data, now, foyerOf, habitues, contexte, planifie, mangeablePar } = s
   const weekParam = (value: string) => {
     if (!WEEK.test(value)) throw new HttpError(400, [http.semaineFormat()])
     return value
@@ -125,6 +126,9 @@ export function semaineServices(s: Foyers & Recettes) {
     return changements(menu, convivesDe(ctx.habitues, menu.semaine, depart), new Map(ctx.habitues.map((h) => [h.id, h.nom])), ctx.prochain - premierCreneau(menu.semaine, depart))
   }
 
+  const replanifie = (ctx: Contexte, semaine: string, choix: Choix[], avant: Menu | null, verifie: (menu: Menu) => Result) =>
+    replanifier(avant, { choix, personnes: ctx.convives, depart: ctx.depart, debut: ctx.debut, peut: mangeablePar(ctx.convives), planifie: (xs, convives) => planifie({ ...ctx, convives }, semaine, xs) }, verifie)
+
   // Les semaines importées sans quantités n'ont pas de rapport : elles servent seulement d'historique.
   // L'aperçu suit la sélection à chaque changement de portions, sans LLM : la durée y est celle des recettes mises bout à bout, le déroulé organisé est plus court.
   const weekResponse = async (m: Membre, { id, ...w }: Awaited<ReturnType<typeof weekView>>, langue: Langue) => {
@@ -139,7 +143,7 @@ export function semaineServices(s: Foyers & Recettes) {
       db.query<{ id: string; nom: string; par: string | null; coche: boolean }>("select a.id, a.nom, b.nom as par, a.coche from courses_ajouts a left join membres b on b.id = a.par where a.semaine_id = $1 order by a.le, a.id", [id]),
     ])
     const choix = selection({ id, ...w }, ctx.depart)
-    const plan = choix.length ? planifie(ctx, w.semaine, choix) : null
+    const plan = choix.length ? replanifie(ctx, w.semaine, choix, w.menu, verifiee).menu : null
     const verifie = plan && verifiee(plan)
     const couvre = couverts(plan, ctx.creneaux, ctx.convives)
     const budget = w.menu?.params.budget || ctx.budget
@@ -167,7 +171,7 @@ export function semaineServices(s: Foyers & Recettes) {
       // le pas des portions : le besoin le plus fréquent d'un repas
       pas: ctx.pas,
       // les envies d'un toucher pour proposer la semaine (POST /proposer { envie }), dans l'ordre de la saison
-      envies: pucesDuMois(moisDeLaSemaine(w.semaine, ctx.foyer.reglages.pays)),
+      envies: pucesDuMois(moisDeLaSemaine(w.semaine, ctx.foyer.reglages.pays), langue),
       budget,
       // facteur appliqué au coût de l'aperçu, et le nombre de semaines sur lesquelles il repose
       calibrage: prix,
@@ -211,7 +215,7 @@ export function semaineServices(s: Foyers & Recettes) {
     await db.query("update semaines set ecartees = ecartees || $1::text::jsonb where id = $2", [JSON.stringify([{ nom: recette.nom, raison: raison.trim() }]), semaineId])
   }
 
-  return { weekParam, enCours, weekView, semaineDuMembre, ensureWeek, selection, fixerPortions, ecarterIdee, verifier, verify, menusRecents, bloquantes, changementsDe, weekResponse }
+  return { weekParam, replanifie, enCours, weekView, semaineDuMembre, ensureWeek, selection, fixerPortions, ecarterIdee, verifier, verify, menusRecents, bloquantes, changementsDe, weekResponse }
 }
 export type Semaines = Foyers & Recettes & ReturnType<typeof semaineServices>
 

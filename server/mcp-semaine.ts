@@ -161,7 +161,7 @@ export function outilsSemaine(serveur: McpServer, { s, pour, langue, sauf }: Con
     {
       title: "Planifier la semaine",
       description:
-        "Valide le menu de la semaine à partir des recettes choisies, ou le refait si la semaine est déjà validée : le menu est remplacé et le déroulé de cuisine repart de zéro, étapes cochées comprises. Si la sélection n'a pas changé, rien n'est touché. Refusé si aucune recette n'est choisie.",
+        "Valide le menu de la semaine à partir des recettes choisies, ou le refait si la semaine est déjà validée : le menu est remplacé ; les étapes cochées et les repas échangés des plats gardés sont conservés. Si la sélection n'a pas changé, rien n'est touché. Refusé si aucune recette n'est choisie.",
       inputSchema: { foyer: Foyer, semaine: SemaineApp },
     },
     ({ foyer, semaine }) => sauf(async () => {

@@ -11,11 +11,15 @@ appId: dev.tripot.batch_cooking
     element: { id: "envie-.*" }
 - tapOn: { id: "envie-.*", index: 0 }
 - assertVisible: "Semaine proposée : .*"
+# le message couvre le bouton de l'assistant tant qu'il est là
+- extendedWaitUntil:
+    notVisible: "Semaine proposée : .*"
+    timeout: 10000
 # les idées de l'assistant : le bouton ouvre la page qui le connecte
 - scrollUntilVisible:
     element: { id: "idees-assistant" }
 - tapOn: { id: "idees-assistant" }
-- assertVisible: "(?s).*Ton assistant.*"
+- assertVisible: { id: "assistant-code" }
 - back
 - scrollUntilVisible:
     element: { id: "envie-.*" }
@@ -146,8 +150,17 @@ appId: dev.tripot.batch_cooking
 - tapOn: { id: "retirer-plat" }
 - assertVisible: "(?s).*(Ses . repas restent|Ce repas reste) à prévoir.*"
 - assertVisible: "Retirer .*"
-# on garde le plat pour la suite du parcours (le retrait par l'API est couvert par les tests)
-- tapOn: { id: "garder" }
+- tapOn: { id: "confirmer" }
+# ses repas restent vides : chacun se remplit depuis son jour, pour ce seul repas
+- scrollUntilVisible:
+    element: { id: "remplir-.*" }
+- tapOn: { id: "remplir-.*", index: 0 }
+- assertVisible: "Un plat pour .*"
+- extendedWaitUntil:
+    visible: { id: "alternative-.*" }
+    timeout: 15000
+- tapOn: { id: "alternative-.*", index: 0 }
+- assertVisible: ".* prévu .*"
 # les chevrons et le glissé passent d'un jour à l'autre, jusqu'à samedi, le dernier du plan
 - back
 - scrollUntilVisible:

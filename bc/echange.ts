@@ -12,16 +12,22 @@ const nom = (m: Menu, r: Repas) => {
   const [jour, moment] = [nomDuJourT(m, r.jour), momentT(r.moment)]
   return t(`${jour.fr} ${moment.fr}`, `${jour.en} ${moment.en}`)
 }
-const est = (r: Repas, s: { jour: number; moment?: string }) => s.jour === r.jour && s.moment === r.moment
+export const est = (r: Repas, s: { jour: number; moment?: string }) => s.jour === r.jour && s.moment === r.moment
 
 // qui mange à ce repas : les servis et ceux qui restent sans plat
-const presents = (m: Menu, r: Repas) =>
+export const presents = (m: Menu, r: Repas) =>
   [
     ...m.plats.flatMap(({ jours, repas = [], mangeurs = [] }) => jours.flatMap((jour, k) => (est(r, { jour, moment: repas[k] }) ? mangeurs[k] : []))),
     ...(m.non_couverts ?? []).filter((n) => est(r, n)).flatMap((n) => n.mangeurs),
   ]
     .sort()
     .join("+")
+
+// tous les repas du plan, servis ou restés vides, une fois chacun
+export const repasDe = (m: Menu): Repas[] => {
+  const tous = [...m.plats.flatMap((p) => p.jours.map((jour, k) => ({ jour, moment: (p.repas as Moment[])[k] }))), ...(m.non_couverts ?? []).map(({ jour, moment }) => ({ jour, moment }))]
+  return tous.filter((r, i) => tous.findIndex((x) => est(r, x)) === i).sort((a, b) => a.jour - b.jour || a.moment.localeCompare(b.moment))
+}
 
 // un plan d'avant le lot 3 ne dit pas qui mange à quel repas
 const ancien = (p: Menu["plats"][number]) => !p.mangeurs || !p.repas
@@ -37,20 +43,28 @@ function congelation(m: Menu, menu: Menu, cat: Catalog): Texte[] {
   })
 }
 
-// Échange deux repas du plan servi : mêmes plats, mêmes portions, donc mêmes courses et même déroulé de session.
-// Refusé (erreurs non vides) si les présents diffèrent (une portion par personne et par repas) ou si ce qui part au congélateur changerait.
-export function echangerT(m: Menu, a: Repas, b: Repas, cat: Catalog): { menu: Menu; erreurs: Texte[] } {
-  if (m.plats.some(ancien)) return { menu: m, erreurs: [msg.planTropAncien()] }
-  if (presents(m, a) !== presents(m, b)) return { menu: m, erreurs: [msg.pasMemesPersonnes(nom(m, a), nom(m, b))] }
+// les deux repas changent de place, et rien d'autre
+export function permuter(m: Menu, a: Repas, b: Repas): Menu {
   const vers = (r: Repas): Repas => (est(a, r) ? b : est(b, r) ? a : r)
-  const menu: Menu = {
+  return {
     ...m,
     plats: m.plats.map((p) => {
       const ou = p.jours.map((jour, k) => vers({ jour, moment: (p.repas as Moment[])[k] }))
       return { ...p, jours: ou.map((r) => r.jour), repas: ou.map((r) => r.moment) }
     }),
     non_couverts: (m.non_couverts ?? []).map((n) => ({ ...n, ...vers(n) })),
+    ...(m.combles ? { combles: m.combles.map((c) => ({ ...c, ...vers(c) })) } : {}),
   }
+}
+
+// Échange deux repas du plan servi : mêmes plats, mêmes portions, donc mêmes courses et même déroulé de session.
+// Refusé (erreurs non vides) si les présents diffèrent (une portion par personne et par repas) ou si ce qui part au congélateur changerait.
+export function echangerT(m: Menu, a: Repas, b: Repas, cat: Catalog): { menu: Menu; erreurs: Texte[] } {
+  if (m.plats.some(ancien)) return { menu: m, erreurs: [msg.planTropAncien()] }
+  if (presents(m, a) !== presents(m, b)) return { menu: m, erreurs: [msg.pasMemesPersonnes(nom(m, a), nom(m, b))] }
+  // retenus : un plan refait plus tard les remet à leur place (bc/reprise.ts)
+  const echanges = [...(m.echanges ?? []), ...[a, b].filter((r) => !m.echanges?.some((x) => est(r, x)))]
+  const menu: Menu = { ...permuter(m, a, b), echanges }
   return { menu, erreurs: congelation(m, menu, cat) }
 }
 

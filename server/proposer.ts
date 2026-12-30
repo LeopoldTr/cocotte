@@ -3,19 +3,20 @@ import type { Langue } from "../bc/messages.ts"
 import { http } from "../bc/messages/http.ts"
 import { exigerQuelquun } from "./presences.ts"
 import { z } from "zod"
-import { etapesIncoherentes } from "../bc/autonomie.ts"
 import { pasPossibles } from "../bc/planning.ts"
 import { chercher } from "../bc/recherche.ts"
-import { aEssayer, classer, composer } from "../bc/proposition.ts"
-import type { Candidat, Role } from "../bc/proposition.ts"
+import { aEssayer, composer } from "../bc/proposition.ts"
+import type { Role } from "../bc/proposition.ts"
 import { lisible } from "../bc/problemes.ts"
+import { nouvellesBloquantes } from "../bc/semaine.ts"
 import type { Menu, Result } from "../bc/types.ts"
 import type { Texte } from "../bc/messages.ts"
+import { candidatsDe, contenu } from "./candidats.ts"
+import type { Cand } from "./candidats.ts"
 import type { ContexteSemaine as Contexte } from "./contexte.ts"
 import { HttpError, parse } from "./http.ts"
 import type { Env, Membre } from "./http.ts"
-import { Envie, goutDuFoyer, rangsDuFoyer } from "./envies.ts"
-import { equipementDuFoyer } from "./partage.ts"
+import { Envie, rangsDuFoyer } from "./envies.ts"
 import type { Recette } from "./schemas.ts"
 import type { Semaines } from "./semaines.ts"
 
@@ -25,61 +26,24 @@ const SEUIL_BOITE = 0.6
 // La semaine proposée, sans LLM : les favoris du foyer puis le catalogue, dans le budget, sans erreur bloquante et sans repas oublié.
 // La génération (idees.ts) reste le secours quand rien ne convient.
 export function routesProposer(app: Hono<Env>, s: Semaines) {
-  const { db, data, contexte, planifie, mangeable, recettesVues, weekParam, weekView, ensureWeek, weekResponse, verifier, menusRecents, bloquantes, visibleRecipe } = s
+  const { db, contexte, planifie, weekParam, weekView, ensureWeek, weekResponse, verifier, bloquantes, visibleRecipe } = s
+  const candidats = candidatsDe(s)
   type Semaine = Awaited<ReturnType<typeof weekView>>
-  type Vue = Awaited<ReturnType<typeof recettesVues>>[number]
-  type Cand = Vue & Candidat
-
-  // les recettes que la semaine peut servir, des préférées aux autres : mangeables par le foyer, cuisinables avec son équipement, ni mangées récemment ni écartées cette semaine
-  const candidats = async (m: Membre, ctx: Contexte, week: Semaine, envie?: string, langue: Langue = "fr") => {
-    const equipement = equipementDuFoyer(ctx.foyer.reglages.equipement)
-    const besoins = new Map(
-      (await db.query<{ recette_id: string; equipement: string[] }>("select recette_id, equipement from catalogue_meta")).map((x) => [x.recette_id, x.equipement]),
-    )
-    const recentes = new Set((await menusRecents(m.foyer_id, week.semaine, ctx.foyer.reglages.anti_repetition_semaines)).flatMap((w) => w.plats.map((p) => p.id)))
-    const ecartees = new Set(week.ecartees.map((e) => e.nom))
-    // une recette dont les étapes servent aussi d'autres plats (ancien déroulé commun) fausserait courses et cuisine
-    const cuisinable = (r: Vue) => (besoins.get(r.id) ?? []).every((e) => (equipement as string[]).includes(e)) && etapesIncoherentes(r, data.catalog).length === 0
-    // sans catalogue (pas encore chargé), la semaine ne piocherait que dans les vieilles recettes du foyer
-    if (!(await db.query("select 1 from recettes where foyer_id is null limit 1")).length) throw new HttpError(503, [http.catalogueNonCharge()])
-    const toutes = await recettesVues(m, null, langue)
-    const vues = toutes.filter((r) => mangeable(r, ctx.convives) && cuisinable(r) && !recentes.has(r.id) && !ecartees.has(r.nom))
-    const { rangs, affinite } = await goutDuFoyer(db, m.foyer_id)
-    return classer(
-      vues.map((r) => ({
-        ...r,
-        top: r.notes.some((n) => n.note === "top"),
-        bof: r.notes.some((n) => n.note === "bof"),
-        passee: r.avis.some((a) => a.avis === "passe"),
-      })),
-      envie ? (id) => rangs[id]?.[envie] : undefined,
-      affinite,
-    )
-  }
 
   type Gardee = { id: string; contenu: Recette; portions: number }
   const choisie = (c: Gardee) => ({ ...c.contenu, id: c.id, choisies: c.portions })
 
-  // une sélection tient si elle passe le budget, sans erreur bloquante ni repas sans plat
-  const tient = (verifie: (menu: Menu) => Result, ctx: Contexte, semaine: string, choix: Gardee[]) => {
+  // ce que coûte une sélection, ce qui la bloque, et combien de personnes y restent sans plat, repas par repas
+  const mesurer = (verifie: (menu: Menu) => Result, ctx: Contexte, semaine: string, choix: Gardee[]) => {
     const menu = planifie(ctx, semaine, choix.map(choisie))
     const r = verifie(menu)
-    return r.paid <= ctx.budget && bloquantes(r.errors).length === 0 && menu.non_couverts?.length === 0
+    return { paid: r.paid, errors: r.errors, sansPlat: (menu.non_couverts ?? []).reduce((n, x) => n + x.mangeurs.length, 0) }
   }
+  type Mesure = ReturnType<typeof mesurer>
 
-  const contenu = (v: Vue): Recette => ({
-    nom: v.nom,
-    description: v.description,
-    cuisine: v.cuisine,
-    portions: v.portions,
-    ingredients: v.ingredients,
-    etapes: v.etapes,
-    frigo_jours: v.frigo_jours,
-    congelable: v.congelable,
-    froid: v.froid,
-    jour_j: v.jour_j,
-    rangement: v.rangement,
-  })
+  // une sélection changée tient si elle ne fait pas pire que l'actuelle : la semaine déjà incomplète ou trop chère se modifie quand même
+  const tient = (budget: number, avant: Mesure, apres: Mesure) =>
+    apres.paid <= Math.max(budget, avant.paid) && nouvellesBloquantes(avant.errors, apres.errors).length === 0 && apres.sansPlat <= avant.sansPlat
 
   // Quelqu'un emporte son repas : 2 plats qui se mettent en boîte. L'envie « boîte » de Jev est la moins fiable (AUC 0,83) : elle est croisée avec
   // la conservation (3 jours au frigo au moins) et, si l'un d'eux n'a pas de micro-ondes, un plat qui se mange froid.
@@ -201,8 +165,10 @@ export function routesProposer(app: Hono<Env>, s: Semaines) {
     const autres = choisies.filter((p) => p.recette.id !== ancienne.id).map((p) => ({ id: p.recette.id, contenu: p.recette, portions: p.portions }))
     const libres = (await candidats(m, ctx, week, envie, langue)).filter((v) => !choisies.some((p) => p.recette.id === v.id)).slice(0, 12)
     const verifie = await verifier(m, week.semaine)
+    const mesure = (choix: Gardee[]) => mesurer(verifie, ctx, week.semaine, choix)
+    const actuelle = mesure(choisies.map((p) => ({ id: p.recette.id, contenu: p.recette, portions: p.portions })))
     const trouvees: Cand[] = []
-    for (const v of libres) if (trouvees.length < 3 && tient(verifie, ctx, week.semaine, [...autres, { id: v.id, contenu: contenu(v), portions: ancienne.portions }])) trouvees.push(v)
+    for (const v of libres) if (trouvees.length < 3 && tient(ctx.budget, actuelle, mesure([...autres, { id: v.id, contenu: contenu(v), portions: ancienne.portions }]))) trouvees.push(v)
     return trouvees
   }
 

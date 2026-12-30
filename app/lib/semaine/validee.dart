@@ -14,7 +14,6 @@ import 'bandes.dart';
 import 'congelateur_page.dart';
 import 'noter.dart';
 import 'repas_du_jour.dart';
-import 'semaine_page.dart';
 
 // Après validation : toute la semaine en bandes, d'un coup d'œil. Le passé sous couvercle, aujourd'hui en grand, la date limite en jaune ; un jour s'ouvre d'un toucher.
 class Validee extends StatelessWidget {
@@ -105,7 +104,6 @@ class _BanniereFoyerChange extends StatelessWidget {
     final s = AppScope.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final t = context.t;
-    if (!await confirmerRecalcul(context, week['menu']) || !context.mounted) return;
     await run(context, () async {
       final inchange = await s.valider(week['semaine'] as String);
       messenger.showSnackBar(snack(inchange ? t.semRienChange : t.semDerouleRecalcule));
