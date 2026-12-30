@@ -58,7 +58,7 @@ void main() {
     expect(find.text('by recipe'), findsWidgets);
     expect(find.textContaining('Household allergies:'), findsOneWidget);
     expect(find.textContaining('Read the label on flagged products'), findsOneWidget);
-    expect(find.text('-1 pot since the change'), findsOneWidget);
+    expect(find.text('changed since you checked it off'), findsOneWidget);
     expect(find.byTooltip('Add to the list'), findsOneWidget);
     expect(find.text('Added by Marie'), findsOneWidget);
     expect(find.byTooltip('Remove pain'), findsOneWidget);

@@ -96,7 +96,7 @@ void main() {
 
   testWidgets('editing a catalogue recipe follows its household copy, with its new id, on the recipe page', (tester) async {
     final calls = <String>[];
-    final curry = duCatalogue('c1', 'Curry de pois chiches');
+    final curry = {...duCatalogue('c1', 'Curry de pois chiches'), 'etapes': [{'texte': 'Cuire.', 'min': 10}]};
     final copie = {...curry, 'id': 'c1-foyer', 'catalogue': false, 'auteur': 'Alex'};
     final recettes = [{...recette}, curry];
     await ouvrirRecettes(

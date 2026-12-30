@@ -82,6 +82,19 @@ class _RecetteEditorState extends State<RecetteEditor> {
     ],
   };
 
+  // ce qui manque avant d'enregistrer, dit comme on le lit à l'écran : le serveur, lui, nomme ses champs
+  List<String> _manques(AppLocalizations t) {
+    final ingredients = lignes.where((l) => l.nom.isNotEmpty).toList();
+    final sansQuantite = [for (final l in ingredients) if ((_nombre(l.qte.text) ?? 0) <= 0) l.nom];
+    return [
+      if (nom.text.trim().isEmpty) t.recManqueNom,
+      if (ingredients.isEmpty) t.recManqueIngredient,
+      if (sansQuantite.isNotEmpty) t.recManqueQuantite(sansQuantite.join(', ')),
+      if (etapes.every((e) => e.texte.text.trim().isEmpty) && '${donnees?['jour_j'] ?? ''}'.isEmpty) t.recManqueEtape,
+      if ((cuisine ?? '').isEmpty) t.recManqueCuisine,
+    ];
+  }
+
   late final String _depart = jsonEncode(_saisie);
 
   // une recette écrite à la main ne part pas sur un simple retour
@@ -103,6 +116,8 @@ class _RecetteEditorState extends State<RecetteEditor> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final body = _saisie;
+    final manques = _manques(t);
+    if (manques.isNotEmpty) return setState(() => erreurs = manques);
     setState(() {
       busy = true;
       erreurs = [];

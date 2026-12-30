@@ -4,7 +4,7 @@ import { menuCo2, niveauCo2 } from "./co2.ts"
 import { DAY, round2 } from "./commun.ts"
 import { boites } from "./conservation.ts"
 import { controles, dureeBatch } from "./controles.ts"
-import { suffit } from "./courses.ts"
+import { manquant, suffit } from "./courses.ts"
 import { peremptionCourte } from "./peremption.ts"
 import type { Cuissons } from "./peremption.ts"
 import type { Choix } from "./planning.ts"
@@ -123,17 +123,24 @@ export const totalCourses = (rapport: Rapport, cases: Case[]) => {
   return round2(rapport.paid + rapport.placard.reduce((s, x) => s + (acheter.has(x.nom) ? x.cout : 0), 0))
 }
 
-const achatsDu = (rapport: Rapport | null) => new Map((rapport ? [...rapport.courses, ...rapport.placard] : []).map((x) => [x.nom, x.achat]))
+const lignesDu = (rapport: Rapport | null) => new Map((rapport ? [...rapport.courses, ...rapport.placard] : []).map((x) => [x.nom, x]))
+
+// ce qu'il faut racheter d'un article déjà acheté en partie, et ce que cela coûte
+function aRacheter(x: Case, ligne: { achat: string; cout: number } | undefined) {
+  if (!ligne) return {}
+  const m = manquant(x.achat ?? "", ligne.achat)
+  return m ? { manque: m.texte, manque_cout: round2(m.part * ligne.cout) } : {}
+}
 
 const couvre = (achete: string, voulu: string | undefined) => achete === voulu || (!!voulu && suffit(achete, voulu))
 // a_jour faux : il faut en acheter plus que ce qui a été coché (revalidation), la case ne vaut plus ; moins, ou si plus aucun plat à cuisiner n'en demande (finis), l'article est déjà acheté ; peremption_courte : la date lue tombe avant le jour que l'achat de ces courses doit atteindre (limiteDe)
 export function casesCochees(cases: Case[], rapport: Rapport | null, cuissons: Map<string, Cuissons> = new Map(), courses: string | null = null, finis: Set<string> = new Set()) {
-  const achats = achatsDu(rapport)
+  const lignes = lignesDu(rapport)
   const aJour = (x: Case) => {
-    const achat = achats.get(x.nom)
+    const achat = lignes.get(x.nom)?.achat
     return x.achat === null || finis.has(x.nom) || couvre(x.achat, achat)
   }
-  return cases.filter((x) => x.coche).map((x) => ({ nom: x.nom, achat: x.achat, par: x.par, acheter: x.acheter, a_jour: aJour(x), ...peremptionDe(x.peremption, cuissons.get(x.nom), courses) }))
+  return cases.filter((x) => x.coche).map((x) => ({ nom: x.nom, achat: x.achat, par: x.par, acheter: x.acheter, a_jour: aJour(x), ...(aJour(x) ? {} : aRacheter(x, lignes.get(x.nom))), ...peremptionDe(x.peremption, cuissons.get(x.nom), courses) }))
 }
 
 export const peremptionDe = (peremption: string | null, c: Cuissons | undefined, courses: string | null = null) => ({ peremption, peremption_courte: !!peremption && peremptionCourte(peremption, c, courses) })

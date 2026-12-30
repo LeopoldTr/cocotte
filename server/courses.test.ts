@@ -19,7 +19,7 @@ test("shopping ticks are shared by the household, and a tick whose purchase chan
   await call("POST", "/semaines/2026-W45/plan", {}, f.jeton)
   week = (await call("GET", "/semaines/2026-W45", undefined, sam.jeton)).body
   assert.notEqual(week.rapport.courses.find((c: any) => c.nom === "riz basmati").achat, riz.achat)
-  assert.deepEqual(week.cochees, [{ nom: "riz basmati", achat: riz.achat, par: "Alex", acheter: false, a_jour: false, peremption: null, peremption_courte: false }])
+  assert.deepEqual(week.cochees, [{ nom: "riz basmati", achat: riz.achat, par: "Alex", acheter: false, a_jour: false, manque: "1 × 1000 g", manque_cout: 1.93, peremption: null, peremption_courte: false }])
 
   assert.equal((await call("PUT", "/semaines/2026-W45/courses/riz%20basmati", { coche: false }, sam.jeton)).status, 200)
   assert.deepEqual((await call("GET", "/semaines/2026-W45", undefined, f.jeton)).body.cochees, [])

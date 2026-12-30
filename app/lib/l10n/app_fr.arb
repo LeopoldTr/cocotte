@@ -1343,7 +1343,7 @@
     }
   },
   "semRienCeJour": "Rien de prévu ce jour-là.",
-  "semDejaCommence": "Il est déjà commencé en cuisine : on ne peut plus le remplacer ni le retirer.",
+  "semDejaCommence": "Il est déjà commencé en cuisine : on ne peut plus le remplacer ici. Pour le retirer, passe par « Modifier la sélection ».",
   "semEchangerAutre": "Échanger avec un autre repas",
   "semRemplacerPlat": "Remplacer ce plat",
   "semRetirerSemaine": "Retirer de la semaine",
@@ -2153,7 +2153,7 @@
     }
   },
   "recSemaineComplete": "Ta semaine est déjà complète : tes J'aime t'attendent dans « Tu as aimé ».",
-  "recAjouteesSemaine": "{n, plural, one{Ajoutée} other{Ajoutées}} à ta semaine : {noms}.",
+  "recAjouteesSemaine": "{n, plural, one{Proposée} other{Proposées}} pour ta semaine : {noms}. À valider dans Semaine.",
   "@recAjouteesSemaine": {
     "placeholders": {
       "n": {
@@ -2206,14 +2206,6 @@
     }
   },
   "couDiffChange": "a changé depuis le cochage",
-  "couDiffDepuis": "{valeur} depuis la modification",
-  "@couDiffDepuis": {
-    "placeholders": {
-      "valeur": {
-        "type": "String"
-      }
-    }
-  },
   "couPlacard": "Placard",
   "couPerso": "Perso",
   "couChargementImpossible": "Vérifie la connexion. Ce que tu as déjà coché n'est pas perdu.",
@@ -3365,5 +3357,38 @@
         "type": "int"
       }
     }
-  }
+  },
+  "semDejaCuisineTitre": "{plat} est déjà cuisiné",
+  "@semDejaCuisineTitre": {
+    "placeholders": {
+      "plat": {
+        "type": "String"
+      }
+    }
+  },
+  "semDejaCuisineRetirer": "Il est déjà cuisiné : ses portions n'auraient plus de repas. Si tu le remets ensuite, ses étapes faites restent faites.",
+  "semDejaCuisineRemplacer": "Il est déjà cuisiné : ses portions n'auraient plus de repas, et il faudrait cuisiner un autre plat.",
+  "couDejaAchete": "{total} en tout, {deja} déjà pris",
+  "@couDejaAchete": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "deja": {
+        "type": "String"
+      }
+    }
+  },
+  "recManqueNom": "Donne un nom à la recette.",
+  "recManqueIngredient": "Ajoute au moins un ingrédient.",
+  "recManqueQuantite": "Indique la quantité : {noms}.",
+  "@recManqueQuantite": {
+    "placeholders": {
+      "noms": {
+        "type": "String"
+      }
+    }
+  },
+  "recManqueEtape": "Écris au moins une étape, avec les ingrédients qu'elle utilise.",
+  "recManqueCuisine": "Choisis le type de cuisine, tout en bas."
 }

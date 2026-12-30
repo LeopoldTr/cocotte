@@ -23,6 +23,7 @@ void main() {
     final client = serveurCatalogue(
       calls,
       [],
+      recettes: [{...recette, 'etapes': [{'texte': 'Cuire.', 'min': 10}]}],
       semaine: semaineAvecCourses(),
       routes: {
         'PUT /recettes/r1': (_) => json({...recette, 'dans_semaine': true}),

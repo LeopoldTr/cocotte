@@ -12,7 +12,7 @@ export const etapes = {
   doseIntruse: (i: number, dose: string, unite: string, cle: string) =>
     t(`etapes.${i} : ${dose} ${unite} de ${cle}, absent des ingrédients de la recette`, `etapes.${i}: ${point(dose)} ${unite} of ${cle}, which isn't among the recipe's ingredients`),
   jamaisCite: (cle: string) =>
-    t(`ingredients : ${cle} n'apparaît dans aucune étape ni dans le jour J`, `ingredients: ${cle} doesn't appear in any step or in the serving-day notes`),
+    t(`${cle} n'apparaît dans aucune étape ni dans le jour J`, `${cle} doesn't appear in any step or in the serving-day notes`),
   microOndes: (i: number) =>
     t(
       `etapes.${i} : cuisson au micro-ondes ; cuis au four, à la poêle, à la casserole ou à la vapeur, le micro-ondes ne sert qu'à réchauffer au jour J`,

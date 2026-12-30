@@ -23,7 +23,8 @@ String nomMinuteur(String nom) {
 }
 
 // annulé avant la sonnerie : remis au besoin, à la même heure
-Future<void> annulerMinuteur(BuildContext context, Json m) async {
+// enCuisine : au-dessus des flèches et du bouton de l'étape
+Future<void> annulerMinuteur(BuildContext context, Json m, {required bool enCuisine}) async {
   final s = AppScope.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final t = context.t;
@@ -31,7 +32,7 @@ Future<void> annulerMinuteur(BuildContext context, Json m) async {
   messenger
     ..clearSnackBars()
     ..showSnackBar(
-      snack(t.cuiMinuteurAnnule, annuler: () => s.remettreMinuteur(m).catchError((_) {})),
+      snack(t.cuiMinuteurAnnule, annuler: () => s.remettreMinuteur(m).catchError((_) {}), dessus: enCuisine ? 52 : 8),
     );
 }
 
@@ -75,7 +76,7 @@ class BandeauMinuteurs extends StatelessWidget {
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Row(children: [for (final m in actifs) _Minuteur(m, reste: finDe(m).difference(now), onTap: () => onOuvrir?.call(m), onLongPress: () => annulerMinuteur(context, m))]),
+                  child: Row(children: [for (final m in actifs) _Minuteur(m, reste: finDe(m).difference(now), onTap: () => onOuvrir?.call(m), onLongPress: () => annulerMinuteur(context, m, enCuisine: montrer != null))]),
                 ),
               ),
           ],

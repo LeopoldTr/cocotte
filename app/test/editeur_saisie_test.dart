@@ -66,12 +66,28 @@ void main() {
   }
 
   testWidgets('without network, saving says so and keeps what is written', (tester) async {
-    await ouvrir(tester, coupe: true);
+    await ouvrir(tester, existante: {...recette, 'etapes': [{'texte': 'Cuire.', 'min': 10}]}, coupe: true);
     await tester.enterText(find.byType(TextField).first, 'Soupe du dimanche');
     await tester.tap(id('editeur-enregistrer'));
     await tester.pumpAndSettle();
     expect(find.text('Pas de connexion, réessaie plus tard.'), findsOneWidget);
     expect(find.text('Soupe du dimanche'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('what is missing is said in the words of the page, before anything is sent', (tester) async {
+    await ouvrir(tester, existante: {...recette, 'cuisine': '', 'nom': ' '});
+    await tester.tap(id('editeur-enregistrer'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Donne un nom à la recette.'), findsOneWidget);
+    expect(find.textContaining('Choisis le type de cuisine, tout en bas.'), findsOneWidget);
+    expect(editeur, findsOneWidget);
+  });
+
+  testWidgets('a recipe without any step asks for one', (tester) async {
+    await ouvrir(tester, existante: {...recette, 'etapes': <Object>[], 'jour_j': ''});
+    await tester.tap(id('editeur-enregistrer'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Écris au moins une étape'), findsOneWidget);
   });
 }

@@ -24,6 +24,12 @@ class EtapeFaite extends StatelessWidget {
   );
 }
 
+// les minuteurs du milieu de l'étape ; celui qui la termine est le bouton du bas
+List<int> minuteursAuMilieu(Json step) {
+  final fin = minuteurFinal(step);
+  return minuteursDe(step).where((m) => m != fin).toList();
+}
+
 // Le texte de l'étape affichée, à même le fond, en entier et les quantités à l'échelle : gros pour être lu à 50 cm.
 class EtapeCuisine extends StatelessWidget {
   const EtapeCuisine({super.key, required this.step, required this.facteur, required this.onMinuteur, this.taille});
@@ -31,15 +37,14 @@ class EtapeCuisine extends StatelessWidget {
   final Json step;
   final num facteur;
   final double? taille;
-  // les minuteurs du milieu de l'étape ; celui qui la termine est le bouton du bas. Null : un minuteur de l'étape tourne déjà
+  // Null : un minuteur de l'étape tourne déjà
   final void Function(int min)? onMinuteur;
 
   @override
   Widget build(BuildContext context) {
     final texte = styleEtape(Theme.of(context).textTheme).copyWith(fontSize: taille);
     final gras = TextStyle(fontWeight: FontWeight.w900, color: Theme.of(context).colorScheme.onSurface);
-    final fin = minuteurFinal(step);
-    final minuteurs = onMinuteur == null ? const <int>[] : minuteursDe(step).where((m) => m != fin).toList();
+    final minuteurs = onMinuteur == null ? const <int>[] : minuteursAuMilieu(step);
     // jusqu'à 150 % : au-delà, une étape ne tient plus à l'écran
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.5,

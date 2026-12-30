@@ -15,9 +15,15 @@ import 'fixtures/semaines.dart';
 import 'fixtures/serveur.dart';
 
 // La semaine 2026-W40 validée : session dimanche 27 sept., plan du lundi 28 au dimanche 4 oct.
-Json validee({num? depense}) => {
+Json validee({num? depense, bool coche = false, String? prevues}) => {
+  // sans rapport, la liste ne se dit jamais finie
+  'courses_prevues': ?prevues,
   ...semaineVide('2026-W40'),
   'menu': {'plats': <Object>[], 'session': <Object>[]},
+  if (coche) ...{
+    'rapport': {'courses': [{'nom': 'riz', 'achat': '1 kg'}, {'nom': 'ail', 'achat': '20 g'}]},
+    'cochees': [{'nom': 'riz', 'achat': '1 kg', 'a_jour': true}],
+  },
   'depense_reelle': depense,
 };
 
@@ -89,9 +95,22 @@ void main() {
     });
 
     test('la carte de Semaine prend le relais dès 19 h le jour des courses', () {
-      expect(etat(DateTime(2026, 9, 26, 18, 59), jourCourses: 6).depenseAttendue, isFalse);
-      expect(etat(DateTime(2026, 9, 26, 19), jourCourses: 6).depenseAttendue, isTrue);
+      expect(etat(DateTime(2026, 9, 26, 18, 59), jourCourses: 6, week: validee(coche: true)).depenseAttendue, isFalse);
+      expect(etat(DateTime(2026, 9, 26, 19), jourCourses: 6, week: validee(coche: true)).depenseAttendue, isTrue);
       expect(etat(DateTime(2026, 9, 28, 9), jourCourses: 6, week: validee(depense: 92)).depenseAttendue, isFalse);
+    });
+
+    test('rien de coché : les courses ne sont peut-être pas faites, on attend le lendemain', () {
+      expect(etat(DateTime(2026, 9, 26, 21), jourCourses: 6).depenseAttendue, isFalse);
+      expect(etat(DateTime(2026, 9, 27, 8), jourCourses: 6).depenseAttendue, isTrue);
+    });
+
+    test('une semaine validée tard ne demande rien avant ses vraies courses', () {
+      // le samedi habituel est passé quand elle est validée, le mercredi
+      Json tard(bool coche) => validee(prevues: '2026-09-30', coche: coche);
+      expect(etat(DateTime(2026, 9, 30, 12), jourCourses: 6, week: tard(false)).depenseAttendue, isFalse);
+      expect(etat(DateTime(2026, 9, 30, 12), jourCourses: 6, week: tard(true)).depenseAttendue, isFalse);
+      expect(etat(DateTime(2026, 9, 30, 19), jourCourses: 6, week: tard(true)).depenseAttendue, isTrue);
     });
   });
 
@@ -109,7 +128,7 @@ void main() {
   testWidgets('le soir des courses passé, la carte demande la dépense et disparaît une fois notée', (tester) async {
     await ouvrir(tester, DateTime(2026, 9, 27, 18));
     expect(titre, findsNothing);
-    await ouvrir(tester, DateTime(2026, 9, 27, 20));
+    await ouvrir(tester, DateTime(2026, 9, 28, 8));
     expect(titre, findsOneWidget);
     await tester.tap(find.text('Saisir'));
     await tester.pumpAndSettle();
@@ -120,14 +139,14 @@ void main() {
   });
 
   testWidgets('« Plus tard » cache la carte jusqu\'au lendemain', (tester) async {
-    await ouvrir(tester, DateTime(2026, 9, 27, 20));
+    await ouvrir(tester, DateTime(2026, 9, 28, 20));
     await tester.tap(find.text('Plus tard'));
     await tester.pumpAndSettle();
     expect(titre, findsNothing);
-    expect((await SharedPreferences.getInstance()).getString(await cleAffichee(DepenseAttendue.cle)), '2026-9-27');
-    await ouvrir(tester, DateTime(2026, 9, 27, 22));
+    expect((await SharedPreferences.getInstance()).getString(await cleAffichee(DepenseAttendue.cle)), '2026-9-28');
+    await ouvrir(tester, DateTime(2026, 9, 28, 22));
     expect(titre, findsNothing);
-    await ouvrir(tester, DateTime(2026, 9, 28, 8));
+    await ouvrir(tester, DateTime(2026, 9, 29, 8));
     expect(titre, findsOneWidget);
   });
 

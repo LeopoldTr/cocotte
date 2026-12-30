@@ -209,6 +209,6 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(calls, contains('POST /semaines/2026-W41/completer'));
-    expect(find.text('Ajoutée à ta semaine : Gratin de courge.'), findsOneWidget);
+    expect(find.text('Proposée pour ta semaine : Gratin de courge. À valider dans Semaine.'), findsOneWidget);
   });
 }

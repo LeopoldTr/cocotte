@@ -31,6 +31,9 @@ export const avantCuisson = (p: Pick<Plat, "jour_cuisson">, j: number, moment?: 
 // « dimanche 1er novembre »
 const dateFr = (d: Date) => d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).replace(/ 1 /, " 1er ")
 
+// un plat qui ne se congèle pas garde au frigo ses portions servies trop tard, une erreur le dit déjà
+const congelables = (p: Plat, portions: number) => (p.congelable ? portions : 0)
+
 // Les boîtes de chaque plat : date limite au frigo (cuisson + garde), portions à congeler le jour même, et ce que dit l'étiquette
 export function boites(m: Menu, cat: Catalog) {
   const session = jourDeSession(m)
@@ -40,6 +43,7 @@ export function boites(m: Menu, cat: Catalog) {
       const g = garde(p, cat)
       const congeler = p.jours.reduce((s, j, k) => s + (ageAuJour(p, j, m) > g ? partDe(p, k) : 0), 0)
       const cuit = dateDeCuisson(m, p)
+      const auFroid = congelables(p, congeler)
       const dernier = new Date(cuit.getTime() + g * DAY)
       const avant = dateFr(dernier)
       return {
@@ -48,9 +52,9 @@ export function boites(m: Menu, cat: Catalog) {
         consommer_avant: avant,
         congeler,
         // la même date, à lire par l'app : null quand tout le plat part au congélateur
-        limite: congeler < p.portions - EPS ? dernier.toISOString().slice(0, 10) : null,
-        frigo: congeler < p.portions - EPS ? `à consommer avant le ${avant} au soir` : null,
-        congelateur: congeler > EPS ? `congelé le ${dateFr(cuit)}, à sortir la veille du jour prévu` : null,
+        limite: auFroid < p.portions - EPS ? dernier.toISOString().slice(0, 10) : null,
+        frigo: auFroid < p.portions - EPS ? `à consommer avant le ${avant} au soir` : null,
+        congelateur: auFroid > EPS ? `congelé le ${dateFr(cuit)}, à sortir la veille du jour prévu` : null,
       }
     }),
   }

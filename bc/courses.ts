@@ -83,6 +83,17 @@ export const suffit = (achete: string, voulu: string) => {
   const [a, v] = [lireAchat(achete), lireAchat(voulu)]
   return a.unite === v.unite && a.n >= v.n
 }
+// au pluriel, le mot du total convient
+function quantite(n: number, unite: string, total: string) {
+  const mot = n >= 2 ? total.replace(/ \(~.*\)$/, "").replace(/^[\d,]* ?[¼½¾]? ?/, "") : unite
+  return `${["g", "ml"].includes(unite) ? short(n) : quarts(n).texte} ${mot}`.trim()
+}
+// ce qu'il reste à acheter en plus de ce qui l'est déjà, et sa part du total ; null si les deux ne se comparent pas
+export function manquant(achete: string, voulu: string): { texte: string; part: number } | null {
+  const [a, v] = [lireAchat(achete), lireAchat(voulu)]
+  const n = round2(v.n - a.n)
+  return a.unite === v.unite && a.n > 0 && n > 0 ? { texte: quantite(n, v.unite, voulu), part: n / v.n } : null
+}
 // un conseil court pour garder un reste
 export const conseil = (it: Item) => {
   if (it.conditionnement) return `${it.conditionnement.split(" ")[0]} entamée : à transvaser, 3 jours au frigo`

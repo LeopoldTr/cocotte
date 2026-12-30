@@ -13,6 +13,7 @@ import '../core/weeks.dart';
 import '../l10n/l10n.dart';
 import '../recettes/bibliotheque.dart';
 import '../recettes/recette_editor.dart';
+import 'deja_cuisine.dart';
 
 // les raisons proposées pour « Pas pour nous… », transmises telles quelles au brief de l'assistant ; la dernière ouvre la saisie libre
 List<String> _raisons(AppLocalizations t) => [t.semRaisonEpice, t.semRaisonLong, t.semRaisonSaison, t.semRaisonDejaMange, t.semRaisonPasEnvie, t.semRaisonAutre];
@@ -21,6 +22,7 @@ List<String> _raisons(AppLocalizations t) => [t.semRaisonEpice, t.semRaisonLong,
 Future<void> pasPourNous(BuildContext context, Json r) async {
   final s = AppScope.of(context);
   final t = context.t;
+  if (!await quitteCuisine(context, s.cible, r['id'] as String, r['nom'] as String) || !context.mounted) return;
   final raison = await feuille<String>(
     context,
     couleur: Teinte.radis.de(context),
@@ -44,7 +46,9 @@ Future<void> pasPourNous(BuildContext context, Json r) async {
 }
 
 // Retrait sans confirmation, annulable depuis le SnackBar : les portions réglées ne se perdent pas pour un toucher de trop.
-void retirerAvecAnnuler(BuildContext context, String nom, int avant, void Function(int) onPortions) {
+// Déjà cuisiné, il prévient d'abord.
+Future<void> retirerAvecAnnuler(BuildContext context, String semaine, String id, String nom, int avant, void Function(int) onPortions) async {
+  if (!await quitteCuisine(context, semaine, id, nom) || !context.mounted) return;
   onPortions(0);
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
@@ -99,6 +103,10 @@ Future<void> bibliotheque(BuildContext context, int Function(String) portions, F
                 onChanged: (_) => setSheet(() {}),
               ),
               const SizedBox(height: 8),
+              if (recherche.text.trim() case final q when q.isNotEmpty && recettes.isEmpty) ...[
+                Semantics(liveRegion: true, child: Text(t.recRienAuNom(q), style: Theme.of(sheet).textTheme.titleLarge)),
+                Text(t.recRechercheNom, style: Theme.of(sheet).textTheme.bodyLarge),
+              ],
               // comme dans l'onglet Recettes : pendant une recherche qui trouve, la place va aux résultats
               if (recherche.text.trim().isEmpty || recettes.isEmpty) Align(
                 alignment: Alignment.centerLeft,

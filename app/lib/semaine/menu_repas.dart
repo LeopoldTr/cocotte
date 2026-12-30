@@ -131,7 +131,8 @@ Future<void> _echanger(BuildContext context, Json week, Service srv, List<Servic
 Future<void> _retirer(BuildContext context, String semaine, Service srv, List<String> repas) async {
   final s = AppScope.of(context);
   final t = context.t;
-  if (!await confirmer(context, titre: t.semRetirerPlatTitre(srv.plat), texte: t.semRetirerPlatTexte(repas.length, repas.join(', ')), action: t.retirer, garder: t.semLeGarder) || !context.mounted) return;
+  final cuisine = List<String>.from(s.semaineDe(semaine)?['cuisines'] as List? ?? const []).contains(srv.id);
+  if (!await confirmer(context, titre: t.semRetirerPlatTitre(srv.plat), texte: [if (cuisine) t.semDejaCuisineRetirer, t.semRetirerPlatTexte(repas.length, repas.join(', '))].join('\n\n'), action: t.retirer, garder: t.semLeGarder) || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
   await run(context, () async {
     s.setWeek(await s.api.delete('/semaines/$semaine/plan/plats/${srv.id}') as Json);

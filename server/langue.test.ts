@@ -77,8 +77,8 @@ test("a blocking problem of the week preview, and a recipe's nutrition alert, ar
 test("a rejected recipe says why in English", async () => {
   const f = await newFoyer()
   const inconnue = recette("Mystère", "française", { ingredients: [{ nom: "poudre de licorne", qte: 10, unite: "g" }] })
-  assert.deepEqual((await dans("en", "POST", "/recettes", inconnue, f.jeton)).body.erreurs, ['ingredients.0.nom: "poudre de licorne" is not in the catalogue'])
-  assert.deepEqual((await dans(undefined, "POST", "/recettes", inconnue, f.jeton)).body.erreurs, ["ingredients.0.nom : « poudre de licorne » absent du catalogue"])
+  assert.deepEqual((await dans("en", "POST", "/recettes", inconnue, f.jeton)).body.erreurs, ['"poudre de licorne" is not in the catalogue'])
+  assert.deepEqual((await dans(undefined, "POST", "/recettes", inconnue, f.jeton)).body.erreurs, ["« poudre de licorne » absent du catalogue"])
 })
 
 const connecter = async (jeton: string, langue?: string) => {
@@ -98,7 +98,7 @@ test("the MCP answers errors and reports in the client's language, and the brief
   const refus = await en.callTool({ name: "ajouter_recettes", arguments: args })
   assert.equal(refus.isError, true)
   assert.match(texte(refus), /^No recipe added:\n/)
-  assert.match(texte(refus), /Mystère: ingredients\.0\.nom: "poudre de licorne" is not in the catalogue/)
+  assert.match(texte(refus), /Mystère: "poudre de licorne" is not in the catalogue/)
   const ok = await en.callTool({ name: "ajouter_recettes", arguments: { semaine: "2026-W43", recettes: [recette("Dinde MCP", "turque"), fausse] } })
   assert.match(texte(ok), /^Added to week 2026-W43: Dinde MCP\.\n1 set aside\./)
   assert.match(texte(ok), /The household will find them in the app's Week tab\./)

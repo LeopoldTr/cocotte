@@ -140,7 +140,7 @@ void main() {
     // le poulet a une étape cochée : ni remplacer ni retirer, avec la raison écrite
     await tester.tap(find.bySemanticsLabel('Options : Poulet rôti et légumes, mercredi midi'));
     await tester.pumpAndSettle();
-    expect(find.text('Il est déjà commencé en cuisine : on ne peut plus le remplacer ni le retirer.'), findsOneWidget);
+    expect(find.text('Il est déjà commencé en cuisine : on ne peut plus le remplacer ici. Pour le retirer, passe par « Modifier la sélection ».'), findsOneWidget);
     expect(find.text('Remplacer ce plat'), findsNothing);
     expect(find.text('Retirer de la semaine'), findsNothing);
     await tester.tapAt(const Offset(10, 10));

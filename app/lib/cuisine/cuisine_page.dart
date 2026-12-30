@@ -77,7 +77,7 @@ class _CuisinePageState extends State<CuisinePage> {
     unawaited(_synchroniser());
   }
 
-  void _direRefus(String erreur) => ScaffoldMessenger.of(context).showSnackBar(snack(erreur));
+  void _direRefus(String erreur) => ScaffoldMessenger.of(context).showSnackBar(snack(erreur, dessus: 52));
 
   void _relireAttente() => setState(() {});
 
@@ -196,7 +196,7 @@ class _CuisinePageState extends State<CuisinePage> {
               a: a,
               actif: plat['id'] as String,
               onChoisir: choisir,
-              onAnnuler: (m) => annulerMinuteur(context, m),
+              onAnnuler: (m) => annulerMinuteur(context, m, enCuisine: true),
               quand: (p) => switch ((p['jour_cuisson'], s.week)) {
                 (final int j, final Json w) => context.t.jourSoir(jourDe(w, j)),
                 _ => null,
@@ -329,7 +329,7 @@ class _CuisinePageState extends State<CuisinePage> {
         setState(() => s.vueCuisine[platId] = vue);
         messenger
           ..clearSnackBars()
-          ..showSnackBar(snack(t.cuiEtapeNonEnregistree, action: SnackBarAction(label: t.semReessayer, onPressed: () => _terminer(s, a, globaux, vue, platId))));
+          ..showSnackBar(snack(t.cuiEtapeNonEnregistree, action: SnackBarAction(label: t.semReessayer, onPressed: () => _terminer(s, a, globaux, vue, platId)), dessus: 52));
         return;
       }
       messenger.showSnackBar(
@@ -383,7 +383,7 @@ class _CuisinePageState extends State<CuisinePage> {
     // qui a rejoint le foyer n'a jamais vu la demande d'Android : sans elle, rien ne sonne app fermée
     if (!await rappels.permis() && !await rappels.demanderPermission()) {
       _alarmeProposee = true;
-      messenger.showSnackBar(snack(t.cuiNotificationsBloquees, duration: const Duration(seconds: 8)));
+      messenger.showSnackBar(snack(t.cuiNotificationsBloquees, duration: const Duration(seconds: 8), dessus: 52));
       return;
     }
     if (await rappels.minuteursALHeure()) return;
@@ -393,6 +393,7 @@ class _CuisinePageState extends State<CuisinePage> {
         t.cuiAlarmes,
         action: SnackBarAction(label: t.cuiAutoriser, onPressed: rappels.autoriserMinuteursALHeure),
         duration: const Duration(seconds: 8),
+        dessus: 52,
       ),
     );
   }

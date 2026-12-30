@@ -56,7 +56,7 @@ test("casesCochees : seulement les cases cochées, a_jour faux s'il en faut plus
     { nom: "oignon", achat: "2 pièces", par: "Léo", acheter: false, a_jour: true, peremption: null, peremption_courte: false },
     { nom: "cumin", achat: "2 pots", par: null, acheter: false, a_jour: true, peremption: null, peremption_courte: false },
     { nom: "sel", achat: null, par: null, acheter: false, a_jour: true, peremption: null, peremption_courte: false },
-    { nom: "riz rond", achat: "0,5 kg", par: null, acheter: false, a_jour: false, peremption: null, peremption_courte: false },
+    { nom: "riz rond", achat: "0,5 kg", par: null, acheter: false, a_jour: false, manque: "½ kg", manque_cout: 1, peremption: null, peremption_courte: false },
   ])
   assert.equal(casesCochees(cases, null)[0].a_jour, false)
 })

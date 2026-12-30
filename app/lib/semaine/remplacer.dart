@@ -15,6 +15,7 @@ import '../recettes/allergies.dart';
 import '../recettes/avis_foyer.dart';
 import '../recettes/filtres.dart';
 import 'bandes.dart';
+import 'deja_cuisine.dart';
 
 // « Remplacer » : 2 ou 3 recettes qui tiennent à la place du plat, à portions égales, puis l'échange ; une direction les retrie.
 // repas : ceux du plat dans le plan validé, qui changent tous
@@ -22,6 +23,7 @@ import 'bandes.dart';
 Future<void> remplacer(BuildContext context, String semaine, Json r, {List<String> repas = const [], Future<dynamic> Function(String par)? appliquer}) async {
   final s = AppScope.of(context);
   final t = context.t;
+  if (!await quitteCuisine(context, semaine, r['id'] as String, r['nom'] as String, remplace: true) || !context.mounted) return;
   final par = await _choisir(context, titre: t.semRemplacerTitre(r['nom'] as String), route: appliquer == null ? '/semaines/$semaine/remplacer/${r['id']}' : '/semaines/$semaine/plan/plats/${r['id']}', repas: repas);
   if (par == null || !context.mounted) return;
   await run(context, () async {

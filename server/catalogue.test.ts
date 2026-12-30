@@ -41,7 +41,7 @@ test("an unknown ingredient is refused, a learned one stays usable, validated an
   const f = await newFoyer()
   const inconnu = recette("Piquant", "levantine", { ingredients: [{ nom: "sriracha", qte: 10, unite: "g" }] })
   const refus = await call("POST", "/recettes", inconnu, f.jeton)
-  assert.deepEqual([refus.status, refus.body.erreurs], [422, ["ingredients.0.nom : « sriracha » absent du catalogue"]])
+  assert.deepEqual([refus.status, refus.body.erreurs], [422, ["« sriracha » absent du catalogue"]])
 
   await rawDb.query("insert into ingredients (nom, item, foyer_id) values ('sriracha', $1::text::jsonb, $2)", [JSON.stringify(SRIRACHA), f.foyer.id])
   await rawDb.query("insert into ingredient_alias (alias, nom) values ('tomates rondes', 'tomate')")

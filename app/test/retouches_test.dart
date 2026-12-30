@@ -44,7 +44,7 @@ void main() {
       await tester.pumpWidget(BatchApp(client: serveurPlan(semaineAChoisir(choisis: {'dahl', 'chili', 'tajine', 'patate'})), today: DateTime(2026, 9, 26, 20)));
       await tester.pumpAndSettle();
       final bande = tester.getRect(find.byType(BarreChoix));
-      retirerAvecAnnuler(tester.element(find.byType(Choix)), 'Dahl de lentilles corail', 6, (_) {});
+      retirerAvecAnnuler(tester.element(find.byType(Choix)), '2026-W40', 'dahl', 'Dahl de lentilles corail', 6, (_) {});
       await tester.pumpAndSettle();
       final message = tester.getRect(find.descendant(of: find.byType(SnackBar), matching: find.byType(Material)).first);
       expect(message.bottom, lessThanOrEqualTo(bande.top));

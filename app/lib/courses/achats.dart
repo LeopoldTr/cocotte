@@ -1,35 +1,14 @@
 import '../core/api.dart';
-import '../core/weeks.dart';
 import '../l10n/l10n.dart';
-
-// « +1 boîte depuis la modification » : diff naïve entre deux quantités affichées (le nombre en tête, le reste identique au singulier près)
-final _qte = RegExp(r'^([\d,]+)\s*(.*)$');
-
-// isole le mot compté (singularisé) du reste de la phrase, pour comparer « 1 pot » et « 2 pots »
-(String, String) _decoupe(String reste) {
-  final mots = reste.split(' ');
-  if (mots.isEmpty || mots.first.isEmpty) return ('', reste);
-  final mot = mots.first;
-  final singulier = mot.length > 1 && mot.endsWith('s') ? mot.substring(0, mot.length - 1) : mot;
-  return (singulier, mots.skip(1).join(' '));
-}
-
-String diffAchat(String achat, String cocheAchat) {
-  final a = _qte.firstMatch(achat);
-  final b = _qte.firstMatch(cocheAchat);
-  final na = a == null ? null : double.tryParse(a[1]!.replaceAll(',', '.'));
-  final nb = b == null ? null : double.tryParse(b[1]!.replaceAll(',', '.'));
-  if (na == null || nb == null) return traduction.couDiffChange;
-  final (uniteA, resteA) = _decoupe(a![2]!);
-  final (uniteB, resteB) = _decoupe(b![2]!);
-  if (uniteA != uniteB || resteA != resteB) return traduction.couDiffChange;
-  final diff = na - nb;
-  final unite = diff.abs() == 1 ? uniteA : (uniteA.isEmpty ? uniteA : '${uniteA}s');
-  return traduction.couDiffDepuis('${diff > 0 ? '+' : ''}${partsTexte(diff)} $unite').trim();
-}
 
 // L'achat affiché d'un article, vide pour un article de placard d'une vieille semaine qui n'en avait pas encore un
 String achatDe(Json c) => (c['achat'] as String?) ?? '';
+
+// Ce qu'il reste à en prendre : ce qui manque quand une partie est déjà achetée (bc/courses.ts, manquant)
+String aPrendre(Json c) => (c['manque'] as String?) ?? achatDe(c);
+
+// « 300 g (~2 pièces) » → « 300 g »
+String sansEquivalent(String achat) => achat.replaceAll(RegExp(r' \(~.*\)$'), '');
 
 // Panier/restant pour un ensemble d'articles + ajouts perso : seule source de vérité pour le badge (home.dart)
 // et le décompte de la liste (courses.dart), avec leur propre notion de « coché » (optimiste ou non).
@@ -43,7 +22,7 @@ String achatDe(Json c) => (c['achat'] as String?) ?? '';
 String listeAPartager(List<Json> courses, List<Json> placard, List<Json> ajouts, {required String Function(String) rayon}) {
   final rayons = <String, List<String>>{};
   for (final c in courses) {
-    rayons.putIfAbsent(c['rayon'] as String, () => []).add('${c['nom']} (${c['achat']})');
+    rayons.putIfAbsent(c['rayon'] as String, () => []).add('${c['nom']} (${aPrendre(c)})');
   }
   if (placard.isNotEmpty) rayons[traduction.couPlacard] = [for (final p in placard) '${p['nom']} (${p['achat'] ?? p['quantite']})'];
   for (final a in ajouts) {

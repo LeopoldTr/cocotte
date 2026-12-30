@@ -9,6 +9,7 @@ import '../core/theme.dart';
 import '../core/ui.dart';
 import '../core/vient_d_arriver.dart';
 import '../l10n/l10n.dart';
+import 'achats.dart';
 
 // Ce que le serveur dit de la conservation d'une ligne (bc/peremption.ts) ; une ancienne semaine sans ces champs se garde
 bool seGarde(Json c) => c['se_garde'] != false;
@@ -137,7 +138,7 @@ class PeremptionLigne extends StatelessWidget {
 // Le texte partagé de ce qui attend : « - filet de dinde (500 g), dès le sam. 26 déc. », puis ce qui est déjà cuisiné avant ces courses
 String plusTardAPartager(List<Json> articles) => [
   for (final (titre, xs) in [(traduction.couPlusTard, articles.where((c) => !cuiteAvant(c))), (traduction.couAvantCourses, articles.where(cuiteAvant))])
-    if (xs.isNotEmpty) '$titre\n${xs.map((c) => '- ${c['nom']} (${c['achat']}), ${_minuscule(quandAcheter(c))}').join('\n')}',
+    if (xs.isNotEmpty) '$titre\n${xs.map((c) => '- ${c['nom']} (${aPrendre(c)}), ${_minuscule(quandAcheter(c))}').join('\n')}',
 ].join('\n\n');
 
 String _minuscule(String s) => s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);

@@ -78,7 +78,7 @@ class _SemainePageState extends State<SemainePage> {
                 padding: const EdgeInsets.all(16),
                 child: EmptyCard(
                   t.semSemaineIntrouvable,
-                  action: Semantics(identifier: 'revenir-semaine', child: TextButton(onPressed: s.revenir, child: Text(t.semRevenir))),
+                  action: Semantics(identifier: 'revenir-semaine', child: TextButton(onPressed: () => changerDeSemaine(context, s.revenir), child: Text(t.semRevenir))),
                 ),
               );
       }
@@ -91,7 +91,7 @@ class _SemainePageState extends State<SemainePage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Semantics(identifier: 'composer-semaine', child: FilledButton(onPressed: () => s.composer(vue['semaine'] as String), child: Text(t.semComposer))),
-              Semantics(identifier: 'revenir-semaine', child: TextButton(onPressed: s.revenir, child: Text(t.semPreparerSuivante))),
+              Semantics(identifier: 'revenir-semaine', child: TextButton(onPressed: () => changerDeSemaine(context, s.revenir), child: Text(t.semPreparerSuivante))),
             ],
           ),
         );
@@ -102,10 +102,10 @@ class _SemainePageState extends State<SemainePage> {
           texte: t.semRienCuisine,
           fond: Teinte.lavande,
           fermee: true,
-          action: Semantics(identifier: 'revenir-semaine', child: FilledButton(onPressed: s.revenir, child: Text(t.semRevenir))),
+          action: Semantics(identifier: 'revenir-semaine', child: FilledButton(onPressed: () => changerDeSemaine(context, s.revenir), child: Text(t.semRevenir))),
         );
       }
-      return Validee(vue, lecture: true, onRevenir: s.revenir);
+      return Validee(vue, lecture: true, onRevenir: () => changerDeSemaine(context, s.revenir));
     }
     final week = s.semaineDe(s.affichee);
     if (week == null) {

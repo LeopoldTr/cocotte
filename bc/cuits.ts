@@ -3,7 +3,7 @@ import { DAY } from "./commun.ts"
 import { creneau } from "./echange.ts"
 import { dateDeCuisson, dateDuJourDuPlan, jourDeSession } from "./jour-de-cuisson.ts"
 import { servicesDe } from "./passe.ts"
-import type { Menu, Plat } from "./types.ts"
+import type { Menu, Plat, Step } from "./types.ts"
 
 // Les plats d'un plan validé qui sont déjà cuisinés : refaire le plan ne les rajeunit pas.
 
@@ -70,6 +70,20 @@ export function dejaCuits(avant: Menu | null, apres: Menu, debut: number): Menu 
   return { ...apres, plats: apres.plats.map((p) => ({ ...p, ...su(avant, p, cuits, tard) })) }
 }
 
+// les étapes faites des plats que le nouveau plan n'a plus
+const etapesParties = (avant: Menu, la: Map<string, Plat>): Step[] =>
+  [...(avant.etapes_parties ?? []), ...(avant.session ?? []).filter((e) => e.fait)].filter((e) => !e.pour.some((id) => la.has(id)))
+
+const cleEtape = (e: Step) => JSON.stringify([e.pour, e.texte])
+// un plat qui revient retrouve ses étapes faites, avec qui les a faites et quand
+function etapesRetrouvees(avant: Menu, apres: Menu, revenus: Set<string>): Step[] | undefined {
+  const faites = Map.groupBy([...(avant.etapes_parties ?? []), ...(avant.session ?? [])].filter((e) => e.fait), cleEtape)
+  return apres.session?.map((e) => {
+    const faite = !e.fait && e.pour.every((id) => revenus.has(id)) ? faites.get(cleEtape(e))?.shift() : undefined
+    return faite ? { ...e, fait: true, par: faite.par, le: faite.le } : e
+  })
+}
+
 const actifs = (m: Menu) => new Map(m.plats.filter((p) => !p.retire).map((p) => [p.id, p]))
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10)
 
@@ -80,8 +94,17 @@ export function retenir(avant: Menu | null, apres: Menu, debut: number): Menu {
   const partants = [...ici.values()].filter((p) => !la.has(p.id) && dejaCuit(avant, p, debut)).map((p) => [p.id, iso(cuisineLe(avant, p))])
   const connus: Record<string, string> = { ...avant.partis, ...Object.fromEntries(partants) }
   const revient = (p: Plat) => la.has(p.id) && !ici.has(p.id) && !!connus[p.id]
-  const remettre = (p: Plat): Plat => (revient(p) && !p.jour_cuisson ? { ...p, cuit: jourDans(apres, Date.parse(connus[p.id])), remis: true, ajoute: undefined } : p)
-  const { partis: _, ...menu } = apres
+  // cuisiné à nouveau un soir choisi, il repart de zéro
+  const revenus = new Set(apres.plats.filter((p) => revient(p) && !p.jour_cuisson).map((p) => p.id))
+  const remettre = (p: Plat): Plat => (revenus.has(p.id) ? { ...p, cuit: jourDans(apres, Date.parse(connus[p.id])), remis: true, ajoute: undefined } : p)
+  const { partis: _, etapes_parties: __, ...menu } = apres
   const partis = Object.fromEntries(Object.entries(connus).filter(([id]) => !la.has(id)))
-  return { ...menu, plats: apres.plats.map(remettre), ...(Object.keys(partis).length ? { partis } : {}) }
+  const parties = etapesParties(avant, la)
+  return {
+    ...menu,
+    plats: apres.plats.map(remettre),
+    session: etapesRetrouvees(avant, apres, revenus),
+    ...(Object.keys(partis).length ? { partis } : {}),
+    ...(parties.length ? { etapes_parties: parties } : {}),
+  }
 }
