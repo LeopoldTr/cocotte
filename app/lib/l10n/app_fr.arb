@@ -1066,6 +1066,14 @@
     }
   },
   "semACuisinerCeSoir": "À cuisiner ce soir",
+  "semUneFoisCuisine": "Une fois cuisiné : {consigne}",
+  "@semUneFoisCuisine": {
+    "placeholders": {
+      "consigne": {
+        "type": "String"
+      }
+    }
+  },
   "semACuisinerLeSoir": "À cuisiner ce soir-là",
   "semCongele": "Au congélateur",
   "semEmporterPour": "À emporter : {qui}",
