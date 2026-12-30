@@ -84,9 +84,12 @@ void main() {
       ...semaineAvecCourses(),
       'propositions': [
         {'id': 'p1', 'recette': recette, 'portions': portions, 'jour': null},
+        {'id': 'p9', 'recette': {...recette, 'id': 'r9', 'nom': 'Plat retiré'}, 'portions': 0, 'jour': null},
       ],
       'menu': {
         'plats': [
+          // retiré après avoir été mangé : annuler ne le remet pas dans la sélection
+          {'id': 'r9', 'nom': 'Plat retiré', 'portions': 4, 'jours': [1], 'repas': ['soir'], 'frigo_jours': 2, 'congelable': true, 'retire': true},
           {'id': 'r1', 'nom': 'Dinde tomate', 'portions': 4, 'jours': [1, 2], 'repas': ['midi', 'soir'], 'frigo_jours': 2, 'congelable': true},
         ],
         'session': <Object>[],
@@ -101,6 +104,8 @@ void main() {
             case 'PUT /semaines/2026-W40/recettes/r1':
               envois.add((jsonDecode(r.body) as Map)['portions'] as int);
               return json(semaine(envois.last));
+            case 'PUT /semaines/2026-W40/recettes/r9':
+              fail('le plat retiré revient');
           }
           return relayer(serveur, r);
         }),
