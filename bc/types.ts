@@ -73,6 +73,8 @@ export type Plat = {
   jour_cuisson?: number
   // déjà cuisiné quand le plan a été refait : le jour du plan où il l'a été (0 : la veille du jour 1)
   cuit?: number
+  // retiré de la semaine, il ne garde que ses repas passés : plus rien à en manger
+  retire?: true
 }
 export type Usage = { plat: string; nom: string; qte: number; unite: string; coupe: string }
 export type Step = {
@@ -146,7 +148,15 @@ export type Reference = {
   garde_achat: Record<string, number>
   nutrition: { kcal_min: number; kcal_max: number; proteines_min: number; lipides_max: number; ags_max: number; sel_max: number; fibres_min: number }
 }
-export type Data = { catalog: Catalog; reference: Reference; foyer: Foyer; history: Menu[]; ciqual: Record<string, CiqualFood> }
+export type Data = {
+  // le créneau du prochain repas du plan (0 : jour 1 midi) : un régime ne juge plus un repas passé ; absent, tout est à venir
+  debut?: number
+  catalog: Catalog
+  reference: Reference
+  foyer: Foyer
+  history: Menu[]
+  ciqual: Record<string, CiqualFood>
+}
 export type Report = {
   // verifier : codes des allergies du foyer (ALLERGENES), et des origines que ses régimes interdisent (ANIMAUX), à lire sur l'étiquette
   // recettes : d'où vient l'article, avec la quantité propre à chaque recette (même article partagé listé sous chacune)

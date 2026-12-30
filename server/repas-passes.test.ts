@@ -13,6 +13,8 @@ const [LUNDI_MIDI, LUNDI_SOIR, MARDI_SOIR] = [{ jour: 1, moment: "midi" }, { jou
 
 const NOIX = { ingredients: [{ nom: "riz basmati", qte: 320, unite: "g" }, { nom: "noix", qte: 100, unite: "g" }] }
 
+const SANS_VIANDE = { ingredients: [{ nom: "riz basmati", qte: 320, unite: "g" }, { nom: "Tomates", qte: 800, unite: "g" }] }
+
 // deux personnes à tous les repas, deux plats a et b
 async function semaine(portions: [number, number], over = {}) {
   let maintenant = AVANT()
@@ -116,6 +118,29 @@ test("a dish eaten on Monday then taken off for someone allergic does not block 
   assert.equal((await w.req("POST", `${S}/plan`, {})).status, 409)
   await w.choisir(w.b, 0)
   assert.ok((await w.valider()).plats.every((p: any) => p.id !== w.b))
+})
+
+test("someone who turns vegetarian mid-week keeps the meat already eaten, and gets none from then on", async () => {
+  const w = await semaine([4, 14], SANS_VIANDE)
+  const avant = (await w.req("GET", S)).body.menu
+  w.mercredi()
+  await w.req("PUT", `/membres/${w.sam}`, { profil: { regime: "vegetarien" } })
+  assert.deepEqual((await w.req("GET", S)).body.apercu.erreurs, [])
+  const apres = await w.valider()
+  assert.deepEqual(passes(apres), passes(avant))
+  assert.ok(servies(apres, w.a)[0] <= 4 && servies(apres, w.b)[0] <= 14)
+  assert.ok(!services(apres, (j) => j >= 3).some((x: string) => x.includes("Plat A") && x.includes(w.sam)))
+})
+
+test("a vegetarian whose only dish is taken off mid-week still blocks the week, even if some was eaten", async () => {
+  const w = await semaine([14, 14], SANS_VIANDE)
+  await w.req("PUT", `/membres/${w.sam}`, { profil: { regime: "vegetarien" } })
+  await w.valider()
+  w.mercredi()
+  await w.choisir(w.b, 0)
+  const refus = await w.req("POST", `${S}/plan`, {})
+  assert.equal(refus.status, 409)
+  assert.match(refus.body.erreurs[0], /rien pour Sam/)
 })
 
 test("today's lunch is past from 2 pm on, not before", async () => {

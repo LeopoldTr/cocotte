@@ -54,7 +54,7 @@ const quand = (xs: Service[]) => ({ jours: xs.map((x) => x.r.jour), repas: xs.ma
 
 function reduit(p: Plat, xs: Service[]): Plat {
   const portions = Math.ceil(somme(xs))
-  return { ...p, ...quand(xs), portions, ingredients: p.ingredients.map((l) => ({ ...l, qte: round2((l.qte * portions) / p.portions) })) }
+  return { ...p, ...quand(xs), retire: true, portions, ingredients: p.ingredients.map((l) => ({ ...l, qte: round2((l.qte * portions) / p.portions) })) }
 }
 
 // ses mangeurs y mangent encore, pour la même part, un plat qu'ils peuvent manger et qui est cuisiné à temps

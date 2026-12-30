@@ -38,6 +38,7 @@ export const servie = (p: Plat, c: Choix): Plat => ({
   rangement: c.rangement,
   jour_j: c.jour_j,
   cuit: undefined,
+  retire: undefined,
 })
 
 type NonCouvert = NonNullable<Menu["non_couverts"]>[number]

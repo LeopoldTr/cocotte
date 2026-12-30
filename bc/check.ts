@@ -25,6 +25,9 @@ const VIANDE_MIN = 0.75
 // charcuteries qui parfument un plat de légumineuses sans en être la viande
 const ASSAISONNEMENT = /^(chorizo|lardon|jambon cru|jambon en dés)/
 
+// ceux à qui le plat reste à servir ; null si le menu ne le dit pas
+const aServir = (p: Plat, debut: number) => (p.mangeurs ? new Set(p.mangeurs.filter((_, k) => (p.jours[k] - 1) * 2 + Number(p.repas?.[k] === "soir") >= debut).flat()) : null)
+
 const allergie = ({ motif, article, mention, annule, qui }: Ecart, recette: string): Texte => {
   if (!mention) return msg.allergene(motif, article, recette, qui)
   return annule?.length ? msg.allergeneNie(motif, mention, annule, recette, qui) : msg.allergeneEcrit(motif, mention, recette, qui)
@@ -51,8 +54,8 @@ export function check(m: Menu, d: Data): Result {
       errors.push(...itemErrors(key, it, d.reference))
       if (toUnit(l, it) === null) errors.push(erreur("catalogue", msg.uniteIncompatible(l.unite, key, r.nom)))
     }
-    // une allergie vaut pour toute la session ; un régime ou un « ne mange pas », pour ceux à qui le plan sert le plat (tout le monde dans un ancien menu)
-    const servis = "mangeurs" in r && r.mangeurs ? new Set(r.mangeurs.flat()) : null
+    // une allergie vaut pour toute la session ; un régime ou un « ne mange pas », pour ceux à qui le plan sert encore le plat (tout le monde dans un ancien menu)
+    const servis = "jours" in r ? aServir(r, d.debut ?? 0) : null
     const convives = personnes.filter((p) => !servis || !p.id || servis.has(p.id))
     for (const x of [
       ...ecartsRecette({ ...r, etapes: (m.session ?? []).filter((st) => st.pour.includes(r.id)) }, personnes, d.catalog).filter((x) => x.type === "allergene" || x.type === "etiquette"),

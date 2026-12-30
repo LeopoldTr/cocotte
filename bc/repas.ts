@@ -14,7 +14,7 @@ const uniques = (xs: Texte[]) => [...new Map(xs.map((x) => [x.fr, x])).values()]
 const joint = (xs: Texte[], sep: string) => t(xs.map((x) => x.fr).join(sep), xs.map((x) => x.en).join(sep))
 
 // pour chaque plat de la sélection, pourquoi cette personne ne peut pas le manger (vide : elle le peut)
-const raisons = (m: Menu, d: Data, p: Personne) => m.plats.map((pl) => ecarts(pl.ingredients, [p], d.catalog).flatMap((x) => (x.type === "exclu" ? [sansParentheses(x.motif)] : [])))
+const raisons = (m: Menu, d: Data, p: Personne) => m.plats.filter((pl) => !pl.retire).map((pl) => ecarts(pl.ingredients, [p], d.catalog).flatMap((x) => (x.type === "exclu" ? [sansParentheses(x.motif)] : [])))
 
 // ceux d'un repas sans plat à qui rien ne convient (avec pourquoi), et ceux à qui il manque seulement des portions
 function sansPlatDe(m: Menu, d: Data, nc: NonCouvert) {

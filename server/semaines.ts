@@ -27,7 +27,7 @@ import type { RecetteChoisie as Choix, Recette } from "./schemas.ts"
 
 // Une semaine lue, son plan provisoire et son rapport
 export function semaineServices(s: Foyers & Recettes) {
-  const { db, data, now, foyerOf, habitues, contexte, planifie, mangeablePar } = s
+  const { db, data, now, foyerOf, habitues, momentDe, contexte, planifie, mangeablePar } = s
   const weekParam = (value: string) => {
     if (!WEEK.test(value)) throw new HttpError(400, [http.semaineFormat()])
     return value
@@ -101,7 +101,8 @@ export function semaineServices(s: Foyers & Recettes) {
     // les convives des jours où ce plan court : il garde son jour 1 même si celui de la session change
     const household = (menu: Menu): Foyer => ({ ...foyer.reglages, exclus: [], a_eviter: [], personnes: convivesDe(hs, menu.semaine, menu.depart ?? 1) })
     const history = semaines.map((x) => x.menu)
-    return (menu: Menu) => check(menu, { catalog: data.catalog, reference: data.reference, ciqual: data.ciqual, foyer: household(menu), history })
+    const { prochain } = momentDe(foyer.sejour, m)
+    return (menu: Menu) => check(menu, { catalog: data.catalog, reference: data.reference, ciqual: data.ciqual, foyer: household(menu), history, debut: prochain - premierCreneau(menu.semaine, menu.depart ?? 1) })
   }
   const verify = async (m: Membre, menu: Menu) => (await verifier(m, menu.semaine))(menu)
 
