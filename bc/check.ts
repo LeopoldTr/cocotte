@@ -26,7 +26,8 @@ const VIANDE_MIN = 0.75
 const ASSAISONNEMENT = /^(chorizo|lardon|jambon cru|jambon en dés)/
 
 // ceux à qui le plat reste à servir ; null si le menu ne le dit pas
-const aServir = (p: Plat, debut: number) => (p.mangeurs ? new Set(p.mangeurs.filter((_, k) => (p.jours[k] - 1) * 2 + Number(p.repas?.[k] === "soir") >= debut).flat()) : null)
+const aVenir = (p: Plat, k: number, debut = 0) => (p.jours[k] - 1) * 2 + Number(p.repas?.[k] === "soir") >= debut
+const aServir = (p: Plat, debut?: number) => (p.mangeurs ? new Set(p.mangeurs.filter((_, k) => aVenir(p, k, debut)).flat()) : null)
 
 const allergie = ({ motif, article, mention, annule, qui }: Ecart, recette: string): Texte => {
   if (!mention) return msg.allergene(motif, article, recette, qui)
@@ -55,7 +56,7 @@ export function check(m: Menu, d: Data): Result {
       if (toUnit(l, it) === null) errors.push(erreur("catalogue", msg.uniteIncompatible(l.unite, key, r.nom)))
     }
     // une allergie vaut pour toute la session ; un régime ou un « ne mange pas », pour ceux à qui le plan sert encore le plat (tout le monde dans un ancien menu)
-    const servis = "jours" in r ? aServir(r, d.debut ?? 0) : null
+    const servis = "jours" in r ? aServir(r, d.debut) : null
     const convives = personnes.filter((p) => !servis || !p.id || servis.has(p.id))
     for (const x of [
       ...ecartsRecette({ ...r, etapes: (m.session ?? []).filter((st) => st.pour.includes(r.id)) }, personnes, d.catalog).filter((x) => x.type === "allergene" || x.type === "etiquette"),
@@ -137,10 +138,12 @@ export function check(m: Menu, d: Data): Result {
     if (p.frigo_jours > MAX_FRIDGE_DAYS) errors.push(erreur("conservation", msg.frigoJours(p.nom, p.frigo_jours, MAX_FRIDGE_DAYS)))
     // chaque service congelé sort la veille au soir, avec ses seules portions (à consommer dans les 24 h)
     const sorties = new Map<string, number>()
+    // un repas déjà mangé ne se corrige plus : il ne bloque pas la suite de la semaine
+    const bloque = (k: number, e: Probleme) => aVenir(p, k, d.debut) && errors.push(e)
     p.jours.forEach((j, k) => {
-      if (avantCuisson(p, j, p.repas?.[k])) errors.push(erreur("conservation", msg.serviAvantCuisson(p.nom, jourDuPlanT(j), jourDuPlanT(p.jour_cuisson as number))))
+      if (avantCuisson(p, j, p.repas?.[k])) bloque(k, erreur("conservation", msg.serviAvantCuisson(p.nom, jourDuPlanT(j), jourDuPlanT(p.jour_cuisson as number))))
       if (frais(p, j)) return
-      if (!p.congelable) return errors.push(erreur("conservation", msg.serviTropTard(p.nom, jourDuPlanT(j), garde(p, d.catalog))))
+      if (!p.congelable) return bloque(k, erreur("conservation", msg.serviTropTard(p.nom, jourDuPlanT(j), garde(p, d.catalog))))
       const cle = `${j}|${p.repas?.[k] ?? ""}`
       sorties.set(cle, (sorties.get(cle) ?? 0) + partDe(p, k))
     })

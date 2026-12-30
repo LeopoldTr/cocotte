@@ -136,8 +136,8 @@ function autourDuPasse<C extends Choix>(avant: Menu, { o, passes, partis }: Fige
     .map((xs) => garderPasse(avant, autour(seuls, [...passes, ...xs], o), o.debut, sauf))
 }
 
-// tous les plats partis gardent leur passé, puis tous sauf un (interdit à qui vient d'arriver), puis aucun
-const oublis = (ids: string[]) => [[], ...(ids.length > 1 ? ids.map((id) => [id]) : []), ...(ids.length ? [ids] : [])]
+// tous les plats partis gardent leur passé, puis on en oublie le moins possible (interdits à qui vient d'arriver)
+const oublis = (ids: string[]) => ids.reduce<string[][]>((xs, id) => [...xs, ...xs.map((x) => [...x, id])], [[]]).sort((a, b) => a.length - b.length)
 
 // Les plans à essayer, du plus fidèle à ce qui était arrangé au plan neuf.
 export function* plansFideles<C extends Choix>(avant: Menu | null, neuf: Refait<C>): Generator<Menu, undefined> {

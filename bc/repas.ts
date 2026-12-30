@@ -49,6 +49,6 @@ function repasManquant(m: Menu, d: Data, nc: NonCouvert): Probleme[] {
 }
 
 export function repasSansPlat(m: Menu, d: Data) {
-  const problemes = (m.non_couverts ?? []).flatMap((nc) => repasManquant(m, d, nc))
+  const problemes = (m.non_couverts ?? []).filter((nc) => creneau(nc) >= (d.debut ?? 0)).flatMap((nc) => repasManquant(m, d, nc))
   return { errors: problemes.filter((p) => p.bloquante), warnings: problemes.filter((p) => !p.bloquante) }
 }
