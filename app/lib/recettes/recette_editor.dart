@@ -90,6 +90,7 @@ class _RecetteEditorState extends State<RecetteEditor> {
       if (nom.text.trim().isEmpty) t.recManqueNom,
       if (ingredients.isEmpty) t.recManqueIngredient,
       if (sansQuantite.isNotEmpty) t.recManqueQuantite(sansQuantite.join(', ')),
+      if (etapes.every((e) => e.texte.text.trim().isEmpty) && '${donnees?['jour_j'] ?? ''}'.isEmpty) t.recManqueEtape,
       if ((cuisine ?? '').isEmpty) t.recManqueCuisine,
     ];
   }

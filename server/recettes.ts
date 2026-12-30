@@ -37,7 +37,7 @@ export function recetteServices(deps: Foyers) {
     const ingredients: Recette["ingredients"] = []
     for (const [i, l] of r.ingredients.entries()) {
       const found = lookup(data.catalog, l.nom)
-      if (!found) erreurs.push(http.ingredientAbsent(i, l.nom))
+      if (!found) erreurs.push(http.ingredientAbsent(l.nom))
       else if (toUnit(l, found[1]) === null) {
         erreurs.push(http.uniteImpossible(i, l.unite, found[0]))
         ecartes.push({ nom: found[0], qte: Number.MAX_SAFE_INTEGER, unite: found[1].unite })

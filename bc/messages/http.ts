@@ -43,7 +43,7 @@ export const http = {
     t(`courses le ${date} : après la dernière cuisson, le ${cuisson}, elles ne serviraient plus à cuisiner cette semaine`, `shopping on ${date}: after the last cooking, on ${cuisson}, it would no longer feed this week's cooking`),
   semaineFormat: () => t("semaine : format AAAA-Wss attendu", "semaine: expected format YYYY-Wnn"),
   moisFormat: () => t("mois : format AAAA-MM attendu", "mois: expected format YYYY-MM"),
-  ingredientAbsent: (i: number, nom: string) => t(`ingredients.${i}.nom : « ${nom} » absent du catalogue`, `ingredients.${i}.nom: "${nom}" is not in the catalogue`),
+  ingredientAbsent: (nom: string) => t(`« ${nom} » absent du catalogue`, `"${nom}" is not in the catalogue`),
   uniteImpossible: (i: number, unite: string, article: string) => t(`ingredients.${i}.unite : « ${unite} » impossible pour ${article}`, `ingredients.${i}.unite: "${unite}" is not possible for ${article}`),
   // la réponse d'un assistant (MCP)
   reponseForme: () => t("la réponse n'a pas la forme { recettes: [...] } attendue", "the answer doesn't have the expected { recettes: [...] } shape"),

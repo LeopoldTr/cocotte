@@ -55,8 +55,8 @@ test("every ingredient is used by a step or at serving, and a step doses nothing
   }
   assert.deepEqual(etapesIncoherentes(recette, reel), [
     "etapes.1 : 30 g de crème fraîche épaisse, absent des ingrédients de la recette",
-    "ingredients : pomme de terre à chair ferme n'apparaît dans aucune étape ni dans le jour J",
-    "ingredients : paprika fumé n'apparaît dans aucune étape ni dans le jour J",
+    "pomme de terre à chair ferme n'apparaît dans aucune étape ni dans le jour J",
+    "paprika fumé n'apparaît dans aucune étape ni dans le jour J",
   ])
   const servies = { ...recette, etapes: recette.etapes.slice(0, 2).concat({ texte: "Façonner 4 boules de 150 g avec le bœuf." }), jour_j: "300 g de pommes de terre en quartiers avec 1 cc de paprika fumé, 20 min air fryer" }
   assert.deepEqual(etapesIncoherentes({ ...servies, etapes: servies.etapes.map((e) => ({ texte: e.texte.replace(" + 30 g de crème fraîche épaisse", "") })) }, reel), [])

@@ -88,4 +88,11 @@ test("the shopping day is never before the day the week was planned", async () =
   assert.deepEqual([r.status, r.body.date_courses, r.body.courses_prevues], [200, "2026-11-09", "2026-11-09"], JSON.stringify(r.body.erreurs))
   w.a_heure(new Date("2026-11-11T08:00:00Z"))
   assert.equal((await w.req("GET", S46)).body.date_courses, "2026-11-09")
+  // un plat commencé puis la semaine refaite : rien n'est « cuisiné avant ces courses »
+  const { menu } = (await w.req("GET", S46)).body
+  await w.req("PATCH", `${S46}/session/${siennes(menu, c)[0].n}`, { fait: true })
+  await w.req("PUT", `${S46}/recettes/${w.a}`, { portions: 6 })
+  const refaite = (await w.req("POST", `${S46}/plan`, {})).body
+  assert.ok(refaite.rapport.courses.length)
+  assert.deepEqual(refaite.rapport.courses.filter((x: any) => x.cuisson_avant_courses), [])
 })

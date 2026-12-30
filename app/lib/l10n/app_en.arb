@@ -413,7 +413,7 @@
   "semOptionsPlat": "Options: {plat}, {jour} {moment}",
   "semRienPrevuPour": "{jour} {moment}: nothing planned for {qui}",
   "semRienCeJour": "Nothing planned that day.",
-  "semDejaCommence": "It's already started in the kitchen: it can no longer be replaced or removed.",
+  "semDejaCommence": "It's already started in the kitchen: it can no longer be replaced here. To remove it, use “Edit the selection”.",
   "semEchangerAutre": "Swap with another meal",
   "semRemplacerPlat": "Replace this dish",
   "semRetirerSemaine": "Remove from the week",
@@ -938,5 +938,6 @@
   "recManqueNom": "Give the recipe a name.",
   "recManqueIngredient": "Add at least one ingredient.",
   "recManqueQuantite": "Enter the quantity: {noms}.",
+  "recManqueEtape": "Write at least one step, with the ingredients it uses.",
   "recManqueCuisine": "Choose the type of cuisine, at the very bottom."
 }

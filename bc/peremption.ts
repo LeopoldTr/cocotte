@@ -61,9 +61,9 @@ export function cuissons(dates: string[], garde: number): Cuissons {
 }
 
 // Le dernier jour où acheter pour un plat : sa cuisson. Une semaine planifiée en cours de route peut l'être le matin même de son premier déjeuner :
-// ses achats vont jusqu'à ce jour-là, la veille est peut-être passée
+// ses achats vont jusqu'à ce jour-là, la veille est peut-être passée. Jamais avant que la semaine soit validée : on ne cuisine pas avant d'avoir le menu
 const dernierAchat = (m: Menu, p: Plat) => {
-  const cuisson = iso(dateDeCuisson(m, p).getTime())
+  const cuisson = plusTard(iso(dateDeCuisson(m, p).getTime()), m.valide_le ?? "")
   return m.premier_repas && jourDuPlat(p) === undefined ? plusTard(cuisson, dateDuJour(m, m.premier_repas.jour)) : cuisson
 }
 

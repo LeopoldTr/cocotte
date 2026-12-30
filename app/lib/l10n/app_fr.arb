@@ -1343,7 +1343,7 @@
     }
   },
   "semRienCeJour": "Rien de prévu ce jour-là.",
-  "semDejaCommence": "Il est déjà commencé en cuisine : on ne peut plus le remplacer ni le retirer.",
+  "semDejaCommence": "Il est déjà commencé en cuisine : on ne peut plus le remplacer ici. Pour le retirer, passe par « Modifier la sélection ».",
   "semEchangerAutre": "Échanger avec un autre repas",
   "semRemplacerPlat": "Remplacer ce plat",
   "semRetirerSemaine": "Retirer de la semaine",
@@ -3389,5 +3389,6 @@
       }
     }
   },
+  "recManqueEtape": "Écris au moins une étape, avec les ingrédients qu'elle utilise.",
   "recManqueCuisine": "Choisis le type de cuisine, tout en bas."
 }
