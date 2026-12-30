@@ -128,8 +128,7 @@ function autour<C extends Choix>(seuls: Tenu<C>[], echanges: Tenu<C>[], o: Refai
 // tous les arrangements, puis sans ceux d'un seul plat, puis sans aucun
 const essais = <C extends Choix>(xs: Tenu<C>[]) => [xs, ...[...new Set(xs.map((x) => x.plat))].map((id) => xs.filter((x) => x.plat !== id)), []]
 
-function autourDuPasse<C extends Choix>(avant: Menu, { o, passes, partis }: Fige<C>, sauf: string[]): Menu[] {
-  const seuls = combles(avant, o)
+function autourDuPasse<C extends Choix>(avant: Menu, { o, passes, partis }: Fige<C>, sauf: string[], seuls: Tenu<C>[]): Menu[] {
   const fixes = seuls.length + passes.length + partis.length - sauf.length
   return essais(echanges(avant, o, seuls, passes))
     // sans rien à garder ni à oublier, c'est le plan neuf
@@ -140,10 +139,14 @@ function autourDuPasse<C extends Choix>(avant: Menu, { o, passes, partis }: Fige
 // tous les plats partis gardent leur passé, puis on en oublie le moins possible (interdits à qui vient d'arriver)
 const oublis = (ids: string[]) => ids.reduce<string[][]>((xs, id) => [...xs, ...xs.map((x) => [...x, id])], [[]]).sort((a, b) => a.length - b.length)
 
+// un plat rempli depuis son jour, qui ne tiendrait plus jusque-là, se sert ailleurs
+const avecOuSans = <T>(xs: T[]) => (xs.length ? [xs, []] : [xs]).values()
+
 // Les plans à essayer, du plus fidèle à ce qui était arrangé au plan neuf.
 export function* plansFideles<C extends Choix>(avant: Menu | null, neuf: Refait<C>): Generator<Menu, undefined> {
   // un plan qui ne commence plus le même jour ne parle plus des mêmes repas
   if (!avant || departDuPlan(avant, 1) !== neuf.depart) return
   const fige = figer(avant, neuf)
-  for (const sauf of oublis(fige.partis)) yield* autourDuPasse(avant, fige, sauf)
+  const seuls = combles(avant, fige.o)
+  for (const sauf of oublis(fige.partis)) yield* avecOuSans(seuls).flatMap((xs) => autourDuPasse(avant, fige, sauf, xs))
 }

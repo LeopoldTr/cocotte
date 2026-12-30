@@ -9,7 +9,7 @@ extension Agenda on AppState {
   (Json, int)? planDu(DateTime d) {
     for (final w in [week, semainePassee]) {
       if (w == null) continue;
-      if (jourDuPlan(w, d) case final jour?) return (w, jour);
+      if (jourDuPlan(w, d) case final jour? when jour > dejaPrevus(w)) return (w, jour);
     }
     return null;
   }
@@ -26,15 +26,15 @@ extension Agenda on AppState {
     return [for (final srv in planning(w?['rapport'])) if (srv.jour == jour && srv.congele) srv];
   }
 
-  // le jour 1 du plan d'une semaine : celle chargée si on l'a, sinon d'après le jour de session réglé
+  // le premier jour que sert le plan d'une semaine : celle chargée si on l'a, sinon d'après le jour de session réglé
   DateTime debutDe(String s) => switch (semaineDe(s)) {
-    final w? => debutPlan(w),
+    final w? => dateDuJour(w, dejaPrevus(w) + 1),
     _ => debutDuPlan(s, departDe(jourSession)),
   };
 
   // le jour où l'on cuisine cette semaine, tant qu'il n'est pas passé : un séjour prévu au dernier moment se cuisine sur place
   String? jourDeSession(Json w) {
-    final j = dateDuJour(w, 0);
+    final j = dateSession(w);
     return j.isBefore(DateTime(maintenant.year, maintenant.month, maintenant.day)) ? null : jours[j.weekday - 1];
   }
 
@@ -44,7 +44,7 @@ extension Agenda on AppState {
   DateTime? get soirDesCourses {
     final w = week;
     if (w == null || w['menu'] == null || avecEnvois(w, envois)['depense_reelle'] != null) return null;
-    final d = dateDesCourses(dateDuJour(w, 0), jourCourses);
+    final d = dateDesCourses(dateSession(w), jourCourses);
     return DateTime(d.year, d.month, d.day, 19);
   }
 
@@ -88,7 +88,7 @@ extension Agenda on AppState {
         (soir, t.rappelSortirTitre, t.rappelSortirCorps(plats.join(' · '))),
       for (final w in [week, suivante])
         if (w != null && w['menu'] != null)
-          (a(dateDuJour(w, -1), 19), t.rappelBatchTitre, t.rappelBatchCorps(jours[dateDuJour(w, 0).weekday - 1])),
+          (a(dateDuJour(w, dejaPrevus(w) - 1), 19), t.rappelBatchTitre, t.rappelBatchCorps(jours[dateSession(w).weekday - 1])),
       // le menu n'existe pas encore : il faut choisir les idées
       if (semaineDe(choix)?['menu'] == null) (prochain, t.rappelMenuTitre, t.rappelMenuCorps),
     ].where((r) => r.$1.isAfter(now)).toList()..sort((a, b) => a.$1.compareTo(b.$1));

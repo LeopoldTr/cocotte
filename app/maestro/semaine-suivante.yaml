@@ -2,6 +2,34 @@
 # Finit sur l'onglet Courses de la semaine active, comme depense.yaml.
 appId: dev.tripot.batch_cooking
 ---
+# la cuisine passe du samedi au lundi : la semaine suivante dit quels jours restent sans plan, puis on remet le samedi
+# jeudi et vendredi, l'app est déjà passée à une autre semaine et n'a rien à en dire
+- runFlow:
+    when: { true: "${![4, 5].includes(new Date().getDay())}" }
+    commands:
+      - tapOn: { id: "onglet-foyer" }
+      - scrollUntilVisible:
+          element: { id: "foyer-organisation" }
+      - tapOn: { id: "foyer-organisation" }
+      - scrollUntilVisible:
+          element: { id: "choix-jour-session-lundi" }
+      - tapOn: { id: "choix-jour-session-lundi" }
+      - assertVisible: { id: "choix-jour-session-lundi", checked: true }
+      - back
+      - tapOn: { id: "onglet-semaine" }
+      - tapOn: { id: "semaine-suivante" }
+      - assertVisible: "(?s).*Rien de prévu .*nouveau jour de cuisine.*"
+      - tapOn: { id: "onglet-foyer" }
+      - scrollUntilVisible:
+          element: { id: "foyer-organisation" }
+      - tapOn: { id: "foyer-organisation" }
+      - scrollUntilVisible:
+          element: { id: "choix-jour-session-samedi" }
+      - tapOn: { id: "choix-jour-session-samedi" }
+      - assertVisible: { id: "choix-jour-session-samedi", checked: true }
+      - back
+      - tapOn: { id: "onglet-semaine" }
+      - tapOn: { id: "semaine-precedente" }
 - tapOn: { id: "onglet-semaine" }
 - tapOn: { id: "semaine-suivante" }
 # aujourd'hui appartient à l'active : sa bande et ses rappels de congélateur restent sur elle

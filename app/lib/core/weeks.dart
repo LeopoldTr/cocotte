@@ -47,6 +47,12 @@ DateTime dateDuJour(Json week, int jour) {
   return DateTime(debut.year, debut.month, debut.day + jour - 1);
 }
 
+// Les premiers jours que le plan d'avant sert encore : la cuisine a changé de jour (bc/jonction.ts)
+int dejaPrevus(Json week) => (week['deja_prevus'] as num? ?? 0).toInt();
+
+// Le jour où l'on cuisine cette semaine : la veille du premier jour qu'elle sert
+DateTime dateSession(Json week) => dateDuJour(week, dejaPrevus(week));
+
 // Le jour du plan (1 à 7) qui tombe à la date d, null hors du plan
 int? jourDuPlan(Json week, DateTime d) {
   final debut = debutPlan(week);
@@ -87,6 +93,9 @@ String dateSemaine(String week, [DateTime? debut]) => DateFormat.MMMd(langue).fo
 
 // « Semaine du 18 oct. »
 String semaineDu(String week, [DateTime? debut]) => traduction.semaineDu(dateSemaine(week, debut));
+
+// « lundi 28 septembre »
+String jourEtDate(DateTime d) => DateFormat.MMMMEEEEd(langue).format(d);
 
 // « 14 oct. », insécable
 String jourDuMois(DateTime d) => DateFormat.MMMd(langue).format(d).replaceAll(' ', '\u00a0');

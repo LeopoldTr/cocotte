@@ -1472,6 +1472,14 @@
       }
     }
   },
+  "semSansRepas": "Aucun repas prévu pour : {plats}. Trop de portions, ou un plat qui ne se garde pas assez longtemps. Tu peux en enlever dans « Modifier la sélection ».",
+  "@semSansRepas": { "placeholders": { "plats": { "type": "String" } } },
+  "semJourVide": "Rien de prévu le {jour} : avec le nouveau jour de cuisine, cette semaine commence le {debut}.",
+  "@semJourVide": { "placeholders": { "jour": { "type": "String" }, "debut": { "type": "String" } } },
+  "semJoursVides": "Rien de prévu du {du} au {au} : avec le nouveau jour de cuisine, cette semaine commence le {debut}.",
+  "@semJoursVides": { "placeholders": { "du": { "type": "String" }, "au": { "type": "String" }, "debut": { "type": "String" } } },
+  "semDejaPrevus": "Jusqu'au {fin}, tes repas sont déjà prévus dans la semaine d'avant. Celle-ci se cuisine ce jour-là et commence le {debut}.",
+  "@semDejaPrevus": { "placeholders": { "fin": { "type": "String" }, "debut": { "type": "String" } } },
   "semFoyerChange": "Le foyer a changé depuis la validation",
   "semDerouleRecalcule": "Déroulé recalculé.",
   "recMinutes": "{m} min",

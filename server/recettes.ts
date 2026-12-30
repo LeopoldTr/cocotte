@@ -3,7 +3,7 @@ import { http } from "../bc/messages/http.ts"
 import { z } from "zod"
 import { etapesIncoherentesT } from "../bc/autonomie.ts"
 import { isoWeek } from "../bc/calendrier.ts"
-import { round } from "../bc/commun.ts"
+import { DAY, round } from "../bc/commun.ts"
 import { lookup, toUnit } from "../bc/catalogue.ts"
 import { dishCo2, niveauCo2 } from "../bc/co2.ts"
 import { dishCost } from "../bc/courses.ts"
@@ -14,6 +14,7 @@ import type { Avis } from "../bc/avis.ts"
 import { aEviterT, etiquettes } from "../bc/regimes.ts"
 import { horsSaison, moisSaison, type Pays } from "../bc/saisons.ts"
 import { rendre } from "../bc/messages.ts"
+import { premierCreneau } from "../bc/sejours.ts"
 import type { Langue, Texte } from "../bc/messages.ts"
 import { vue } from "../bc/problemes.ts"
 import type { Menu, Personne, Plat } from "../bc/types.ts"
@@ -158,7 +159,7 @@ export function recetteServices(deps: Foyers) {
 }
 export type Recettes = Dependances & ReturnType<typeof recetteServices>
 
-export function routesRecettes(app: Hono<Env>, { db, now, canonical, autonome, recipeView, moisDuFoyer, visibleRecipe, recettesVues }: Recettes) {
+export function routesRecettes(app: Hono<Env>, { db, now, canonical, foyerOf, momentDe, autonome, recipeView, moisDuFoyer, visibleRecipe, recettesVues }: Foyers & Recettes) {
   app.get("/recettes", async (c) => c.json(await recettesVues(c.get("membre"), null, c.get("langue"))))
 
   app.post("/recettes", async (c) => {
@@ -168,16 +169,21 @@ export function routesRecettes(app: Hono<Env>, { db, now, canonical, autonome, r
     return c.json(recipeView({ id: row.id, auteur: m.nom, contenu }, { langue: c.get("langue"), mois: await moisDuFoyer(m) }), 201)
   })
 
+  // la plus ancienne semaine dont le plan peut courir encore : il commence jusqu'à trois jours après son lundi
+  const enCours = () => isoWeek(new Date(now().getTime() - 7 * DAY))
+
   app.put("/recettes/:id", async (c) => {
     const m = c.get("membre")
     const row = await visibleRecipe(m, c.req.param("id"))
     const contenu = await autonome(await parse(c.req, Recette))
     // au menu validé d'une semaine pas encore passée : courses et déroulé ne suivent qu'en revalidant, l'app le propose
-    const [semaine] = await db.query("select 1 from semaines where foyer_id = $1 and semaine >= $2 and menu->'plats' @> $3::text::jsonb limit 1", [
+    const plans = await db.query<{ semaine: string; depart: number }>("select semaine, coalesce((menu->>'depart')::int, 1) as depart from semaines where foyer_id = $1 and semaine >= $2 and menu->'plats' @> $3::text::jsonb", [
       m.foyer_id,
-      isoWeek(now()),
+      enCours(),
       JSON.stringify([{ id: row.id }]),
     ])
+    const { prochain } = momentDe((await foyerOf(m)).sejour, m)
+    const dans_semaine = plans.some((p) => premierCreneau(p.semaine, p.depart) + 14 > prochain)
     let id = row.id
     const memePhoto = memesIngredients(row.contenu, contenu)
     if (row.foyer_id === null) id = await copier(m, row.id, contenu, memePhoto)
@@ -186,7 +192,7 @@ export function routesRecettes(app: Hono<Env>, { db, now, canonical, autonome, r
       if (!memePhoto) await db.query("delete from photos where recette_id = $1", [row.id])
     }
     const [vueRecette] = await recettesVues(m, [id], c.get("langue"))
-    return c.json({ ...vueRecette, dans_semaine: !!semaine })
+    return c.json({ ...vueRecette, dans_semaine })
   })
 
   // Modifier une recette du catalogue en fait une copie au foyer, qui prend sa place : semaines à venir, avis des membres et mémo la suivent.
@@ -197,7 +203,12 @@ export function routesRecettes(app: Hono<Env>, { db, now, canonical, autonome, r
     )
     await db.query(
       "update propositions p set recette_id = $1 from semaines s where s.id = p.semaine_id and s.foyer_id = $2 and s.semaine >= $3 and p.recette_id = $4",
-      [id, m.foyer_id, isoWeek(now()), origine],
+      [id, m.foyer_id, enCours(), origine],
+    )
+    // les plans validés aussi : le plat déjà cuisiné ou mangé reste le même, avec ses coches et ses minuteurs
+    await db.query(
+      "update semaines set menu = replace(menu::text, $2, $1)::jsonb, minuteurs = replace(minuteurs::text, $2, $1)::jsonb where foyer_id = $3 and semaine >= $4 and menu->'plats' @> $5::text::jsonb",
+      [id, origine, m.foyer_id, enCours(), JSON.stringify([{ id: origine }])],
     )
     await db.query("update avis a set recette_id = $1 from membres mb where mb.id = a.membre_id and mb.foyer_id = $2 and a.recette_id = $3", [id, m.foyer_id, origine])
     await db.query("update memos set recette_id = $1 where foyer_id = $2 and recette_id = $3", [id, m.foyer_id, origine])

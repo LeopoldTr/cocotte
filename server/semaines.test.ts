@@ -161,10 +161,10 @@ test("the week in progress is served from the first meal not yet past, Paris tim
   await call("PUT", "/foyer/reglages", { jour_session: 6 }, f.jeton)
   await req("PUT", `/semaines/2026-W43/recettes/${r.id}`, { portions: 10 }, f.jeton)
   const w = (await req("POST", "/semaines/2026-W43/plan", {}, f.jeton)).body
-  // le plan va du dimanche 18 au samedi 24 octobre : personne ne mange dimanche, lundi est le jour 2
-  assert.deepEqual([w.menu.decalage, w.menu.depart, w.depart, w.debut_plan, w.menu.plats[0].jours.slice(0, 3)], [0, 7, 7, "2026-10-18", [2, 2, 3]])
-  // préparé samedi, il tient jusqu'au mardi : le mercredi midi sort du congélateur
-  assert.deepEqual(w.rapport.congelateur, ["Milieu : 2 portions pour mercredi midi → sortir mardi soir"])
+  // le plan va du dimanche 18 au samedi 24 octobre ; dimanche est encore à la semaine d'avant, lundi est le jour 2
+  assert.deepEqual([w.menu.decalage, w.menu.depart, w.depart, w.debut_plan, w.menu.plats[0].jours.slice(0, 3)], [-1, 7, 7, "2026-10-18", [2, 2, 3]])
+  // préparé dimanche, la veille du premier jour servi, il tient jusqu'au mercredi : rien à congeler
+  assert.deepEqual(w.rapport.congelateur, [])
 })
 
 test("a Tuesday session plans Wednesday to the next Tuesday, served from the first meal not yet past", async () => {

@@ -166,6 +166,51 @@ class LigneAbsents extends StatelessWidget {
   }
 }
 
+// La cuisine a changé de jour : les premiers jours sont dans la semaine d'avant, ou il en reste sans plan entre les deux.
+class Jonction extends StatelessWidget {
+  const Jonction(this.week, {super.key});
+
+  final Json week;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final vides = week['jours_vides'] as Json?;
+    final deja = dejaPrevus(week);
+    // une fois ces jours passés, il n'y a plus rien à expliquer
+    final fin = dateDuJour(week, deja);
+    final texte = switch (vides) {
+      final v? when v['du'] == v['au'] => t.semJourVide(jourEtDate(DateTime.parse(v['du'] as String)), jourEtDate(debutPlan(week))),
+      final v? => t.semJoursVides(jourEtDate(DateTime.parse(v['du'] as String)), jourEtDate(DateTime.parse(v['au'] as String)), jourEtDate(debutPlan(week))),
+      _ when deja > 0 && AppScope.of(context).maintenant.isBefore(fin.add(const Duration(days: 1))) => t.semDejaPrevus(jourEtDate(fin), jourEtDate(dateDuJour(week, deja + 1))),
+      _ => null,
+    };
+    if (texte == null) return const SizedBox.shrink();
+    return Bande(couleur: Theme.of(context).colorScheme.surfaceContainerLow, child: Text(texte, style: Theme.of(context).textTheme.titleSmall));
+  }
+}
+
+// Un plat gardé au menu que le plan ne sert à personne, ou pas en entier : on l'achèterait et le cuisinerait pour rien.
+class SansRepas extends StatelessWidget {
+  const SansRepas(this.week, {super.key});
+
+  final Json week;
+
+  // les portions qu'aucun repas ne sert
+  num _enTrop(Json p) => (p['portions'] as num) - List<num>.from(p['parts'] as List).fold<num>(0, (s, n) => s + n);
+
+  @override
+  Widget build(BuildContext context) {
+    final noms = [
+      for (final p in List<Json>.from(week['menu']['plats'] as List))
+        if (p['retire'] != true && p['parts'] != null)
+          if (_enTrop(p) case final n when n >= 1) (p['parts'] as List).isEmpty ? p['nom'] as String : '${p['nom']} (${portionsDe(n)})',
+    ];
+    if (noms.isEmpty) return const SizedBox.shrink();
+    return Bande(couleur: Theme.of(context).colorScheme.surfaceContainerLow, child: Text(context.t.semSansRepas(noms.join(', ')), style: Theme.of(context).textTheme.titleSmall));
+  }
+}
+
 // À la maison, le séjour de la semaine qui vient ou en cours, à un toucher.
 class SejourProche extends StatelessWidget {
   const SejourProche({super.key});

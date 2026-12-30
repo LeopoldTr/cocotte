@@ -41,6 +41,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Enregistrer la recette'));
     await tester.pumpAndSettle();
+    // la semaine se relit tout de suite : un plat qui tient moins longtemps s'y voit sans tirer l'écran
+    expect(calls.skip(calls.indexOf('PUT /recettes/r1')), contains('GET /semaines/2026-W40'));
     await tester.tap(find.text('Recalculer'));
     await tester.pumpAndSettle();
     expect(calls.last, 'POST /semaines/2026-W40/plan');

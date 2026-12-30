@@ -52,11 +52,14 @@ export type Choix = {
   jour_j?: string
   // jour du plan où la recette est cuisinée pour le dîner, au lieu de la session
   jour_cuisson?: number
+  // déjà cuisiné : le jour du plan où il l'a été
+  cuit?: number
 }
 // le créneau du dîner d'un jour du plan
 const diner = (jour: number) => (jour - 1) * 2 + 1
-// Le premier repas servi d'un plan qui ne part pas du jour 1 midi
-const premierRepas = (debut: number) => (debut > 0 && debut < 14 ? { premier_repas: creneau(debut) } : {})
+// Le premier repas servi d'un plan qui ne part pas du jour 1 midi, ni juste après les jours du plan d'avant (deja)
+const premierRepas = (debut: number, deja: number) => (debut > deja * 2 && debut < 14 ? { premier_repas: creneau(debut) } : {})
+const dejaPrevus = (o: { deja_prevus?: number }) => o.deja_prevus ?? 0
 // les plats qui conviennent, ou tous s'il n'y en a aucun
 const prefere = (xs: number[], ok: (k: number) => boolean) => (xs.some(ok) ? xs.filter(ok) : xs)
 const ordre = (a: number[], b: number[]) => a.map((x, j) => x - b[j]).find((x) => x !== 0) ?? 0
@@ -65,8 +68,9 @@ const ordre = (a: number[], b: number[]) => a.map((x, j) => x - b[j]).find((x) =
 // À chaque créneau, le plat qui nourrit le plus de monde d'abord, puis celui qui ne peut plus attendre ; avec des soirs de cuisson, celui qui ne peut plus attendre, puis celui cuisiné ce soir ou la veille, puis le plus de monde.
 // À égalité, un autre que le précédent, celui qui se garde le moins.
 // La dernière recette qu'une personne peut manger lui est réservée : un végétarien n'impose pas le dahl à toute la famille, puis n'en manque.
+// deja_prevus : ses premiers jours sont encore au plan d'avant ; il se cuisine la veille du premier jour qu'il sert.
 // Une recette à jour de cuisson n'est servie qu'à partir du dîner de ce jour, d'abord à ce dîner puis au déjeuner du lendemain.
-export function planifier(o: { semaine: string; budget: number; choix: Choix[]; personnes: Mangeur[]; debut: number; depart: number; catalogue: Catalog }): Menu {
+export function planifier(o: { semaine: string; budget: number; choix: Choix[]; personnes: Mangeur[]; debut: number; deja_prevus?: number; depart: number; catalogue: Catalog }): Menu {
   const { choix } = o
   const personnes = o.personnes.map((p) => ({ ...p, repas: tourner(p.repas, o.depart) }))
   const ks = choix.map((_, k) => k)
@@ -74,8 +78,9 @@ export function planifier(o: { semaine: string; budget: number; choix: Choix[]; 
   const gardes = choix.map((c) => garde(c, o.catalogue))
   const peut = personnes.map((p) => choix.map((c) => !ecarts(c.ingredients, [p], o.catalogue).some((x) => x.type === "exclu")))
   // une semaine planifiée en cours de route sert comme si tout était cuisiné à la session : plus prudent que la veille du premier repas (dateDeCuisson)
-  const premier = premierRepas(o.debut)
-  const servable = (k: number, i: number) => i >= diner(choix[k].jour_cuisson ?? 0) && (choix[k].congelable || ageAuJour(choix[k], creneau(i).jour) <= gardes[k])
+  const deja = dejaPrevus(o)
+  const premier = premierRepas(o.debut, deja)
+  const servable = (k: number, i: number) => i >= diner(choix[k].jour_cuisson ?? 0) && (choix[k].congelable || ageAuJour(choix[k], creneau(i).jour, { decalage: -deja }) <= gardes[k])
   const soirs = choix.some((c) => c.jour_cuisson)
   const attendu = (k: number, i: number) => !!choix[k].jour_cuisson && i - diner(choix[k].jour_cuisson as number) <= 1
   const services = choix.map(() => [] as { i: number; parts: number; mangeurs: string[] }[])
@@ -168,7 +173,7 @@ export function planifier(o: { semaine: string; budget: number; choix: Choix[]; 
     plats,
     session,
     non_couverts,
-    decalage: 0,
+    decalage: 0 - deja,
     depart: o.depart,
     ...premier,
   }

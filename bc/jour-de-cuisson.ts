@@ -4,9 +4,9 @@ import type { Menu, Plat } from "./types.ts"
 
 type Calendrier = Pick<Menu, "semaine" | "depart" | "decalage">
 
-// Le jour de la session : la veille du jour 1 ; un ancien plan commence lundi, decalage jours après la session
+// Le jour de la session : la veille du jour 1 ; un ancien plan commence lundi, decalage jours après la session ; négatif, la session se fait plus tard, la veille du premier repas à servir
 export const jourDeSession = (m: Calendrier) =>
-  new Date((m.depart ? debutDuPlan(m.semaine, m.depart).getTime() : mondayOf(m.semaine).getTime() - (m.decalage ?? 0) * DAY) - DAY)
+  new Date((m.depart ? debutDuPlan(m.semaine, m.depart) : mondayOf(m.semaine)).getTime() - (1 + (m.decalage ?? 0)) * DAY)
 
 // La date du jour j du plan ; un ancien plan sans depart commence lundi
 export const dateDuJourDuPlan = (m: Pick<Menu, "semaine" | "depart">, j: number) => new Date((m.depart ? debutDuPlan(m.semaine, m.depart) : mondayOf(m.semaine)).getTime() + (j - 1) * DAY)
