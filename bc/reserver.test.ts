@@ -13,7 +13,7 @@ import type { Mangeur, Menu } from "./types.ts"
 const gens = (...ids: string[]): Mangeur[] => ids.map((id) => ({ id, nom: id, part: 1, micro_ondes: true, repas: Array(14).fill("maison"), regime: "omnivore", sans_porc: false, allergenes: [], exclus: [], a_eviter: [] }))
 const recette = (id: string, choisies: number): Choix => ({ id, nom: `Plat ${id}`, cuisine: "levantine", portions: 2, choisies, ingredients: [{ nom: "riz basmati", qte: 160, unite: "g" }], frigo_jours: 4, congelable: true, etapes: [{ texte: "Cuire le riz", min: 20 }] })
 const refaire = (avant: Menu | null, choix: Choix[], personnes: Mangeur[], { debut = 0, peut = () => true }: { debut?: number; peut?: (c: Choix, ids: string[]) => boolean } = {}) =>
-  replanifier(avant, { choix, personnes, depart: 1, debut, peut, planifie: (xs, qui) => planifier({ semaine: "2026-W45", budget: 100, choix: xs, personnes: qui, debut, depart: 1, catalogue: catalog }) }, (m) => check(m, data()))
+  replanifier(avant, { catalogue: catalog, choix, personnes, depart: 1, debut, peut, planifie: (xs, qui) => planifier({ semaine: "2026-W45", budget: 100, choix: xs, personnes: qui, debut, depart: 1, catalogue: catalog }) }, (m) => check(m, data()))
 const table = (m: Menu, r: Repas) => m.plats.flatMap(servicesDe).filter((x) => est(r, x.r)).map((x) => `${x.plat}:${x.mangeurs.toSorted().join("")}`).sort().join(" ")
 const echange = (m: Menu, a: Repas, b: Repas) => {
   const r = echangerT(m, a, b, catalog)

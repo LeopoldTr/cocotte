@@ -98,7 +98,7 @@ function echanges<C extends Choix>(avant: Menu, o: Refait<C>, pris: Tenu<C>[], p
 }
 
 // le même plat au même repas ne fait qu'un service
-const reunir = (xs: Service[]) =>
+export const reunir = (xs: Service[]) =>
   [...Map.groupBy(xs, (x) => creneau(x.r)).values()].map((ys) => ({ ...ys[0], parts: somme(ys), mangeurs: ys.flatMap((y) => y.mangeurs) })).sort((a, b) => creneau(a.r) - creneau(b.r))
 
 // le plat retrouve ses portions entières et ses repas réservés, dans l'ordre de la semaine

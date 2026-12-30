@@ -147,7 +147,7 @@ export function semaineServices(s: Foyers & Recettes) {
   const arrange = (menu: Menu | null, ctx: Contexte) => (menu && !raccorde(menu, ctx) ? { ...menu, echanges: [], combles: [] } : menu)
 
   const replanifie = (ctx: Contexte, semaine: string, choix: Choix[], avant: Menu | null, verifie: (menu: Menu) => Result) =>
-    replanifier(arrange(avant, ctx), { choix, personnes: ctx.convives, depart: ctx.depart, debut: ctx.prochain - premierCreneau(semaine, ctx.depart), peut: mangeablePar(ctx.convives), planifie: (xs, convives) => planifie({ ...ctx, convives }, semaine, xs) }, verifie)
+    replanifier(arrange(avant, ctx), { choix, personnes: ctx.convives, depart: ctx.depart, debut: ctx.prochain - premierCreneau(semaine, ctx.depart), peut: mangeablePar(ctx.convives), catalogue: data.catalog, planifie: (xs, convives) => planifie({ ...ctx, convives }, semaine, xs) }, verifie)
 
   // Les semaines importées sans quantités n'ont pas de rapport : elles servent seulement d'historique.
   // L'aperçu suit la sélection à chaque changement de portions, sans LLM : la durée y est celle des recettes mises bout à bout, le déroulé organisé est plus court.
