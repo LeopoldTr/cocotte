@@ -4,7 +4,6 @@ import { jonction } from "../bc/jonction.ts"
 import type { Precedente } from "../bc/jonction.ts"
 import { besoins, planifier } from "../bc/planning.ts"
 import { entame } from "../bc/passe.ts"
-import { jourUn } from "../bc/semaine.ts"
 import { ecarts, ecartsRecette } from "../bc/regimes.ts"
 import { budgetDuPlan, convivesDe, jourIci, premierCreneau, premierServi, prochainCreneau, repasDe } from "../bc/sejours.ts"
 import type { Habitue } from "../bc/sejours.ts"
@@ -121,10 +120,6 @@ export function foyerServices(deps: Dependances) {
     return semaines.find((w) => entame(w.plats, prochain - premierCreneau(semaine, w.depart)))?.depart ?? (jourSession % 7) + 1
   }
 
-  // Les premiers jours encore au plan d'avant (dejaPrevu : le créneau où il finit) ne se servent pas deux fois.
-  // Le jour de cuisine pas encore passé, on cuisine bien ce jour-là, pas la veille du premier repas
-  const apresLePrecedent = (servi: number, dejaPrevu: number, session: boolean) => ({ debut: Math.max(servi, dejaPrevu), en_session: session && dejaPrevu >= servi })
-
   // le dernier plan validé avant cette semaine : ses jours restent les siens
   const precedenteDe = async (foyerId: string, semaine: string) =>
     (await db.query<Precedente>("select semaine, coalesce((menu->>'depart')::int, 1) as depart from semaines where foyer_id = $1 and semaine < $2 and menu is not null order by semaine desc limit 1", [foyerId, semaine]))[0]
@@ -135,8 +130,9 @@ export function foyerServices(deps: Dependances) {
     const { prochain, aujourdhui } = momentDe(foyer.sejour, m)
     const depart = await departDe(m.foyer_id, semaine, foyer.reglages.jour_session, prochain)
     const convives = convivesDe(hs, semaine, depart)
-    const servi = debutServi(hs, prochain, semaine, depart, foyer.sejour)
-    const { debut, en_session } = apresLePrecedent(servi, jonction(precedente, semaine, depart, hs, prochain).deja_prevus * 2, aujourdhui < jourUn(semaine, depart))
+    // les premiers jours encore au plan d'avant ne se servent pas deux fois
+    const { deja_prevus } = jonction(precedente, semaine, depart, hs, prochain)
+    const debut = Math.max(debutServi(hs, prochain, semaine, depart, foyer.sejour), deja_prevus * 2)
     const signature = createHash("sha256")
       // sans jour off, la signature reste celle des plans d'avant : ils ne passent pas pour changés
       .update(JSON.stringify([foyer.reglages.jour_session, ...(foyer.reglages.jours_off.length ? [[...foyer.reglages.jours_off].sort()] : []), convives.map((p) => [p.id, p.part, p.repas, p.regime, p.sans_porc, p.exclus, p.allergenes, p.micro_ondes])]))
@@ -145,11 +141,11 @@ export function foyerServices(deps: Dependances) {
     const besoin = besoins(convives, debut, depart)
     // tout le monde est ailleurs : rien à cuisiner ; un foyer sans absence garde l'objectif d'avant, 1 au moins
     const personne = besoin.creneaux === 0 && besoins(hs, debutDe(prochain, semaine, depart), depart).creneaux > 0
-    return { foyer, budget: budgetDuPlan(foyer.reglages.budget_max, foyer.sejour), habitues: hs, convives, prochain, aujourdhui, precedente, debut, en_session, depart, signature, ...besoin, ...(personne ? { objectif: 0 } : {}), personne }
+    return { foyer, budget: budgetDuPlan(foyer.reglages.budget_max, foyer.sejour), habitues: hs, convives, prochain, aujourdhui, precedente, debut, deja_prevus, depart, signature, ...besoin, ...(personne ? { objectif: 0 } : {}), personne }
   }
   type Contexte = Awaited<ReturnType<typeof contexte>>
   const planifie = (ctx: Contexte, semaine: string, choix: Choix[]) =>
-    planifier({ semaine, budget: ctx.budget, choix, personnes: ctx.convives, debut: ctx.debut, en_session: ctx.en_session, depart: ctx.depart, catalogue: data.catalog })
+    planifier({ semaine, budget: ctx.budget, choix, personnes: ctx.convives, debut: ctx.debut, deja_prevus: ctx.deja_prevus, depart: ctx.depart, catalogue: data.catalog })
 
   // Le profil d'une personne, et dans la même écriture celui de ses fiches de séjours pas encore finis : une allergie ajoutée à la maison y arrive.
   // Fini à Paris, il peut rester un repas à prendre plus à l'ouest : l'allergie arrive encore un jour. Un séjour annulé suit aussi : il peut reprendre. Ce que la fiche du séjour a en propre (une allergie dite sur place, ses repas) reste.

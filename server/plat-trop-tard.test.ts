@@ -130,3 +130,30 @@ test("a meal filled from its day moves when its dish no longer keeps until then"
   const r = await w.req("POST", `${S}/plan`, {})
   assert.deepEqual([r.status, tardives(r.body)], [200, []], JSON.stringify(r.body.erreurs))
 })
+
+test("a dish taken off then put back is as old as when it was cooked", async () => {
+  const w = await semaine([14, 14])
+  w.mercredi()
+  await raccourcir(w)
+  const c = (await w.req("POST", "/recettes", recette("Plat C", "indienne"))).body.id
+  assert.equal((await w.req("PUT", `${S}/plan/plats/${w.b}`, { par: c })).status, 200)
+  await w.choisir(c, 6)
+  await w.valider()
+  const r = await w.req("PUT", `${S}/plan/plats/${c}`, { par: w.b })
+  // cuisiné dimanche, il ne tient que jusqu'à mercredi : il ne prend pas des repas plus tard
+  assert.equal(r.status, 400, JSON.stringify(r.body.menu?.plats))
+})
+
+test("taken off then chosen again before its first meal, its label still says when it was cooked", async () => {
+  const w = await semaine([14, 14])
+  const etiquette = async () => (await lire(w)).etiquettes.find((e: any) => e.plat === w.b)?.limite
+  const avant = await etiquette()
+  w.a_heure(new Date("2026-11-02T15:00:00Z"))
+  await w.choisir(w.b, 0)
+  await w.valider()
+  await w.choisir(w.b, 14)
+  const menu = await w.valider()
+  const b = menu.plats.find((p: any) => p.id === w.b)
+  assert.deepEqual([b.cuit, b.remis, menu.partis], [0, true, undefined])
+  assert.ok([avant, null].includes(await etiquette()))
+})

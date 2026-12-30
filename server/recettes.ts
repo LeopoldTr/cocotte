@@ -14,6 +14,7 @@ import type { Avis } from "../bc/avis.ts"
 import { aEviterT, etiquettes } from "../bc/regimes.ts"
 import { horsSaison, moisSaison, type Pays } from "../bc/saisons.ts"
 import { rendre } from "../bc/messages.ts"
+import { premierCreneau } from "../bc/sejours.ts"
 import type { Langue, Texte } from "../bc/messages.ts"
 import { vue } from "../bc/problemes.ts"
 import type { Menu, Personne, Plat } from "../bc/types.ts"
@@ -158,7 +159,7 @@ export function recetteServices(deps: Foyers) {
 }
 export type Recettes = Dependances & ReturnType<typeof recetteServices>
 
-export function routesRecettes(app: Hono<Env>, { db, now, canonical, autonome, recipeView, moisDuFoyer, visibleRecipe, recettesVues }: Recettes) {
+export function routesRecettes(app: Hono<Env>, { db, now, canonical, foyerOf, momentDe, autonome, recipeView, moisDuFoyer, visibleRecipe, recettesVues }: Foyers & Recettes) {
   app.get("/recettes", async (c) => c.json(await recettesVues(c.get("membre"), null, c.get("langue"))))
 
   app.post("/recettes", async (c) => {
@@ -176,11 +177,13 @@ export function routesRecettes(app: Hono<Env>, { db, now, canonical, autonome, r
     const row = await visibleRecipe(m, c.req.param("id"))
     const contenu = await autonome(await parse(c.req, Recette))
     // au menu validé d'une semaine pas encore passée : courses et déroulé ne suivent qu'en revalidant, l'app le propose
-    const [semaine] = await db.query("select 1 from semaines where foyer_id = $1 and semaine >= $2 and menu->'plats' @> $3::text::jsonb limit 1", [
+    const plans = await db.query<{ semaine: string; depart: number }>("select semaine, coalesce((menu->>'depart')::int, 1) as depart from semaines where foyer_id = $1 and semaine >= $2 and menu->'plats' @> $3::text::jsonb", [
       m.foyer_id,
       enCours(),
       JSON.stringify([{ id: row.id }]),
     ])
+    const { prochain } = momentDe((await foyerOf(m)).sejour, m)
+    const dans_semaine = plans.some((p) => premierCreneau(p.semaine, p.depart) + 14 > prochain)
     let id = row.id
     const memePhoto = memesIngredients(row.contenu, contenu)
     if (row.foyer_id === null) id = await copier(m, row.id, contenu, memePhoto)
@@ -189,7 +192,7 @@ export function routesRecettes(app: Hono<Env>, { db, now, canonical, autonome, r
       if (!memePhoto) await db.query("delete from photos where recette_id = $1", [row.id])
     }
     const [vueRecette] = await recettesVues(m, [id], c.get("langue"))
-    return c.json({ ...vueRecette, dans_semaine: !!semaine })
+    return c.json({ ...vueRecette, dans_semaine })
   })
 
   // Modifier une recette du catalogue en fait une copie au foyer, qui prend sa place : semaines à venir, avis des membres et mémo la suivent.

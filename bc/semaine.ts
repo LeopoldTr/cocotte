@@ -1,7 +1,7 @@
 import { allergiesDuFoyer } from "./allergies.ts"
 import { debutDuPlan, mondayOf } from "./calendrier.ts"
 import { menuCo2, niveauCo2 } from "./co2.ts"
-import { round2 } from "./commun.ts"
+import { DAY, round2 } from "./commun.ts"
 import { boites } from "./conservation.ts"
 import { controles, dureeBatch } from "./controles.ts"
 import { suffit } from "./courses.ts"
@@ -41,7 +41,8 @@ export function couverts(plan: Pick<Menu, "non_couverts"> | null, total: number,
 export const departDuPlan = (menu: Pick<Menu, "depart"> | null, reglage: number) => (menu ? (menu.depart ?? 1) : reglage)
 
 // la date AAAA-MM-JJ du jour 1 du plan, pour nommer les jours
-export const jourUn = (semaine: string, depart: number) => debutDuPlan(semaine, depart).toISOString().slice(0, 10)
+// apres : le nombre de jours à passer
+export const jourUn = (semaine: string, depart: number, apres = 0) => new Date(debutDuPlan(semaine, depart).getTime() + apres * DAY).toISOString().slice(0, 10)
 
 // le mois de saison de la semaine dans le pays du foyer (hémisphère sud décalé), null sous les tropiques
 export const moisDeLaSemaine = (semaine: string, pays: Pays | null) => moisSaison(mondayOf(semaine).getUTCMonth() + 1, pays)

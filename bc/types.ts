@@ -75,6 +75,8 @@ export type Plat = {
   cuit?: number
   // mis à la place d'un autre une fois la cuisine de ce jour passée : rien ne dit qu'il est cuisiné tant qu'il n'est ni servi ni coché
   ajoute?: true
+  // enlevé puis remis au plan : il est déjà cuisiné, le jour cuit
+  remis?: true
   // retiré de la semaine, il ne garde que ses repas passés : plus rien à en manger
   retire?: true
 }
@@ -105,7 +107,7 @@ export type Menu = {
   session?: Step[]
   estime?: number
   depense_reelle?: number
-  // personnes sans plat à un créneau ; jours entre la session et le jour 1 (0 pour un plan récent, qui commence le lendemain de la session)
+  // personnes sans plat à un créneau ; jours entre la session et le jour 1 (0 pour un plan récent, qui commence le lendemain de la session ; négatif quand ses premiers jours sont encore au plan d'avant)
   non_couverts?: { jour: number; moment: Moment; mangeurs: string[] }[]
   decalage?: number
   // jour de la semaine du jour 1 du plan (1 lundi … 7 dimanche) ; absent d'un ancien plan, qui commence lundi
@@ -123,6 +125,8 @@ export type Menu = {
   combles?: { jour: number; moment: Moment; plat: string }[]
   // par plat déjà cuisiné, ce qu'il a pris dans les courses cochées quand le plan en demande moins depuis (bc/consomme.ts), dans l'unité du catalogue
   consommes?: Record<string, Line[]>
+  // les plats cuisinés puis enlevés, et la date de leur cuisine : remis au plan, ils n'ont pas rajeuni
+  partis?: Record<string, string>
 }
 export type Regime = "omnivore" | "pescetarien" | "vegetarien" | "vegetalien"
 // Quelqu'un qui mange les plats de la session, et ce qu'il ne peut ou ne veut pas manger

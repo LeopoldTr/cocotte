@@ -32,7 +32,7 @@ export function menuErrors(input: unknown): Probleme[] {
     int(input.params.plats, "params.plats", 1)
     positive(input.params.budget, "params.budget")
   }
-  if (input.decalage !== undefined) int(input.decalage, "decalage", 0, 2)
+  if (input.decalage !== undefined) int(input.decalage, "decalage", -6, 2)
   if (input.premier_repas !== undefined)
     need(isObj(input.premier_repas) && Number.isInteger(input.premier_repas.jour) && input.premier_repas.jour >= 1 && input.premier_repas.jour <= 7 && ["midi", "soir"].includes(input.premier_repas.moment), "premier_repas", m.objet())
   if (input.depart !== undefined) int(input.depart, "depart", 1, 7)

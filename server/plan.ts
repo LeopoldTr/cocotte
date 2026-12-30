@@ -59,7 +59,7 @@ const refuser = (erreurs: Probleme[]) => {
 }
 
 // un premier plan fait une fois ses jours commencés ; le refaire n'y change rien
-const enRoute = (avant: Menu | null, menu: Menu, ctx: ContexteSemaine) => ((avant ? avant.en_route : ctx.aujourdhui >= jourUn(menu.semaine, ctx.depart)) ? { en_route: true } : {})
+const enRoute = (avant: Menu | null, menu: Menu, ctx: ContexteSemaine) => ((avant ? avant.en_route : jourUn(menu.semaine, ctx.depart, ctx.deja_prevus) <= ctx.aujourdhui) ? { en_route: true } : {})
 
 type Selection = ReturnType<Semaines["selection"]>
 type Semaine = Awaited<ReturnType<Semaines["weekView"]>>

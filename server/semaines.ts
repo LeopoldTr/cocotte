@@ -17,7 +17,7 @@ import { vue } from "../bc/problemes.ts"
 import { achatParDefaut, conservationDesCourses, cuissonsDesArticles } from "../bc/peremption.ts"
 import { replanifier } from "../bc/replanifier.ts"
 import { consommer } from "../bc/consomme.ts"
-import { commence } from "../bc/cuits.ts"
+import { commence, retenir } from "../bc/cuits.ts"
 import { passesDe } from "../bc/passe.ts"
 import { sertInterdit } from "../bc/repas.ts"
 import { menuErrors } from "../bc/schema.ts"
@@ -130,16 +130,21 @@ export function semaineServices(s: Foyers & Recettes) {
   const debutDe = (ctx: Pick<Contexte, "prochain">, menu: Pick<Menu, "semaine" | "depart">) => ctx.prochain - premierCreneau(menu.semaine, menu.depart ?? 1)
 
   // le plan sert encore un plat qu'il ne doit plus : interdit par un régime, porteur d'un allergène, ou servi après ce qu'il se garde maintenant. À refaire, même si rien d'autre n'a changé
-  const perime = (menu: Menu, ctx: Contexte, errors: Result["errors"]) => errors.some((e) => e.code === "allergene" || e.code === "conservation") || sertInterdit(menu, convivesDe(ctx.habitues, menu.semaine, menu.depart ?? 1), data.catalog, debutDe(ctx, menu))
+  const perime = (menu: Menu, ctx: Contexte, errors: Result["errors"]) => errors.some((e) => e.code === "allergene" || e.code === "conservation") || !raccorde(menu, ctx) || sertInterdit(menu, convivesDe(ctx.habitues, menu.semaine, menu.depart ?? 1), data.catalog, debutDe(ctx, menu))
 
   // les articles cochés de la semaine : seuls ceux-là ont nourri les plats déjà cuisinés
   const achetes = async (semaineId: string) => {
     const noms = new Set((await db.query<{ nom: string }>("select nom from courses_cochees where semaine_id = $1 and coche", [semaineId])).map((x) => x.nom))
-    return (avant: Menu | null, apres: Menu, debut: number) => consommer(avant, apres, { debut, catalogue: data.catalog, achete: (nom) => noms.has(nom) })
+    return (avant: Menu | null, apres: Menu, debut: number) => consommer(avant, retenir(avant, apres, debut), { debut, catalogue: data.catalog, achete: (nom) => noms.has(nom) })
   }
 
+  // il commence où finit le plan d'avant, qui a pu changer de jour depuis
+  const raccorde = (menu: Menu, ctx: Contexte) => jonction(ctx.precedente, menu.semaine, menu.depart ?? 1, ctx.habitues, ctx.prochain).deja_prevus === Math.max(0, -(menu.decalage ?? 0))
+  // sinon ses jours ne sont plus les mêmes : les repas arrangés à la main non plus
+  const arrange = (menu: Menu | null, ctx: Contexte) => (menu && !raccorde(menu, ctx) ? { ...menu, echanges: [], combles: [] } : menu)
+
   const replanifie = (ctx: Contexte, semaine: string, choix: Choix[], avant: Menu | null, verifie: (menu: Menu) => Result) =>
-    replanifier(avant, { choix, personnes: ctx.convives, depart: ctx.depart, debut: ctx.prochain - premierCreneau(semaine, ctx.depart), peut: mangeablePar(ctx.convives), planifie: (xs, convives) => planifie({ ...ctx, convives }, semaine, xs) }, verifie)
+    replanifier(arrange(avant, ctx), { choix, personnes: ctx.convives, depart: ctx.depart, debut: ctx.prochain - premierCreneau(semaine, ctx.depart), peut: mangeablePar(ctx.convives), planifie: (xs, convives) => planifie({ ...ctx, convives }, semaine, xs) }, verifie)
 
   // Les semaines importées sans quantités n'ont pas de rapport : elles servent seulement d'historique.
   // L'aperçu suit la sélection à chaque changement de portions, sans LLM : la durée y est celle des recettes mises bout à bout, le déroulé organisé est plus court.

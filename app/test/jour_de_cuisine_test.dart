@@ -91,7 +91,7 @@ void main() {
   for (final (nom, champs, texte) in [
     ('empty days', {'depart': 4, 'debut_plan': '2026-10-01', 'jours_vides': {'du': '2026-09-28', 'au': '2026-09-30'}}, 'Rien de prévu du lundi 28 septembre au mercredi 30 septembre : avec le nouveau jour de cuisine, cette semaine commence le jeudi 1 octobre.'),
     ('one empty day', {'depart': 2, 'debut_plan': '2026-09-29', 'jours_vides': {'du': '2026-09-28', 'au': '2026-09-28'}}, 'Rien de prévu le lundi 28 septembre : avec le nouveau jour de cuisine, cette semaine commence le mardi 29 septembre.'),
-    ('days already planned', {'depart': 5, 'debut_plan': '2026-09-25', 'deja_prevus': 3}, 'Jusqu\'au dimanche 27 septembre, tes repas sont déjà prévus dans la semaine d\'avant. Celle-ci commence le lundi 28 septembre.'),
+    ('days already planned', {'depart': 5, 'debut_plan': '2026-09-25', 'deja_prevus': 3}, 'Jusqu\'au dimanche 27 septembre, tes repas sont déjà prévus dans la semaine d\'avant. Celle-ci se cuisine ce jour-là et commence le lundi 28 septembre.'),
   ]) {
     testWidgets('a new cooking day explains the $nom', (tester) async {
       tester.view.physicalSize = const Size(1200, 4000);

@@ -50,6 +50,9 @@ DateTime dateDuJour(Json week, int jour) {
 // Les premiers jours que le plan d'avant sert encore : la cuisine a changé de jour (bc/jonction.ts)
 int dejaPrevus(Json week) => (week['deja_prevus'] as num? ?? 0).toInt();
 
+// Le jour où l'on cuisine cette semaine : la veille du premier jour qu'elle sert
+DateTime dateSession(Json week) => dateDuJour(week, dejaPrevus(week));
+
 // Le jour du plan (1 à 7) qui tombe à la date d, null hors du plan
 int? jourDuPlan(Json week, DateTime d) {
   final debut = debutPlan(week);

@@ -44,8 +44,7 @@ function prisPar(avant: Menu, apres: Menu, debut: number, cat: Catalog): Map<str
   const refaits = recuits(avant, apres, debut)
   const deja = avant.consommes ?? {}
   const nom = (id: string) => (refaits.has(id) ? nomLibre(avant, id) : id)
-  const non = jamaisCuits(avant, debut)
-  const pris = new Map(Object.entries(deja).filter(([id]) => !non.has(id)).map(([id, xs]) => [nom(id), parArticle(xs, cat)]))
+  const pris = new Map(Object.entries(deja).map(([id, xs]) => [nom(id), parArticle(xs, cat)]))
   // des repas mangés sous un autre nom sont déjà dans l'entrée de leur recette
   const compte = (id: string) => !(id in deja) && Object.keys(deja).some((x) => estDe(x, deja)(id))
   for (const p of avant.plats.filter((x) => dejaCuit(avant, x, debut) && !compte(x.id))) pris.set(nom(p.id), auPlus(pris.get(nom(p.id)), parArticle(effective(avant, p), cat)))

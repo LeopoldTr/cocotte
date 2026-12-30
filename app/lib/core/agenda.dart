@@ -34,7 +34,7 @@ extension Agenda on AppState {
 
   // le jour où l'on cuisine cette semaine, tant qu'il n'est pas passé : un séjour prévu au dernier moment se cuisine sur place
   String? jourDeSession(Json w) {
-    final j = dateDuJour(w, 0);
+    final j = dateSession(w);
     return j.isBefore(DateTime(maintenant.year, maintenant.month, maintenant.day)) ? null : jours[j.weekday - 1];
   }
 
@@ -44,7 +44,7 @@ extension Agenda on AppState {
   DateTime? get soirDesCourses {
     final w = week;
     if (w == null || w['menu'] == null || avecEnvois(w, envois)['depense_reelle'] != null) return null;
-    final d = dateDesCourses(dateDuJour(w, 0), jourCourses);
+    final d = dateDesCourses(dateSession(w), jourCourses);
     return DateTime(d.year, d.month, d.day, 19);
   }
 
@@ -88,7 +88,7 @@ extension Agenda on AppState {
         (soir, t.rappelSortirTitre, t.rappelSortirCorps(plats.join(' · '))),
       for (final w in [week, suivante])
         if (w != null && w['menu'] != null)
-          (a(dateDuJour(w, -1), 19), t.rappelBatchTitre, t.rappelBatchCorps(jours[dateDuJour(w, 0).weekday - 1])),
+          (a(dateDuJour(w, dejaPrevus(w) - 1), 19), t.rappelBatchTitre, t.rappelBatchCorps(jours[dateSession(w).weekday - 1])),
       // le menu n'existe pas encore : il faut choisir les idées
       if (semaineDe(choix)?['menu'] == null) (prochain, t.rappelMenuTitre, t.rappelMenuCorps),
     ].where((r) => r.$1.isAfter(now)).toList()..sort((a, b) => a.$1.compareTo(b.$1));

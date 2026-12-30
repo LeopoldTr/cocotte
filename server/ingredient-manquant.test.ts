@@ -161,3 +161,27 @@ test("the same article written in another unit is not counted twice", async () =
   await w.valider()
   assert.ok((await tomates()) <= avant)
 })
+
+test("undone then changed again, the cooked dish is still used up; a dish only planned after the cooking is not", async () => {
+  const w = await semaine([14, 14], dinde(4))
+  await acheter(w)
+  const avant = await total(w)
+  w.mercredi()
+  const c = await nouveau(w, "Plat C", dinde(4))
+  for (const [a, b, n] of [[w.b, c, 1000], [c, w.b, 0], [w.b, c, 1000]] as const) {
+    assert.equal((await remplacer(w, a, b)).status, 200)
+    assert.equal(await total(w), avant + n)
+  }
+  const x = await semaine([14, 14], dinde(4))
+  await acheter(x)
+  x.a_heure(new Date("2026-11-02T07:00:00Z"))
+  const [d, e] = [await nouveau(x, "Plat D", dinde(4)), await nouveau(x, "Plat E", dinde(4))]
+  await x.choisir(x.b, 0)
+  await x.choisir(d, 14)
+  await x.valider()
+  await acheter(x)
+  await x.choisir(d, 0)
+  await x.choisir(e, 14)
+  await x.valider()
+  assert.equal(await total(x), avant + 1400)
+})
