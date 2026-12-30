@@ -50,12 +50,13 @@ test("placardAchete et totalCourses : le placard coché à acheter s'ajoute à l
   assert.equal(totalCourses(rapport, []), 40.5)
 })
 
-test("casesCochees : seulement les cases cochées, a_jour faux si l'achat a changé depuis", () => {
-  const cases = [ca("oignon", { coche: true, achat: "2 pièces", par: "Léo" }), ca("cumin", { coche: true, achat: "2 pots" }), ca("sel", { coche: true }), ca("riz rond")]
+test("casesCochees : seulement les cases cochées, a_jour faux s'il en faut plus que ce qui a été acheté", () => {
+  const cases = [ca("oignon", { coche: true, achat: "2 pièces", par: "Léo" }), ca("cumin", { coche: true, achat: "2 pots" }), ca("sel", { coche: true }), ca("riz rond", { coche: true, achat: "0,5 kg" }), ca("eau")]
   assert.deepEqual(casesCochees(cases, rapport), [
     { nom: "oignon", achat: "2 pièces", par: "Léo", acheter: false, a_jour: true, peremption: null, peremption_courte: false },
-    { nom: "cumin", achat: "2 pots", par: null, acheter: false, a_jour: false, peremption: null, peremption_courte: false },
+    { nom: "cumin", achat: "2 pots", par: null, acheter: false, a_jour: true, peremption: null, peremption_courte: false },
     { nom: "sel", achat: null, par: null, acheter: false, a_jour: true, peremption: null, peremption_courte: false },
+    { nom: "riz rond", achat: "0,5 kg", par: null, acheter: false, a_jour: false, peremption: null, peremption_courte: false },
   ])
   assert.equal(casesCochees(cases, null)[0].a_jour, false)
 })

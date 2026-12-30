@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/l10n.dart';
 import 'cocotte.dart';
 import 'theme.dart';
+import 'vient_d_arriver.dart';
 
 // Une seule réponse à écrire : de grandes lettres sur un trait épais, l'erreur à l'encre juste dessous.
 class GrandChamp extends StatelessWidget {
@@ -230,6 +231,7 @@ class _DemandeState extends State<_Demande> {
     if (e != null) {
       setState(() => erreur = e);
     } else {
+      ignorerLeSecondCoup(context);
       Navigator.pop(context, v);
     }
   }

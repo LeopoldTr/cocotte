@@ -8,7 +8,7 @@ import { nouvellesBloquantes } from "../bc/semaine.ts"
 import type { Menu } from "../bc/types.ts"
 import { HttpError, parse } from "./http.ts"
 import type { Env, Membre } from "./http.ts"
-import { empreinteDe } from "./plan.ts"
+import { empreinteDe, menuEnBase } from "./plan.ts"
 import type { Semaines } from "./semaines.ts"
 
 type Suivie = { id: string; portions: number; jour: number | null }
@@ -20,13 +20,6 @@ export function routesPlatsPlan(app: Hono<Env>, s: Semaines) {
   // la remplaçante prend aussi le jour de cuisson du plat
   const UPSERT =
     "insert into propositions (semaine_id, recette_id, auteur_id, portions, jour_cuisson) select $1, $2, $3, $4, $5 where exists (select 1 from recettes where id = $2) on conflict (semaine_id, recette_id) do update set portions = excluded.portions, jour_cuisson = excluded.jour_cuisson"
-
-  // le menu tel qu'en base, sans les marques de lecture : comparé à l'écriture, une coche de l'autre téléphone entre-temps fait recommencer
-  const enBase = async (semaineId: string) => {
-    const [{ menu }] = await db.query<{ menu: Menu | null }>("select menu from semaines where id = $1", [semaineId])
-    if (!menu) throw new HttpError(409, [http.aucunPlan()])
-    return menu
-  }
 
   // la recette qui prend les repas et les portions du plat
   const remplacante = async (m: Membre, avant: Menu, id: string, par: string | null): Promise<Choix | null> => {
@@ -72,7 +65,7 @@ export function routesPlatsPlan(app: Hono<Env>, s: Semaines) {
   const changer = async (c: Context<Env>, semaine: string, id: string, par: string | null) => {
     const m = c.get("membre")
     const week = await weekView(m, weekParam(semaine))
-    const avant = await enBase(week.id)
+    const avant = await menuEnBase(db, week.id)
     const choix = await remplacante(m, avant, id, par)
     const menu = appliquer(avant, id, choix)
     const estime = await controle(m, avant, menu)

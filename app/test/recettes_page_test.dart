@@ -1,3 +1,4 @@
+import 'package:batch_cooking/recettes/recette_editor.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,8 +58,6 @@ void main() {
     await ouvrirAvec(tester, semaineAvecAlertes());
     await tester.tap(find.text('Recettes').first);
     await tester.pumpAndSettle();
-    expect(find.text('Créer une recette'), findsNothing);
-
     await tester.tap(find.text('Filtres'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('végétarien'));
@@ -72,6 +71,24 @@ void main() {
 
     // Découvrir est toujours là : le catalogue se découvre hors de toute semaine (decouvrir_test.dart)
     expect(find.text('Découvrir des recettes'), findsOneWidget);
+  });
+
+  testWidgets('a recipe is created from the Recettes tab, and where a search finds nothing', (tester) async {
+    await ouvrirAvec(tester, semaineAvecAlertes());
+    await tester.tap(find.text('Recettes').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsIdentifier('creer-recette'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RecetteEditor), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'dinde');
+    await tester.pumpAndSettle();
+    expect(find.text('Créer une recette'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'blanquette');
+    await tester.pumpAndSettle();
+    expect(find.text('Créer une recette'), findsOneWidget);
   });
 
   testWidgets('once the search is scrolled out of view, a button brings the list back to the top', (tester) async {
