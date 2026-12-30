@@ -151,7 +151,7 @@ export function foyerServices(deps: Dependances) {
     )
   }
 
-  return { addMember, evenement, foyerParCode, foyerOf, fiches, mangeurs, habitues, personneNePeut, mangeable, mangeablePar, contexte, planifie, modifier }
+  return { addMember, evenement, foyerParCode, foyerOf, fiches, mangeurs, habitues, momentDe, personneNePeut, mangeable, mangeablePar, contexte, planifie, modifier }
 }
 export type Foyers = Dependances & ReturnType<typeof foyerServices>
 export type ContexteSemaine = Awaited<ReturnType<Foyers["contexte"]>>
