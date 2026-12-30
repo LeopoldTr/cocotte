@@ -6,15 +6,16 @@ import type { Repas } from "./echange.ts"
 import type { Choix } from "./planning.ts"
 import { avecPlats } from "./remplacement.ts"
 import { departDuPlan } from "./semaine.ts"
-import type { Mangeur, Menu, Moment, Plat } from "./types.ts"
+import type { Mangeur, Menu, Moment, Plat, Step } from "./types.ts"
 
+// Un repas passé ne change plus, ni de plat ni de mangeurs, et ses portions ne se resservent pas.
 // Les repas que le foyer a arrangés à la main (échangés, ou remplis depuis leur jour) sont réservés à leur plat et à leurs mangeurs ; un nouveau plan sert le reste autour.
 
 export type Refait<C extends Choix> = {
   choix: C[]
   personnes: Mangeur[]
   depart: number
-  // le créneau du prochain repas (0 : jour 1 midi)
+  // le créneau du prochain repas (0 : jour 1 midi) ; ceux d'avant sont passés
   debut: number
   peut: (par: C, mangeurs: string[]) => boolean
   planifie: (choix: C[], personnes: Mangeur[]) => Menu
@@ -29,6 +30,32 @@ const lu = <T>(xs: T[] | undefined, k: number, sinon: T) => xs?.[k] ?? sinon
 export const servicesDe = (p: Plat): Service[] =>
   p.jours.map((jour, k) => ({ r: { jour, moment: (p.repas as Moment[] | undefined)?.[k] as Moment }, plat: p.id, parts: lu(p.parts, k, 0), mangeurs: lu(p.mangeurs, k, []) }))
 
+const somme = (xs: Service[]) => xs.reduce((n, x) => n + x.parts, 0)
+
+// les repas passés de ce plat ; un très vieux plan qui n'en dit pas tout ne se fige pas
+export const passesDe = (p: Plat, debut: number) => servicesDe(p).filter((x) => x.r.moment && creneau(x.r) < debut && x.parts > 0 && x.mangeurs.length > 0)
+
+type Fige<C extends Choix> = { o: Refait<C>; passes: Tenu<C>[]; retires: Plat[] }
+
+// Un plat déjà mangé reste cuisiné : au moins ce qui en a été servi, le jour où il l'a été. Retiré de la sélection, il ne garde que ses repas passés.
+function figer<C extends Choix>(avant: Menu, o: Refait<C>): Fige<C> {
+  const manges = new Map(avant.plats.map((p) => [p.id, { p, xs: passesDe(p, o.debut) }] as const).filter(([, { xs }]) => xs.length))
+  const choix = o.choix.map((c) => {
+    const m = manges.get(c.id)
+    return m ? { ...c, choisies: Math.max(c.choisies, Math.ceil(somme(m.xs))), jour_cuisson: m.p.jour_cuisson } : c
+  })
+  const passes = choix.flatMap((par) => (manges.get(par.id)?.xs ?? []).map((x) => ({ ...x, par })))
+  const retires = [...manges.values()].filter(({ p }) => !choix.some((c) => c.id === p.id)).map(({ p, xs }) => reduit(p, xs))
+  return { o: { ...o, choix }, passes, retires }
+}
+
+const quand = (xs: Service[]) => ({ jours: xs.map((x) => x.r.jour), repas: xs.map((x) => x.r.moment), parts: xs.map((x) => x.parts), mangeurs: xs.map((x) => x.mangeurs) })
+
+function reduit(p: Plat, xs: Service[]): Plat {
+  const portions = Math.ceil(somme(xs))
+  return { ...p, ...quand(xs), portions, ingredients: p.ingredients.map((l) => ({ ...l, qte: round2((l.qte * portions) / p.portions) })) }
+}
+
 // ses mangeurs y mangent encore, pour la même part, un plat qu'ils peuvent manger et qui est cuisiné à temps
 function tenable<C extends Choix>(x: Service, par: C, o: Refait<C>) {
   const la = (id: string) => o.personnes.some((p) => p.id === id && p.repas[caseDe(x.r, o.depart)])
@@ -41,7 +68,7 @@ const tenir = <C extends Choix>(xs: Service[], o: Refait<C>): Tenu<C>[] =>
 
 const comblesDe = (m: Menu) => m.plats.filter((p) => m.combles?.some((c) => c.plat === p.id))
 // un plat comblé garde son seul repas tant que ses portions n'ont pas bougé
-const combles = <C extends Choix>(avant: Menu, o: Refait<C>) => tenir(comblesDe(avant).flatMap(servicesDe), o).filter((x) => x.par.choisies === avant.plats.find((p) => p.id === x.plat)?.portions)
+const combles = <C extends Choix>(avant: Menu, o: Refait<C>) => tenir(comblesDe(avant).flatMap(servicesDe).filter((x) => creneau(x.r) >= o.debut), o).filter((x) => x.par.choisies === avant.plats.find((p) => p.id === x.plat)?.portions)
 
 // le seul plat que quelqu'un peut manger lui reste : un autre ne le rejoint que s'il est dans le même cas
 const seulPlat = <C extends Choix>(id: string, o: Refait<C>) => {
@@ -64,8 +91,6 @@ function rejoindre<C extends Choix>(xs: Tenu<C>[], avant: Menu, o: Refait<C>, re
   const places = new Set(tous.flatMap((y) => y.mangeurs.map((id) => `${id} ${creneau(y.r)}`)))
   return xs.map((x) => {
     const i = creneau(x.r)
-    // un repas passé garde ses mangeurs
-    if (i < o.debut) return x
     const libres = o.personnes.filter((p) => p.repas[caseDe(x.r, o.depart)] && !places.has(`${p.id} ${i}`))
     const y = rejoints(x, libres, o, reste.get(x.plat) as number)
     reste.set(x.plat, (reste.get(x.plat) as number) - (y.parts - x.parts))
@@ -75,12 +100,12 @@ function rejoindre<C extends Choix>(xs: Tenu<C>[], avant: Menu, o: Refait<C>, re
 }
 
 // les repas échangés, tant qu'il reste assez de portions du plat
-function echanges<C extends Choix>(avant: Menu, o: Refait<C>, pris: Tenu<C>[]): Tenu<C>[] {
+function echanges<C extends Choix>(avant: Menu, o: Refait<C>, pris: Tenu<C>[], passes: Tenu<C>[]): Tenu<C>[] {
   // une semaine importée sans échange peut n'avoir aucun jour à lire
   if (!avant.echanges?.length) return []
-  const reste = new Map(o.choix.map((c) => [c.id, c.choisies]))
+  const reste = new Map(o.choix.map((c) => [c.id, c.choisies - somme(passes.filter((x) => x.plat === c.id))]))
   const services = avant.plats.filter((p) => !pris.some((x) => x.plat === p.id)).flatMap(servicesDe)
-  const arranges = services.filter((x) => avant.echanges?.some((r) => est(r, x.r))).sort((a, b) => creneau(a.r) - creneau(b.r))
+  const arranges = services.filter((x) => creneau(x.r) >= o.debut && avant.echanges?.some((r) => est(r, x.r))).sort((a, b) => creneau(a.r) - creneau(b.r))
   const tenus = tenir(arranges, o).filter((x) => {
     const apres = (reste.get(x.plat) as number) - x.parts
     if (apres >= 0) reste.set(x.plat, apres)
@@ -88,8 +113,6 @@ function echanges<C extends Choix>(avant: Menu, o: Refait<C>, pris: Tenu<C>[]): 
   })
   return rejoindre(tenus, avant, o, reste)
 }
-
-const somme = (xs: Service[]) => xs.reduce((n, x) => n + x.parts, 0)
 
 // le même plat au même repas ne fait qu'un service
 const reunir = (xs: Service[]) =>
@@ -104,10 +127,7 @@ function completer<C extends Choix>(p: Plat, xs: Tenu<C>[]): Plat {
     ...p,
     portions: c.choisies,
     ingredients: c.ingredients.map((l) => ({ ...l, qte: round2((l.qte * c.choisies) / c.portions) })),
-    jours: tous.map((x) => x.r.jour),
-    repas: tous.map((x) => x.r.moment),
-    parts: tous.map((x) => x.parts),
-    mangeurs: tous.map((x) => x.mangeurs),
+    ...quand(tous),
   }
 }
 
@@ -122,12 +142,30 @@ function autour<C extends Choix>(seuls: Tenu<C>[], echanges: Tenu<C>[], o: Refai
   return seuls.reduce<Menu>((m, x) => poser(m, x.r, x.par, x.mangeurs, o.personnes, x.par.jour_cuisson ?? null), entier)
 }
 
-// Les plans à essayer, du plus fidèle à ce qui était arrangé au plan neuf ; si tout ne tient pas, sans les échanges d'un seul plat, puis sans aucun.
-export function* plansFideles<C extends Choix>(avant: Menu | null, o: Refait<C>): Generator<Menu, undefined> {
-  // un plan qui ne commence plus le même jour ne parle plus des mêmes repas
-  if (!avant || departDuPlan(avant, 1) !== o.depart) return
+// les plats retirés, avec leurs étapes : ils ont été cuisinés et mangés
+function avecRetires(avant: Menu, m: Menu, retires: Plat[]): Menu {
+  if (!retires.length) return m
+  const plats = [...m.plats, ...retires]
+  const siennes = (e: Step) => retires.some((p) => e.pour.includes(p.id)) && e.pour.every((id) => plats.some((p) => p.id === id))
+  return { ...avecPlats(m, plats), session: [...(m.session ?? []), ...(avant.session ?? []).filter(siennes)] }
+}
+
+// tous les arrangements, puis sans ceux d'un seul plat, puis sans aucun
+const essais = <C extends Choix>(xs: Tenu<C>[]) => [xs, ...[...new Set(xs.map((x) => x.plat))].map((id) => xs.filter((x) => x.plat !== id)), []]
+
+function autourDuPasse<C extends Choix>(avant: Menu, { o, passes, retires }: Fige<C>): Menu[] {
   const seuls = combles(avant, o)
-  const echangees = echanges(avant, o, seuls)
-  const sans = [...new Set(echangees.map((x) => x.plat))].map((id) => echangees.filter((x) => x.plat !== id))
-  for (const xs of [echangees, ...sans, []].filter((e) => e.length + seuls.length)) yield autour(seuls, xs, o)
+  const fixes = seuls.length + passes.length + retires.length
+  return essais(echanges(avant, o, seuls, passes))
+    .filter((xs) => xs.length + fixes)
+    .map((xs) => avecRetires(avant, autour(seuls, [...passes, ...xs], o), retires))
+}
+
+// Les plans à essayer, du plus fidèle à ce qui était arrangé au plan neuf ; à la fin sans les plats retirés, l'un d'eux peut être interdit à qui vient d'arriver.
+export function* plansFideles<C extends Choix>(avant: Menu | null, neuf: Refait<C>): Generator<Menu, undefined> {
+  // un plan qui ne commence plus le même jour ne parle plus des mêmes repas
+  if (!avant || departDuPlan(avant, 1) !== neuf.depart) return
+  const fige = figer(avant, neuf)
+  yield* autourDuPasse(avant, fige)
+  if (fige.retires.length) yield* autourDuPasse(avant, { ...fige, retires: [] })
 }
