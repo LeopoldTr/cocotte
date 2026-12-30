@@ -58,7 +58,7 @@ MockClient serveur(int jourSession, Map<String, Map<String, Object?>> semaines, 
   final path = request.url.path;
   if (request.method == 'PUT' || request.method == 'DELETE') appels?.add('${request.method} $path ${request.body}');
   return switch ('${request.method} $path') {
-    'GET /semaines/2026-W44/remplacer/dal' => json([
+    'GET /semaines/2026-W44/plan/plats/dal' => json([
       {...recette, 'id': 'curry', 'nom': 'Curry de pois chiches', 'cuisine': 'indienne', 'cout_portion': 2.1, 'avis_foyer': null},
     ]),
     final r when r.startsWith('PUT /semaines/2026-W44/plan/plats/') || r.startsWith('DELETE /semaines/2026-W44/plan/plats/') => json(semaines['2026-W44']!),

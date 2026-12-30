@@ -32,7 +32,7 @@ void main() {
   ];
 
   Future<void> ouvrir(WidgetTester tester, {DateTime? quand}) async {
-    await tester.pumpWidget(BatchApp(client: serveurPlan(semaine, {'GET /semaines/2026-W40/remplacer/tajine': () => alternatives}), today: quand ?? DateTime(2026, 9, 29, 18, 40)));
+    await tester.pumpWidget(BatchApp(client: serveurPlan(semaine, {'GET /semaines/2026-W40/plan/plats/tajine': () => alternatives}), today: quand ?? DateTime(2026, 9, 29, 18, 40)));
     await tester.pumpAndSettle();
   }
 

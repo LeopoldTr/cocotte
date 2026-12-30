@@ -1421,6 +1421,26 @@
   },
   "semAlternativesErreur": "Impossible de charger les autres recettes, réessaie plus tard.",
   "semAucuneAlternative": "Aucune autre recette ne tient dans ta semaine.",
+  "semChoisirUnPlat": "Choisir un plat",
+  "semUnPlatPour": "Un plat pour {quand}",
+  "@semUnPlatPour": {
+    "placeholders": {
+      "quand": {
+        "type": "String"
+      }
+    }
+  },
+  "semPlatPrevu": "{nom} prévu {quand}",
+  "@semPlatPrevu": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "quand": {
+        "type": "String"
+      }
+    }
+  },
   "semRemplaceePar": "{nom} remplacée par {par}",
   "@semRemplaceePar": {
     "placeholders": {

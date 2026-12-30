@@ -53,6 +53,7 @@ export function permuter(m: Menu, a: Repas, b: Repas): Menu {
       return { ...p, jours: ou.map((r) => r.jour), repas: ou.map((r) => r.moment) }
     }),
     non_couverts: (m.non_couverts ?? []).map((n) => ({ ...n, ...vers(n) })),
+    ...(m.combles ? { combles: m.combles.map((c) => ({ ...c, ...vers(c) })) } : {}),
   }
 }
 

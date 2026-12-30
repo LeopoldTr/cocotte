@@ -7,9 +7,9 @@ import { bloquantes, nouvellesBloquantes } from "../bc/semaine.ts"
 import { annoterSession } from "../bc/mentions.ts"
 import type { Langue } from "../bc/messages.ts"
 import { lisible } from "../bc/problemes.ts"
-import { reprendre } from "../bc/reprise.ts"
 import type { Probleme } from "../bc/problemes.ts"
-import type { Menu, Result } from "../bc/types.ts"
+import type { Menu } from "../bc/types.ts"
+import type { ContexteSemaine } from "./contexte.ts"
 import type { Db } from "./db.ts"
 import { hash, HttpError, parse } from "./http.ts"
 import type { Env, Membre, Minuteur } from "./http.ts"
@@ -23,7 +23,7 @@ const sansStructure = (e: object) => Object.fromEntries(Object.entries(e).filter
 export const empreinteDe = (choix: { etapes: object[] }[]) => hash(JSON.stringify(choix.map((r) => ({ ...r, etapes: r.etapes.map(sansStructure) }))))
 
 // le menu enregistré vient des mêmes recettes aux mêmes portions : un plan sans empreinte ne compare que les portions
-const memesPlats = (menu: Menu | null, choix: { id: string; choisies: number }[], empreinte: string) =>
+export const memesPlats = (menu: Menu | null, choix: { id: string; choisies: number }[], empreinte: string) =>
   menu?.empreinte ? menu.empreinte === empreinte : menu?.plats.length === choix.length && choix.every((r) => menu.plats.some((p) => p.id === r.id && p.portions === r.choisies))
 
 const memeSelection = (menu: Menu | null, choix: { id: string; choisies: number }[], empreinte: string, signature: string) => memesPlats(menu, choix, empreinte) && (menu?.signature ?? signature) === signature
@@ -47,7 +47,7 @@ export async function valider(s: Semaines, m: Membre, week: Awaited<ReturnType<S
   const empreinte = empreinteDe(choix)
   const inchange = memeSelection(week.menu, choix, empreinte, ctx.signature)
   if (inchange) await recontrolerAllergies(s, m, week.menu)
-  else await enregistrerPlan(s, m, week.id, { ...s.planifie(ctx, week.semaine, choix), signature: ctx.signature, empreinte })
+  else await enregistrerPlan(s, m, week, choix, { signature: ctx.signature, empreinte }, ctx)
   return { ...(await s.weekResponse(m, inchange ? week : await s.weekView(m, week.semaine), langue)), inchange }
 }
 
@@ -60,24 +60,21 @@ const recontrolerAllergies = async (s: Semaines, m: Membre, menu: Menu | null) =
   if (menu) refuser((await s.verify(m, menu)).errors.filter((e) => e.code === "allergene"))
 }
 
-// null si le menu a bougé depuis sa lecture : une étape cochée entre-temps sur l'autre téléphone n'est pas perdue
-const reprendreEtEcrire = async (s: Semaines, semaineId: string, plan: Menu, verifie: (menu: Menu) => Result) => {
-  const [{ menu: avant }] = await s.db.query<{ menu: Menu | null }>("select menu from semaines where id = $1", [semaineId])
-  // l'âge des plats compté depuis la session, comme le plan lui-même, même en cours de semaine
-  const erreursDe = (menu: Menu) => verifie({ ...menu, premier_repas: undefined }).errors
-  const deja = erreursDe(plan)
-  const menu = reprendre(avant, plan, (x) => nouvellesBloquantes(deja, erreursDe(x)).length === 0)
-  const [ecrit] = await s.db.query(
-    "update semaines set menu = $1::text::jsonb, session_statut = 'prete', session_erreurs = '[]' where id = $2 and menu is not distinct from $3::text::jsonb returning id",
-    [JSON.stringify({ ...menu, estime: verifie(menu).paid }), semaineId, avant && JSON.stringify(avant)],
-  )
-  return ecrit ?? null
-}
-
-const enregistrerPlan = async (s: Semaines, m: Membre, semaineId: string, plan: Menu) => {
-  const verifie = await s.verifier(m, plan.semaine)
-  refuser(bloquantes(verifie(plan).errors))
-  for (let essai = 0; essai < 3; essai++) if (await reprendreEtEcrire(s, semaineId, plan, verifie)) return
+type Selection = ReturnType<Semaines["selection"]>
+const enregistrerPlan = async (s: Semaines, m: Membre, week: { id: string; semaine: string }, choix: Selection, marques: { signature: string; empreinte: string }, ctx: ContexteSemaine) => {
+  const verifie = await s.verifier(m, week.semaine)
+  // null si le menu a bougé depuis sa lecture : une étape cochée entre-temps sur l'autre téléphone n'est pas perdue
+  const ecrire = async () => {
+    const [{ menu: avant }] = await s.db.query<{ menu: Menu | null }>("select menu from semaines where id = $1", [week.id])
+    const { plan, menu } = s.replanifie(ctx, week.semaine, choix, avant, verifie)
+    refuser(bloquantes(verifie(plan).errors))
+    const [ecrit] = await s.db.query(
+      "update semaines set menu = $1::text::jsonb, session_statut = 'prete', session_erreurs = '[]' where id = $2 and menu is not distinct from $3::text::jsonb returning id",
+      [JSON.stringify({ ...menu, ...marques, estime: verifie(menu).paid }), week.id, avant && JSON.stringify(avant)],
+    )
+    return ecrit
+  }
+  for (let essai = 0; essai < 3; essai++) if (await ecrire()) return
   throw new HttpError(409, [http.semaineChangee()])
 }
 
@@ -102,10 +99,11 @@ export function routesPlan(app: Hono<Env>, s: Semaines) {
     const nouvelles = nouvellesBloquantes((await verify(m, avant)).errors, (await verify(m, r.menu)).errors)
     if (nouvelles.length) throw new HttpError(400, nouvelles)
     // seuls les repas bougent : une étape cochée en même temps sur l'autre téléphone n'est pas écrasée ; un plan refait entre-temps, non plus
-    const ecrit = await db.query("update semaines set menu = menu || jsonb_build_object('plats', $1::text::jsonb, 'non_couverts', $2::text::jsonb, 'echanges', $3::text::jsonb) where id = $4 and menu->'plats' = $5::text::jsonb returning id", [
+    const ecrit = await db.query("update semaines set menu = menu || jsonb_build_object('plats', $1::text::jsonb, 'non_couverts', $2::text::jsonb, 'echanges', $3::text::jsonb, 'combles', $4::text::jsonb) where id = $5 and menu->'plats' = $6::text::jsonb returning id", [
       JSON.stringify(r.menu.plats),
       JSON.stringify(r.menu.non_couverts),
       JSON.stringify(r.menu.echanges),
+      JSON.stringify(r.menu.combles ?? []),
       week.id,
       JSON.stringify(avant.plats),
     ])

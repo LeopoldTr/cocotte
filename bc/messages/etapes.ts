@@ -29,5 +29,8 @@ export const etapes = {
       `${nom} : l'échange change ce qui part au congélateur (${short(avant)} → ${short(apres)} portions) ; modifie la sélection pour replanifier`,
       `${nom}: the swap changes what goes in the freezer (${point(short(avant))} → ${point(short(apres))} portions); edit the selection to replan`,
     ),
+  repasServi: () => t("ce repas a déjà un plat pour tout le monde", "everyone already has a dish at this meal"),
+  choixAValider: () => t("des choix attendent d'être validés cette semaine : valide-les d'abord", "some choices for this week are waiting to be confirmed: confirm them first"),
+  tropTardPourCuisiner: () => t("trop tard pour cuisiner ce repas", "too late to cook for this meal"),
   dejaAuPlan: (nom: string) => t(`${nom} est déjà au plan`, `${nom} is already in the plan`),
 }

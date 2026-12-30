@@ -92,6 +92,9 @@ export function foyerServices(deps: Dependances) {
   const personneNePeut = (r: Recette, convives: Mangeur[]) => convives.some((p) => p.repas.some(Boolean)) && convives.filter((p) => p.repas.some(Boolean)).every((p) => ecarts(r.ingredients, [p], data.catalog).some((e) => e.type === "exclu"))
   const mangeable = (r: Recette, convives: Mangeur[]) => !ecartsRecette(r, convives, data.catalog).some((e) => e.type === "allergene") && !personneNePeut(r, convives)
 
+  // chacune de ces personnes peut manger la recette
+  const mangeablePar = (convives: Mangeur[]) => (r: Pick<Recette, "ingredients">, ids: string[]) => !ecarts(r.ingredients, convives.filter((p) => ids.includes(p.id)), data.catalog).some((e) => e.type === "exclu" || e.type === "allergene")
+
   // Le premier créneau à servir : le prochain repas pas encore passé, 0 avant le jour 1 du plan, 14 une fois le plan fini
   const debutDe = (prochain: number, semaine: string, depart: number) => Math.min(14, Math.max(0, prochain - premierCreneau(semaine, depart)))
 
@@ -148,7 +151,7 @@ export function foyerServices(deps: Dependances) {
     )
   }
 
-  return { addMember, evenement, foyerParCode, foyerOf, fiches, mangeurs, habitues, personneNePeut, mangeable, contexte, planifie, modifier }
+  return { addMember, evenement, foyerParCode, foyerOf, fiches, mangeurs, habitues, personneNePeut, mangeable, mangeablePar, contexte, planifie, modifier }
 }
 export type Foyers = Dependances & ReturnType<typeof foyerServices>
 export type ContexteSemaine = Awaited<ReturnType<Foyers["contexte"]>>

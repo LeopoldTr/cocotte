@@ -20,7 +20,7 @@ import 'bandes.dart';
 Future<void> remplacer(BuildContext context, String semaine, Json r, {List<String> repas = const [], Future<dynamic> Function(String par)? appliquer}) async {
   final s = AppScope.of(context);
   final t = context.t;
-  final par = await feuille<Json>(context, couleur: Theme.of(context).colorScheme.surface, builder: (_) => _Alternatives(semaine, r, repas));
+  final par = await _choisir(context, titre: t.semRemplacerTitre(r['nom'] as String), route: appliquer == null ? '/semaines/$semaine/remplacer/${r['id']}' : '/semaines/$semaine/plan/plats/${r['id']}', repas: repas);
   if (par == null || !context.mounted) return;
   await run(context, () async {
     final id = par['id'] as String;
@@ -35,11 +35,42 @@ Future<void> remplacer(BuildContext context, String semaine, Json r, {List<Strin
   });
 }
 
-class _Alternatives extends StatefulWidget {
-  const _Alternatives(this.semaine, this.r, this.repas);
+// Un repas du plan validé resté vide : les mêmes propositions, et la choisie s'ajoute au plan pour ce seul repas. quand : « vendredi soir »
+Future<void> remplirRepas(BuildContext context, String semaine, {required int jour, required String moment, required String quand}) async {
+  final s = AppScope.of(context);
+  final t = context.t;
+  final route = '/semaines/$semaine/plan/repas/$jour/$moment';
+  final par = await _choisir(context, titre: t.semUnPlatPour(quand), route: route);
+  if (par == null || !context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  await run(context, () async {
+    s.setWeek(await s.api.post(route, {'par': par['id']}) as Json);
+    if (s.recette(par['id'] as String) == null) await s.loadRecettes();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        snack(
+          t.semPlatPrevu(par['nom'] as String, quand),
+          annuler: () async {
+            try {
+              s.setWeek(await s.api.delete('/semaines/$semaine/plan/plats/${par['id']}') as Json);
+            } on Exception catch (e) {
+              messenger.showSnackBar(snack(e is ApiError ? '$e' : t.pasDeConnexion));
+            }
+          },
+        ),
+      );
+  });
+}
 
-  final String semaine;
-  final Json r;
+Future<Json?> _choisir(BuildContext context, {required String titre, required String route, List<String> repas = const []}) =>
+    feuille<Json>(context, couleur: Theme.of(context).colorScheme.surface, builder: (_) => _Alternatives(titre, route, repas));
+
+class _Alternatives extends StatefulWidget {
+  const _Alternatives(this.titre, this.route, this.repas);
+
+  final String titre;
+  final String route;
   final List<String> repas;
 
   @override
@@ -52,7 +83,7 @@ class _AlternativesState extends State<_Alternatives> {
   Future<List<Json>>? alternatives;
 
   Future<List<Json>> _charger() => AppScope.of(context).api
-      .get('/semaines/${widget.semaine}/remplacer/${widget.r['id']}${direction == null ? '' : '?envie=$direction'}')
+      .get('${widget.route}${direction == null ? '' : '?envie=$direction'}')
       .then((x) => List<Json>.from(x as List));
 
   @override
@@ -80,7 +111,7 @@ class _AlternativesState extends State<_Alternatives> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Semantics(header: true, namesRoute: true, child: Text(t.semRemplacerTitre(widget.r['nom'] as String), textScaler: echelleTitre(context), style: theme.textTheme.headlineLarge)),
+              Semantics(header: true, namesRoute: true, child: Text(widget.titre, textScaler: echelleTitre(context), style: theme.textTheme.headlineLarge)),
               if (widget.repas.length > 1) Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.semRemplacerRepas(widget.repas.length, widget.repas.join(', ')), style: theme.textTheme.bodyLarge)),
               ChoixMots(
                 [
@@ -97,7 +128,13 @@ class _AlternativesState extends State<_Alternatives> {
           future: alternatives,
           builder: (context, etat) {
             if (etat.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.fromLTRB(20, 24, 20, 40), child: LinearProgressIndicator());
-            if (etat.hasError) return message(t.semAlternativesErreur);
+            // ce que le serveur refuse, il dit pourquoi (« valide-les d'abord »)
+            if (etat.hasError) {
+              return message(switch (etat.error) {
+                final ApiError e when e.parApi && e.status == 409 => majuscule('$e'),
+                _ => t.semAlternativesErreur,
+              });
+            }
             final liste = etat.data!;
             if (liste.isEmpty) return message(t.semAucuneAlternative);
             final teintes = teintesVoisines([for (final a in liste) a['id'] as String]);
