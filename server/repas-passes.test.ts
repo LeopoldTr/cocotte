@@ -143,6 +143,33 @@ test("a vegetarian whose only dish is taken off mid-week still blocks the week, 
   assert.match(refus.body.erreurs[0], /rien pour Sam/)
 })
 
+test("a dish taken off the week, already eaten, can no longer be replaced, deleted nor swapped", async () => {
+  const w = await semaine([14, 14])
+  w.mercredi()
+  await w.choisir(w.b, 0)
+  const avant = await w.valider()
+  const c = (await w.req("POST", "/recettes", recette("Plat C", "indienne"))).body.id
+  assert.equal((await w.req("PUT", `${S}/plan/plats/${w.b}`, { par: c })).status, 409)
+  assert.equal((await w.req("DELETE", `${S}/plan/plats/${w.b}`)).status, 409)
+  const mange = avant.plats.find((p: any) => p.id === w.b)
+  const echange = await w.req("PATCH", `${S}/plan`, { a: { jour: mange.jours[0], moment: mange.repas[0] }, b: { jour: 4, moment: "soir" } })
+  assert.deepEqual([echange.status, echange.body.erreurs], [400, ["Plat B a déjà été mangé : ce repas ne change plus"]])
+  assert.deepEqual((await w.req("GET", S)).body.menu.plats, avant.plats)
+})
+
+test("only the dish someone is allergic to leaves the past, not the other dishes taken off", async () => {
+  const w = await semaine([14, 14], NOIX)
+  const avant = (await w.req("GET", S)).body.menu
+  w.mercredi()
+  const c = (await w.req("POST", "/recettes", recette("Plat C", "indienne"))).body.id
+  await w.choisir(c, 14)
+  await w.choisir(w.a, 0)
+  await w.choisir(w.b, 0)
+  await w.arrive("Zoé", { allergenes: ["fruits_a_coque"] })
+  const de = (x: string) => x.includes("Plat A")
+  assert.deepEqual(passes(await w.valider()).filter(de), passes(avant).filter(de))
+})
+
 test("today's lunch is past from 2 pm on, not before", async () => {
   for (const [heure, fige] of [["12:59", false], ["13:00", true]] as const) {
     const w = await semaine([14, 14])

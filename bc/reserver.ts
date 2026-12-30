@@ -162,11 +162,13 @@ function autourDuPasse<C extends Choix>(avant: Menu, { o, passes, retires }: Fig
     .map((xs) => avecRetires(avant, autour(seuls, [...passes, ...xs], o), retires))
 }
 
-// Les plans à essayer, du plus fidèle à ce qui était arrangé au plan neuf ; à la fin sans les plats retirés, l'un d'eux peut être interdit à qui vient d'arriver.
+// tous les plats retirés, puis sans l'un d'eux (interdit à qui vient d'arriver), puis sans aucun
+const restes = (xs: Plat[]) => [xs, ...(xs.length > 1 ? xs.map((p) => xs.filter((x) => x !== p)) : []), ...(xs.length ? [[]] : [])]
+
+// Les plans à essayer, du plus fidèle à ce qui était arrangé au plan neuf.
 export function* plansFideles<C extends Choix>(avant: Menu | null, neuf: Refait<C>): Generator<Menu, undefined> {
   // un plan qui ne commence plus le même jour ne parle plus des mêmes repas
   if (!avant || departDuPlan(avant, 1) !== neuf.depart) return
   const fige = figer(avant, neuf)
-  yield* autourDuPasse(avant, fige)
-  if (fige.retires.length) yield* autourDuPasse(avant, { ...fige, retires: [] })
+  for (const retires of restes(fige.retires)) yield* autourDuPasse(avant, { ...fige, retires })
 }
