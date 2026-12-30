@@ -80,7 +80,6 @@ Stops the API and the emulators (the second one of `--shards 2` too), deletes th
 
 ## Known pitfalls
 
-- After `cuisine.yaml` the week has ticked steps: revalidating asks for a confirmation that no flow expects. Rerun from the start (`drive.sh` or `--semaine-prete`, which restore the snapshot), not a lone later flow.
 - `ma-semaine` and `contraintes` wait up to 7 min for ideas: on the free path that is instant, so a long wait means the API is down (`tail .verif/api.log`).
 - APK build: `.verif/apk.log`. Dart can't reach pub.dev over IPv6 from colima, so dependencies come from the shared pub cache (`flutter pub get --offline`). A new dependency needs one online `pub get` in the container.
 - `scripts/verif/recettes-factices.test.ts` proves the fake recipes still pass the server's checks; if it fails after a server change, fix the fixture, not the checks.

@@ -113,6 +113,8 @@ export type Menu = {
   empreinte?: string
   // les repas que le foyer a échangés à la main
   echanges?: { jour: number; moment: Moment }[]
+  // les repas restés vides auxquels on a donné un plat depuis leur jour
+  combles?: { jour: number; moment: Moment; plat: string }[]
 }
 export type Regime = "omnivore" | "pescetarien" | "vegetarien" | "vegetalien"
 // Quelqu'un qui mange les plats de la session, et ce qu'il ne peut ou ne veut pas manger
