@@ -55,6 +55,8 @@ class _ChoixState extends State<Choix> {
   // la proposition est arrivée : une semaine relue vide ensuite est une lecture partie avant elle
   bool _proposee = false;
   bool validation = false;
+  // ce que la dernière proposition a mis dans la semaine
+  String? annonce;
   // l'envie d'un toucher qui a composé la semaine proposée en cours
   String? envie;
 
@@ -82,7 +84,6 @@ class _ChoixState extends State<Choix> {
   // favoris d'abord, puis le catalogue, dans le budget : déterministe, sans LLM ; remet à zéro la sélection de la semaine
   Future<void> proposer([String? nouvelle]) async {
     final s = AppScope.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final t = context.t;
     final id = widget.week['semaine'] as String;
     s.proposees.add(id);
@@ -100,7 +101,10 @@ class _ChoixState extends State<Choix> {
       final plats = List<Json>.from(w['propositions']).where((p) => (p['portions'] as int) > 0).length;
       // quelqu'un emporte son repas : le serveur a gardé des plats qui se mettent en boîte
       final boites = (w['pour_les_boites'] as List?)?.length ?? 0;
-      messenger.showSnackBar(snack(boites > 0 ? t.semSemaineProposeeBoites(t.semPlats(plats), t.semPlats(boites)) : t.semSemaineProposee(t.semPlats(plats))));
+      // sous le titre et non en message : il couvrirait les plats et le bouton de l'assistant
+      if (!mounted) return;
+      annonce = boites > 0 ? t.semSemaineProposeeBoites(t.semPlats(plats), t.semPlats(boites)) : t.semSemaineProposee(t.semPlats(plats));
+      annoncer(annonce!);
     } on ApiError catch (e) {
       if (mounted) {
         setState(() {
@@ -220,7 +224,7 @@ class _ChoixState extends State<Choix> {
         alertes: choix.alertes(r),
         aimee: idsAimees.contains(id),
         soir: choix.portions(id) > 0 && jour != null ? t.semCuissonSoir(jours[jour - 1]) : null,
-        onPortions: (n) => n == 0 ? retirerAvecAnnuler(context, r['nom'] as String, choix.portions(id), (n) => choisir(id, n)) : choisir(id, n),
+        onPortions: (n) => n == 0 ? retirerAvecAnnuler(context, semaine, id, r['nom'] as String, choix.portions(id), (n) => choisir(id, n)) : choisir(id, n),
         onOuvrir: () => ouvrirPlat(
           context,
           semaine: semaine,
@@ -245,7 +249,8 @@ class _ChoixState extends State<Choix> {
           child: RefreshIndicator(
             onRefresh: s.refresh,
             child: ListView(
-              padding: const EdgeInsets.only(bottom: 8),
+              // la place d'un message sous la dernière ligne : le bouton de l'assistant se touche toujours
+              padding: const EdgeInsets.only(bottom: 80),
               children: [
                 for (final b in blocages)
                   BandeBlocage(
@@ -266,6 +271,7 @@ class _ChoixState extends State<Choix> {
                     spacing: 6,
                     children: [
                       Semantics(header: true, child: Text(switch (s.jourDeSession(week)) { final jour? => t.semOnCuisineQuoi(jour), _ => t.semOnCuisineQuoiSansJour }, textScaler: echelleTitre(context), style: theme.textTheme.displaySmall)),
+                      if (annonce case final a? when lisible) Text(a, style: theme.textTheme.bodyLarge),
                       for (final a in allergies) Text(t.semAllergiePlatsChoisis(a['titre'] as String, (a['detail'] as String).replaceFirst(RegExp(r'\.$'), '')), style: theme.textTheme.bodyLarge),
                     ],
                   ),

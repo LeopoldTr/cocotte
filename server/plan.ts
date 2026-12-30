@@ -61,6 +61,12 @@ const refuser = (erreurs: Probleme[]) => {
 // un premier plan fait une fois ses jours commencés ; le refaire n'y change rien
 const enRoute = (avant: Menu | null, menu: Menu, ctx: ContexteSemaine) => ((avant ? avant.en_route : jourUn(menu.semaine, ctx.depart, ctx.deja_prevus) <= ctx.aujourdhui) ? { en_route: true } : {})
 
+// le jour de la première validation : les courses ne se font pas avant
+const valideLe = (avant: Menu | null, ctx: ContexteSemaine) => {
+  const jour = avant ? avant.valide_le : ctx.aujourdhui
+  return jour ? { valide_le: jour } : {}
+}
+
 type Selection = ReturnType<Semaines["selection"]>
 type Semaine = Awaited<ReturnType<Semaines["weekView"]>>
 // faux si le menu a bougé depuis sa lecture : une étape cochée ou une recette modifiée entre-temps sur l'autre téléphone n'est pas perdue
@@ -72,7 +78,7 @@ const ecrire = async (s: Semaines, m: Membre, week: Semaine, ctx: ContexteSemain
   refuser(bloquantes(errors))
   const ecrit = await s.db.query(
     "update semaines set menu = $1::text::jsonb, session_statut = 'prete', session_erreurs = '[]' where id = $2 and menu is not distinct from $3::text::jsonb returning id",
-    [JSON.stringify({ ...menu, signature: ctx.signature, empreinte: empreinteDe(choix), ...enRoute(avant, menu, ctx), estime: paid }), week.id, avant && JSON.stringify(avant)],
+    [JSON.stringify({ ...menu, signature: ctx.signature, empreinte: empreinteDe(choix), ...enRoute(avant, menu, ctx), ...valideLe(avant, ctx), estime: paid }), week.id, avant && JSON.stringify(avant)],
   )
   return ecrit.length > 0
 }

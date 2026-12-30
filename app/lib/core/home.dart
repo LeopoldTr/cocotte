@@ -28,6 +28,7 @@ import 'messages.dart';
 import 'rappels.dart';
 import 'state.dart';
 import 'theme.dart';
+import 'ui.dart';
 
 // Numéro de build injecté par la CI (--dart-define=BUILD) ; 0 pour un build local, qui ne propose pas de mise à jour.
 const appBuild = int.fromEnvironment('BUILD');
@@ -185,8 +186,8 @@ class _HomeState extends State<Home> with RestorationMixin {
           // le foyer affiché, et les autres de ce téléphone au toucher
           const BoutonFoyers(),
           // ‹ › : des semaines passées jusqu'à la suivante de l'active, pas au-delà
-          Semantics(identifier: 'semaine-precedente', child: IconButton(tooltip: context.t.semainePrecedente, icon: const Icon(LucideIcons.chevronLeft), onPressed: s.semainePrecedente)),
-          Semantics(identifier: 'semaine-suivante', child: IconButton(tooltip: context.t.semaineSuivante, icon: const Icon(LucideIcons.chevronRight), onPressed: s.affichee == s.prochaine || s.finDuSejour ? null : s.semaineSuivante)),
+          Semantics(identifier: 'semaine-precedente', child: IconButton(tooltip: context.t.semainePrecedente, icon: const Icon(LucideIcons.chevronLeft), onPressed: () => changerDeSemaine(context, s.semainePrecedente))),
+          Semantics(identifier: 'semaine-suivante', child: IconButton(tooltip: context.t.semaineSuivante, icon: const Icon(LucideIcons.chevronRight), onPressed: s.affichee == s.prochaine || s.finDuSejour ? null : () => changerDeSemaine(context, s.semaineSuivante))),
           const SizedBox(width: 6),
         ],
         bottom: s.loading ? const PreferredSize(preferredSize: Size.fromHeight(4), child: LinearProgressIndicator()) : null,

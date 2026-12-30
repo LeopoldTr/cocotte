@@ -1,3 +1,4 @@
+import '../courses/article.dart';
 import '../l10n/l10n.dart';
 import 'api.dart';
 import 'state.dart';
@@ -40,11 +41,29 @@ extension Agenda on AppState {
 
   int? get jourCourses => (reglages['jour_courses'] as num?)?.toInt();
 
+  // le jour où les courses de cette semaine se font (courses_prevues) ; une semaine lue sur un ancien serveur le déduit du réglage
+  DateTime _jourDesCourses(Json w) => switch (w['courses_prevues']) {
+    final String d => DateTime.parse(d),
+    _ => dateDesCourses(dateSession(w), jourCourses),
+  };
+
+  // les courses de cette semaine sont faites : dépense notée, liste finie, ou leur soir passé avec au moins un article coché ; sans rien cocher, le lendemain
+  bool coursesFaites(Json w) {
+    if (w['menu'] == null) return false;
+    final lue = avecEnvois(w, envois);
+    if (lue['depense_reelle'] != null) return true;
+    final coches = cochesDe(w['semaine'] as String);
+    final commencees = coches.values.any((c) => c['coche'] == true) || List<Json>.from(w['cochees'] as List? ?? const []).isNotEmpty;
+    if (commencees && articlesRestants(lue, coches) == 0) return true;
+    final d = _jourDesCourses(w);
+    return !maintenant.isBefore(commencees ? DateTime(d.year, d.month, d.day, 19) : DateTime(d.year, d.month, d.day + 1));
+  }
+
   // 19 h le jour des courses de la semaine cible, au retour du magasin : seulement pour un plan validé dont la dépense manque
   DateTime? get soirDesCourses {
     final w = week;
     if (w == null || w['menu'] == null || avecEnvois(w, envois)['depense_reelle'] != null) return null;
-    final d = dateDesCourses(dateSession(w), jourCourses);
+    final d = _jourDesCourses(w);
     return DateTime(d.year, d.month, d.day, 19);
   }
 
@@ -54,11 +73,8 @@ extension Agenda on AppState {
     _ => null,
   };
 
-  // la carte de Semaine : le soir des courses est passé et la dépense manque toujours
-  bool get depenseAttendue => switch (soirDesCourses) {
-    final soir? => !maintenant.isBefore(soir),
-    _ => false,
-  };
+  // la carte de Semaine : les courses sont faites et la dépense manque toujours
+  bool get depenseAttendue => soirDesCourses != null && coursesFaites(week!);
 
   // une semaine où l'on mange ici : ni celle où toute la maison est partie, ni celle qui déborde d'un séjour
   bool _aCuisiner(String s) =>

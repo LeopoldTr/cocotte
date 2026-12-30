@@ -86,7 +86,7 @@ Future<void> ouvrirPlat(
         // choisie côté serveur : 2 ou 3 recettes qui tiennent à sa place
         if ((proposition?['portions'] as int? ?? 0) > 0)
           ActionFeuille(LucideIcons.arrowLeftRight, t.semRemplacerPlat, id: 'remplacer', onTap: () => puis(() => remplacer(context, semaine, r))),
-        if (n > 0) ActionFeuille(LucideIcons.minus, t.semRetirerSemaine, id: 'retirer', onTap: () => puis(() => retirerAvecAnnuler(context, r['nom'] as String, n, onPortions))),
+        if (n > 0) ActionFeuille(LucideIcons.minus, t.semRetirerSemaine, id: 'retirer', onTap: () => puis(() => retirerAvecAnnuler(context, semaine, id, r['nom'] as String, n, onPortions))),
         ActionFeuille(LucideIcons.thumbsDown, t.semPasPourNous, id: 'pas-pour-nous', onTap: () => puis(() => pasPourNous(context, r))),
       ],
     );

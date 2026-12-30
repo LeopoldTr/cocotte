@@ -655,7 +655,7 @@
   "recPassee": "Passed",
   "recRevient": "{nom} is back",
   "recSemaineComplete": "Your week is already full: your likes are waiting in “You liked”.",
-  "recAjouteesSemaine": "{n, plural, =1{Added} other{Added}} to your week: {noms}.",
+  "recAjouteesSemaine": "Suggested for your week: {noms}. Confirm in Week.",
   "recReessayer": "Try again",
   "recNoteAccueil": "Noted! Suggested weeks will start from your tastes.",
   "recPlusDeNouvelles": "No new recipes to discover for now.",
@@ -671,7 +671,6 @@
   "recDecouvrir": "Discover",
   "recDecouvrirSur": "Discover, {i} of {n}",
   "couDiffChange": "changed since you checked it off",
-  "couDiffDepuis": "{valeur} since the change",
   "couPlacard": "Pantry",
   "couPerso": "Personal",
   "couChargementImpossible": "Check your connection. What you already ticked is not lost.",
@@ -931,5 +930,13 @@
   "sejAFinirPlat": "{plat}, {portions}, until {date}",
   "sejAFinirPlatCongeler": "{plat}, {portions}, until {date}: freeze it or take it along",
   "sejAFinirArticle": "{article}, until {date}",
-  "sejSans": "{nom} misses {n, plural, =1{1 meal} other{{n} meals}} this week."
+  "sejSans": "{nom} misses {n, plural, =1{1 meal} other{{n} meals}} this week.",
+  "semDejaCuisineTitre": "{plat} is already cooked",
+  "semDejaCuisineRetirer": "It's already cooked: its portions would no longer have a meal. If you put it back later, the steps you've done stay done.",
+  "semDejaCuisineRemplacer": "It's already cooked: its portions would no longer have a meal, and another dish would need cooking.",
+  "couDejaAchete": "{total} in all, {deja} already bought",
+  "recManqueNom": "Give the recipe a name.",
+  "recManqueIngredient": "Add at least one ingredient.",
+  "recManqueQuantite": "Enter the quantity: {noms}.",
+  "recManqueCuisine": "Choose the type of cuisine, at the very bottom."
 }

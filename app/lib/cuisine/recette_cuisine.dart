@@ -118,6 +118,10 @@ class _RecetteCuisineState extends State<RecetteCuisine> {
     final email = couleursDe(id).email;
     final icones = AppScope.of(context).icones;
     final doses = dosesDe(step, widget.facteur, icones);
+    // un minuteur de l'étape tourne déjà : pas de quoi en lancer un second
+    final libre = a.minuteurLie(i) == null;
+    // les minuteurs du milieu de l'étape finissent son texte : un message ne doit jamais les couvrir
+    final boutons = libre && minuteursAuMilieu(step).isNotEmpty;
     final texte = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
@@ -130,8 +134,7 @@ class _RecetteCuisineState extends State<RecetteCuisine> {
             facteur: widget.facteur,
             // les doses se lisent déjà en grand : la phrase laisse la place à la suite de l'étape
             taille: doses.isEmpty ? null : 22,
-            // un minuteur de l'étape tourne déjà : pas de quoi en lancer un second
-            onMinuteur: a.minuteurLie(i) == null ? (min) => widget.onMinuteur(n, min) : null,
+            onMinuteur: libre ? (min) => widget.onMinuteur(n, min) : null,
           ),
           if (a.horsLigne(i))
             Row(
@@ -149,17 +152,19 @@ class _RecetteCuisineState extends State<RecetteCuisine> {
       builder: (context, c) {
         if (dePres(context, doses)) {
           return SingleChildScrollView(
+            padding: EdgeInsets.only(bottom: boutons ? DessinPuisTexte.message : 0),
             child: ConstrainedBox(constraints: BoxConstraints(minHeight: c.maxHeight), child: CocottePenchee(doses, email: email, hauteur: c.maxHeight, dessous: SurCreme(actif: true, child: texte))),
           );
         }
         // plus large que l'écran, ses anses en sortent ; sur un petit téléphone elle laisse voir le début du texte
         final largeur = min(c.maxWidth * 1.31, c.maxHeight * (doses.isEmpty ? .7 : .64) * 270 / 220);
         return SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 16),
+          padding: EdgeInsets.only(bottom: boutons ? 16 + DessinPuisTexte.message : 16),
           child: DessinPuisTexte(
             hauteur: c.maxHeight - 16,
+            boutons: boutons,
             // sans doses à lire dedans, la cocotte peut devenir petite
-            mini: doses.isEmpty ? .25 : .5,
+            mini: doses.isNotEmpty ? .5 : boutons ? .12 : .25,
             dessin: Padding(
               padding: const EdgeInsets.only(bottom: 14),
               child: SizedBox(

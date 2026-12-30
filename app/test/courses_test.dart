@@ -73,9 +73,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Courses').last);
     await tester.pumpAndSettle();
-    // tahini : achat différent depuis le cochage (2 pots cochés, 1 pot à acheter maintenant) → plus coché, avec l'écart
+    // tahini : achat différent depuis le cochage, que le serveur ne sait pas comparer → plus coché, et on le dit
     expect(ligneDe('tahini'), findsOneWidget);
-    expect(find.text('-1 pot depuis la modification'), findsOneWidget);
+    expect(find.text('a changé depuis le cochage'), findsOneWidget);
     // tomate : cochée par une autre personne avec le même achat → dans le panier
     expect(find.text('3,50\u00a0€ environ, 1 sur 3 dans le panier'), findsOneWidget);
     expect(find.text('tomate'), findsNothing);

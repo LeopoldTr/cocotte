@@ -31,10 +31,16 @@ class ListeCourses {
 
   // un article de placard à acheter devient une ligne cochable normale, mêlée aux courses
   late final List<Json> articles = [
-    ...List<Json>.from(_rapport['courses'] ?? const []),
+    for (final c in List<Json>.from(_rapport['courses'] ?? const [])) _aRacheter(c),
     for (final p in _placard)
-      if (_acheter(p)) {...p, 'placard': true},
+      if (_acheter(p)) _aRacheter({...p, 'placard': true}),
   ];
+
+  // acheté en partie : la ligne montre ce qui manque et son prix ; cochée, elle compte pour le total (achat)
+  Json _aRacheter(Json c) => switch (_cochees[c['nom']]) {
+    {'manque': final String manque, 'manque_cout': final num cout} when !enAttente.containsKey(c['nom']) => {...c, 'manque': manque, 'cout': cout},
+    _ => c,
+  };
   late final List<Json> placardChezNous = [for (final p in _placard) if (!_acheter(p)) p];
 
   EtatArticle etat(Json c) {
@@ -44,7 +50,7 @@ class ListeCourses {
     if (local != null) return (coche: local['coche'] == true, par: moi, horsLigne: horsLigne, diff: null, peremption: peremption);
     if (serveur == null) return (coche: false, par: null, horsLigne: false, diff: null, peremption: peremption);
     // a_jour: false — l'achat a changé depuis le cochage, calculé par le serveur
-    if (serveur['a_jour'] == false) return (coche: false, par: null, horsLigne: false, diff: diffAchat(achatDe(c), serveur['achat'] as String), peremption: peremption);
+    if (serveur['a_jour'] == false) return (coche: false, par: null, horsLigne: false, diff: c['manque'] == null ? traduction.couDiffChange : traduction.couDejaAchete(achatDe(c), sansEquivalent(serveur['achat'] as String)), peremption: peremption);
     return (coche: true, par: serveur['par'] as String?, horsLigne: false, diff: null, peremption: peremption);
   }
 }
@@ -80,14 +86,14 @@ class LigneCourse extends StatelessWidget {
       nom: nom,
       coche: coche,
       onTap: () => onTap(context.size!.height),
-      quantite: quantite ?? achatDe(c),
+      quantite: quantite ?? aPrendre(c),
       attente: quantite == null && horsLigne ? t.couHorsLigneSync : null,
       verifier: [for (final a in List<String>.from(c['verifier'] ?? const [])) ref.allergene(a)],
       details: [
         // par recette, l'article n'est pas acheté à ce prix-là (conditionnement, prorata trompeur) : pas de prix par ligne
         if (quantite == null && !horsLigne)
           [
-            if (c['surplus'] == true) t.couIlEnFaut((c['besoin'] as String).replaceAll(RegExp(r' \(.*\)'), '')),
+            if (c['surplus'] == true && c['manque'] == null) t.couIlEnFaut((c['besoin'] as String).replaceAll(RegExp(r' \(.*\)'), '')),
             if (c['cout'] case final num prix) euros(prix),
           ].join(', '),
         ?diff,

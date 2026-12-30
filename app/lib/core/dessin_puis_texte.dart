@@ -5,32 +5,35 @@ import 'package:flutter/widgets.dart';
 
 // Un dessin, puis le texte de l'étape. Ensemble plus hauts que [hauteur], c'est le dessin qui rétrécit, d'un bloc et jusqu'à [mini] :
 // la fin de l'étape se lit sans défiler. Au-delà, la page défile.
-// Il laisse aussi la place d'un message sous le texte, tant que cela ne lui coûte pas plus d'un quart.
+// Il laisse aussi la place d'un message sous le texte, tant que cela ne lui coûte pas plus d'un quart ; avec des [boutons] sous le texte, coûte que coûte.
 class DessinPuisTexte extends MultiChildRenderObjectWidget {
-  DessinPuisTexte({super.key, required this.hauteur, this.mini = .5, required Widget dessin, required Widget texte}) : super(children: [dessin, texte]);
+  DessinPuisTexte({super.key, required this.hauteur, this.mini = .5, this.boutons = false, required Widget dessin, required Widget texte}) : super(children: [dessin, texte]);
+
+  // un message de deux lignes, moins la marge déjà sous le texte
+  static const message = 64.0;
 
   final double hauteur, mini;
+  final bool boutons;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenduDessinPuisTexte(hauteur, mini);
+  RenderObject createRenderObject(BuildContext context) => _RenduDessinPuisTexte(hauteur, mini, boutons);
 
   @override
-  void updateRenderObject(BuildContext context, RenderObject renderObject) => (renderObject as _RenduDessinPuisTexte).regler(hauteur, mini);
+  void updateRenderObject(BuildContext context, RenderObject renderObject) => (renderObject as _RenduDessinPuisTexte).regler(hauteur, mini, boutons);
 }
 
 class _Place extends ContainerBoxParentData<RenderBox> {}
 
 class _RenduDessinPuisTexte extends RenderBox with ContainerRenderObjectMixin<RenderBox, _Place>, RenderBoxContainerDefaultsMixin<RenderBox, _Place> {
-  _RenduDessinPuisTexte(this._hauteur, this._mini);
+  _RenduDessinPuisTexte(this._hauteur, this._mini, this._boutons);
 
   double _hauteur, _mini;
+  bool _boutons;
   double _echelle = 1;
 
-  // un message de deux lignes, moins la marge déjà sous le texte
-  static const _message = 64.0;
-
-  void regler(double hauteur, double mini) {
-    if (hauteur == _hauteur && mini == _mini) return;
+  void regler(double hauteur, double mini, bool boutons) {
+    if (hauteur == _hauteur && mini == _mini && boutons == _boutons) return;
+    _boutons = boutons;
     _hauteur = hauteur;
     _mini = mini;
     markNeedsLayout();
@@ -54,7 +57,7 @@ class _RenduDessinPuisTexte extends RenderBox with ContainerRenderObjectMixin<Re
     _texte.layout(largeur, parentUsesSize: true);
     final haut = _dessin.size.height;
     double echelle(double garde) => haut == 0 ? 1 : (_hauteur - garde - _texte.size.height) / haut;
-    final avecMessage = echelle(_message), serre = max(.75, _mini);
+    final avecMessage = echelle(DessinPuisTexte.message), serre = _boutons ? _mini : max(.75, _mini);
     _echelle = (avecMessage >= serre ? avecMessage : min(echelle(0), serre)).clamp(_mini, 1.0);
     (_texte.parentData! as _Place).offset = Offset(0, haut * _echelle);
     size = constraints.constrain(Size(constraints.maxWidth, max(0, haut * _echelle + _texte.size.height)));

@@ -292,7 +292,7 @@ void main() {
   });
 
   testWidgets('les restes de la semaine tiennent en une bande, et leur détail sur la page du congélateur', (tester) async {
-    await ouvrirAvec(tester, semaineAvecCourses());
+    await ouvrirAvec(tester, {...semaineAvecCourses(), 'depense_reelle': 80});
     expect(find.text('4 restes à finir'), findsOneWidget);
     expect(find.textContaining('riz basmati'), findsNothing);
     expect(find.text('Modifier la sélection'), findsOneWidget);

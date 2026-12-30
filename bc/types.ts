@@ -127,6 +127,10 @@ export type Menu = {
   consommes?: Record<string, Line[]>
   // les plats cuisinés puis enlevés, et la date de leur cuisine : remis au plan, ils n'ont pas rajeuni
   partis?: Record<string, string>
+  // leurs étapes faites, qu'ils retrouvent en revenant
+  etapes_parties?: Step[]
+  // le jour de la première validation ; un plan plus ancien ne le dit pas
+  valide_le?: string
 }
 export type Regime = "omnivore" | "pescetarien" | "vegetarien" | "vegetalien"
 // Quelqu'un qui mange les plats de la session, et ce qu'il ne peut ou ne veut pas manger

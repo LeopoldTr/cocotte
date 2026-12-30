@@ -51,6 +51,12 @@ SnackBar snack(String texte, {SnackBarAction? action, VoidCallback? annuler, Dur
       margin: EdgeInsets.fromLTRB(16, 0, 16, dessus),
     );
 
+// Changer de semaine efface le message de celle qu'on quitte, avec son « Annuler »
+void changerDeSemaine(BuildContext context, VoidCallback aller) {
+  ScaffoldMessenger.of(context).clearSnackBars();
+  aller();
+}
+
 // Exécute une action réseau et affiche les erreurs de l'API en bas de l'écran.
 Future<void> run(BuildContext context, Future<void> Function() action) async {
   final messenger = ScaffoldMessenger.of(context);

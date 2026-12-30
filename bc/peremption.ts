@@ -77,11 +77,14 @@ function joursDuPlat(m: Menu, p: Plat, cat: Catalog, duJour: Set<string>): [stri
 export const derniereCuisson = (m: Menu) => m.plats.map((p) => dernierAchat(m, p)).reduce(plusTard, "")
 
 // Sans date choisie, les courses se font le dernier jour habituel des courses (1 lundi … 7 dimanche) jusqu'à la session incluse, comme dateDesCourses
-// de app/lib/core/weeks.dart ; sans jour habituel ni session, aujourd'hui
-export function achatParDefaut(m: Menu | null, jourCourses: number | null, aujourdhui: string) {
-  if (!m || !jourCourses) return aujourdhui
+// de app/lib/core/weeks.dart ; sans jour habituel ni session, aujourd'hui ; jamais avant le jour où la semaine a été validée
+export const achatParDefaut = (m: Menu | null, jourCourses: number | null, aujourdhui: string) => (m && jourCourses ? jourDesCourses(m, jourCourses) : aujourdhui)
+
+// Le jour où ces courses se font, pour demander ensuite la dépense ; sans jour habituel, celui de la session
+export function jourDesCourses(m: Menu, jourCourses: number | null): string {
   const session = jourDeSession(m)
-  return iso(session.getTime() - ((((session.getUTCDay() || 7) - jourCourses) % 7) + 7) % 7 * DAY)
+  const jour = session.getUTCDay() || 7
+  return plusTard(iso(session.getTime() - ((jour - (jourCourses ?? jour) + 7) % 7) * DAY), m.valide_le ?? "")
 }
 
 // Une date saisie (courses, emballage) reste dans la plage du calendrier de l'application : un an en arrière, trois en avant

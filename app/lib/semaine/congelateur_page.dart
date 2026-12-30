@@ -33,7 +33,8 @@ class BandeCongelateur extends StatelessWidget {
     final t = context.t;
     final theme = Theme.of(context);
     final congeles = congelesAVenir(s, week);
-    final restes = List.from(week['restes'] ?? const []).length;
+    // avant les courses, il n'y a rien à finir
+    final restes = s.coursesFaites(week) ? List.from(week['restes'] ?? const []).length : 0;
     if (congeles.isEmpty && restes == 0) return const SizedBox();
     return Semantics(
       identifier: 'congelateur',
@@ -79,7 +80,7 @@ class CongelateurPage extends StatelessWidget {
     final theme = Theme.of(context);
     final week = s.semaineDe(semaine) ?? const {};
     final congeles = week.isEmpty ? const <Service>[] : congelesAVenir(s, week);
-    final restes = List<Json>.from(week['restes'] ?? const []);
+    final restes = List<Json>.from(s.coursesFaites(week) ? week['restes'] ?? const [] : const []);
     // le jour où il est servi → ce qu'on sort la veille au soir
     final parJour = <int, List<Service>>{};
     for (final srv in congeles) {

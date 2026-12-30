@@ -280,10 +280,11 @@ export function check(m: Menu, d: Data): Result {
     return meals ? [{ jour, total }] : []
   })
   const tous = (d.foyer.personnes ?? []).flatMap((p) => p.id ?? [])
+  const auCongelateur = (p: Plat, j: number) => p.congelable && !frais(p, j)
   const planning = DAYS_1_7.flatMap((jour) => {
     const repas = m.plats
       .flatMap((p) =>
-        p.jours.flatMap((j, k) => (j === jour ? [{ moment: p.repas?.[k] ?? null, id: p.id, plat: p.nom, parts: partDe(p, k), mangeurs: p.mangeurs?.[k] ?? tous, congele: !frais(p, j) }] : [])),
+        p.jours.flatMap((j, k) => (j === jour ? [{ moment: p.repas?.[k] ?? null, id: p.id, plat: p.nom, parts: partDe(p, k), mangeurs: p.mangeurs?.[k] ?? tous, congele: auCongelateur(p, j) }] : [])),
       )
       .sort((a, b) => (a.moment === "midi" ? 0 : 1) - (b.moment === "midi" ? 0 : 1))
     return repas.length ? [{ jour, repas }] : []

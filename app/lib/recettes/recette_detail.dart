@@ -10,6 +10,7 @@ import '../core/theme.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
+import '../semaine/deja_cuisine.dart';
 import 'allergies.dart';
 import 'avis_foyer.dart';
 import 'doses.dart';
@@ -178,7 +179,8 @@ class _RecetteDetailState extends State<RecetteDetail> {
         prevue: widget.prevu != null && p == widget.prevu,
         onChanged: (v) => choisies > 0 ? onPortions!(v) : setState(() => portions = v),
         onAjouter: onPortions == null ? null : () => onPortions(p),
-        onRetirer: () {
+        onRetirer: () async {
+          if (!await quitteCuisine(context, s.cible, id, r['nom'] as String) || !mounted) return;
           // les doses affichées restent celles qu'on lisait
           setState(() => portions = p);
           onPortions!(0);

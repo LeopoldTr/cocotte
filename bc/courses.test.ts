@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { check } from "./check.ts"
-import { achatDe, dishCost, shopping } from "./courses.ts"
+import { manquant, achatDe, dishCost, shopping } from "./courses.ts"
 import { catalog, data, menu, plat, reference } from "./fixtures.ts"
 import { dishNutrition } from "./nutrition.ts"
 import type { Catalog, Plat } from "./types.ts"
@@ -78,4 +78,17 @@ test("shopping: priced pantry, free water, spoons, cans and quarter pieces, left
     { nom: "pois chiches en conserve", quantite: "¾ boîte (~195 g)", conseil: "boîte entamée : à transvaser, 3 jours au frigo" },
     { nom: "œuf", quantite: "9 pièces (~495 g)", conseil: "œufs : au frigo, jusqu'à la date" },
   ])
+})
+
+test("what is still to buy, in the words of the shelf", () => {
+  const cas: [string, string, ReturnType<typeof manquant>][] = [
+    ["1 boîte de 400 g", "3 boîtes de 400 g", { texte: "2 boîtes de 400 g", part: 2 / 3 }],
+    ["2 boîtes de 400 g", "3 boîtes de 400 g", { texte: "1 boîte de 400 g", part: 1 / 3 }],
+    ["1 × 500 g", "2 × 500 g", { texte: "1 × 500 g", part: 0.5 }],
+    ["1 ½ pièce (~225 g)", "4 pièces (~600 g)", { texte: "2 ½ pièces", part: 0.625 }],
+    ["300 g (~2 pièces)", "500 g (~3 ¼ pièces)", { texte: "200 g", part: 0.4 }],
+    ["500 g", "2 boîtes de 400 g", null],
+    ["500 g", "300 g", null],
+  ]
+  for (const [achete, voulu, attendu] of cas) assert.deepEqual(manquant(achete, voulu), attendu)
 })
