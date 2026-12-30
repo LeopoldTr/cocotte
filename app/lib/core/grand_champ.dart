@@ -192,12 +192,14 @@ Future<String?> demander(
   int? longueurMax,
   TextCapitalization majuscules = TextCapitalization.sentences,
   String? Function(String)? verifier,
-}) => Navigator.of(context).push<String>(
-  MaterialPageRoute(
+}) {
+  // un message de la page quittée se poserait sur le bouton de celle-ci
+  ScaffoldMessenger.of(context).clearSnackBars();
+  return Navigator.of(context).push<String>(MaterialPageRoute(
     fullscreenDialog: true,
     builder: (_) => _Demande(titre: titre, label: label, action: action, valeur: valeur, aide: aide, indice: indice, idChamp: idChamp, idAction: idAction, suffixe: suffixe, clavier: clavier, fond: fond, email: email, longueurMax: longueurMax, majuscules: majuscules, verifier: verifier),
-  ),
-);
+  ));
+}
 
 class _Demande extends StatefulWidget {
   const _Demande({required this.titre, required this.label, required this.action, required this.valeur, this.aide, this.indice, this.idChamp, this.idAction, this.suffixe, this.clavier, required this.fond, required this.email, this.longueurMax, required this.majuscules, this.verifier});
