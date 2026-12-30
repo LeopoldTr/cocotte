@@ -132,7 +132,8 @@ function autourDuPasse<C extends Choix>(avant: Menu, { o, passes, partis }: Fige
   const seuls = combles(avant, o)
   const fixes = seuls.length + passes.length + partis.length - sauf.length
   return essais(echanges(avant, o, seuls, passes))
-    .filter((xs) => xs.length + fixes)
+    // sans rien à garder ni à oublier, c'est le plan neuf
+    .filter((xs) => xs.length + fixes + sauf.length)
     .map((xs) => garderPasse(avant, autour(seuls, [...passes, ...xs], o), o.debut, sauf))
 }
 

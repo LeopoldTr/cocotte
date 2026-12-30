@@ -161,3 +161,18 @@ test("someone allergic only makes the week forget the dishes with that allergen,
   assert.deepEqual(deD(apres), deD(avant))
   assert.ok(!apres.plats.some((p: any) => p.id === w.b || p.id === c))
 })
+
+test("when the only dish eaten has the newcomer's allergen, taking it off is enough to validate", async () => {
+  const w = await semaine([14, 2], NOIX)
+  await w.choisir(w.a, 0)
+  await w.choisir(w.b, 14)
+  const d = await nouveau(w, "Plat D", SANS_VIANDE)
+  await w.valider()
+  w.a_heure(new Date("2026-11-02T14:00:00Z"))
+  await w.arrive("Zoé", { allergenes: ["fruits_a_coque"] })
+  assert.equal((await w.req("POST", `${S}/plan`, {})).status, 409)
+  await w.choisir(w.b, 0)
+  await w.choisir(d, 14)
+  const apres = await w.valider()
+  assert.ok(!apres.plats.some((p: any) => p.id === w.b))
+})
