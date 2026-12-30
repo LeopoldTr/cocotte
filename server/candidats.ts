@@ -3,6 +3,7 @@ import type { Langue } from "../bc/messages.ts"
 import { http } from "../bc/messages/http.ts"
 import { classer } from "../bc/proposition.ts"
 import type { Candidat } from "../bc/proposition.ts"
+import { aEviterT } from "../bc/regimes.ts"
 import type { ContexteSemaine as Contexte } from "./contexte.ts"
 import { goutDuFoyer } from "./envies.ts"
 import { HttpError } from "./http.ts"
@@ -51,6 +52,7 @@ export const candidatsDe = ({ db, data, mangeable, recettesVues, menusRecents }:
       top: r.notes.some((n) => n.note === "top"),
       bof: r.notes.some((n) => n.note === "bof"),
       passee: r.avis.some((a) => a.avis === "passe"),
+      evitee: aEviterT(r, ctx.convives, data.catalog).length > 0,
     })),
     envie ? (id) => rangs[id]?.[envie] : undefined,
     affinite,

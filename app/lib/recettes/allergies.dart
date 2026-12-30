@@ -42,3 +42,6 @@ List<String> mentionsAllergie(AppState s, Json r) {
 String constatAllergie(Allergie a) => a.inconnus.isNotEmpty
     ? traduction.recAVerifierPour(a.nom, a.inconnus.join(', '))
     : traduction.recAucunDansIngredients(a.nom, a.codes.map(traduction.recAucunAllergeneNomme).join(', '));
+
+// « Lina préfère éviter courgettes : courgette », phrases du serveur : à lire avant de choisir le plat
+List<String> aEviter(Json r) => List<String>.from(r['a_eviter'] ?? const []);

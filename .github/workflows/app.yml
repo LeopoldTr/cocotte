@@ -10,7 +10,7 @@ on:
         type: boolean
         default: false
   pull_request:
-    paths: ["app/**", ".github/workflows/app.yml", "scripts/flutter-gate.sh", "scripts/flutter.Dockerfile", "scripts/gradle-ci.properties"]
+    paths: ["app/**", ".github/workflows/app.yml", "scripts/flutter-gate.sh", "scripts/lourd.sh", "scripts/flutter.Dockerfile", "scripts/gradle-ci.properties"]
 
 # un push plus récent remplace le run de sa PR ; les releases font la queue
 concurrency:
@@ -87,7 +87,7 @@ jobs:
           elif [ "$BUILD_APK" = true ]; then build="$web && flutter build appbundle --debug --target-platform android-arm64 --dart-define=PLAY=true"
           else build="$web"; fi
           # le conteneur écrit en root : on rend le dossier au runner, sinon le checkout suivant ne peut pas le nettoyer
-          # un seul travail lourd à la fois sur le serveur : ce verrou est aussi celui des contrôles Flutter et de la compilation Rust de MovieGate
+          # un seul travail lourd à la fois sur le serveur : ces verrous (scripts/lourd.sh) sont aussi ceux des contrôles Flutter et de la compilation Rust de MovieGate
           # (ensemble ils dépassaient les 6 Go de la tranche et les runners tombaient). Il protège aussi le volume Gradle, que deux conteneurs ne savent pas partager
           # le serveur sert la prod : le conteneur vit dans la tranche des runners (priorité basse, cœur 0 libre), borné à 5 Go et 3 processeurs ;
           # scripts/gradle-ci.properties remplace le -Xmx8G de gradle.properties et ne garde aucun démon entre l'APK et le bundle. Le trap l'arrête avec le job : annulé, il continuait à tourner
@@ -96,11 +96,13 @@ jobs:
           trap 'exit 130' INT TERM
           # le conteneur prend le verrou lui-même : tant qu'il vit il le tient, mort il le rend, même si le job a été tué.
           # borné : un flutter test figé bloquerait aussi MovieGate
-          touch /tmp/homeserver1-lourd.lock
+          # montés hors de /tmp : root ne peut pas y ouvrir le fichier d'un autre (fs.protected_regular)
+          touch /tmp/homeserver1-lourd.lock /tmp/homeserver1-porte.lock
           docker run --rm --name "$name" --cgroup-parent=gh-runners.slice --memory=5g --memory-swap=5g --cpus=3 \
-            -e CI=true -v "$PWD/scripts/gradle-ci.properties:/root/.gradle/gradle.properties:ro" \
-            -v "$PWD:/work" -w /work -v batch-cooking-pub:/root/.pub-cache -v batch-cooking-gradle:/root/.gradle --mount type=bind,src=/tmp/homeserver1-lourd.lock,dst=/lourd.lock "$IMG" \
-            flock /lourd.lock timeout --kill-after=30 90m sh -c "sh scripts/flutter-gate.sh && cd app && $build; s=\$?; chown -R $(id -u):$(id -g) /work; exit \$s" &
+            -e CI=true -e LOURD_DEVANT="$RELEASE" -e LOURD_VERROUS=/verrous -v "$PWD/scripts/gradle-ci.properties:/root/.gradle/gradle.properties:ro" \
+            -v "$PWD:/work" -w /work -v batch-cooking-pub:/root/.pub-cache -v batch-cooking-gradle:/root/.gradle \
+            --mount type=bind,src=/tmp/homeserver1-lourd.lock,dst=/verrous/homeserver1-lourd.lock --mount type=bind,src=/tmp/homeserver1-porte.lock,dst=/verrous/homeserver1-porte.lock "$IMG" \
+            sh scripts/lourd.sh 90m sh -c "sh scripts/flutter-gate.sh && cd app && $build; s=\$?; chown -R $(id -u):$(id -g) /work; exit \$s" &
           wait $!
       # un job tué net n'exécute pas le trap : le conteneur garderait le verrou
       - name: Arrêter le conteneur Flutter
