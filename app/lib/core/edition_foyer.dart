@@ -5,6 +5,7 @@ mixin _EditionFoyer on ChangeNotifier {
   Api get api;
   Json? get me;
   Json? membre(String id);
+  Future<void> loadRecettes();
 
   Future<void> _envois = Future.value();
   int _modifications = 0;
@@ -39,8 +40,12 @@ mixin _EditionFoyer on ChangeNotifier {
     }
   }
 
-  Future<void> modifierMembre(String id, Json changements) =>
-      _enregistrer([?membre(id), if (me!['membre']['id'] == id) me!['membre'] as Json], changements, '/membres/$id');
+  Future<void> modifierMembre(String id, Json changements) {
+    final envoi = _enregistrer([?membre(id), if (me!['membre']['id'] == id) me!['membre'] as Json], changements, '/membres/$id');
+    // ce que chaque recette a que cette personne préfère éviter vient du serveur
+    if (changements.containsKey('preferences')) envoi.then((_) => loadRecettes()).ignore();
+    return envoi;
+  }
 
   Future<void> regler(Json changements) => _enregistrer([me!['foyer']['reglages'] as Json], changements, '/foyer/reglages');
 

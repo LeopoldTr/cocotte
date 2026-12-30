@@ -1066,6 +1066,14 @@
     }
   },
   "semACuisinerCeSoir": "À cuisiner ce soir",
+  "semUneFoisCuisine": "Une fois cuisiné : {consigne}",
+  "@semUneFoisCuisine": {
+    "placeholders": {
+      "consigne": {
+        "type": "String"
+      }
+    }
+  },
   "semACuisinerLeSoir": "À cuisiner ce soir-là",
   "semCongele": "Au congélateur",
   "semEmporterPour": "À emporter : {qui}",
@@ -1413,6 +1421,26 @@
   },
   "semAlternativesErreur": "Impossible de charger les autres recettes, réessaie plus tard.",
   "semAucuneAlternative": "Aucune autre recette ne tient dans ta semaine.",
+  "semChoisirUnPlat": "Choisir un plat",
+  "semUnPlatPour": "Un plat pour {quand}",
+  "@semUnPlatPour": {
+    "placeholders": {
+      "quand": {
+        "type": "String"
+      }
+    }
+  },
+  "semPlatPrevu": "{nom} prévu {quand}",
+  "@semPlatPrevu": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "quand": {
+        "type": "String"
+      }
+    }
+  },
   "semRemplaceePar": "{nom} remplacée par {par}",
   "@semRemplaceePar": {
     "placeholders": {
@@ -1429,15 +1457,6 @@
   "semAucuneSemaine": "Aucune semaine choisie",
   "semRienCuisine": "Cette semaine-là, rien n'a été cuisiné avec Cocotte.",
   "semSemaineErreur": "Impossible de charger la semaine.",
-  "semRecalculerTitre": "Recalculer le déroulé ?",
-  "semRecalculerTexte": "{n, plural, one{{n} étape faite sera réorganisée} other{{n} étapes faites seront réorganisées}}",
-  "@semRecalculerTexte": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "semRecalculer": "Recalculer",
   "semModifierSelection": "Modifier la sélection",
   "semRestes": "{n, plural, one{{n} reste à finir} other{{n} restes à finir}}",

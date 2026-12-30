@@ -31,6 +31,20 @@ void main() {
     return RepasDuJour(s, semaine, jour);
   }
 
+  test('before its last step is ticked, a dish is not said ready to reheat', () {
+    String? consigne(List<Map<String, Object?>> session) {
+      final r = lire(2);
+      (r.week['menu'] as Map)['session'] = session;
+      return r.consigne(r.a('soir').single);
+    }
+
+    Map<String, Object?> etape(String plat, bool fait) => {'texte': 'Cuire.', 'pour': [plat], 'fait': fait};
+    expect(consigne([etape('dahl', true), etape('dahl', false)]), 'Une fois cuisiné\u00a0: réchauffer 3 min au micro-ondes.');
+    expect(consigne([etape('dahl', true), etape('chili', false)]), 'Réchauffer 3 min au micro-ondes.');
+    // un menu importé sans déroulé : rien ne dit qu'il reste à cuisiner
+    expect(consigne([]), 'Réchauffer 3 min au micro-ondes.');
+  });
+
   test('the deadline comes from the server date, only on its day, and says whether the whole fridge is concerned', () {
     expect(lire(2).aFinir.$1, isEmpty);
     expect(lire(3).aFinir.$1, ['Dahl de lentilles corail', 'Chili aux haricots rouges', 'Tajine de poulet aux olives']);

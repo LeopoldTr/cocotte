@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../core/api.dart';
 import '../core/icones.dart';
 import '../core/ecran_vide.dart';
+import '../core/feuille.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
@@ -13,6 +14,7 @@ import 'bande_recette.dart';
 import 'bibliotheque.dart';
 import 'decouvrir.dart';
 import 'filtres.dart';
+import 'recette_editor.dart';
 import 'recherche.dart';
 
 // Toutes les recettes du foyer, en bandes : la recherche par nom, les filtres, et la porte de Découvrir.
@@ -56,6 +58,11 @@ class _RecettesPageState extends State<RecettesPage> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AppScope(state: s, child: const Decouvrir())));
   }
 
+  void _creer() {
+    final s = AppScope.of(context);
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AppScope(state: s, child: const RecetteEditor())));
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
@@ -89,6 +96,8 @@ class _RecettesPageState extends State<RecettesPage> {
       const SizedBox(height: 12),
       // le catalogue partagé en cartes, hors de toute semaine : les réponses de chacun font le match du foyer
       if (q.isEmpty) BandeDecouvrir(s.recettes, onTap: _decouvrir),
+      // toujours à la même place, et là où on constate qu'elle manque
+      if (q.isEmpty || trouvees.isEmpty) ActionFeuille(LucideIcons.plus, t.semCreerRecette, id: 'creer-recette', onTap: _creer),
       if (rien)
         RienTrouve(
           texte: trouvees.isEmpty

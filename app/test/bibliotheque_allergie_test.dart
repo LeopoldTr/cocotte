@@ -47,4 +47,30 @@ void main() {
     expect(tester.getRect(ligne).bottom, lessThanOrEqualTo(740 - 48));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('with the keyboard open, the dishes found stay above it', (tester) async {
+    ecran(tester, const Size(360, 740));
+    final serveur = serveurPlan(semaineAChoisir());
+    final client = MockClient((r) async => switch ('${r.method} ${r.url.path}') {
+      'GET /recettes' => json([for (var i = 0; i < 40; i++) {...recette, 'id': 'p$i', 'nom': 'Plat $i'}]),
+      _ => await relayer(serveur, r),
+    });
+    await tester.pumpWidget(BatchApp(client: client, today: DateTime(2026, 9, 26, 20)));
+    await tester.pumpAndSettle();
+    await toutesNosRecettes(tester);
+    await tester.tap(find.widgetWithText(TextField, 'Rechercher'));
+    const clavier = 300.0;
+    tester.view.viewInsets = FakeViewPadding(bottom: clavier * tester.view.devicePixelRatio);
+    addTearDown(tester.view.reset);
+    await tester.enterText(find.widgetWithText(TextField, 'Rechercher'), 'plat 3');
+    await tester.pumpAndSettle();
+    final deuxieme = find.widgetWithText(RecetteTile, 'Plat 30');
+    expect(tester.getRect(deuxieme).bottom, lessThanOrEqualTo(740 - clavier));
+
+    // le clavier refermé, la feuille se tire de nouveau vers le bas
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    expect(tester.getRect(deuxieme).bottom, lessThanOrEqualTo(740));
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -9,6 +9,8 @@ import type { Langue } from "../bc/messages.ts"
 import { lisible } from "../bc/problemes.ts"
 import type { Probleme } from "../bc/problemes.ts"
 import type { Menu } from "../bc/types.ts"
+import type { ContexteSemaine } from "./contexte.ts"
+import type { Db } from "./db.ts"
 import { hash, HttpError, parse } from "./http.ts"
 import type { Env, Membre, Minuteur } from "./http.ts"
 import { exigerQuelquun } from "./presences.ts"
@@ -21,12 +23,19 @@ const sansStructure = (e: object) => Object.fromEntries(Object.entries(e).filter
 export const empreinteDe = (choix: { etapes: object[] }[]) => hash(JSON.stringify(choix.map((r) => ({ ...r, etapes: r.etapes.map(sansStructure) }))))
 
 // le menu enregistré vient des mêmes recettes aux mêmes portions : un plan sans empreinte ne compare que les portions
-const memesPlats = (menu: Menu | null, choix: { id: string; choisies: number }[], empreinte: string) =>
+export const memesPlats = (menu: Menu | null, choix: { id: string; choisies: number }[], empreinte: string) =>
   menu?.empreinte ? menu.empreinte === empreinte : menu?.plats.length === choix.length && choix.every((r) => menu.plats.some((p) => p.id === r.id && p.portions === r.choisies))
 
 const memeSelection = (menu: Menu | null, choix: { id: string; choisies: number }[], empreinte: string, signature: string) => memesPlats(menu, choix, empreinte) && (menu?.signature ?? signature) === signature
 
-// Valider le plan de la semaine : une semaine déjà validée est replanifiée, et ses étapes cochées repartent de zéro, sauf si rien n'a changé
+// le menu tel qu'en base, sans les marques de lecture : comparé à l'écriture, un changement de l'autre téléphone entre-temps se voit
+export const menuEnBase = async (db: Db, semaineId: string) => {
+  const [{ menu }] = await db.query<{ menu: Menu | null }>("select menu from semaines where id = $1", [semaineId])
+  if (!menu) throw new HttpError(409, [http.aucunPlan()])
+  return menu
+}
+
+// Valider le plan de la semaine : une semaine déjà validée est replanifiée en gardant ses étapes cochées et ses repas échangés
 // Un nouveau plan qui a des erreurs bloquantes est refusé, comme dans l'application : l'assistant passe par ici aussi
 export async function valider(s: Semaines, m: Membre, week: Awaited<ReturnType<Semaines["weekView"]>>, langue: Langue) {
   const ctx = await s.contexte(m, week.semaine)
@@ -38,7 +47,7 @@ export async function valider(s: Semaines, m: Membre, week: Awaited<ReturnType<S
   const empreinte = empreinteDe(choix)
   const inchange = memeSelection(week.menu, choix, empreinte, ctx.signature)
   if (inchange) await recontrolerAllergies(s, m, week.menu)
-  else await enregistrerPlan(s, m, week.id, { ...s.planifie(ctx, week.semaine, choix), signature: ctx.signature, empreinte })
+  else await enregistrerPlan(s, m, week, choix, { signature: ctx.signature, empreinte }, ctx)
   return { ...(await s.weekResponse(m, inchange ? week : await s.weekView(m, week.semaine), langue)), inchange }
 }
 
@@ -51,16 +60,28 @@ const recontrolerAllergies = async (s: Semaines, m: Membre, menu: Menu | null) =
   if (menu) refuser((await s.verify(m, menu)).errors.filter((e) => e.code === "allergene"))
 }
 
-const enregistrerPlan = async (s: Semaines, m: Membre, semaineId: string, menu: Menu) => {
-  const r = await s.verify(m, menu)
-  refuser(bloquantes(r.errors))
-  await s.db.query("update semaines set menu = $1::text::jsonb, session_statut = 'prete', session_erreurs = '[]' where id = $2", [JSON.stringify({ ...menu, estime: r.paid }), semaineId])
+type Selection = ReturnType<Semaines["selection"]>
+const enregistrerPlan = async (s: Semaines, m: Membre, week: { id: string; semaine: string }, choix: Selection, marques: { signature: string; empreinte: string }, ctx: ContexteSemaine) => {
+  const verifie = await s.verifier(m, week.semaine)
+  // null si le menu a bougé depuis sa lecture : une étape cochée entre-temps sur l'autre téléphone n'est pas perdue
+  const ecrire = async () => {
+    const [{ menu: avant }] = await s.db.query<{ menu: Menu | null }>("select menu from semaines where id = $1", [week.id])
+    const { plan, menu } = s.replanifie(ctx, week.semaine, choix, avant, verifie)
+    refuser(bloquantes(verifie(plan).errors))
+    const [ecrit] = await s.db.query(
+      "update semaines set menu = $1::text::jsonb, session_statut = 'prete', session_erreurs = '[]' where id = $2 and menu is not distinct from $3::text::jsonb returning id",
+      [JSON.stringify({ ...menu, ...marques, estime: verifie(menu).paid }), week.id, avant && JSON.stringify(avant)],
+    )
+    return ecrit
+  }
+  for (let essai = 0; essai < 3; essai++) if (await ecrire()) return
+  throw new HttpError(409, [http.semaineChangee()])
 }
 
 // Valider le plan, puis cuisiner ensemble les étapes des recettes
 export function routesPlan(app: Hono<Env>, s: Semaines) {
   const { db, data, now, weekParam, weekView, semaineDuMembre, weekResponse, verify, enCours } = s
-  // Valider enregistre le menu et ses étapes, celles des recettes mises bout à bout ; revalider après un changement recommence.
+  // Valider enregistre le menu et ses étapes, celles des recettes mises bout à bout ; revalider après un changement garde les coches et les repas échangés.
   app.post("/semaines/:semaine/plan", async (c) => {
     const { m, week } = await semaineDuMembre(c)
     return c.json(await valider(s, m, week, c.get("langue")))
@@ -71,18 +92,22 @@ export function routesPlan(app: Hono<Env>, s: Semaines) {
     const { m, week } = await semaineDuMembre(c)
     const repas = z.object({ jour: z.number().int().min(1).max(7), moment: z.enum(["midi", "soir"]) })
     const { a, b } = await parse(c.req, z.object({ a: repas, b: repas }))
-    if (!week.menu) throw new HttpError(409, [http.aucunPlan()])
-    const r = echangerT(week.menu, a, b, data.catalog)
+    const avant = await menuEnBase(db, week.id)
+    const r = echangerT(avant, a, b, data.catalog)
     if (r.erreurs.length) throw new HttpError(400, r.erreurs)
     // les contrôles de bc/ sur le plan échangé : rien de bloquant qui n'y était déjà
-    const nouvelles = nouvellesBloquantes((await verify(m, week.menu)).errors, (await verify(m, r.menu)).errors)
+    const nouvelles = nouvellesBloquantes((await verify(m, avant)).errors, (await verify(m, r.menu)).errors)
     if (nouvelles.length) throw new HttpError(400, nouvelles)
-    // seuls les repas bougent : une étape cochée en même temps sur l'autre téléphone n'est pas écrasée
-    await db.query("update semaines set menu = menu || jsonb_build_object('plats', $1::text::jsonb, 'non_couverts', $2::text::jsonb) where id = $3", [
+    // seuls les repas bougent : une étape cochée en même temps sur l'autre téléphone n'est pas écrasée ; un plan refait entre-temps, non plus
+    const ecrit = await db.query("update semaines set menu = menu || jsonb_build_object('plats', $1::text::jsonb, 'non_couverts', $2::text::jsonb, 'echanges', $3::text::jsonb, 'combles', $4::text::jsonb) where id = $5 and menu->'plats' = $6::text::jsonb returning id", [
       JSON.stringify(r.menu.plats),
       JSON.stringify(r.menu.non_couverts),
+      JSON.stringify(r.menu.echanges),
+      JSON.stringify(r.menu.combles ?? []),
       week.id,
+      JSON.stringify(avant.plats),
     ])
+    if (!ecrit.length) throw new HttpError(409, [http.semaineChangee()])
     return c.json(await weekResponse(m, await weekView(m, week.semaine), c.get("langue")))
   })
 
@@ -105,12 +130,12 @@ export function routesPlan(app: Hono<Env>, s: Semaines) {
   app.post("/semaines/:semaine/minuteurs", async (c) => {
     const { m, week } = await semaineDuMembre(c)
     // plat et etape : la cuisson qu'il surveille, finie quand il sonne
-    const body = await parse(
-      c.req,
-      z.object({ nom: text, minutes: z.number().positive().max(24 * 60), plat: z.string().max(100).optional(), etape: z.number().int().min(1).optional() }),
-    )
+    const Duree = z.number().positive().max(24 * 60)
+    // fin : un minuteur remis garde la sienne, quelle que soit l'heure du téléphone
+    const Fin = z.iso.datetime().refine((x) => Date.parse(x) <= now().getTime() + 24 * 3_600_000)
+    const body = await parse(c.req, z.object({ nom: text, minutes: Duree, fin: Fin.optional(), plat: z.string().max(100).optional(), etape: z.number().int().min(1).optional() }))
     const lien = body.plat && body.etape ? { plat: body.plat, etape: body.etape } : {}
-    const minuteur: Minuteur = { id: randomUUID(), nom: body.nom, fin: new Date(now().getTime() + body.minutes * 60_000).toISOString(), par: m.nom, ...lien }
+    const minuteur: Minuteur = { id: randomUUID(), nom: body.nom, fin: body.fin ?? new Date(now().getTime() + body.minutes * 60_000).toISOString(), par: m.nom, ...lien }
     // ajout atomique : deux minuteurs lancés en même temps ne s'écrasent pas
     const [row] = await db.query<{ minuteurs: Minuteur[] }>("update semaines set minuteurs = minuteurs || $1::text::jsonb where id = $2 returning minuteurs", [
       JSON.stringify([minuteur]),

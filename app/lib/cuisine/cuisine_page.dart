@@ -288,7 +288,7 @@ class _CuisinePageState extends State<CuisinePage> {
   }
 
   Future<bool> _envoyer(AppState s, int i, bool valeur) async {
-    setState(() => _enEnvoi.add(i));
+    if (mounted) setState(() => _enEnvoi.add(i));
     final ok = await _attente!.ajouter(i + 1, {'fait': valeur});
     // la relecture avant de rendre la main : l'étape reste faite à l'écran
     await s.loadWeek().catchError((_) {});
@@ -304,7 +304,9 @@ class _CuisinePageState extends State<CuisinePage> {
     final suivant = [...globaux.skip(vue + 1), ...globaux.take(vue)].firstWhere((g) => g != i && !a.fait(g), orElse: () => i);
     setState(() => s.vueCuisine[platId] = globaux.indexOf(suivant));
     // finie avant la sonnerie : son minuteur n'a plus de raison de sonner
-    if (a.minuteurLie(i) case final m?) unawaited(s.arreterMinuteur(m, s.maintenant).catchError((_) {}));
+    final minuteur = a.minuteurLie(i);
+    final enCuisson = a.cuisson(i) != null;
+    final arret = minuteur == null ? null : s.arreterMinuteur(minuteur, s.maintenant).catchError((_) {});
     unawaited(() async {
       final ok = await _envoyer(s, i, true);
       if (!mounted) return;
@@ -323,6 +325,11 @@ class _CuisinePageState extends State<CuisinePage> {
             onPressed: () async {
               await _envoyer(s, i, false);
               if (mounted) setState(() => s.vueCuisine[platId] = vue);
+              if (!enCuisson) return;
+              await arret;
+              Future<void> remettre() => s.remettreMinuteur(minuteur!);
+              // le message survit à la page : « Annuler » marche encore depuis Semaine
+              await (mounted ? run(context, remettre) : remettre().catchError((_) {}));
             },
           ),
           // au-dessus des flèches et du bouton, sous la consigne (DessinPuisTexte lui garde sa place) : la suite se lit et se touche tout de suite

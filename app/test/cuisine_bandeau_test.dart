@@ -106,7 +106,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('15:00'), findsWidgets);
     final relance = corps.where((c) => c.containsKey('POST /semaines/2026-W40/minuteurs')).last.values.single as Map;
-    expect([relance['plat'], relance['etape'], relance['minutes']], ['dinde', 1, 15]);
+    // sa fin telle quelle, quelle que soit l'heure du téléphone
+    expect([relance['plat'], relance['etape'], relance['minutes'], relance['fin']], ['dinde', 1, 15, today.add(const Duration(minutes: 15)).toIso8601String()]);
     await tester.pumpWidget(const SizedBox());
   });
 

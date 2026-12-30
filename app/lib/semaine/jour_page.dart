@@ -11,6 +11,7 @@ import '../l10n/l10n.dart';
 import 'bandes.dart';
 import 'congelateur_page.dart';
 import 'menu_repas.dart';
+import 'remplacer.dart';
 import 'repas_du_jour.dart';
 import 'semaine_page.dart';
 
@@ -124,10 +125,30 @@ class _Manque extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     final (fond, texte) = BandeEncre.couleurs(context);
+    final style = Theme.of(context).textTheme.titleMedium?.copyWith(color: texte);
+    final semaine = r.week['semaine'] as String;
+    // un déjeuner se cuisine la veille : celui d'aujourd'hui ne se remplit plus
+    final possible = !r.passe && !(r.estAujourdhui && moment == 'midi') && r.s.modifiable && r.s.affichee == semaine;
     return Bande(
       couleur: fond,
-      child: Text(context.t.semRienPrevuPour(r.nom, momentTexte(moment), r.sansRepas(moment).join(', ')), style: Theme.of(context).textTheme.titleMedium?.copyWith(color: texte)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t.semRienPrevuPour(r.nom, momentTexte(moment), r.sansRepas(moment).join(', ')), style: style),
+          if (possible)
+            Semantics(
+              key: ValueKey('remplir-${r.id}-$moment'),
+              identifier: 'remplir-${r.id}-$moment',
+              child: TextButton(
+                style: TextButton.styleFrom(padding: const EdgeInsets.only(right: 12), minimumSize: const Size(48, 48), alignment: Alignment.centerLeft, foregroundColor: texte),
+                onPressed: () => remplirRepas(context, semaine, jour: r.jour, moment: moment, quand: '${jourDe(r.week, r.jour)} ${momentTexte(moment)}'),
+                child: Text(t.semChoisirUnPlat, style: TextStyle(color: texte, decoration: TextDecoration.underline, decorationColor: texte, decorationThickness: 2)),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

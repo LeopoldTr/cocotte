@@ -9,6 +9,7 @@ import '../core/state.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
+import '../semaine/bandes.dart' show LigneIcone;
 import 'allergies.dart';
 import 'avis_foyer.dart';
 import 'doses.dart';
@@ -62,6 +63,7 @@ class RecetteTile extends StatelessWidget {
         ),
         // avant le choix : la même mention que dans l'onglet Recettes
         for (final m in mentionsAllergie(AppScope.of(context), r)) Padding(padding: const EdgeInsets.only(top: 4), child: Mention(m)),
+        for (final x in aEviter(r)) Padding(padding: const EdgeInsets.only(top: 4), child: LigneIcone(LucideIcons.circleAlert, x)),
         if (r['avis_foyer'] != null) Padding(padding: const EdgeInsets.only(top: 4), child: BadgeFoyer(r)),
       ],
     ),

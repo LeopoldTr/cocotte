@@ -22,20 +22,16 @@ String nomMinuteur(String nom) {
   return '$court ${m[2]}';
 }
 
-// annulé avant la sonnerie : remis au besoin avec le temps qu'il lui restait
+// annulé avant la sonnerie : remis au besoin, à la même heure
 Future<void> annulerMinuteur(BuildContext context, Json m) async {
   final s = AppScope.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final t = context.t;
-  final reste = finDe(m).difference(s.maintenant);
   await run(context, () => s.arreterMinuteur(m, s.maintenant));
   messenger
     ..clearSnackBars()
     ..showSnackBar(
-      snack(
-        t.cuiMinuteurAnnule,
-        annuler: () => s.demarrerMinuteur(m['nom'] as String, reste.inMilliseconds / 60000, plat: m['plat'] as String?, etape: m['etape'] as int?).catchError((_) {}),
-      ),
+      snack(t.cuiMinuteurAnnule, annuler: () => s.remettreMinuteur(m).catchError((_) {})),
     );
 }
 

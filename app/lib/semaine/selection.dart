@@ -2,6 +2,7 @@ import '../core/api.dart';
 import '../core/state.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
+import '../recettes/allergies.dart';
 
 // Ce qui empêche de valider : le plat en cause, ou aucun quand ça touche toute la semaine
 typedef Blocage = ({String titre, List<String> details, String? plat});
@@ -32,6 +33,7 @@ class SelectionSemaine {
       for (final m in s.membres)
         for (final a in List<String>.from(m['profil']?['allergenes'] ?? const []))
           if ((r['etiquettes']?['allergenes'] as List?)?.contains(a) == true) traduction.semAllergiePlat(m['nom'] as String, s.referentiel.allergene(a)),
+    if (propositions[r['id']]?['alertes'] == null) ...aEviter(r),
     // ponytail: un soir mal choisi se reconnaît au nom du plat dans la phrase du serveur ; un format qui l'omettrait ne perd que cette phrase
     for (final e in textes(week['apercu']?['alertes']))
       if (e.contains(r['nom'] as String)) e,

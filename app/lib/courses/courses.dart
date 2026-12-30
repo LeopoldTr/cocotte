@@ -54,6 +54,20 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
 
   GlobalKey _cle(String k) => _cles.putIfAbsent(k, GlobalKey.new);
 
+  // l'article qu'on vient d'ajouter, tant que la liste ne l'a pas encore affiché
+  String? _ajoute;
+
+  // Rangé dans son rayon ou tout en bas : la liste défile jusqu'à lui. On l'ajoute depuis le haut, il est toujours plus bas.
+  Future<void> _montrer(String id) async {
+    BuildContext? ligne() => [for (final e in _cles.entries) if (e.key.endsWith(':ajout-$id')) ?e.value.currentContext].firstOrNull;
+    // les bandes hors de l'écran ne sont pas encore construites
+    while (mounted && ligne() == null && _defilement.hasClients && _defilement.position.extentAfter > 0) {
+      final p = _defilement.position;
+      await _defilement.animateTo(min(p.maxScrollExtent, p.pixels + p.viewportDimension * .8), duration: const Duration(milliseconds: 120), curve: Curves.linear);
+    }
+    if (ligne() case final c? when c.mounted) await Scrollable.ensureVisible(c, alignment: .5, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
+  }
+
   void _replier(String nom, String cle) {
     final hauteur = _cles[cle]?.currentContext?.size?.height ?? 0;
     setState(() {
@@ -154,6 +168,8 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
     final p = await saisirPeremption(context, actuelle: actuelle);
     if (p == null || !mounted) return;
     if (peremptionCourte(p, c)) ScaffoldMessenger.of(context).showSnackBar(snack(context.t.couPeremptionCourte(dateCourte(p), dateCourte(c['limite_peremption'] as String)), dessus: 16));
+    // déjà rangé avec ce qui est pris : sans réseau, noter sa date ne l'en sort pas
+    if (!enPlace.contains(c['nom'])) _replies.add(c['nom'] as String);
     await cocher(s, c['nom'] as String, {'coche': true, 'achat': achatDe(c), 'peremption': p});
   }
 
@@ -161,6 +177,8 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
     _replies.remove(c['nom']);
     if (!coche) _hauteurs[c['nom'] as String] = hauteur;
     if (!coche && s.horsLigne != null) enPlace.add(c['nom'] as String);
+    // « à acheter plus tard » : passé tout de suite avec ce qui est pris, sans se replier
+    if (!coche && s.horsLigne == null && !seGarde(c)) _replies.add(c['nom'] as String);
     if (!coche) onCocher?.call();
     cocher(s, c['nom'] as String, {'coche': !coche, 'achat': achatDe(c)});
     if (coche || !perissable(c)) return;
@@ -203,11 +221,18 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
     }
 
     final liste = ListeCourses(week: s.listeCourses!, enAttente: s.cochesDe(s.semaineCourses), horsLigne: horsLigne, moi: s.me?['membre']?['nom'] as String?);
+    // son rayon vient de la réponse du serveur : sans elle, il attend en bas et n'en bouge plus
+    if (_ajoute case final id? when liste.ajouts.any((a) => a['id'] == id) && !s.envois.any((o) => o['id'] == id && o['retarde'] != true)) {
+      _ajoute = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_montrer(id)));
+    }
     final parRecette = _vue == 'recette';
     final articles = liste.articles;
     final restants = articles.where((c) => !liste.etat(c).coche).toList();
     // ce qui ne tiendrait pas des courses au jour où il est cuisiné attend à part
     final plusTard = restants.where((c) => !seGarde(c)).toList();
+    // coché sans réseau, il y reste aussi, barré
+    final enAttente = articles.where((c) => !seGarde(c) && (!liste.etat(c).coche || enPlace.contains(c['nom']))).toList();
     // seule source de vérité pour le décompte, partagée avec le nombre de l'onglet Courses (articlesRestants)
     final (:panier, :restant) = comptageArticles(articles, (c) => liste.etat(c).coche, liste.ajouts);
     // un article qui vient d'être coché reste affiché le temps de se replier ; coché sans réseau, il reste, barré, jusqu'à son envoi
@@ -266,7 +291,7 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
       ouvert: false,
       onOuvrir: () {},
     );
-    final avant = plusTard.where(cuiteAvant).toList(), apres = plusTard.where((c) => !cuiteAvant(c)).toList();
+    final avant = enAttente.where(cuiteAvant).toList(), apres = enAttente.where((c) => !cuiteAvant(c)).toList();
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -286,7 +311,7 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
               total: restants.fold<num>(0, (somme, c) => somme + ((c['cout'] as num?) ?? 0)),
               vue: _vue,
               onVue: _choisirVue,
-              onAjouter: () => ajouterAjout(context, s),
+              onAjouter: () => ajouterAjout(context, s, montrer: (id) => _ajoute = id),
               onPartager: () => s.partager([listeAPartager(restants.where(seGarde).toList(), const [], [for (final a in liste.ajouts) if (a['coche'] != true) a], rayon: s.referentiel.rayon), plusTardAPartager(plusTard)].where((x) => x.isNotEmpty).join('\n\n')),
             ),
             // tout acheté : la dépense est la suite ; déjà notée, elle se relit ici

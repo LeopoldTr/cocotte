@@ -30,3 +30,40 @@ class _VientDArriverState extends State<VientDArriver> with SingleTickerProvider
     child: widget.child,
   );
 }
+
+// Une page qui se ferme sur sa réponse : le second coup irait à ce qu'elle découvre, un article sous le bouton par exemple.
+void ignorerLeSecondCoup(BuildContext context) {
+  late final OverlayEntry voile;
+  voile = OverlayEntry(builder: (_) => _Voile(onFini: () => voile
+    ..remove()
+    ..dispose()));
+  Overlay.of(context, rootOverlay: true).insert(voile);
+}
+
+class _Voile extends StatefulWidget {
+  const _Voile({required this.onFini});
+
+  final VoidCallback onFini;
+
+  @override
+  State<_Voile> createState() => _VoileState();
+}
+
+class _VoileState extends State<_Voile> with SingleTickerProviderStateMixin {
+  late final _attente = AnimationController(vsync: this, duration: VientDArriver.attente, animationBehavior: AnimationBehavior.preserve);
+
+  @override
+  void initState() {
+    super.initState();
+    _attente.forward().whenComplete(widget.onFini);
+  }
+
+  @override
+  void dispose() {
+    _attente.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const AbsorbPointer(child: SizedBox.expand());
+}
