@@ -450,7 +450,7 @@
   "semRecalculer": "Recalculate",
   "semModifierSelection": "Edit the selection",
   "semRestes": "{n, plural, =1{1 leftover to use up} other{{n} leftovers to use up}}",
-  "semSansRepas": "No meal planned for: {plats}. There are too many portions, or the dish does not keep long enough. You can remove it in “Edit the selection”.",
+  "semSansRepas": "No meal planned for: {plats}. Too many portions, or a dish that does not keep long enough. You can cut down in “Edit the selection”.",
   "semJourVide": "Nothing planned on {jour}: with the new cooking day, this week starts on {debut}.",
   "semJoursVides": "Nothing planned from {du} to {au}: with the new cooking day, this week starts on {debut}.",
   "semDejaPrevus": "Until {fin}, your meals are already planned in the week before. This one is cooked that day and starts on {debut}.",

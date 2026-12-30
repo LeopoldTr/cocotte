@@ -73,5 +73,11 @@ export function relacher(m: Menu, debut: number): Consommes {
   return Object.fromEntries(Object.entries(m.consommes ?? {}).filter(([id]) => !non.has(id)))
 }
 
+// les articles pris par des plats déjà cuisinés et dont plus aucun plat à cuisiner n'a besoin : il n'y a plus rien à en racheter
+export function plusACuisiner(m: Menu, debut: number, cat: Catalog): Set<string> {
+  const encore = parArticle(m.plats.filter((p) => !dejaCuit(m, p, debut)).flatMap((p) => effective(m, p)), cat)
+  return new Set(Object.values(m.consommes ?? {}).flatMap((xs) => xs.map((l) => l.nom)).filter((nom) => !encore.has(nom)))
+}
+
 // décoché, un article n'avait pas été acheté : aucun plat ne l'a donc pris
 export const sansArticle = (consommes: Consommes, article: string): Consommes => Object.fromEntries(Object.entries(consommes).map(([id, xs]) => [id, xs.filter((l) => l.nom !== article)]))

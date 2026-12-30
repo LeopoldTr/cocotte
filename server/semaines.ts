@@ -16,7 +16,7 @@ import type { Langue } from "../bc/messages.ts"
 import { vue } from "../bc/problemes.ts"
 import { achatParDefaut, conservationDesCourses, cuissonsDesArticles } from "../bc/peremption.ts"
 import { replanifier } from "../bc/replanifier.ts"
-import { consommer } from "../bc/consomme.ts"
+import { consommer, plusACuisiner } from "../bc/consomme.ts"
 import { commence, retenir } from "../bc/cuits.ts"
 import { passesDe } from "../bc/passe.ts"
 import { sertInterdit } from "../bc/repas.ts"
@@ -175,7 +175,7 @@ export function semaineServices(s: Foyers & Recettes) {
     const cuissons = rapport && w.menu ? cuissonsDesArticles(w.menu, data.catalog, data.reference) : new Map()
     const conservation = <L extends { nom: string }>(lignes: L[]) => conservationDesCourses(lignes, { cuissons, cat: data.catalog, ref: data.reference, achat, aujourdhui: ctx.aujourdhui })
     const courses = rapport && conservation(rapport.courses)
-    const cochees = casesCochees(cases, rapport, cuissons, achat)
+    const cochees = casesCochees(cases, rapport, cuissons, achat, rapport && w.menu ? plusACuisiner(w.menu, debutDe(ctx, w.menu), data.catalog) : undefined)
     return {
       ...w,
       // les dates du séjour, null à la maison ; les repas où il manque quelqu'un ; ce qui a changé à table depuis la validation

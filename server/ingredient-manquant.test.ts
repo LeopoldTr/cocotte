@@ -185,3 +185,25 @@ test("undone then changed again, the cooked dish is still used up; a dish only p
   await x.valider()
   assert.equal(await total(x), avant + 1400)
 })
+
+test("once every dish that uses an article is cooked, what a dish taken off had used is not asked again", async () => {
+  const w = await semaine([14, 14], dinde(4))
+  await acheter(w)
+  // Plat C, ajouté après les courses, est commencé puis retiré ; les deux autres se cuisinent
+  const c = await nouveau(w, "Plat C", dinde(8))
+  await w.choisir(w.a, 10)
+  await w.choisir(c, 4)
+  await w.valider()
+  assert.equal(coche(await lire(w)).a_jour, false)
+  const cuire = async (id: string) => w.req("PATCH", `${S}/session/${(await lire(w)).menu.session.findIndex((e: any) => e.pour.includes(id)) + 1}`, { fait: true })
+  await cuire(c)
+  await w.choisir(c, 0)
+  await w.choisir(w.a, 14)
+  await w.valider()
+  // les deux autres restent à cuisiner : il manque ce que C a pris
+  assert.equal(coche(await lire(w)).a_jour, false)
+  await cuire(w.a)
+  assert.equal(coche(await lire(w)).a_jour, false)
+  await cuire(w.b)
+  assert.equal(coche(await lire(w)).a_jour, true)
+})

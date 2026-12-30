@@ -1,5 +1,6 @@
 import 'package:batch_cooking/core/api.dart';
 import 'package:batch_cooking/core/state.dart';
+import 'package:batch_cooking/core/weeks.dart';
 import 'package:batch_cooking/main.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -120,13 +121,14 @@ void main() {
       'menu': {
         ...w['menu'] as Map,
         'plats': [
-          {...premier, 'jours': <int>[]},
+          {...premier, 'jours': <int>[], 'repas': <String>[], 'mangeurs': <Object>[], 'parts': <num>[]},
+          {...premier, 'id': 'r2', 'nom': 'Chili', 'portions': 6, 'jours': [3], 'repas': ['soir'], 'mangeurs': [<String>[]], 'parts': [2.5]},
           ...autres,
         ],
       },
     };
     await tester.pumpWidget(BatchApp(client: serveur(), today: DateTime(2026, 9, 23, 15)));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Aucun repas prévu pour : ${premier['nom']}.'), findsOneWidget);
+    expect(find.textContaining('Aucun repas prévu pour : ${premier['nom']}, Chili (${portionsDe(3.5)}).'), findsOneWidget);
   });
 }

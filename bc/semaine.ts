@@ -125,12 +125,13 @@ export const totalCourses = (rapport: Rapport, cases: Case[]) => {
 
 const achatsDu = (rapport: Rapport | null) => new Map((rapport ? [...rapport.courses, ...rapport.placard] : []).map((x) => [x.nom, x.achat]))
 
-// a_jour faux : il faut en acheter plus que ce qui a été coché (revalidation), la case ne vaut plus ; moins, l'article est déjà acheté ; peremption_courte : la date lue tombe avant le jour que l'achat de ces courses doit atteindre (limiteDe)
-export function casesCochees(cases: Case[], rapport: Rapport | null, cuissons: Map<string, Cuissons> = new Map(), courses: string | null = null) {
+const couvre = (achete: string, voulu: string | undefined) => achete === voulu || (!!voulu && suffit(achete, voulu))
+// a_jour faux : il faut en acheter plus que ce qui a été coché (revalidation), la case ne vaut plus ; moins, ou si plus aucun plat à cuisiner n'en demande (finis), l'article est déjà acheté ; peremption_courte : la date lue tombe avant le jour que l'achat de ces courses doit atteindre (limiteDe)
+export function casesCochees(cases: Case[], rapport: Rapport | null, cuissons: Map<string, Cuissons> = new Map(), courses: string | null = null, finis: Set<string> = new Set()) {
   const achats = achatsDu(rapport)
   const aJour = (x: Case) => {
     const achat = achats.get(x.nom)
-    return x.achat === null || achat === x.achat || (!!achat && suffit(x.achat, achat))
+    return x.achat === null || finis.has(x.nom) || couvre(x.achat, achat)
   }
   return cases.filter((x) => x.coche).map((x) => ({ nom: x.nom, achat: x.achat, par: x.par, acheter: x.acheter, a_jour: aJour(x), ...peremptionDe(x.peremption, cuissons.get(x.nom), courses) }))
 }

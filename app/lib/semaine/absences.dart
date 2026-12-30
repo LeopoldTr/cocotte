@@ -190,15 +190,22 @@ class Jonction extends StatelessWidget {
   }
 }
 
-// Un plat gardé au menu que le plan ne sert à personne : on l'achèterait et le cuisinerait pour rien.
+// Un plat gardé au menu que le plan ne sert à personne, ou pas en entier : on l'achèterait et le cuisinerait pour rien.
 class SansRepas extends StatelessWidget {
   const SansRepas(this.week, {super.key});
 
   final Json week;
 
+  // les portions qu'aucun repas ne sert
+  num _enTrop(Json p) => (p['portions'] as num) - List<num>.from(p['parts'] as List).fold<num>(0, (s, n) => s + n);
+
   @override
   Widget build(BuildContext context) {
-    final noms = [for (final p in List<Json>.from(week['menu']['plats'] as List)) if (p['retire'] != true && (p['jours'] as List? ?? const [0]).isEmpty) p['nom'] as String];
+    final noms = [
+      for (final p in List<Json>.from(week['menu']['plats'] as List))
+        if (p['retire'] != true && p['parts'] != null)
+          if (_enTrop(p) case final n when n >= 1) (p['parts'] as List).isEmpty ? p['nom'] as String : '${p['nom']} (${portionsDe(n)})',
+    ];
     if (noms.isEmpty) return const SizedBox.shrink();
     return Bande(couleur: Theme.of(context).colorScheme.surfaceContainerLow, child: Text(context.t.semSansRepas(noms.join(', ')), style: Theme.of(context).textTheme.titleSmall));
   }
