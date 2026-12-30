@@ -52,6 +52,7 @@ class BandeRecette extends StatelessWidget {
     final nom = r['nom'] as String;
     final meta = t.recMetaBande(duree(dureeRecette(r)), euros(r['cout_portion'] as num));
     final mentions = mentionsAllergie(s, r);
+    final evitee = aEviter(r);
     final aime = quiAime(r);
     final grand = texteAgrandi(context);
     final style = theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600);
@@ -65,6 +66,7 @@ class BandeRecette extends StatelessWidget {
         Text(meta, style: style),
         if (choisies > 0) Text(t.recPartsChoisies(choisies), style: style?.copyWith(fontWeight: FontWeight.w800)),
         for (final m in mentions) Mention(m),
+        for (final x in evitee) Text(x, style: style),
         if (aime != null) Text(aime, style: style),
       ],
     );
@@ -74,7 +76,7 @@ class BandeRecette extends StatelessWidget {
       key: ValueKey(id),
       identifier: id,
       button: true,
-      label: [nom, meta, if (choisies > 0) t.recPartsChoisies(choisies), ...mentions, ?aime].join('. '),
+      label: [nom, meta, if (choisies > 0) t.recPartsChoisies(choisies), ...mentions, ...evitee, ?aime].join('. '),
       excludeSemantics: true,
       onTap: onTap,
       child: Material(

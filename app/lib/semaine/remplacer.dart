@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
@@ -10,6 +11,7 @@ import '../core/theme.dart';
 import '../core/ui.dart';
 import '../core/weeks.dart';
 import '../l10n/l10n.dart';
+import '../recettes/allergies.dart';
 import '../recettes/avis_foyer.dart';
 import '../recettes/filtres.dart';
 import 'bandes.dart';
@@ -163,6 +165,7 @@ class _Alternative extends StatelessWidget {
       children: [
         Text(a['nom'] as String, textScaler: echelleTitre(context), style: theme.textTheme.titleLarge),
         Text([nomCuisine(a['cuisine']), duree(dureeRecette(a)), t.semParPortion(euros(a['cout_portion'] as num))].join(', '), style: theme.textTheme.bodyMedium),
+        for (final x in aEviter(a)) LigneIcone(LucideIcons.circleAlert, x),
         if (a['avis_foyer'] != null) BadgeFoyer(a),
       ],
     );

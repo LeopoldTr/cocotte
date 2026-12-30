@@ -81,6 +81,7 @@ class PageDeck extends StatelessWidget {
                         for (final m in mentions) Mention(m),
                         for (final a in allergiesDuFoyer(s, r))
                           if (a.presents.isEmpty) Text(constatAllergie(a), style: fait),
+                        for (final x in aEviter(r)) Text(x, style: fait),
                         if (aime != null) Text(aime, style: fait),
                         if (description.isNotEmpty) Text(description, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyLarge),
                       ],

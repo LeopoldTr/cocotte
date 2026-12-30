@@ -140,8 +140,13 @@ const citer = (xs: Ecart[], langue: Langue) => {
 }
 
 // Les écarts d'une recette en phrases, par personne et par motif, les plus graves d'abord ; qui ne peut pas la manger aura un autre plat
-export function alertesT(r: RecetteLue, personnes: Personne[], cat: Catalog): Texte[] {
-  return [...Map.groupBy(ecartsRecette(r, personnes, cat), (x) => `${x.type}|${x.qui}|${x.type === "exclu" ? "" : x.motif.fr}`).values()]
+export const alertesT = (r: RecetteLue, personnes: Personne[], cat: Catalog): Texte[] => enPhrases(ecartsRecette(r, personnes, cat))
+
+// Ce que quelqu'un préfère éviter dans une recette, à dire avant de la choisir ; les allergies ont leur propre mention
+export const aEviterT = (r: Pick<RecetteLue, "ingredients">, personnes: Personne[], cat: Catalog): Texte[] => enPhrases(ecarts(r.ingredients, personnes, cat).filter((x) => x.type === "a_eviter"))
+
+function enPhrases(liste: Ecart[]): Texte[] {
+  return [...Map.groupBy(liste, (x) => `${x.type}|${x.qui}|${x.type === "exclu" ? "" : x.motif.fr}`).values()]
     .sort((a, b) => RANG[a[0].type] - RANG[b[0].type])
     .map((xs) => {
       const { type, qui, motif } = xs[0]
