@@ -127,6 +127,6 @@ void main() {
     };
     await tester.pumpWidget(BatchApp(client: serveur(), today: DateTime(2026, 9, 23, 15)));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Aucun repas prévu pour : ${premier['nom']}.'), findsOneWidget);
+    expect(find.textContaining('Aucun repas prévu pour : ${premier['nom']}.'), findsOneWidget);
   });
 }
