@@ -5,7 +5,9 @@ import { etapes as msg } from "./messages/etapes.ts"
 import { http } from "./messages/http.ts"
 import { enFrancais } from "./messages.ts"
 import type { Texte } from "./messages.ts"
+import { modifier, passesDe } from "./passe.ts"
 import type { Choix } from "./planning.ts"
+import { avecPlats } from "./plats.ts"
 import type { Menu, Moment, Plat, Step } from "./types.ts"
 
 // Un plat du plan validé pas encore commencé change de recette ou quitte la semaine ; le reste du plan, de la session et des coches ne bouge pas.
@@ -14,14 +16,17 @@ const siennes = (s: Step[], id: string) => s.filter((e) => e.pour.includes(id))
 
 const commencee = (m: Menu, id: string) => siennes(m.session ?? [], id).some((e) => e.fait)
 const partagee = (m: Menu, id: string) => siennes(m.session ?? [], id).some((e) => e.pour.length > 1) || (m.preparations ?? []).some((x) => id in x.repartition)
-export const dejaLa = (m: Menu, par: Choix | null) => m.plats.find((x) => x.id === par?.id)?.nom
+export const dejaLa = (m: Menu, par: Choix | null): Texte | null => m.plats.filter((x) => x.id === par?.id).map((x) => msg.dejaAuPlan(x.nom))[0] ?? null
 
-// ce qui empêche de toucher au plat : commencé, mêlé à un autre plat (ancien déroulé commun, préparation partagée), ou remplacé par un plat déjà là
-function bloque(m: Menu, p: Plat, par: Choix | null): Texte | null {
+// tous ses repas sont passés : il n'y a plus rien à en changer
+const fini = (p: Plat, debut: number) => p.jours.length > 0 && passesDe(p, debut).length === p.jours.length
+
+// ce qui empêche de toucher au plat : mangé, commencé, mêlé à un autre plat (ancien déroulé commun, préparation partagée), ou remplacé par un plat déjà là
+function bloque(m: Menu, p: Plat, par: Choix | null, debut: number): Texte | null {
+  if (fini(p, debut)) return msg.platMange(p.nom)
   if (commencee(m, p.id)) return msg.commencee(p.nom)
   if (partagee(m, p.id)) return msg.partagee(p.nom)
-  const la = dejaLa(m, par)
-  return la ? msg.dejaAuPlan(la) : null
+  return dejaLa(m, par)
 }
 
 // la recette prend les repas, les portions et les mangeurs du plat qu'elle remplace
@@ -71,8 +76,6 @@ function session(s: Step[], id: string, par: Choix | null): Step[] {
   return [...reste.slice(0, ou), ...nouvelles, ...reste.slice(ou)]
 }
 
-export const avecPlats = (m: Menu, plats: Plat[]) => ({ ...m, plats, params: { ...m.params, plats: plats.length, portions: plats.reduce((n, x) => n + x.portions, 0) } })
-
 const change = (m: Menu, p: Plat, par: Choix): Menu => ({
   ...avecPlats(m, m.plats.map((x) => (x.id === p.id ? servie(x, par) : x))),
   session: session(m.session ?? [], p.id, par),
@@ -87,12 +90,16 @@ const retire = (m: Menu, p: Plat): Menu => ({
   combles: m.combles?.filter((c) => c.plat !== p.id),
 })
 
-export function remplacerPlatT(m: Menu, id: string, par: Choix | null): { menu: Menu; erreurs: Texte[] } {
-  // un plat retiré n'a plus que des repas mangés
-  const p = m.plats.find((x) => x.id === id && !x.retire)
-  if (!p) return { menu: m, erreurs: [http.recetteAbsentePlan()] }
-  const erreur = bloque(m, p, par)
-  return erreur ? { menu: m, erreurs: [erreur] } : { menu: par ? change(m, p, par) : retire(m, p), erreurs: [] }
+const changePlat = (m: Menu, p: Plat, par: Choix | null) => (par ? change(m, p, par) : retire(m, p))
+
+// debut : le créneau du prochain repas du plan ; le plat change à ceux qui restent
+export function remplacerPlatT(m: Menu, id: string, par: Choix | null, debut = 0): { menu: Menu; erreurs: Texte[] } {
+  return modifier(m, debut, par?.id, (m) => {
+    const p = m.plats.find((x) => x.id === id && !x.retire)
+    if (!p) return { menu: m, erreurs: [http.recetteAbsentePlan()] }
+    const erreur = bloque(m, p, par, debut)
+    return erreur ? { menu: m, erreurs: [erreur] } : { menu: changePlat(m, p, par), erreurs: [] }
+  })
 }
 
 export function remplacerPlat(m: Menu, id: string, par: Choix | null): { menu: Menu; erreurs: string[] } {

@@ -1,58 +1,8 @@
 // Un repas passé ne change plus, ni de plat ni de mangeurs, et ses portions ne se resservent pas.
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { createApp, loadData } from "./app.ts"
-import { AVANT, newFoyer, PROFIL, rawDb, recette } from "./fixtures.ts"
-
-const S = "/semaines/2026-W45"
-const TOUT = Array(14).fill("maison")
-const data = loadData(new URL("..", import.meta.url))
-// mercredi 4 novembre, 9 h à Paris : lundi et mardi sont passés
-const MERCREDI = new Date("2026-11-04T08:00:00Z")
-const [LUNDI_MIDI, LUNDI_SOIR, MARDI_SOIR] = [{ jour: 1, moment: "midi" }, { jour: 1, moment: "soir" }, { jour: 2, moment: "soir" }]
-
-const NOIX = { ingredients: [{ nom: "riz basmati", qte: 320, unite: "g" }, { nom: "noix", qte: 100, unite: "g" }] }
-
-const SANS_VIANDE = { ingredients: [{ nom: "riz basmati", qte: 320, unite: "g" }, { nom: "Tomates", qte: 800, unite: "g" }] }
-
-// deux personnes à tous les repas, deux plats a et b
-async function semaine(portions: [number, number], over = {}) {
-  let maintenant = AVANT()
-  const app = createApp({ now: () => maintenant, db: rawDb, data })
-  const a_heure = (d: Date) => {
-    maintenant = d
-  }
-  const f = await newFoyer()
-  const req = async (method: string, path: string, body?: unknown) => {
-    const r = await app.request(path, { method, headers: { "content-type": "application/json", authorization: `Bearer ${f.jeton}` }, body: body === undefined ? undefined : JSON.stringify(body) })
-    return { status: r.status, body: r.status === 204 ? null : await r.json() }
-  }
-  await req("PUT", `/membres/${f.membre.id}`, { profil: { repas: TOUT } })
-  const arrive = async (nom: string, profil = {}) => (await req("POST", "/membres", { nom, profil: { ...PROFIL, repas: TOUT, ...profil } })).body.id as string
-  const sam = await arrive("Sam")
-  const a = (await req("POST", "/recettes", recette("Plat A", "levantine"))).body.id as string
-  const b = (await req("POST", "/recettes", recette("Plat B", "turque", over))).body.id as string
-  const choisir = (id: string, n: number) => req("PUT", `${S}/recettes/${id}`, { portions: n })
-  await choisir(a, portions[0])
-  await choisir(b, portions[1])
-  const valider = async () => {
-    const r = await req("POST", `${S}/plan`, {})
-    assert.equal(r.status, 200, JSON.stringify(r.body))
-    return r.body.menu
-  }
-  await valider()
-  const echanger = async (x: object, y: object) => (await req("PATCH", `${S}/plan`, { a: x, b: y })).body.menu
-  return { req, sam, a, b, arrive, choisir, valider, echanger, a_heure, mercredi: () => a_heure(MERCREDI) }
-}
-
-// chaque service du plan : jour, moment, plat, mangeurs
-const services = (menu: any, garde: (jour: number) => boolean) =>
-  menu.plats.flatMap((p: any) => p.jours.flatMap((j: number, k: number) => (garde(j) ? [`${j} ${p.repas[k]} ${p.nom} ${p.parts[k]} ${[...p.mangeurs[k]].sort().join("+")}`] : []))).sort()
-const passes = (menu: any) => services(menu, (j) => j < 3)
-const servies = (menu: any, id: string) => {
-  const p = menu.plats.find((x: any) => x.id === id)
-  return [p.parts.reduce((n: number, x: number) => n + x, 0), p.portions]
-}
+import { recette } from "./fixtures.ts"
+import { LUNDI_MIDI, LUNDI_SOIR, MARDI_SOIR, NOIX, passes, S, SANS_VIANDE, semaine, services, servies, TOUT } from "./semaine-tests.ts"
 
 test("a past meal does not give its dish to a later one when the portions change", async () => {
   const w = await semaine([14, 14])
@@ -153,7 +103,7 @@ test("a dish taken off the week, already eaten, can no longer be replaced, delet
   assert.equal((await w.req("DELETE", `${S}/plan/plats/${w.b}`)).status, 409)
   const mange = avant.plats.find((p: any) => p.id === w.b)
   const echange = await w.req("PATCH", `${S}/plan`, { a: { jour: mange.jours[0], moment: mange.repas[0] }, b: { jour: 4, moment: "soir" } })
-  assert.deepEqual([echange.status, echange.body.erreurs], [400, ["Plat B a déjà été mangé : ce repas ne change plus"]])
+  assert.deepEqual([echange.status, echange.body.erreurs], [400, ["lundi soir est passé : ce repas ne change plus"]])
   assert.deepEqual((await w.req("GET", S)).body.menu.plats, avant.plats)
 })
 

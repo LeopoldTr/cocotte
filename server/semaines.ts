@@ -1,9 +1,10 @@
 import type { Context, Hono } from "hono"
+import { etapes } from "../bc/messages/etapes.ts"
 import { http } from "../bc/messages/http.ts"
 import { z } from "zod"
 import { rayonAjout } from "../bc/ajouts.ts"
 import { calibrage } from "../bc/calibrage.ts"
-import { jourDuPlan } from "../bc/calendrier.ts"
+import { jourDeLaSemaine, jourDuPlan } from "../bc/calendrier.ts"
 import { avantDepart, changements } from "../bc/changements.ts"
 import { check } from "../bc/check.ts"
 import { annoterSession } from "../bc/mentions.ts"
@@ -14,6 +15,8 @@ import type { Langue } from "../bc/messages.ts"
 import { vue } from "../bc/problemes.ts"
 import { achatParDefaut, conservationDesCourses, cuissonsDesArticles } from "../bc/peremption.ts"
 import { replanifier } from "../bc/replanifier.ts"
+import { passesDe } from "../bc/passe.ts"
+import { sertInterdit } from "../bc/repas.ts"
 import { menuErrors } from "../bc/schema.ts"
 import { apercuSemaine, bloquantes, casesCochees, couverts, departDuPlan, etiquettesBoites, foyerChange, jourUn, moisDeLaSemaine, placardAchete, totalCourses } from "../bc/semaine.ts"
 import type { Foyer, Menu, Result } from "../bc/types.ts"
@@ -127,6 +130,12 @@ export function semaineServices(s: Foyers & Recettes) {
     return changements(menu, convivesDe(ctx.habitues, menu.semaine, depart), new Map(ctx.habitues.map((h) => [h.id, h.nom])), ctx.prochain - premierCreneau(menu.semaine, depart))
   }
 
+  // le créneau du prochain repas dans ce plan : ceux d'avant sont passés
+  const debutDe = (ctx: Pick<Contexte, "prochain">, menu: Menu) => ctx.prochain - premierCreneau(menu.semaine, menu.depart ?? 1)
+
+  // le plan sert encore à quelqu'un ce que son régime lui interdit maintenant : à refaire, même si rien d'autre n'a changé
+  const interdit = (menu: Menu | null, ctx: Contexte) => !!menu && sertInterdit(menu, convivesDe(ctx.habitues, menu.semaine, menu.depart ?? 1), data.catalog, debutDe(ctx, menu))
+
   const replanifie = (ctx: Contexte, semaine: string, choix: Choix[], avant: Menu | null, verifie: (menu: Menu) => Result) =>
     replanifier(avant, { choix, personnes: ctx.convives, depart: ctx.depart, debut: Math.max(0, ctx.prochain - premierCreneau(semaine, ctx.depart)), peut: mangeablePar(ctx.convives), planifie: (xs, convives) => planifie({ ...ctx, convives }, semaine, xs) }, verifie)
 
@@ -177,7 +186,7 @@ export function semaineServices(s: Foyers & Recettes) {
       // facteur appliqué au coût de l'aperçu, et le nombre de semaines sur lesquelles il repose
       calibrage: prix,
       portions: choix.reduce((s, r) => s + r.choisies, 0),
-      foyer_change: foyerChange(w.menu, ctx.signature),
+      foyer_change: foyerChange(w.menu, ctx.signature) || interdit(w.menu, ctx),
       // jour 1 des jours du plan (1 lundi … 7 dimanche) et sa date
       depart,
       debut_plan: jourUn(w.semaine, depart),
@@ -210,17 +219,27 @@ export function semaineServices(s: Foyers & Recettes) {
       [semaineId, recetteId, m.id, portions, jour ?? null, jour !== undefined],
     )
 
+  // Un plat déjà mangé a été cuisiné : son soir ne change plus. soirs : le jour de la semaine demandé par recette, absent s'il ne change pas
+  const soirsFiges = async (m: Membre, menu: Menu | null, soirs: Map<string, number | null | undefined>) => {
+    if (!menu) return
+    const { sejour } = await foyerOf(m)
+    const debut = debutDe(momentDe(sejour, m), menu)
+    const soirDe = (p: Menu["plats"][number]) => (p.jour_cuisson ? jourDeLaSemaine(menu.depart ?? 1, p.jour_cuisson) : null)
+    const figes = menu.plats.filter((p) => ![undefined, soirDe(p)].includes(soirs.get(p.id)) && passesDe(p, debut).length)
+    if (figes.length) throw new HttpError(409, figes.map((p) => etapes.soirMange(p.nom)))
+  }
+
   const ecarterIdee = async (semaineId: string, recette: { id: string; nom: string }, raison: string) => {
     const [retiree] = await db.query("delete from propositions where semaine_id = $1 and recette_id = $2 returning id", [semaineId, recette.id])
     if (!retiree) throw new HttpError(404, [http.recetteAbsenteSemaine()])
     await db.query("update semaines set ecartees = ecartees || $1::text::jsonb where id = $2", [JSON.stringify([{ nom: recette.nom, raison: raison.trim() }]), semaineId])
   }
 
-  return { weekParam, replanifie, enCours, weekView, semaineDuMembre, ensureWeek, selection, fixerPortions, ecarterIdee, verifier, verify, menusRecents, bloquantes, changementsDe, weekResponse }
+  return { weekParam, replanifie, enCours, weekView, semaineDuMembre, ensureWeek, selection, fixerPortions, ecarterIdee, verifier, verify, menusRecents, bloquantes, changementsDe, weekResponse, debutDe, interdit, soirsFiges }
 }
 export type Semaines = Foyers & Recettes & ReturnType<typeof semaineServices>
 
-export function routesSemaines(app: Hono<Env>, { visibleRecipe, weekParam, weekView, ensureWeek, weekResponse, fixerPortions, ecarterIdee }: Semaines) {
+export function routesSemaines(app: Hono<Env>, { visibleRecipe, weekParam, weekView, ensureWeek, weekResponse, fixerPortions, soirsFiges, ecarterIdee }: Semaines) {
   app.get("/semaines/:semaine", async (c) => {
     const m = c.get("membre")
     return c.json(await weekResponse(m, await ensureWeek(m, weekParam(c.req.param("semaine"))), c.get("langue")))
@@ -233,6 +252,7 @@ export function routesSemaines(app: Hono<Env>, { visibleRecipe, weekParam, weekV
     const week = await ensureWeek(m, weekParam(c.req.param("semaine")))
     const row = await visibleRecipe(m, c.req.param("id"))
     const body = await parse(c.req, z.object({ portions: z.number().int().min(0).max(40), jour: z.number().int().min(1).max(7).nullable().optional() }))
+    await soirsFiges(m, week.menu, new Map([[row.id, body.jour]]))
     await fixerPortions(m, week.id, row.id, body.portions, body.jour)
     return c.json(await weekResponse(m, await weekView(m, week.semaine), c.get("langue")))
   })

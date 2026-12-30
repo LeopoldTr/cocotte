@@ -1,10 +1,11 @@
 import { http } from "../bc/messages/http.ts"
 import { createHash } from "node:crypto"
 import { besoins, planifier } from "../bc/planning.ts"
+import { entame } from "../bc/passe.ts"
 import { ecarts, ecartsRecette } from "../bc/regimes.ts"
 import { budgetDuPlan, convivesDe, jourIci, premierCreneau, premierServi, prochainCreneau, repasDe } from "../bc/sejours.ts"
 import type { Habitue } from "../bc/sejours.ts"
-import type { Catalog, Mangeur, Reference } from "../bc/types.ts"
+import type { Catalog, Mangeur, Menu, Reference } from "../bc/types.ts"
 import type { CiqualFood } from "../scripts/ciqual.ts"
 import type { Db } from "./db.ts"
 import { hash, HttpError, newJeton } from "./http.ts"
@@ -111,12 +112,18 @@ export function foyerServices(deps: Dependances) {
     return sejour && servi < 2 ? debut : servi
   }
 
+  // Le jour 1 du plan : le lendemain de la session ; une semaine déjà entamée garde le sien, un nouveau jour de session vaut pour les suivantes
+  const departDe = async (foyerId: string, semaine: string, jourSession: number, prochain: number) => {
+    const semaines = await db.query<{ depart: number; plats: Menu["plats"] }>("select coalesce((menu->>'depart')::int, 1) as depart, menu->'plats' as plats from semaines where foyer_id = $1 and semaine = $2 and menu is not null", [foyerId, semaine])
+    return semaines.find((w) => entame(w.plats, prochain - premierCreneau(semaine, w.depart)))?.depart ?? (jourSession % 7) + 1
+  }
+
   // Tout ce dont le plan d'une semaine dépend : qui mange, quand, à partir de quel repas ; le plan commence le lendemain de la session (depart, 1 lundi … 7 dimanche)
   const contexte = async (m: Membre, semaine: string) => {
     const [foyer, hs] = await Promise.all([foyerOf(m), habitues(m.foyer_id)])
-    const depart = (foyer.reglages.jour_session % 7) + 1
-    const convives = convivesDe(hs, semaine, depart)
     const { prochain, aujourdhui } = momentDe(foyer.sejour, m)
+    const depart = await departDe(m.foyer_id, semaine, foyer.reglages.jour_session, prochain)
+    const convives = convivesDe(hs, semaine, depart)
     const debut = debutServi(hs, prochain, semaine, depart, foyer.sejour)
     const signature = createHash("sha256")
       // sans jour off, la signature reste celle des plans d'avant : ils ne passent pas pour changés

@@ -1,10 +1,12 @@
-import { est } from "./echange.ts"
+import { creneau, est } from "./echange.ts"
 import type { Repas } from "./echange.ts"
 import { dateDeCuisson, dateDuJourDuPlan } from "./jour-de-cuisson.ts"
 import { etapes as msg } from "./messages/etapes.ts"
 import type { Texte } from "./messages.ts"
 import type { Choix } from "./planning.ts"
-import { avecPlats, dejaLa, etapesDe, servie } from "./remplacement.ts"
+import { modifier } from "./passe.ts"
+import { avecPlats } from "./plats.ts"
+import { dejaLa, etapesDe, servie } from "./remplacement.ts"
 import type { Mangeur, Menu, Plat } from "./types.ts"
 
 // Un repas du plan validé où quelqu'un reste sans plat reçoit une recette, cuisinée pour ce seul repas ; le reste du plan, de la session et des coches ne bouge pas.
@@ -14,7 +16,6 @@ export type Parts = Pick<Mangeur, "id" | "part">[]
 export type Maintenant = { aujourdhui: string; debut: number }
 
 const iso = (d: Date) => d.toISOString().slice(0, 10)
-export const creneau = (r: Repas) => (r.jour - 1) * 2 + Number(r.moment === "soir")
 
 export const sansPlatA = (m: Menu, r: Repas) => m.non_couverts?.find((n) => est(r, n))?.mangeurs ?? []
 
@@ -25,14 +26,15 @@ const tropTard = (m: Menu, r: Repas, soir: number | null, { aujourdhui, debut }:
 
 function refus(m: Menu, r: Repas, par: Choix): Texte | null {
   if (!sansPlatA(m, r).length) return msg.repasServi()
-  const la = dejaLa(m, par)
-  return la ? msg.dejaAuPlan(la) : null
+  return dejaLa(m, par)
 }
 
 export function comblerT(m: Menu, r: Repas, par: Choix, personnes: Parts, quand: Maintenant): { menu: Menu; erreurs: Texte[] } {
   const soir = soirDeCuisson(m, r, quand.aujourdhui)
-  const erreur = refus(m, r, par) ?? (tropTard(m, r, soir, quand) ? msg.tropTardPourCuisiner() : null)
-  return erreur ? { menu: m, erreurs: [erreur] } : { menu: poser(m, r, par, sansPlatA(m, r), personnes, soir), erreurs: [] }
+  return modifier(m, quand.debut, par.id, (m) => {
+    const erreur = refus(m, r, par) ?? (tropTard(m, r, soir, quand) ? msg.tropTardPourCuisiner() : null)
+    return erreur ? { menu: m, erreurs: [erreur] } : { menu: poser(m, r, par, sansPlatA(m, r), personnes, soir), erreurs: [] }
+  })
 }
 
 export const partsDe = (ids: string[], personnes: Parts) => ids.reduce((n, id) => n + (personnes.find((p) => p.id === id)?.part ?? 1), 0)

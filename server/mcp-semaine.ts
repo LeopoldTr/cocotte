@@ -87,7 +87,7 @@ const designe = (p: { recette: { id: string; nom: string } }, n: string) => {
 
 // les outils qui changent le choix et le plan d'une semaine, appelant les mêmes services que les routes de l'application
 export function outilsSemaine(serveur: McpServer, { s, pour, langue, sauf }: Contexte) {
-  const { weekView, weekResponse, ensureWeek, fixerPortions, ecarterIdee } = s
+  const { weekView, weekResponse, ensureWeek, fixerPortions, soirsFiges, ecarterIdee } = s
   const reponse = async (m: Membre, semaine: string) => weekResponse(m, await weekView(m, semaine), langue)
   const resumer = async (m: Membre, r: Reponse) => [msgSejours.dansLeFoyer((await s.foyerOf(m)).nom)[langue], resume(r, langue), ...rappelAllergies(await s.mangeurs(m.foyer_id), langue)].join("\n")
 
@@ -135,6 +135,7 @@ export function outilsSemaine(serveur: McpServer, { s, pour, langue, sauf }: Con
       const jour = (j: string | null | undefined) => (j == null ? j : SEMAINE.indexOf(j) + 1)
       // un même nom désigné deux fois : le dernier choix l'emporte
       const portions = new Map(choix.flatMap((c) => parNoms(week, [c.nom]).map((p) => [p.recette.id, c] as const)))
+      await soirsFiges(m, week.menu, new Map([...portions].map(([id, c]) => [id, jour(c.jour)])))
       for (const [id, c] of portions) await fixerPortions(m, week.id, id, c.portions, jour(c.jour))
       return texte(msg.choisiesMaj(portions.size)[langue], await resumer(m, await reponse(m, week.semaine)))
     }),

@@ -45,11 +45,14 @@ export async function valider(s: Semaines, m: Membre, week: Awaited<ReturnType<S
   if (choix.length === 0) throw new HttpError(409, [http.aucuneRecetteChoisie()])
   // revalider sans rien changer garde le déroulé et ce qui est déjà coché ; un plan d'avant le lot 3 n'a pas de signature et compte comme inchangé
   const empreinte = empreinteDe(choix)
-  const inchange = memeSelection(week.menu, choix, empreinte, ctx.signature)
+  const inchange = rienDeNeuf(s, week.menu, choix, empreinte, ctx)
   if (inchange) await recontrolerAllergies(s, m, week.menu)
   else await enregistrerPlan(s, m, week, choix, { signature: ctx.signature, empreinte }, ctx)
   return { ...(await s.weekResponse(m, inchange ? week : await s.weekView(m, week.semaine), langue)), inchange }
 }
+
+// un régime qui a changé puis repris sa forme laisse la même signature : un plat interdit servi depuis se replanifie
+const rienDeNeuf = (s: Semaines, menu: Menu | null, choix: Selection, empreinte: string, ctx: ContexteSemaine) => memeSelection(menu, choix, empreinte, ctx.signature) && !s.interdit(menu, ctx)
 
 const refuser = (erreurs: Probleme[]) => {
   if (erreurs.length) throw new HttpError(409, erreurs.map(lisible))
@@ -93,7 +96,7 @@ export function routesPlan(app: Hono<Env>, s: Semaines) {
     const repas = z.object({ jour: z.number().int().min(1).max(7), moment: z.enum(["midi", "soir"]) })
     const { a, b } = await parse(c.req, z.object({ a: repas, b: repas }))
     const avant = await menuEnBase(db, week.id)
-    const r = echangerT(avant, a, b, data.catalog)
+    const r = echangerT(avant, a, b, data.catalog, s.debutDe(await s.contexte(m, week.semaine), avant))
     if (r.erreurs.length) throw new HttpError(400, r.erreurs)
     // les contrôles de bc/ sur le plan échangé : rien de bloquant qui n'y était déjà
     const nouvelles = nouvellesBloquantes((await verify(m, avant)).errors, (await verify(m, r.menu)).errors)
