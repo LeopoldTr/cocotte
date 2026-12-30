@@ -132,7 +132,7 @@ void main() {
     });
   }
 
-  testWidgets('golden: a new recipe refused by the server says why above the button', (tester) async {
+  testWidgets('golden: an empty new recipe says what is missing above the button', (tester) async {
     ecran(tester, _grand);
     await _recettes(tester);
     final s = AppScope.of(tester.element(find.byKey(const ValueKey('onglet-recettes'))));
