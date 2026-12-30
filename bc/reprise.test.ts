@@ -29,32 +29,32 @@ test("a swapped meal keeps its dish when the plan is made again, whatever the ne
   const avant = echange(semaine("ABAB"), 0, 3)
   assert.equal(lire(avant, 4), "BBAA")
   // le même plan, un repas de plus : l'échange est remis
-  assert.equal(lire(reprendre(avant, semaine("ABABA"), oui), 5), "BBAAA")
+  assert.equal(lire(reprendre(avant, semaine("ABABA"), oui, 0), 5), "BBAAA")
   // le nouveau plan sert déjà les plats voulus : rien ne bouge
-  assert.equal(lire(reprendre(avant, semaine("BBAA"), oui), 4), "BBAA")
+  assert.equal(lire(reprendre(avant, semaine("BBAA"), oui, 0), 4), "BBAA")
   // replanifié deux fois, l'échange tient encore
-  assert.equal(lire(reprendre(reprendre(avant, semaine("ABABA"), oui), semaine("ABABAB"), oui), 6), "BBAAAB")
+  assert.equal(lire(reprendre(reprendre(avant, semaine("ABABA"), oui, 0), semaine("ABABAB"), oui, 0), 6), "BBAAAB")
 })
 
 test("a week never swapped follows the new plan, and a dish that left or would no longer hold leaves its meal to it", () => {
-  assert.equal(lire(reprendre(semaine("ABAB"), semaine("BABA"), oui), 4), "BABA")
-  assert.equal(lire(reprendre(null, semaine("AB"), oui), 2), "AB")
+  assert.equal(lire(reprendre(semaine("ABAB"), semaine("BABA"), oui, 0), 4), "BABA")
+  assert.equal(lire(reprendre(null, semaine("AB"), oui, 0), 2), "AB")
   const avant = echange(semaine("ABAB"), 0, 3)
-  assert.equal(lire(reprendre(avant, semaine("ACAC"), oui), 4), "ACCA")
-  assert.equal(lire(reprendre(avant, semaine("ABABA"), () => false), 5), "ABABA")
+  assert.equal(lire(reprendre(avant, semaine("ACAC"), oui, 0), 4), "ACCA")
+  assert.equal(lire(reprendre(avant, semaine("ABABA"), () => false, 0), 5), "ABABA")
 })
 
 test("a meal freed for an evening out stays free", () => {
   const avant = echange(semaine("ABA-"), 1, 3)
   assert.equal(lire(avant, 4), "A-AB")
-  assert.equal(lire(reprendre(avant, semaine("ABA-"), oui), 4), "A-AB")
+  assert.equal(lire(reprendre(avant, semaine("ABA-"), oui, 0), 4), "A-AB")
 })
 
 test("a ticked step keeps its tick, who and when; the same text in another recipe, or a rewritten step, does not get it", () => {
   const etape = (id: string, texte: string, fait = false): Step => ({ texte, min: 5, pour: [id], fait, ...(fait ? { par: "Alex", le: "2026-09-27T12:00:00Z" } : {}) })
   const avant = semaine("AB", [etape("A", "Mélanger", true), etape("A", "Mélanger"), etape("A", "Cuire", true), etape("B", "Mélanger")])
   const apres = semaine("BA", [etape("B", "Mélanger"), etape("A", "Mélanger"), etape("A", "Mélanger"), etape("A", "Cuire 10 min")])
-  assert.deepEqual(reprendre(avant, apres, oui).session, [etape("B", "Mélanger"), etape("A", "Mélanger", true), etape("A", "Mélanger"), etape("A", "Cuire 10 min")])
+  assert.deepEqual(reprendre(avant, apres, oui, 0).session, [etape("B", "Mélanger"), etape("A", "Mélanger", true), etape("A", "Mélanger"), etape("A", "Cuire 10 min")])
 })
 
 test("what was bought still covers a smaller need, never a larger one or another packaging", () => {
@@ -77,15 +77,15 @@ test("replanned midway, only the dishes already started keep their real cooking 
   const jours = (m: Menu) => m.plats.map((p) => [p.id, dateDeCuisson(m, p).toISOString().slice(0, 10)])
   const [session, ici] = [dateDeCuisson(cuit(true), {}), dateDeCuisson(mercredi, {})].map((d) => d.toISOString().slice(0, 10))
   assert.notEqual(session, ici)
-  const refait = reprendre(cuit(true), mercredi, oui)
+  const refait = reprendre(cuit(true), mercredi, oui, 0)
   assert.deepEqual(jours(refait), [["A", session], ["B", ici]])
   // refait encore : le jour de cuisson ne bouge plus
-  assert.deepEqual(jours(reprendre({ ...refait, session: cuit(true).session }, { ...semaine("---AB"), premier_repas: repas(3) }, oui))[0], ["A", session])
-  assert.deepEqual(jours(reprendre(cuit(false), mercredi, oui)), [["A", ici], ["B", ici]])
+  assert.deepEqual(jours(reprendre({ ...refait, session: cuit(true).session }, { ...semaine("---AB"), premier_repas: repas(3) }, oui, 0))[0], ["A", session])
+  assert.deepEqual(jours(reprendre(cuit(false), mercredi, oui, 0)), [["A", ici], ["B", ici]])
 })
 
 test("the meal of a dish removed from the plan is served again by the next one", () => {
   const avant = remplacerPlat(echange(semaine("ABAB"), 0, 3), "B", null).menu
   assert.equal(lire(avant, 4), "--AA")
-  assert.equal(lire(reprendre(avant, semaine("AAA-"), oui), 4), "AAA-")
+  assert.equal(lire(reprendre(avant, semaine("AAA-"), oui, 0), 4), "AAA-")
 })

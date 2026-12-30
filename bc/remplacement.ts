@@ -38,6 +38,7 @@ export const servie = (p: Plat, c: Choix): Plat => ({
   rangement: c.rangement,
   jour_j: c.jour_j,
   cuit: undefined,
+  retire: undefined,
 })
 
 type NonCouvert = NonNullable<Menu["non_couverts"]>[number]
@@ -87,7 +88,8 @@ const retire = (m: Menu, p: Plat): Menu => ({
 })
 
 export function remplacerPlatT(m: Menu, id: string, par: Choix | null): { menu: Menu; erreurs: Texte[] } {
-  const p = m.plats.find((x) => x.id === id)
+  // un plat retiré n'a plus que des repas mangés
+  const p = m.plats.find((x) => x.id === id && !x.retire)
   if (!p) return { menu: m, erreurs: [http.recetteAbsentePlan()] }
   const erreur = bloque(m, p, par)
   return erreur ? { menu: m, erreurs: [erreur] } : { menu: par ? change(m, p, par) : retire(m, p), erreurs: [] }

@@ -12,5 +12,5 @@ export function replanifier<C extends Choix>(avant: Menu | null, o: Refait<C>, v
   // l'âge des plats compté depuis la session, comme le plan lui-même, même en cours de semaine
   const erreursDe = (menu: Menu) => verifie({ ...menu, premier_repas: undefined }).errors
   const deja = erreursDe(plan)
-  return { plan, menu: reprendre(avant, plan, (x) => nouvellesBloquantes(deja, erreursDe(x)).length === 0) }
+  return { plan, menu: reprendre(avant, plan, (x) => nouvellesBloquantes(deja, erreursDe(x)).length === 0, o.debut) }
 }
