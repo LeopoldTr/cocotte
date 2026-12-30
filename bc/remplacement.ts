@@ -1,4 +1,5 @@
 import { round2 } from "./commun.ts"
+import { est } from "./echange.ts"
 import { structurer } from "./etapes.ts"
 import { etapes as msg } from "./messages/etapes.ts"
 import { http } from "./messages/http.ts"
@@ -54,6 +55,9 @@ function decouverts(m: Menu, p: Plat): NonCouvert[] {
   return liste.sort((a, b) => a.jour - b.jour || a.moment.localeCompare(b.moment))
 }
 
+// le repas d'un plat retiré n'est plus à garder tel quel : un nouveau plan peut le servir
+const echangesSans = (m: Menu, p: Plat) => m.echanges?.filter((r) => !p.jours.some((jour, k) => est(r, { jour, moment: p.repas?.[k] })))
+
 // ses étapes prennent la place des anciennes dans la session, à la position de la première
 function session(s: Step[], id: string, par: Choix | null): Step[] {
   const debut = s.findIndex((e) => e.pour.includes(id))
@@ -63,22 +67,25 @@ function session(s: Step[], id: string, par: Choix | null): Step[] {
   return [...reste.slice(0, ou), ...nouvelles, ...reste.slice(ou)]
 }
 
-function change(m: Menu, p: Plat, par: Choix | null): Menu {
-  const plats = par ? m.plats.map((x) => (x.id === p.id ? servie(x, par) : x)) : m.plats.filter((x) => x.id !== p.id)
-  return {
-    ...m,
-    plats,
-    params: { ...m.params, plats: plats.length, portions: plats.reduce((n, x) => n + x.portions, 0) },
-    session: session(m.session ?? [], p.id, par),
-    non_couverts: par ? m.non_couverts : decouverts(m, p),
-  }
-}
+const avecPlats = (m: Menu, plats: Plat[]) => ({ ...m, plats, params: { ...m.params, plats: plats.length, portions: plats.reduce((n, x) => n + x.portions, 0) } })
+
+const change = (m: Menu, p: Plat, par: Choix): Menu => ({
+  ...avecPlats(m, m.plats.map((x) => (x.id === p.id ? servie(x, par) : x))),
+  session: session(m.session ?? [], p.id, par),
+})
+
+const retire = (m: Menu, p: Plat): Menu => ({
+  ...avecPlats(m, m.plats.filter((x) => x.id !== p.id)),
+  session: session(m.session ?? [], p.id, null),
+  non_couverts: decouverts(m, p),
+  echanges: echangesSans(m, p),
+})
 
 export function remplacerPlatT(m: Menu, id: string, par: Choix | null): { menu: Menu; erreurs: Texte[] } {
   const p = m.plats.find((x) => x.id === id)
   if (!p) return { menu: m, erreurs: [http.recetteAbsentePlan()] }
   const erreur = bloque(m, p, par)
-  return erreur ? { menu: m, erreurs: [erreur] } : { menu: change(m, p, par), erreurs: [] }
+  return erreur ? { menu: m, erreurs: [erreur] } : { menu: par ? change(m, p, par) : retire(m, p), erreurs: [] }
 }
 
 export function remplacerPlat(m: Menu, id: string, par: Choix | null): { menu: Menu; erreurs: string[] } {

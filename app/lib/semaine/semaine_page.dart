@@ -107,6 +107,8 @@ class _SemainePageState extends State<SemainePage> {
     if (week['menu'] != null && modifier != week['semaine']) return Validee(week, key: ValueKey(week['semaine']), onModifier: () => _entrerModification(week));
     // personne ne mange ici de la semaine : rien à proposer
     if (week['menu'] == null && week['objectif'] == 0) return const SemaineSansPersonne();
+    // pendant une relecture, la semaine active peut encore changer : on ne remplit pas celle qui va partir
+    if (s.loading && (week['propositions'] as List).isEmpty && !s.proposees.contains(week['semaine'])) return const SemaineEnAttente();
     // une clé par semaine : passer de l'active à la suivante ne garde pas les portions en cours de l'autre
     return Choix(
       week,
@@ -131,13 +133,6 @@ String? grille(Json membre, int weekday, String moment) {
   final repas = List<String?>.from(membre['profil']?['repas'] ?? const []);
   final i = (weekday - 1) * 2 + (moment == 'midi' ? 0 : 1);
   return i < repas.length ? repas[i] : null;
-}
-
-// Recalculer le plan réorganise la session de cuisine : on prévient si des étapes sont déjà faites.
-Future<bool> confirmerRecalcul(BuildContext context, Json? menu) async {
-  final faites = List<Json>.from(menu?['session'] ?? const []).where((e) => e['fait'] == true).length;
-  if (faites == 0) return true;
-  return confirmer(context, titre: context.t.semRecalculerTitre, texte: context.t.semRecalculerTexte(faites), action: context.t.semRecalculer);
 }
 
 void ouvrirRecette(BuildContext context, String id, {num? portions, void Function(int)? onPortions, int pas = 2}) {

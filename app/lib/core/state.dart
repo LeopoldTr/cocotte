@@ -186,7 +186,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs, _En
   Future<void> refresh() async {
     if (api.jeton == null) return;
     final demandee = langue;
-    semaine = _aPreparer;
+    semaine = _active;
     rappelsCoupes = (await SharedPreferences.getInstance()).getBool('rappels-coupes') ?? false;
     loading = true;
 

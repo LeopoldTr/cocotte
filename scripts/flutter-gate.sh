@@ -9,8 +9,9 @@ rapport="$temoin.json"
 mkdir -p app/build
 trap 'rm -f "$racine/$temoin" "$racine/$rapport"' EXIT
 # en Europe/Paris, comme le foyer : les calculs de dates croisent le changement d'heure
+# en CI, trois fichiers à la fois : chacun prend environ 400 Mo sur les 6 Go que les runners se partagent
 # les traductions générées sont gitignorées : un checkout neuf les produit avant l'analyse
-gate="cd app && flutter gen-l10n && flutter analyze && TZ=Europe/Paris flutter test --exclude-tags shots --file-reporter json:../$rapport \
+gate="cd app && flutter gen-l10n && flutter analyze && TZ=Europe/Paris flutter test ${CI:+--concurrency=3} --exclude-tags shots --file-reporter json:../$rapport \
   && tail -n 1 ../$rapport | grep '\"type\":\"done\"' | grep -q '\"success\":true' && touch ../$temoin"
 
 lancer() {

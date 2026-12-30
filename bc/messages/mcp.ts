@@ -63,6 +63,6 @@ export const mcp = {
   planInchange: () => t("Plan inchangé : la sélection est la même, le déroulé et les étapes cochées sont conservés.", "Plan unchanged: same selection, so the schedule and ticked steps are kept."),
   planFait: (remplace: boolean) =>
     remplace
-      ? t("Plan recalculé : le menu précédent est remplacé et le déroulé de cuisine repart de zéro (les étapes déjà cochées sont perdues).", "Plan recomputed: the previous menu is replaced and the cooking schedule restarts from scratch (ticked steps are lost).")
+      ? t("Plan recalculé : le menu précédent est remplacé ; les étapes déjà cochées et les repas échangés des plats gardés sont conservés.", "Plan recomputed: the previous menu is replaced; ticked steps and swapped meals of the dishes kept are preserved.")
       : t("Plan validé : le menu et le déroulé de cuisine sont enregistrés.", "Plan validated: the menu and the cooking schedule are saved."),
 }

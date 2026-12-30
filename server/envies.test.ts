@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { etiqueter, VERSION, vocabulaire } from "./envies.ts"
-import { auCatalogue, call, newFoyer, rawDb, recette } from "./fixtures.ts"
+import { etiqueter, pucesDuMois, VERSION, vocabulaire } from "./envies.ts"
+import { app, auCatalogue, call, newFoyer, rawDb, recette } from "./fixtures.ts"
 
 const creer = async (jeton: string, nom: string) => (await call("POST", "/recettes", recette(nom, "française"), jeton)).body.id as string
 const rangs = async (jeton: string) => (await call("GET", "/envies", undefined, jeton)).body
@@ -47,4 +47,12 @@ test("a catalogue recipe copied by editing it keeps its envies", async () => {
   const copie = (await call("PUT", `/recettes/${origine}`, { ...contenu, portions: 6 }, f.jeton)).body.id
   assert.notEqual(copie, origine)
   assert.equal((await rangs(f.jeton)).recettes[copie]?.reconfortant, 1)
+})
+
+test("the cravings offered to compose the week are named in the language of the app, whatever the season", async () => {
+  const f = await newFoyer()
+  const lues = async (langue: string) => (await (await app.request("/semaines/2026-W47", { headers: { authorization: `Bearer ${f.jeton}`, "accept-language": langue } })).json()).envies
+  assert.deepEqual((await lues("en-GB")).slice(0, 2), [{ id: "reconfortant", libelle: "Comforting" }, { id: "gourmand", libelle: "Indulgent" }])
+  assert.deepEqual((await lues("fr")).slice(0, 2), [{ id: "reconfortant", libelle: "Réconfortant" }, { id: "gourmand", libelle: "Gourmand" }])
+  for (const mois of [1, 4, 7, null]) for (const { id, libelle } of pucesDuMois(mois, "en")) assert.notEqual(libelle, id, `${id} n'a pas de nom anglais`)
 })
