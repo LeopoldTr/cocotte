@@ -117,6 +117,8 @@ export type Menu = {
   echanges?: { jour: number; moment: Moment }[]
   // les repas restés vides auxquels on a donné un plat depuis leur jour
   combles?: { jour: number; moment: Moment; plat: string }[]
+  // par plat déjà cuisiné, ce qu'il a pris dans les courses cochées quand le plan en demande moins depuis (bc/consomme.ts)
+  consommes?: Record<string, Line[]>
 }
 export type Regime = "omnivore" | "pescetarien" | "vegetarien" | "vegetalien"
 // Quelqu'un qui mange les plats de la session, et ce qu'il ne peut ou ne veut pas manger

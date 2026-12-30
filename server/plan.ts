@@ -50,28 +50,26 @@ export async function valider(s: Semaines, m: Membre, week: Awaited<ReturnType<S
   return { ...(await s.weekResponse(m, inchange ? week : await s.weekView(m, week.semaine), langue)), inchange }
 }
 
-// un régime qui a changé puis repris sa forme laisse la même signature : un plat interdit servi depuis se replanifie
+// un plan inchangé ne se rejoue pas, sauf s'il sert ce qu'il ne doit plus : un régime qui a changé puis repris sa forme laisse la même signature
 const rienDeNeuf = async (s: Semaines, m: Membre, menu: Menu | null, choix: Selection, empreinte: string, ctx: ContexteSemaine) =>
-  memeSelection(menu, choix, empreinte, ctx.signature) && !s.interdit(menu, ctx) && !(await sertAllergene(s, m, menu))
+  !!menu && memeSelection(menu, choix, empreinte, ctx.signature) && !s.perime(menu, ctx, (await s.verify(m, menu)).errors)
 
 const refuser = (erreurs: Probleme[]) => {
   if (erreurs.length) throw new HttpError(409, erreurs.map(lisible))
 }
 
-// un plan inchangé ne se rejoue pas, sauf s'il porte un allergène : validé avant que les textes des recettes soient lus, ou resté d'un plat retiré depuis
-const sertAllergene = async (s: Semaines, m: Membre, menu: Menu | null) => !!menu && (await s.verify(m, menu)).errors.some((e) => e.code === "allergene")
-
 type Selection = ReturnType<Semaines["selection"]>
 const enregistrerPlan = async (s: Semaines, m: Membre, week: { id: string; semaine: string }, choix: Selection, marques: { signature: string; empreinte: string }, ctx: ContexteSemaine) => {
-  const verifie = await s.verifier(m, week.semaine)
+  const [verifie, achats] = await Promise.all([s.verifier(m, week.semaine), s.achetes(week.id)])
   // null si le menu a bougé depuis sa lecture : une étape cochée entre-temps sur l'autre téléphone n'est pas perdue
   const ecrire = async () => {
     const [{ menu: avant }] = await s.db.query<{ menu: Menu | null }>("select menu from semaines where id = $1", [week.id])
-    const { plan, menu } = s.replanifie(ctx, week.semaine, choix, avant, verifie)
-    refuser(bloquantes(verifie(plan).errors))
+    const menu = achats(s.replanifie(ctx, week.semaine, choix, avant, verifie))
+    const { errors, paid } = verifie(menu)
+    refuser(bloquantes(errors))
     const [ecrit] = await s.db.query(
       "update semaines set menu = $1::text::jsonb, session_statut = 'prete', session_erreurs = '[]' where id = $2 and menu is not distinct from $3::text::jsonb returning id",
-      [JSON.stringify({ ...menu, ...marques, estime: verifie(menu).paid }), week.id, avant && JSON.stringify(avant)],
+      [JSON.stringify({ ...menu, ...marques, estime: paid }), week.id, avant && JSON.stringify(avant)],
     )
     return ecrit
   }

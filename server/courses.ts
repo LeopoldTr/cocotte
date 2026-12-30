@@ -4,6 +4,7 @@ import { http } from "../bc/messages/http.ts"
 import { z } from "zod"
 import { rayonAjout } from "../bc/ajouts.ts"
 import { jourParis } from "../bc/calendrier.ts"
+import { consommesDe } from "../bc/consomme.ts"
 import { cuissonsDesArticles, derniereCuisson, plageDesDates } from "../bc/peremption.ts"
 import { menuErrors } from "../bc/schema.ts"
 import { peremptionDe } from "../bc/semaine.ts"
@@ -52,6 +53,13 @@ export function routesCourses(app: Hono<Env>, { db, data, now, weekParam, weekVi
   // une semaine importée sans quantités n'a pas de cuisson par article
   const cuissonsDe = (menu: Menu | null, nom: string) => (valide(menu) ? cuissonsDesArticles(menu, data.catalog, data.reference).get(nom) : undefined)
 
+  // décoché : il n'avait pas été acheté, aucun plat ne l'a donc pris
+  const oublierConsomme = async (semaineId: string, menu: Menu | null, nom: string) => {
+    if (!menu?.consommes) return
+    const reste = consommesDe(menu, data.catalog, (x) => x !== nom).consommes ?? {}
+    await db.query("update semaines set menu = jsonb_set(menu, '{consommes}', $1::text::jsonb) where id = $2 and menu->'consommes' = $3::text::jsonb", [JSON.stringify(reste), semaineId, JSON.stringify(menu.consommes)])
+  }
+
   const cocher = (semaineId: string, nom: string, par: string, b: z.infer<typeof Coche>) =>
     db.query<{ nom: string; achat: string | null; coche: boolean; acheter: boolean; peremption: string | null }>(
       `insert into courses_cochees (semaine_id, nom, achat, par, coche, acheter, peremption) values ($1, $2, $3, $4, $5, coalesce($6::boolean, false), case when $5 then $7::date end)
@@ -69,6 +77,7 @@ export function routesCourses(app: Hono<Env>, { db, data, now, weekParam, weekVi
     const body = await parse(c.req, Coche)
     if (body.peremption) plausible(body.peremption)
     const [row] = await cocher(week.id, nom.data, m.id, body)
+    if (!body.coche) await oublierConsomme(week.id, week.menu, nom.data)
     await db.query("delete from courses_cochees where semaine_id = $1 and nom = $2 and not coche and not acheter", [week.id, nom.data])
     return c.json({ ...row, ...peremptionDe(row.peremption, cuissonsDe(week.menu, nom.data), week.date_courses), par: m.nom })
   })

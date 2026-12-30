@@ -1,3 +1,4 @@
+import { dejaCuits } from "./cuits.ts"
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { suffit } from "./courses.ts"
@@ -77,11 +78,16 @@ test("replanned midway, only the dishes already started keep their real cooking 
   const jours = (m: Menu) => m.plats.map((p) => [p.id, dateDeCuisson(m, p).toISOString().slice(0, 10)])
   const [session, ici] = [dateDeCuisson(cuit(true), {}), dateDeCuisson(mercredi, {})].map((d) => d.toISOString().slice(0, 10))
   assert.notEqual(session, ici)
-  const refait = reprendre(cuit(true), mercredi, oui, 0)
+  const refait = dejaCuits(cuit(true), mercredi, 0)
   assert.deepEqual(jours(refait), [["A", session], ["B", ici]])
   // refait encore : le jour de cuisson ne bouge plus
-  assert.deepEqual(jours(reprendre({ ...refait, session: cuit(true).session }, { ...semaine("---AB"), premier_repas: repas(3) }, oui, 0))[0], ["A", session])
-  assert.deepEqual(jours(reprendre(cuit(false), mercredi, oui, 0)), [["A", ici], ["B", ici]])
+  assert.deepEqual(jours(dejaCuits({ ...refait, session: cuit(true).session }, { ...semaine("---AB"), premier_repas: repas(3) }, 0))[0], ["A", session])
+  assert.deepEqual(jours(dejaCuits(cuit(false), mercredi, 0)), [["A", ici], ["B", ici]])
+  // rien de coché : le plat mangé et celui cuisiné avec lui le sont déjà, pas un plat d'un autre soir
+  const sans = { ...cuit(false), plats: cuit(false).plats.map((p) => ({ ...p, parts: p.jours.map(() => 1), mangeurs: p.jours.map(() => ["x"]) })) }
+  assert.deepEqual(jours(dejaCuits(sans, mercredi, 1)), [["A", session], ["B", session]])
+  const soir = { ...sans, plats: sans.plats.map((p) => (p.id === "B" ? { ...p, jour_cuisson: 4 } : p)) }
+  assert.deepEqual(jours(dejaCuits(soir, mercredi, 1)), [["A", session], ["B", ici]])
 })
 
 test("the meal of a dish removed from the plan is served again by the next one", () => {

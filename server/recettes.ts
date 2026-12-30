@@ -199,6 +199,11 @@ export function routesRecettes(app: Hono<Env>, { db, now, canonical, autonome, r
       "update propositions p set recette_id = $1 from semaines s where s.id = p.semaine_id and s.foyer_id = $2 and s.semaine >= $3 and p.recette_id = $4",
       [id, m.foyer_id, isoWeek(now()), origine],
     )
+    // les plans validés aussi : le plat déjà cuisiné ou mangé reste le même, avec ses coches et ses minuteurs
+    await db.query(
+      "update semaines set menu = replace(menu::text, $2, $1)::jsonb, minuteurs = replace(minuteurs::text, $2, $1)::jsonb where foyer_id = $3 and semaine >= $4 and menu->'plats' @> $5::text::jsonb",
+      [id, origine, m.foyer_id, isoWeek(now()), JSON.stringify([{ id: origine }])],
+    )
     await db.query("update avis a set recette_id = $1 from membres mb where mb.id = a.membre_id and mb.foyer_id = $2 and a.recette_id = $3", [id, m.foyer_id, origine])
     await db.query("update memos set recette_id = $1 where foyer_id = $2 and recette_id = $3", [id, m.foyer_id, origine])
     await db.query("insert into illustrations (recette_id, image) select $1, image from illustrations where recette_id = $2 on conflict do nothing", [id, origine])

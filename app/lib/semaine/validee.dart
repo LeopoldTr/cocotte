@@ -55,15 +55,15 @@ class Validee extends StatelessWidget {
     final absences = Absences(week);
     final depart = absences.depart?.$1;
     final passes = semaine.where((r) => r.passe).toList();
-    // une allergie déclarée après la validation, ou un allergène écrit dans une recette : à lire avant de cuisiner
-    final allergies = List<Json>.from(week['rapport']?['errors'] ?? const []).where((e) => e['code'] == 'allergene');
+    // une allergie déclarée après la validation, un allergène écrit dans une recette, ou un plat servi après ce qu'il se garde : à lire avant de cuisiner
+    final alertes = List<Json>.from(week['rapport']?['errors'] ?? const []).where((e) => e['code'] == 'allergene' || e['code'] == 'conservation');
 
     return RefreshIndicator(
       onRefresh: s.refresh,
       child: ListView(
         padding: sousLaBarre(context, EdgeInsets.zero),
         children: [
-          for (final e in allergies) Bande(couleur: Theme.of(context).colorScheme.surfaceContainerLow, child: Alerte(e['texte'] as String, icone: LucideIcons.triangleAlert)),
+          for (final e in alertes) Bande(couleur: Theme.of(context).colorScheme.surfaceContainerLow, child: Alerte(e['texte'] as String, icone: LucideIcons.triangleAlert)),
           CarteSession(week),
           // avant le jour 1, aujourd'hui appartient au plan d'avant ; sur la semaine suivante, à l'active : on ne le répète pas
           if (semaine.first.aujourdhui == 0) const AujourdhuiAilleurs(),

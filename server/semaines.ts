@@ -15,6 +15,8 @@ import type { Langue } from "../bc/messages.ts"
 import { vue } from "../bc/problemes.ts"
 import { achatParDefaut, conservationDesCourses, cuissonsDesArticles } from "../bc/peremption.ts"
 import { replanifier } from "../bc/replanifier.ts"
+import { consommesDe } from "../bc/consomme.ts"
+import { commence } from "../bc/cuits.ts"
 import { passesDe } from "../bc/passe.ts"
 import { sertInterdit } from "../bc/repas.ts"
 import { menuErrors } from "../bc/schema.ts"
@@ -23,6 +25,7 @@ import type { Foyer, Menu, Result } from "../bc/types.ts"
 import type { Foyers } from "./contexte.ts"
 import { pucesDuMois } from "./envies.ts"
 import type { Recettes } from "./recettes.ts"
+import { dureesDuMoment } from "./durees.ts"
 import { HttpError, parse } from "./http.ts"
 import type { Env, Membre, Minuteur } from "./http.ts"
 import { long, WEEK } from "./schemas.ts"
@@ -43,15 +46,6 @@ export function semaineServices(s: Foyers & Recettes) {
 
   // un minuteur sonné reste servi 10 min, le temps que l'autre cuisinier le voie
   const enCours = (ms: Minuteur[]) => ms.filter((x) => Date.parse(x.fin) > now().getTime() - 10 * 60_000)
-
-  // un plan validé avant que les plats gardent leur description la relit dans la recette : elle peut nommer un allergène
-  const avecDescriptions = async (menu: Menu) => {
-    const sans = menu.plats.filter((p) => p.description === undefined).map((p) => p.id)
-    if (!sans.length) return menu
-    const rows = await db.query<{ id: string; description: string }>("select id, contenu->>'description' as description from recettes where id::text = any($1) and contenu ? 'description'", [sans])
-    const connues = new Map(rows.map((r) => [r.id, r.description]))
-    return { ...menu, plats: menu.plats.map((p) => ({ description: connues.get(p.id), ...p })) }
-  }
 
   const weekView = async (m: Membre, semaine: string) => {
     type Statut = "en_cours" | "prete" | "echec" | null
@@ -78,7 +72,7 @@ export function semaineServices(s: Foyers & Recettes) {
       "select p.id, p.recette_id, r.contenu, p.portions, p.jour_cuisson from propositions p join recettes r on r.id = p.recette_id where p.semaine_id = $1 order by p.cree_le, p.id",
       [w.id],
     )
-    return { ...w, menu: w.menu && (await avecDescriptions(w.menu)), propositions: props.map((p) => ({ id: p.id, recette: { id: p.recette_id, ...p.contenu, froid: p.contenu.froid ?? false }, portions: p.portions, jour: p.jour_cuisson })) }
+    return { ...w, menu: w.menu && (await dureesDuMoment(db, data.catalog, m.foyer_id, semaine))(w.menu), propositions: props.map((p) => ({ id: p.id, recette: { id: p.recette_id, ...p.contenu, froid: p.contenu.froid ?? false }, portions: p.portions, jour: p.jour_cuisson })) }
   }
 
   // Une semaine existe dès qu'on la regarde : il n'y a plus rien à déclarer avant de choisir.
@@ -96,16 +90,17 @@ export function semaineServices(s: Foyers & Recettes) {
   // Le rapport est recalculé à la lecture : il suit le catalogue, les prix et les préférences du moment.
   // foyer et historique lus une fois, pour vérifier plusieurs menus de la même semaine
   const verifier = async (m: Membre, semaine: string) => {
-    const [foyer, hs, semaines] = await Promise.all([
+    const [foyer, hs, semaines, actuel] = await Promise.all([
       foyerOf(m),
       habitues(m.foyer_id),
       db.query<{ menu: Menu }>("select menu from semaines where foyer_id = $1 and semaine < $2 and menu is not null order by semaine", [m.foyer_id, semaine]),
+      dureesDuMoment(db, data.catalog, m.foyer_id, semaine),
     ])
     // les convives des jours où ce plan court : il garde son jour 1 même si celui de la session change
     const household = (menu: Menu): Foyer => ({ ...foyer.reglages, exclus: [], a_eviter: [], personnes: convivesDe(hs, menu.semaine, menu.depart ?? 1) })
     const history = semaines.map((x) => x.menu)
     const { prochain } = momentDe(foyer.sejour, m)
-    return (menu: Menu) => check(menu, { catalog: data.catalog, reference: data.reference, ciqual: data.ciqual, foyer: household(menu), history, debut: prochain - premierCreneau(menu.semaine, menu.depart ?? 1) })
+    return (menu: Menu) => check(actuel(menu), { catalog: data.catalog, reference: data.reference, ciqual: data.ciqual, foyer: household(menu), history, debut: prochain - premierCreneau(menu.semaine, menu.depart ?? 1) })
   }
   const verify = async (m: Membre, menu: Menu) => (await verifier(m, menu.semaine))(menu)
 
@@ -133,8 +128,14 @@ export function semaineServices(s: Foyers & Recettes) {
   // le créneau du prochain repas dans ce plan : ceux d'avant sont passés
   const debutDe = (ctx: Pick<Contexte, "prochain">, menu: Menu) => ctx.prochain - premierCreneau(menu.semaine, menu.depart ?? 1)
 
-  // le plan sert encore à quelqu'un ce que son régime lui interdit maintenant : à refaire, même si rien d'autre n'a changé
-  const interdit = (menu: Menu | null, ctx: Contexte) => !!menu && sertInterdit(menu, convivesDe(ctx.habitues, menu.semaine, menu.depart ?? 1), data.catalog, debutDe(ctx, menu))
+  // le plan sert encore un plat qu'il ne doit plus : interdit par un régime, porteur d'un allergène, ou servi après ce qu'il se garde maintenant. À refaire, même si rien d'autre n'a changé
+  const perime = (menu: Menu, ctx: Contexte, errors: Result["errors"]) => errors.some((e) => e.code === "allergene" || e.code === "conservation") || sertInterdit(menu, convivesDe(ctx.habitues, menu.semaine, menu.depart ?? 1), data.catalog, debutDe(ctx, menu))
+
+  // les articles cochés de la semaine : seuls ceux-là ont nourri les plats déjà cuisinés
+  const achetes = async (semaineId: string) => {
+    const noms = new Set((await db.query<{ nom: string }>("select nom from courses_cochees where semaine_id = $1 and coche", [semaineId])).map((x) => x.nom))
+    return (menu: Menu) => consommesDe(menu, data.catalog, (nom) => noms.has(nom))
+  }
 
   const replanifie = (ctx: Contexte, semaine: string, choix: Choix[], avant: Menu | null, verifie: (menu: Menu) => Result) =>
     replanifier(avant, { choix, personnes: ctx.convives, depart: ctx.depart, debut: Math.max(0, ctx.prochain - premierCreneau(semaine, ctx.depart)), peut: mangeablePar(ctx.convives), planifie: (xs, convives) => planifie({ ...ctx, convives }, semaine, xs) }, verifie)
@@ -142,10 +143,11 @@ export function semaineServices(s: Foyers & Recettes) {
   // Les semaines importées sans quantités n'ont pas de rapport : elles servent seulement d'historique.
   // L'aperçu suit la sélection à chaque changement de portions, sans LLM : la durée y est celle des recettes mises bout à bout, le déroulé organisé est plus court.
   const weekResponse = async (m: Membre, { id, ...w }: Awaited<ReturnType<typeof weekView>>, langue: Langue) => {
-    const [ctx, prix, verifiee, cases, ajouts] = await Promise.all([
+    const [ctx, prix, verifiee, achats, cases, ajouts] = await Promise.all([
       contexte(m, w.semaine),
       calibrageDu(m.foyer_id, w.semaine),
       verifier(m, w.semaine),
+      achetes(id),
       db.query<{ nom: string; achat: string | null; par: string | null; coche: boolean; acheter: boolean; peremption: string | null }>(
         "select c.nom, c.achat, b.nom as par, c.coche, c.acheter, c.peremption::text as peremption from courses_cochees c left join membres b on b.id = c.par where c.semaine_id = $1 order by c.le, c.nom",
         [id],
@@ -153,7 +155,7 @@ export function semaineServices(s: Foyers & Recettes) {
       db.query<{ id: string; nom: string; par: string | null; coche: boolean }>("select a.id, a.nom, b.nom as par, a.coche from courses_ajouts a left join membres b on b.id = a.par where a.semaine_id = $1 order by a.le, a.id", [id]),
     ])
     const choix = selection({ id, ...w }, ctx.depart)
-    const plan = choix.length ? replanifie(ctx, w.semaine, choix, w.menu, verifiee).menu : null
+    const plan = choix.length ? achats(replanifie(ctx, w.semaine, choix, w.menu, verifiee)) : null
     const verifie = plan && verifiee(plan)
     const couvre = couverts(plan, ctx.creneaux, ctx.convives)
     const budget = w.menu?.params.budget || ctx.budget
@@ -186,7 +188,7 @@ export function semaineServices(s: Foyers & Recettes) {
       // facteur appliqué au coût de l'aperçu, et le nombre de semaines sur lesquelles il repose
       calibrage: prix,
       portions: choix.reduce((s, r) => s + r.choisies, 0),
-      foyer_change: foyerChange(w.menu, ctx.signature) || interdit(w.menu, ctx),
+      foyer_change: foyerChange(w.menu, ctx.signature) || (!!w.menu && perime(w.menu, ctx, rapport?.errors ?? [])),
       // jour 1 des jours du plan (1 lundi … 7 dimanche) et sa date
       depart,
       debut_plan: jourUn(w.semaine, depart),
@@ -219,14 +221,14 @@ export function semaineServices(s: Foyers & Recettes) {
       [semaineId, recetteId, m.id, portions, jour ?? null, jour !== undefined],
     )
 
-  // Un plat déjà mangé a été cuisiné : son soir ne change plus. soirs : le jour de la semaine demandé par recette, absent s'il ne change pas
+  // Un plat déjà mangé ou commencé a été cuisiné : son soir ne change plus. soirs : le jour de la semaine demandé par recette, absent s'il ne change pas
   const soirsFiges = async (m: Membre, menu: Menu | null, soirs: Map<string, number | null | undefined>) => {
     if (!menu) return
     const { sejour } = await foyerOf(m)
     const debut = debutDe(momentDe(sejour, m), menu)
     const soirDe = (p: Menu["plats"][number]) => (p.jour_cuisson ? jourDeLaSemaine(menu.depart ?? 1, p.jour_cuisson) : null)
-    const figes = menu.plats.filter((p) => ![undefined, soirDe(p)].includes(soirs.get(p.id)) && passesDe(p, debut).length)
-    if (figes.length) throw new HttpError(409, figes.map((p) => etapes.soirMange(p.nom)))
+    const figes = menu.plats.filter((p) => ![undefined, soirDe(p)].includes(soirs.get(p.id)) && (passesDe(p, debut).length || commence(menu, p.id)))
+    if (figes.length) throw new HttpError(409, figes.map((p) => (passesDe(p, debut).length ? etapes.soirMange : etapes.commencee)(p.nom)))
   }
 
   const ecarterIdee = async (semaineId: string, recette: { id: string; nom: string }, raison: string) => {
@@ -235,7 +237,7 @@ export function semaineServices(s: Foyers & Recettes) {
     await db.query("update semaines set ecartees = ecartees || $1::text::jsonb where id = $2", [JSON.stringify([{ nom: recette.nom, raison: raison.trim() }]), semaineId])
   }
 
-  return { weekParam, replanifie, enCours, weekView, semaineDuMembre, ensureWeek, selection, fixerPortions, ecarterIdee, verifier, verify, menusRecents, bloquantes, changementsDe, weekResponse, debutDe, interdit, soirsFiges }
+  return { weekParam, replanifie, enCours, weekView, semaineDuMembre, ensureWeek, selection, fixerPortions, ecarterIdee, verifier, verify, menusRecents, bloquantes, changementsDe, weekResponse, debutDe, achetes, perime, soirsFiges }
 }
 export type Semaines = Foyers & Recettes & ReturnType<typeof semaineServices>
 

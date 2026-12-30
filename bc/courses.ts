@@ -1,12 +1,24 @@
 import { effective, lookup, packOf, toUnit, unitPrice } from "./catalogue.ts"
 import { EPS, round2, short } from "./commun.ts"
-import type { Catalog, Foyer, Item, Menu, Plat } from "./types.ts"
+import type { Catalog, Foyer, Item, Line, Menu, Plat } from "./types.ts"
 
-export type Row = { nom: string; item: Item; need: number; pack: number; packs: number; cost: number; reste: number; parts: Record<string, number> }
+export type Row = { nom: string; item: Item; need: number; pack: number; packs: number; cost: number; reste: number; parts: Record<string, number>; deja: number }
 export const EMBALLES = ["Épicerie", "Épicerie du monde", "Épices", "Boulangerie", "Frais", "Surgelés"]
 // au marché, boucher et poissonnier servent le poids demandé : pas de barquette à arrondir
 const A_LA_COUPE = ["Boucherie", "Poissonnerie"]
 export const aLaCoupe = (f: Pick<Foyer, "lieu_courses">) => f.lieu_courses === "marche" || f.lieu_courses === "mixte"
+
+const connues = (id: string, lignes: Line[], cat: Catalog) =>
+  lignes.flatMap((l) => {
+    const found = lookup(cat, l.nom)
+    return found ? [{ id, nom: found[0], q: toUnit(l, found[1]) ?? 0 }] : []
+  })
+// ce que les plats déjà cuisinés ont pris d'un article encore demandé, au-delà de ce que le plan leur compte
+function dejaPris(m: Menu, cat: Catalog, row: Row): number {
+  const pris = Object.entries(m.consommes ?? {}).flatMap(([id, lignes]) => connues(id, lignes, cat)).filter((x) => x.nom === row.nom)
+  const parPlat = Map.groupBy(pris, (x) => x.id)
+  return [...parPlat].reduce((n, [id, xs]) => n + Math.max(0, xs.reduce((q, x) => q + x.q, 0) - (row.parts[id] ?? 0)), 0)
+}
 
 export function shopping(m: Menu, cat: Catalog, coupe = false): Row[] {
   const rows = new Map<string, Row>()
@@ -16,13 +28,15 @@ export function shopping(m: Menu, cat: Catalog, coupe = false): Row[] {
       const q = found ? toUnit(l, found[1]) : null
       if (!found || q === null) continue
       const [nom, item] = found
-      const row = rows.get(nom) ?? { nom, item, need: 0, pack: 0, packs: 0, cost: 0, reste: 0, parts: {} }
+      const row = rows.get(nom) ?? { nom, item, need: 0, pack: 0, packs: 0, cost: 0, reste: 0, parts: {}, deja: 0 }
       row.need += q
       row.parts[r.id] = (row.parts[r.id] ?? 0) + q
       rows.set(nom, row)
     }
   }
   for (const row of rows.values()) {
+    row.deja = dejaPris(m, cat, row)
+    row.need += row.deja
     const pack = coupe && A_LA_COUPE.includes(row.item.rayon) && row.item.unite !== "piece" ? 0 : packOf(row.item)
     row.pack = pack
     row.packs = pack ? Math.ceil(row.need / pack - EPS) : 0

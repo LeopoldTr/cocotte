@@ -211,7 +211,7 @@ export function check(m: Menu, d: Data): Result {
     .filter((r) => !libres.has(r.nom) && partage(r))
     .map((r) => ({
       nom: r.nom,
-      total: amount(r.need, r.item),
+      total: amount(r.need - r.deja, r.item),
       parts: Object.entries(r.parts).map(([id, q]) => {
         const prep = preps.find((x) => x.id === id)
         return {

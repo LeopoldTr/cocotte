@@ -1,3 +1,5 @@
+import { consommer } from "./consomme.ts"
+import { dejaCuits } from "./cuits.ts"
 import { entame } from "./passe.ts"
 import type { Choix } from "./planning.ts"
 import { reprendre } from "./reprise.ts"
@@ -8,17 +10,18 @@ import type { Menu, Result } from "./types.ts"
 
 // Le premier plan fidèle que rien ne bloque, sinon un plan neuf ; un repas déjà mangé ne s'efface pas : le plus fidèle dit alors ce qui bloque.
 function choisir<C extends Choix>(avant: Menu | null, o: Refait<C>, verifie: (menu: Menu) => Result): Menu {
+  // l'âge des plats déjà cuisinés se lit avant de choisir : un repas arrangé où l'un d'eux ne tient plus se replanifie
+  const fideles = () => plansFideles(avant, o).map((x) => dejaCuits(avant, x, o.debut))
   // un par un : le premier convient presque toujours
-  const sain = plansFideles(avant, o).find((x) => !bloquantes(verifie(x).errors).length)
-  return sain ?? plansFideles(avant, o).find(() => entame(avant?.plats ?? [], o.debut)) ?? o.planifie(o.choix, o.personnes)
+  const sain = fideles().find((x) => !bloquantes(verifie(x).errors).length)
+  return sain ?? fideles().find(() => entame(avant?.plats ?? [], o.debut)) ?? dejaCuits(avant, o.planifie(o.choix, o.personnes), o.debut)
 }
 
 // Le plan d'une sélection en gardant ce que le foyer a arrangé à la main dans l'ancien ; l'aperçu et la validation passent par ici, pour montrer la même semaine.
-// plan : avant de reprendre échanges et coches, ce qui bloque s'y lit
-export function replanifier<C extends Choix>(avant: Menu | null, o: Refait<C>, verifie: (menu: Menu) => Result): { plan: Menu; menu: Menu } {
+export function replanifier<C extends Choix>(avant: Menu | null, o: Refait<C>, verifie: (menu: Menu) => Result): Menu {
   const plan = choisir(avant, o, verifie)
   // l'âge des plats compté depuis la session, comme le plan lui-même, même en cours de semaine
   const erreursDe = (menu: Menu) => verifie({ ...menu, premier_repas: undefined }).errors
   const deja = erreursDe(plan)
-  return { plan, menu: reprendre(avant, plan, (x) => nouvellesBloquantes(deja, erreursDe(x)).length === 0, o.debut) }
+  return consommer(avant, reprendre(avant, plan, (x) => nouvellesBloquantes(deja, erreursDe(x)).length === 0, o.debut), o.debut)
 }

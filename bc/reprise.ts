@@ -1,10 +1,8 @@
-import { DAY } from "./commun.ts"
 import { creneau, est, permuter, presents, repasDe } from "./echange.ts"
 import type { Repas } from "./echange.ts"
-import { dateDeCuisson, dateDuJourDuPlan } from "./jour-de-cuisson.ts"
-import { passesDe, servicesDe } from "./passe.ts"
+import { servicesDe } from "./passe.ts"
 import { departDuPlan } from "./semaine.ts"
-import type { Menu, Plat, Step } from "./types.ts"
+import type { Menu, Step } from "./types.ts"
 
 // Une semaine déjà validée se replanifie (portions changées, plat ajouté, foyer modifié) sans perdre ce que le foyer a fait à la main : étapes cochées et repas échangés.
 
@@ -71,24 +69,9 @@ function reprendreEchanges(avant: Menu, apres: Menu, valable: (m: Menu) => boole
   return echanges.length ? { ...menu, echanges } : menu
 }
 
-const commence = (m: Menu, id: string) => !!m.session?.some((e) => e.fait && e.pour.includes(id))
-
-// un plat déjà servi, ou dont une étape est cochée, est déjà cuisiné : replanifier en cours de semaine ne le rajeunit pas ; les autres se cuisinent au jour du nouveau plan
-function dejaCuits(avant: Menu, apres: Menu, debut: number): Menu {
-  const cuit = (p: Plat) => Math.round((dateDeCuisson(avant, p).getTime() - dateDuJourDuPlan(apres, 1).getTime()) / DAY) + 1
-  return {
-    ...apres,
-    plats: apres.plats.map((p) => {
-      const ancien = avant.plats.find((x) => x.id === p.id && (commence(avant, x.id) || passesDe(x, debut).length > 0))
-      // un soir choisi depuis passe devant
-      return ancien && !p.jour_cuisson ? { ...p, cuit: cuit(ancien) } : p
-    }),
-  }
-}
-
 // valable : le plan obtenu ne bloque rien de plus ; debut : le créneau du prochain repas
 export function reprendre(avant: Menu | null, apres: Menu, valable: (m: Menu) => boolean, debut: number): Menu {
   if (!avant) return apres
-  const menu = reprendreEchanges(avant, dejaCuits(avant, apres, debut), valable, debut)
+  const menu = reprendreEchanges(avant, apres, valable, debut)
   return { ...menu, session: reprendreEtapes(avant.session, menu.session) }
 }
