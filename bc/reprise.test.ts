@@ -82,7 +82,7 @@ test("replanned midway, only the dishes already started keep their real cooking 
   assert.deepEqual(jours(refait), [["A", session], ["B", ici]])
   // refait encore : le jour de cuisson ne bouge plus
   assert.deepEqual(jours(dejaCuits({ ...refait, session: cuit(true).session }, { ...semaine("---AB"), premier_repas: repas(3) }, 0))[0], ["A", session])
-  assert.deepEqual(jours(dejaCuits(cuit(false), mercredi, 0)), [["A", ici], ["B", ici]])
+  assert.deepEqual(jours(dejaCuits(cuit(false), mercredi, -1)), [["A", ici], ["B", ici]])
   // rien de coché : le plat mangé et celui cuisiné avec lui le sont déjà, pas un plat d'un autre soir
   const sans = { ...cuit(false), plats: cuit(false).plats.map((p) => ({ ...p, parts: p.jours.map(() => 1), mangeurs: p.jours.map(() => ["x"]) })) }
   assert.deepEqual(jours(dejaCuits(sans, mercredi, 1)), [["A", session], ["B", session]])

@@ -1,46 +1,78 @@
-import { effective, lookup } from "./catalogue.ts"
+import { effective, lookup, toUnit } from "./catalogue.ts"
 import { dejaCuit } from "./cuits.ts"
 import type { Catalog, Line, Menu } from "./types.ts"
 
 // Ce que les plats déjà cuisinés ont pris dans les courses et que le plan ne dit plus : un plat parti, réduit, ou dont la recette a changé.
 // La liste le compte en plus de ce qu'il faut encore (bc/courses.ts) : ce qui est déjà dans un plat ne nourrit pas le suivant.
+// Un plat remis au plan retrouve ce qu'il avait pris ; cuisiné à nouveau, un autre soir, il en redemande.
 
+type Quantites = Map<string, number>
 type Consommes = NonNullable<Menu["consommes"]>
 
-const cle = (l: Line) => `${l.nom}\u0000${l.unite}`
-const quantite = (xs: Line[], l: Line) => xs.filter((x) => cle(x) === cle(l)).reduce((n, x) => n + x.qte, 0)
-const uniques = (xs: Line[]) => [...new Map(xs.map((l) => [cle(l), l])).values()]
-// ligne par ligne, le plus que ce plat ait demandé
-const auPlus = (a: Line[], b: Line[]) => uniques([...a, ...b]).map((l) => ({ ...l, qte: Math.max(quantite(a, l), quantite(b, l)) }))
+// par article du catalogue et dans son unité
+export function parArticle(lignes: Line[], cat: Catalog): Quantites {
+  const q: Quantites = new Map()
+  for (const { nom, n } of lignes.flatMap((l) => connue(l, cat))) q.set(nom, (q.get(nom) ?? 0) + n)
+  return q
+}
+const connue = (l: Line, cat: Catalog) => {
+  const found = lookup(cat, l.nom)
+  return found ? [{ nom: found[0], n: toUnit(l, found[1]) ?? 0 }] : []
+}
 
-// un plat parti sans avoir été mangé, puis remis, se cuisine à nouveau : ce qu'il avait pris reste sous un autre nom
-function anciens(avant: Menu, apres: Menu): Consommes {
-  const refait = (id: string) => !avant.plats.some((p) => p.id === id) && apres.plats.some((p) => p.id === id)
-  const libre = (id: string): string => (avant.consommes?.[id] ? libre(`${id}:mange`) : id)
-  return Object.fromEntries(Object.entries(avant.consommes ?? {}).map(([id, xs]) => [refait(id) ? libre(id) : id, xs]))
+// ses repas mangés sous un autre nom (bc/modifier.ts) sont aussi les siens, sauf s'ils ont leur propre entrée
+export const estDe = (id: string, consommes: Consommes) => (plat: string) => plat === id || (plat.startsWith(`${id}:`) && !(plat in consommes))
+
+// le nom que prend un plat parti quand la même recette se cuisine à nouveau
+export function nomLibre(m: Menu, id: string): string {
+  let libre = `${id}:mange`
+  while (libre in (m.consommes ?? {}) || m.plats.some((p) => p.id === libre)) libre += ":mange"
+  return libre
+}
+
+// une coche retirée : le plat n'était pas cuisiné, il n'a rien pris
+const jamaisCuits = (m: Menu, debut: number) => new Set(m.plats.filter((p) => !p.ajoute && !dejaCuit(m, p, debut)).map((p) => p.id))
+
+// les recettes que le nouveau plan cuisine un soir à venir : ce qu'elles avaient pris avant n'y sert plus
+function recuits(avant: Menu, apres: Menu, debut: number): Set<string> {
+  const encore = (id: string) => avant.plats.some((p) => p.id === id && dejaCuit(avant, p, debut)) && !apres.plats.some((p) => p.id === nomLibre(avant, id))
+  return new Set(apres.plats.filter((p) => p.jour_cuisson && !encore(p.id)).map((p) => p.id))
 }
 
 // ce que chaque plat déjà cuisiné a pris, lu dans l'ancien plan
-function prisPar(avant: Menu, apres: Menu, debut: number): Consommes {
-  const pris = anciens(avant, apres)
-  const cuits = avant.plats.filter((p) => dejaCuit(avant, p, debut)).map((p) => [p.id, auPlus(pris[p.id] ?? [], effective(avant, p))])
-  return { ...pris, ...Object.fromEntries(cuits) }
+function prisPar(avant: Menu, apres: Menu, debut: number, cat: Catalog): Map<string, Quantites> {
+  const refaits = recuits(avant, apres, debut)
+  const deja = avant.consommes ?? {}
+  const nom = (id: string) => (refaits.has(id) ? nomLibre(avant, id) : id)
+  const non = jamaisCuits(avant, debut)
+  const pris = new Map(Object.entries(deja).filter(([id]) => !non.has(id)).map(([id, xs]) => [nom(id), parArticle(xs, cat)]))
+  // des repas mangés sous un autre nom sont déjà dans l'entrée de leur recette
+  const compte = (id: string) => !(id in deja) && Object.keys(deja).some((x) => estDe(x, deja)(id))
+  for (const p of avant.plats.filter((x) => dejaCuit(avant, x, debut) && !compte(x.id))) pris.set(nom(p.id), auPlus(pris.get(nom(p.id)), parArticle(effective(avant, p), cat)))
+  return pris
 }
+// article par article, le plus que ce plat ait demandé
+const auPlus = (a: Quantites = new Map(), b: Quantites): Quantites => new Map([...new Set([...a.keys(), ...b.keys()])].map((k) => [k, Math.max(a.get(k) ?? 0, b.get(k) ?? 0)]))
 
-const demande = (m: Menu, id: string) => m.plats.filter((p) => p.id === id).flatMap((p) => effective(m, p))
+type Quand = { debut: number; catalogue: Catalog; achete: (article: string) => boolean }
 
-// Le plan changé, avec ce que l'ancien avait déjà cuisiné ; debut : le créneau du prochain repas
-export function consommer(avant: Menu | null, apres: Menu, debut: number): Menu {
+// Le plan changé, avec ce que l'ancien avait déjà cuisiné ; achete : les articles cochés, les autres restent à acheter pour ce qu'il faut encore
+export function consommer(avant: Menu | null, apres: Menu, { debut, catalogue, achete}: Quand): Menu {
   const { consommes: _, ...menu } = apres
-  const pris = avant ? Object.entries(prisPar(avant, apres, debut)) : []
-  const enPlus = pris.filter(([id, xs]) => xs.some((l) => l.qte > quantite(demande(apres, id), l)))
-  return enPlus.length ? { ...menu, consommes: Object.fromEntries(enPlus) } : menu
+  if (!avant) return menu
+  const lignes = (q: Quantites): Line[] => [...q].filter(([nom]) => achete(nom)).map(([nom, qte]) => ({ nom, qte, unite: catalogue[nom].unite }))
+  const pris: Consommes = Object.fromEntries([...prisPar(avant, apres, debut, catalogue)].map(([id, q]) => [id, lignes(q)]))
+  const demande = (id: string) => parArticle(apres.plats.filter((p) => estDe(id, pris)(p.id)).flatMap((p) => effective(apres, p)), catalogue)
+  const utile = (id: string, xs: Line[]) => xs.length > 0 && (id.includes(":") || xs.some((l) => l.qte > (demande(id).get(l.nom) ?? 0)))
+  const gardes = Object.entries(pris).filter(([id, xs]) => utile(id, xs))
+  return gardes.length ? { ...menu, consommes: Object.fromEntries(gardes) } : menu
 }
 
-// Seuls les articles gardés par ce filtre : ceux que le foyer a cochés, les autres restent à acheter pour ce qu'il faut encore
-export function consommesDe(menu: Menu, catalogue: Catalog, garde: (article: string) => boolean): Menu {
-  if (!menu.consommes) return menu
-  const { consommes, ...reste } = menu
-  const lignes = Object.entries(consommes).map(([id, xs]) => [id, xs.filter((l) => garde(lookup(catalogue, l.nom)?.[0] ?? l.nom))] as const).filter(([, xs]) => xs.length)
-  return lignes.length ? { ...reste, consommes: Object.fromEntries(lignes) } : reste
+// une coche retirée : ce que les plats qui ne sont plus cuisinés n'ont pas pris
+export function relacher(m: Menu, debut: number): Consommes {
+  const non = jamaisCuits(m, debut)
+  return Object.fromEntries(Object.entries(m.consommes ?? {}).filter(([id]) => !non.has(id)))
 }
+
+// décoché, un article n'avait pas été acheté : aucun plat ne l'a donc pris
+export const sansArticle = (consommes: Consommes, article: string): Consommes => Object.fromEntries(Object.entries(consommes).map(([id, xs]) => [id, xs.filter((l) => l.nom !== article)]))

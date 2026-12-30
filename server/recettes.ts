@@ -3,7 +3,7 @@ import { http } from "../bc/messages/http.ts"
 import { z } from "zod"
 import { etapesIncoherentesT } from "../bc/autonomie.ts"
 import { isoWeek } from "../bc/calendrier.ts"
-import { round } from "../bc/commun.ts"
+import { DAY, round } from "../bc/commun.ts"
 import { lookup, toUnit } from "../bc/catalogue.ts"
 import { dishCo2, niveauCo2 } from "../bc/co2.ts"
 import { dishCost } from "../bc/courses.ts"
@@ -168,6 +168,9 @@ export function routesRecettes(app: Hono<Env>, { db, now, canonical, autonome, r
     return c.json(recipeView({ id: row.id, auteur: m.nom, contenu }, { langue: c.get("langue"), mois: await moisDuFoyer(m) }), 201)
   })
 
+  // la plus ancienne semaine dont le plan peut courir encore : il commence jusqu'à trois jours après son lundi
+  const enCours = () => isoWeek(new Date(now().getTime() - 7 * DAY))
+
   app.put("/recettes/:id", async (c) => {
     const m = c.get("membre")
     const row = await visibleRecipe(m, c.req.param("id"))
@@ -175,7 +178,7 @@ export function routesRecettes(app: Hono<Env>, { db, now, canonical, autonome, r
     // au menu validé d'une semaine pas encore passée : courses et déroulé ne suivent qu'en revalidant, l'app le propose
     const [semaine] = await db.query("select 1 from semaines where foyer_id = $1 and semaine >= $2 and menu->'plats' @> $3::text::jsonb limit 1", [
       m.foyer_id,
-      isoWeek(now()),
+      enCours(),
       JSON.stringify([{ id: row.id }]),
     ])
     let id = row.id
@@ -197,12 +200,12 @@ export function routesRecettes(app: Hono<Env>, { db, now, canonical, autonome, r
     )
     await db.query(
       "update propositions p set recette_id = $1 from semaines s where s.id = p.semaine_id and s.foyer_id = $2 and s.semaine >= $3 and p.recette_id = $4",
-      [id, m.foyer_id, isoWeek(now()), origine],
+      [id, m.foyer_id, enCours(), origine],
     )
     // les plans validés aussi : le plat déjà cuisiné ou mangé reste le même, avec ses coches et ses minuteurs
     await db.query(
       "update semaines set menu = replace(menu::text, $2, $1)::jsonb, minuteurs = replace(minuteurs::text, $2, $1)::jsonb where foyer_id = $3 and semaine >= $4 and menu->'plats' @> $5::text::jsonb",
-      [id, origine, m.foyer_id, isoWeek(now()), JSON.stringify([{ id: origine }])],
+      [id, origine, m.foyer_id, enCours(), JSON.stringify([{ id: origine }])],
     )
     await db.query("update avis a set recette_id = $1 from membres mb where mb.id = a.membre_id and mb.foyer_id = $2 and a.recette_id = $3", [id, m.foyer_id, origine])
     await db.query("update memos set recette_id = $1 where foyer_id = $2 and recette_id = $3", [id, m.foyer_id, origine])

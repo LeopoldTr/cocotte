@@ -1,6 +1,7 @@
 import { effective, lookup, packOf, toUnit, unitPrice } from "./catalogue.ts"
+import { estDe, parArticle } from "./consomme.ts"
 import { EPS, round2, short } from "./commun.ts"
-import type { Catalog, Foyer, Item, Line, Menu, Plat } from "./types.ts"
+import type { Catalog, Foyer, Item, Menu, Plat } from "./types.ts"
 
 export type Row = { nom: string; item: Item; need: number; pack: number; packs: number; cost: number; reste: number; parts: Record<string, number>; deja: number }
 export const EMBALLES = ["Épicerie", "Épicerie du monde", "Épices", "Boulangerie", "Frais", "Surgelés"]
@@ -8,16 +9,11 @@ export const EMBALLES = ["Épicerie", "Épicerie du monde", "Épices", "Boulange
 const A_LA_COUPE = ["Boucherie", "Poissonnerie"]
 export const aLaCoupe = (f: Pick<Foyer, "lieu_courses">) => f.lieu_courses === "marche" || f.lieu_courses === "mixte"
 
-const connues = (id: string, lignes: Line[], cat: Catalog) =>
-  lignes.flatMap((l) => {
-    const found = lookup(cat, l.nom)
-    return found ? [{ id, nom: found[0], q: toUnit(l, found[1]) ?? 0 }] : []
-  })
 // ce que les plats déjà cuisinés ont pris d'un article encore demandé, au-delà de ce que le plan leur compte
 function dejaPris(m: Menu, cat: Catalog, row: Row): number {
-  const pris = Object.entries(m.consommes ?? {}).flatMap(([id, lignes]) => connues(id, lignes, cat)).filter((x) => x.nom === row.nom)
-  const parPlat = Map.groupBy(pris, (x) => x.id)
-  return [...parPlat].reduce((n, [id, xs]) => n + Math.max(0, xs.reduce((q, x) => q + x.q, 0) - (row.parts[id] ?? 0)), 0)
+  const consommes = m.consommes ?? {}
+  const compte = (id: string) => Object.entries(row.parts).filter(([x]) => estDe(id, consommes)(x)).reduce((n, [, q]) => n + q, 0)
+  return Object.entries(consommes).reduce((n, [id, lignes]) => n + Math.max(0, (parArticle(lignes, cat).get(row.nom) ?? 0) - compte(id)), 0)
 }
 
 export function shopping(m: Menu, cat: Catalog, coupe = false): Row[] {

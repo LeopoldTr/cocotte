@@ -16,7 +16,7 @@ import type { Langue } from "../bc/messages.ts"
 import { vue } from "../bc/problemes.ts"
 import { achatParDefaut, conservationDesCourses, cuissonsDesArticles } from "../bc/peremption.ts"
 import { replanifier } from "../bc/replanifier.ts"
-import { consommesDe } from "../bc/consomme.ts"
+import { consommer } from "../bc/consomme.ts"
 import { commence } from "../bc/cuits.ts"
 import { passesDe } from "../bc/passe.ts"
 import { sertInterdit } from "../bc/repas.ts"
@@ -127,7 +127,7 @@ export function semaineServices(s: Foyers & Recettes) {
   }
 
   // le créneau du prochain repas dans ce plan : ceux d'avant sont passés
-  const debutDe = (ctx: Pick<Contexte, "prochain">, menu: Menu) => ctx.prochain - premierCreneau(menu.semaine, menu.depart ?? 1)
+  const debutDe = (ctx: Pick<Contexte, "prochain">, menu: Pick<Menu, "semaine" | "depart">) => ctx.prochain - premierCreneau(menu.semaine, menu.depart ?? 1)
 
   // le plan sert encore un plat qu'il ne doit plus : interdit par un régime, porteur d'un allergène, ou servi après ce qu'il se garde maintenant. À refaire, même si rien d'autre n'a changé
   const perime = (menu: Menu, ctx: Contexte, errors: Result["errors"]) => errors.some((e) => e.code === "allergene" || e.code === "conservation") || sertInterdit(menu, convivesDe(ctx.habitues, menu.semaine, menu.depart ?? 1), data.catalog, debutDe(ctx, menu))
@@ -135,11 +135,11 @@ export function semaineServices(s: Foyers & Recettes) {
   // les articles cochés de la semaine : seuls ceux-là ont nourri les plats déjà cuisinés
   const achetes = async (semaineId: string) => {
     const noms = new Set((await db.query<{ nom: string }>("select nom from courses_cochees where semaine_id = $1 and coche", [semaineId])).map((x) => x.nom))
-    return (menu: Menu) => consommesDe(menu, data.catalog, (nom) => noms.has(nom))
+    return (avant: Menu | null, apres: Menu, debut: number) => consommer(avant, apres, { debut, catalogue: data.catalog, achete: (nom) => noms.has(nom) })
   }
 
   const replanifie = (ctx: Contexte, semaine: string, choix: Choix[], avant: Menu | null, verifie: (menu: Menu) => Result) =>
-    replanifier(avant, { choix, personnes: ctx.convives, depart: ctx.depart, debut: Math.max(0, ctx.prochain - premierCreneau(semaine, ctx.depart)), peut: mangeablePar(ctx.convives), planifie: (xs, convives) => planifie({ ...ctx, convives }, semaine, xs) }, verifie)
+    replanifier(avant, { choix, personnes: ctx.convives, depart: ctx.depart, debut: ctx.prochain - premierCreneau(semaine, ctx.depart), peut: mangeablePar(ctx.convives), planifie: (xs, convives) => planifie({ ...ctx, convives }, semaine, xs) }, verifie)
 
   // Les semaines importées sans quantités n'ont pas de rapport : elles servent seulement d'historique.
   // L'aperçu suit la sélection à chaque changement de portions, sans LLM : la durée y est celle des recettes mises bout à bout, le déroulé organisé est plus court.
@@ -156,7 +156,7 @@ export function semaineServices(s: Foyers & Recettes) {
       db.query<{ id: string; nom: string; par: string | null; coche: boolean }>("select a.id, a.nom, b.nom as par, a.coche from courses_ajouts a left join membres b on b.id = a.par where a.semaine_id = $1 order by a.le, a.id", [id]),
     ])
     const choix = selection({ id, ...w }, ctx.depart)
-    const plan = choix.length ? achats(replanifie(ctx, w.semaine, choix, w.menu, verifiee)) : null
+    const plan = choix.length ? achats(w.menu, replanifie(ctx, w.semaine, choix, w.menu, verifiee), debutDe(ctx, w.menu ?? { semaine: w.semaine, depart: ctx.depart })) : null
     const verifie = plan && verifiee(plan)
     const couvre = couverts(plan, ctx.creneaux, ctx.convives)
     const budget = w.menu?.params.budget || ctx.budget

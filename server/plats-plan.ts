@@ -104,7 +104,8 @@ export function routesPlatsPlan(app: Hono<Env>, s: Semaines) {
     const week = await weekView(m, weekParam(semaine))
     const avant = await menuEnBase(db, week.id)
     const choix = await remplacante(m, avant, id, par)
-    const menu = (await achetes(week.id))(appliquer(avant, id, choix, debutDe(await contexte(m, week.semaine), avant)))
+    const debut = debutDe(await contexte(m, week.semaine), avant)
+    const menu = (await achetes(week.id))(avant, appliquer(avant, id, choix, debut), debut)
     const estime = await controle(m, avant, menu)
     const portions = portionsDe(avant, id)
     const jour = jourDe(avant, id)
@@ -176,7 +177,7 @@ export function routesPlatsPlan(app: Hono<Env>, s: Semaines) {
     const recette = await visibleRecipe(m, par)
     const comble = combler(a, r)({ ...recette.contenu, id: recette.id, choisies: 0 })
     refuser(comble.erreurs)
-    const menu = (await achetes(week.id))(comble.menu)
+    const menu = (await achetes(week.id))(avant, comble.menu, debutDe(a.ctx, avant))
     const estime = await controle(m, avant, menu)
     const suivie = { id: recette.id, portions: portionsDe(menu, recette.id), jour: jourDe(menu, recette.id) }
     await suivre(week.id, m, suivie, null)

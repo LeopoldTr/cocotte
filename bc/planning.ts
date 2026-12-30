@@ -52,6 +52,8 @@ export type Choix = {
   jour_j?: string
   // jour du plan où la recette est cuisinée pour le dîner, au lieu de la session
   jour_cuisson?: number
+  // déjà cuisiné : le jour du plan où il l'a été
+  cuit?: number
 }
 // le créneau du dîner d'un jour du plan
 const diner = (jour: number) => (jour - 1) * 2 + 1

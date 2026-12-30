@@ -67,3 +67,66 @@ test("a dish already started keeps its cooking day", async () => {
   await w.req("PATCH", `${S}/session/${(await lire(w)).menu.session.findIndex((e: any) => e.pour.includes(w.b)) + 1}`, { fait: true })
   assert.equal((await w.req("PUT", `${S}/recettes/${w.b}`, { portions: 14, jour: 5 })).status, 409)
 })
+
+const etapeDe = (week: any, id: string) => week.menu.session.findIndex((e: any) => e.pour.includes(id)) + 1
+const cocher = async (w: W, id: string, fait = true) => w.req("PATCH", `${S}/session/${etapeDe(await lire(w), id)}`, { fait })
+const reglages = (w: W, jour_session: number) => w.req("PUT", "/foyer/reglages", { jour_session })
+
+test("a plan that runs into the next calendar week still follows its catalogue recipe", async () => {
+  const w = await semaine([14, 14])
+  await reglages(w, 3)
+  await w.valider()
+  await rawDb.query("update recettes set foyer_id = null where id = $1", [w.b])
+  await rawDb.query("insert into catalogue_meta (recette_id, statut) values ($1, 'verifiee')", [w.b])
+  w.a_heure(new Date("2026-11-09T08:00:00Z"))
+  assert.equal((await w.req("PUT", `/recettes/${w.b}`, recette("Plat B", "turque", { congelable: false, frigo_jours: 1 }))).status, 200)
+  assert.equal((await lire(w)).foyer_change, true)
+  const r = await w.req("POST", `${S}/plan`, {})
+  assert.deepEqual([r.status, r.body.inchange, tardives(r.body)], [200, false, []], JSON.stringify(r.body.erreurs))
+})
+
+test("a dish cooked before its day counts from the day it was cooked", async () => {
+  const w = await semaine([14, 14], COURT)
+  w.a_heure(new Date("2026-11-01T17:00:00Z"))
+  await reglages(w, 2)
+  await w.valider()
+  await cocher(w, w.b)
+  await reglages(w, 7)
+  await w.valider()
+  await w.req("PUT", `/recettes/${w.b}`, recette("Plat B", "turque", { congelable: false, frigo_jours: 2 }))
+  // cuisiné dimanche : mercredi, c'est trop tard
+  assert.ok(tardives(await lire(w)).some((t) => t.includes("mercredi")))
+  assert.deepEqual(joursDe(await w.valider(), w.b).filter((j) => j > 2), [])
+})
+
+test("the cooking day moved once everything is cooked: the plan still validates", async () => {
+  const w = await semaine([14, 14], COURT)
+  w.a_heure(new Date("2026-11-02T08:00:00Z"))
+  await cocher(w, w.a)
+  await cocher(w, w.b)
+  await reglages(w, 2)
+  const r = await w.req("POST", `${S}/plan`, {})
+  assert.deepEqual([r.status, tardives(r.body)], [200, []], JSON.stringify(r.body.erreurs))
+})
+
+test("a very old plan, without portions nor eaters, does not make a cooked dish younger", async () => {
+  const w = await semaine([14, 14])
+  await rawDb.query(
+    "update semaines set menu = (menu - 'empreinte' - 'signature' - 'non_couverts') || jsonb_build_object('plats', (select jsonb_agg(p - 'parts' - 'mangeurs') from jsonb_array_elements(menu->'plats') p)) where menu->'plats' @> $1::text::jsonb",
+    [JSON.stringify([{ id: w.b }])],
+  )
+  w.mercredi()
+  await raccourcir(w)
+  const menu = await w.valider()
+  assert.deepEqual([menu.plats.find((p: any) => p.id === w.b).cuit, joursDe(menu, w.b).filter((j) => j > 3)], [0, []])
+})
+
+test("a meal filled from its day moves when its dish no longer keeps until then", async () => {
+  const w = await semaine([14, 10])
+  const c = (await w.req("POST", "/recettes", recette("Plat C", "indienne"))).body.id
+  const vide = (await lire(w)).menu.non_couverts.at(-1)
+  assert.equal((await w.req("POST", `${S}/plan/repas/${vide.jour}/${vide.moment}`, { par: c })).status, 200)
+  await w.req("PUT", `/recettes/${c}`, recette("Plat C", "indienne", COURT))
+  const r = await w.req("POST", `${S}/plan`, {})
+  assert.deepEqual([r.status, tardives(r.body)], [200, []], JSON.stringify(r.body.erreurs))
+})

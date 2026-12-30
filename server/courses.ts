@@ -4,7 +4,7 @@ import { http } from "../bc/messages/http.ts"
 import { z } from "zod"
 import { rayonAjout } from "../bc/ajouts.ts"
 import { jourParis } from "../bc/calendrier.ts"
-import { consommesDe } from "../bc/consomme.ts"
+import { sansArticle } from "../bc/consomme.ts"
 import { cuissonsDesArticles, derniereCuisson, plageDesDates } from "../bc/peremption.ts"
 import { menuErrors } from "../bc/schema.ts"
 import { peremptionDe } from "../bc/semaine.ts"
@@ -56,8 +56,7 @@ export function routesCourses(app: Hono<Env>, { db, data, now, weekParam, weekVi
   // décoché : il n'avait pas été acheté, aucun plat ne l'a donc pris
   const oublierConsomme = async (semaineId: string, menu: Menu | null, nom: string) => {
     if (!menu?.consommes) return
-    const reste = consommesDe(menu, data.catalog, (x) => x !== nom).consommes ?? {}
-    await db.query("update semaines set menu = jsonb_set(menu, '{consommes}', $1::text::jsonb) where id = $2 and menu->'consommes' = $3::text::jsonb", [JSON.stringify(reste), semaineId, JSON.stringify(menu.consommes)])
+    await db.query("update semaines set menu = jsonb_set(menu, '{consommes}', $1::text::jsonb) where id = $2 and menu->'consommes' = $3::text::jsonb", [JSON.stringify(sansArticle(menu.consommes, nom)), semaineId, JSON.stringify(menu.consommes)])
   }
 
   const cocher = (semaineId: string, nom: string, par: string, b: z.infer<typeof Coche>) =>

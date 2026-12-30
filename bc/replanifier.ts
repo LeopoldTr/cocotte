@@ -1,5 +1,4 @@
-import { consommer } from "./consomme.ts"
-import { dejaCuits } from "./cuits.ts"
+import { dejaCuits, joursCuits } from "./cuits.ts"
 import { entame } from "./passe.ts"
 import type { Choix } from "./planning.ts"
 import { reprendre } from "./reprise.ts"
@@ -18,10 +17,13 @@ function choisir<C extends Choix>(avant: Menu | null, o: Refait<C>, verifie: (me
 }
 
 // Le plan d'une sélection en gardant ce que le foyer a arrangé à la main dans l'ancien ; l'aperçu et la validation passent par ici, pour montrer la même semaine.
-export function replanifier<C extends Choix>(avant: Menu | null, o: Refait<C>, verifie: (menu: Menu) => Result): Menu {
+export function replanifier<C extends Choix>(avant: Menu | null, neuf: Refait<C>, verifie: (menu: Menu) => Result): Menu {
+  // un plat déjà cuisiné se sert selon son vrai jour, sauf un soir choisi depuis
+  const cuits = joursCuits(avant, neuf.depart, neuf.debut)
+  const o = { ...neuf, choix: neuf.choix.map((c) => (cuits.has(c.id) && !c.jour_cuisson ? { ...c, cuit: cuits.get(c.id) } : c)) }
   const plan = choisir(avant, o, verifie)
   // l'âge des plats compté depuis la session, comme le plan lui-même, même en cours de semaine
   const erreursDe = (menu: Menu) => verifie({ ...menu, premier_repas: undefined }).errors
   const deja = erreursDe(plan)
-  return consommer(avant, reprendre(avant, plan, (x) => nouvellesBloquantes(deja, erreursDe(x)).length === 0, o.debut), o.debut)
+  return reprendre(avant, plan, (x) => nouvellesBloquantes(deja, erreursDe(x)).length === 0, o.debut)
 }

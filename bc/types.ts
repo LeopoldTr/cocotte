@@ -73,6 +73,8 @@ export type Plat = {
   jour_cuisson?: number
   // déjà cuisiné quand le plan a été refait : le jour du plan où il l'a été (0 : la veille du jour 1)
   cuit?: number
+  // mis à la place d'un autre une fois la cuisine de ce jour passée : rien ne dit qu'il est cuisiné tant qu'il n'est ni servi ni coché
+  ajoute?: true
   // retiré de la semaine, il ne garde que ses repas passés : plus rien à en manger
   retire?: true
 }
@@ -119,7 +121,7 @@ export type Menu = {
   echanges?: { jour: number; moment: Moment }[]
   // les repas restés vides auxquels on a donné un plat depuis leur jour
   combles?: { jour: number; moment: Moment; plat: string }[]
-  // par plat déjà cuisiné, ce qu'il a pris dans les courses cochées quand le plan en demande moins depuis (bc/consomme.ts)
+  // par plat déjà cuisiné, ce qu'il a pris dans les courses cochées quand le plan en demande moins depuis (bc/consomme.ts), dans l'unité du catalogue
   consommes?: Record<string, Line[]>
 }
 export type Regime = "omnivore" | "pescetarien" | "vegetarien" | "vegetalien"
