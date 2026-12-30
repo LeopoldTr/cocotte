@@ -32,8 +32,9 @@ export const servicesDe = (p: Plat): Service[] =>
 
 const somme = (xs: Service[]) => xs.reduce((n, x) => n + x.parts, 0)
 
-// les repas passés de ce plat ; un très vieux plan qui n'en dit pas tout ne se fige pas
-export const passesDe = (p: Plat, debut: number) => servicesDe(p).filter((x) => x.r.moment && creneau(x.r) < debut && x.parts > 0 && x.mangeurs.length > 0)
+// les repas passés de ce plat ; un très vieux plan qui n'en dit pas tout, ou une semaine importée sans jours, ne se fige pas
+const complet = (x: Service) => !!x.r.moment && x.parts > 0 && x.mangeurs.length > 0
+export const passesDe = (p: Plat, debut: number) => ((p.jours as number[] | undefined) ? servicesDe(p).filter((x) => complet(x) && creneau(x.r) < debut) : [])
 
 type Fige<C extends Choix> = { o: Refait<C>; passes: Tenu<C>[]; retires: Plat[] }
 
