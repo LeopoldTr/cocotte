@@ -184,11 +184,12 @@ test("a week planned late whose first served meal is a dinner cooks that day: sh
   assert.equal(etiquette, "à consommer avant le samedi 12 décembre au soir")
 })
 
-test("a week planned late whose first served meal is a lunch cooks the day before", async () => {
-  // 9 h : le premier repas servi est mercredi midi, cuisiné mardi 8
+test("a week planned late whose first served meal is a lunch can still be shopped for that morning", async () => {
+  // mercredi 9 h, le premier repas servi est ce midi : mardi est passé, les courses se font ce matin ; l'étiquette, elle, compte au plus court
   const { plan, courses, premier, etiquette } = await enRetard("08:00")
   assert.deepEqual(premier, [{ jour: 3, moment: "midi" }, 3, "midi"])
-  assert.deepEqual([await courses("2026-12-08"), await courses("2026-12-09")], [200, 400])
-  assert.equal(plan.rapport.courses.find((c: any) => c.nom === "filet de dinde").premiere_cuisson, "2026-12-08")
+  assert.deepEqual([await courses("2026-12-09"), await courses("2026-12-10")], [200, 400])
+  const dinde = plan.rapport.courses.find((c: any) => c.nom === "filet de dinde")
+  assert.deepEqual([dinde.premiere_cuisson, dinde.cuisson_avant_courses], ["2026-12-09", null])
   assert.equal(etiquette, "à consommer avant le vendredi 11 décembre au soir")
 })

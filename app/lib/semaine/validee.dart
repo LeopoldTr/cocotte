@@ -68,7 +68,8 @@ class Validee extends StatelessWidget {
           // avant le jour 1, aujourd'hui appartient au plan d'avant ; sur la semaine suivante, à l'active : on ne le répète pas
           if (semaine.first.aujourdhui == 0) const AujourdhuiAilleurs(),
           if (week['foyer_change'] == true) _BanniereFoyerChange(week),
-          if (passes.isNotEmpty) BandePasses(passes),
+          // une semaine composée en cours de route n'a rien servi avant : pas de « Déjà mangé » vide
+          if (passes.any((r) => !r.vide)) BandePasses(passes),
           if (semaine.first.aujourdhui == 0) ..._avantDepart(),
           // le soir des courses passé, sans dépense notée : après le repas du jour, qui reste en haut
           if (!semaine.any((r) => r.estAujourdhui)) const DepenseAttendue(),

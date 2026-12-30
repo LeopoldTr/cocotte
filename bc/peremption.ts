@@ -1,6 +1,6 @@
 import { lignesConnues } from "./catalogue.ts"
 import { DAY } from "./commun.ts"
-import { dateDeCuisson, dateDuJourDuPlan, jourDeSession } from "./jour-de-cuisson.ts"
+import { dateDeCuisson, dateDuJourDuPlan, jourDeSession, jourDuPlat } from "./jour-de-cuisson.ts"
 import { mentionsSession } from "./mentions.ts"
 import type { Catalog, Item, Menu, Plat, Reference } from "./types.ts"
 
@@ -15,6 +15,8 @@ const ajouter = (date: string, jours: number) => iso(Date.parse(`${date}T00:00:0
 
 // La date AAAA-MM-JJ du jour j du plan
 const dateDuJour = (m: Pick<Menu, "semaine" | "depart">, j: number) => iso(dateDuJourDuPlan(m, j).getTime())
+
+const plusTard = (a: string, b: string) => (a > b ? a : b)
 
 const cle = (plat: string, article: string) => `${plat}\u0000${article}`
 
@@ -58,16 +60,21 @@ export function cuissons(dates: string[], garde: number): Cuissons {
   return { premiere: dates[0], derniere: dates.at(-1) as string, dates, achats: fs.map((f) => ajouter(f.at(-1) as string, -garde)), fins: fs.map((f) => f.at(-1) as string) }
 }
 
+// Le dernier jour où acheter pour un plat : sa cuisson. Une semaine planifiée en cours de route peut l'être le matin même de son premier déjeuner :
+// ses achats vont jusqu'à ce jour-là, la veille est peut-être passée
+const dernierAchat = (m: Menu, p: Plat) => {
+  const cuisson = iso(dateDeCuisson(m, p).getTime())
+  return m.premier_repas && jourDuPlat(p) === undefined ? plusTard(cuisson, dateDuJour(m, m.premier_repas.jour)) : cuisson
+}
+
 // chaque article du plat et ses jours : la cuisson du plat, ou ses repas pour un ajout du jour J
 function joursDuPlat(m: Menu, p: Plat, cat: Catalog, duJour: Set<string>): [string, string[]][] {
-  const cuit = [iso(dateDeCuisson(m, p).getTime())]
+  const cuit = [dernierAchat(m, p)]
   const repas = p.jours.map((j) => dateDuJour(m, j))
   return lignesConnues(m, p, cat).map(({ key }) => [key, duJour.has(cle(p.id, key)) ? repas : cuit])
 }
-const plusTard = (a: string, b: string) => (a > b ? a : b)
-
 // Le dernier jour où l'on cuisine pour la semaine : des courses plus tard ne nourrissent plus la session
-export const derniereCuisson = (m: Menu) => m.plats.map((p) => iso(dateDeCuisson(m, p).getTime())).reduce(plusTard, "")
+export const derniereCuisson = (m: Menu) => m.plats.map((p) => dernierAchat(m, p)).reduce(plusTard, "")
 
 // Sans date choisie, les courses se font le dernier jour habituel des courses (1 lundi … 7 dimanche) jusqu'à la session incluse, comme dateDesCourses
 // de app/lib/core/weeks.dart ; sans jour habituel ni session, aujourd'hui
