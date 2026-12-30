@@ -111,9 +111,10 @@ class _RecetteEditorState extends State<RecetteEditor> {
       final resultat = r == null ? null : await s.api.put('/recettes/${r!['id']}', body) as Json;
       if (r == null) await s.api.post('/recettes', body);
       await Future.wait([s.loadRecettes(), s.loadCatalogue()]);
-      // une recette du catalogue modifiée devient une copie du foyer, d'un autre id, qui prend sa place dans les semaines à venir
-      final copie = resultat != null && resultat['id'] != r!['id'];
-      if (copie) await Future.wait([s.charger(s.semaine), s.charger(s.prochaine)]);
+      // une recette du catalogue modifiée devient une copie du foyer, d'un autre id, qui prend sa place dans les semaines à venir ;
+      // au menu validé, elle peut maintenant tenir moins longtemps que ses repas : la semaine le dit tout de suite
+      final auMenu = resultat != null && (resultat['id'] != r!['id'] || resultat['dans_semaine'] == true);
+      if (auMenu) await Future.wait([s.charger(s.semaine), s.charger(s.prochaine)]);
       if (mounted) navigator.pop(resultat?['id'] as String?);
       // la recette éditée fait partie du menu validé : la liste et le déroulé ne la reflètent pas tant qu'on ne recalcule pas
       if (resultat?['dans_semaine'] == true) {

@@ -54,9 +54,10 @@ class RepasDuJour {
   // un plat en partie congelé n'a plus rien au frigo une fois ses portions fraîches servies : sa date n'annonce plus rien
   bool _resteAuFrigo(Json e) => e['congelateur'] == null || creneaux.any((srv) => srv.id == e['plat'] && srv.jour == jour && !srv.congele);
 
+  // un plat servi à aucun repas a sa propre bande (SansRepas)
   // les plats au frigo dont la date limite (calculée par le serveur) tombe ce jour-là, et s'ils sont tous dans ce cas
   (List<String>, bool) get aFinir {
-    final auFrigo = [for (final e in List<Json>.from(week['etiquettes'] ?? const [])) if (e['limite'] != null) e];
+    final auFrigo = [for (final e in List<Json>.from(week['etiquettes'] ?? const [])) if (e['limite'] != null && creneaux.any((srv) => srv.id == e['plat'])) e];
     final limite = '${date.year}-${'${date.month}'.padLeft(2, '0')}-${'${date.day}'.padLeft(2, '0')}';
     final noms = [for (final e in auFrigo) if (e['limite'] == limite && _resteAuFrigo(e)) e['nom'] as String];
     return (noms, noms.length == auFrigo.length);

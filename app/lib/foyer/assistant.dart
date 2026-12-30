@@ -107,7 +107,7 @@ class _PageAssistantState extends State<PageAssistant> {
         ),
         _Etape(
           numero: 3,
-          titre: week == null ? t.assistantEtape3Semaine : t.assistantEtape3Date(dateSemaine(week['semaine'] as String, debutPlan(week))),
+          titre: week == null ? t.assistantEtape3Semaine : t.assistantEtape3Date(dateSemaine(week['semaine'] as String, dateDuJour(week, dejaPrevus(week) + 1))),
           texte: week == null ? t.assistantEtape3TexteSemaine : t.assistantEtape3TexteDate('${week['semaine']}'),
         ),
         Padding(

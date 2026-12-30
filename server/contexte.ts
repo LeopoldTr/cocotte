@@ -3,7 +3,6 @@ import { createHash } from "node:crypto"
 import { jonction } from "../bc/jonction.ts"
 import type { Precedente } from "../bc/jonction.ts"
 import { besoins, planifier } from "../bc/planning.ts"
-import { entame } from "../bc/passe.ts"
 import { ecarts, ecartsRecette } from "../bc/regimes.ts"
 import { budgetDuPlan, convivesDe, jourIci, premierCreneau, premierServi, prochainCreneau, repasDe } from "../bc/sejours.ts"
 import type { Habitue } from "../bc/sejours.ts"
@@ -114,10 +113,10 @@ export function foyerServices(deps: Dependances) {
     return sejour && servi < 2 ? debut : servi
   }
 
-  // Le jour 1 du plan : le lendemain de la session ; une semaine déjà entamée garde le sien, un nouveau jour de session vaut pour les suivantes
+  // Le jour 1 du plan : le lendemain de la session ; une semaine commencée, ou dont la cuisine l'est, garde le sien : un nouveau jour de session vaut pour les suivantes
   const departDe = async (foyerId: string, semaine: string, jourSession: number, prochain: number) => {
-    const semaines = await db.query<{ depart: number; plats: Menu["plats"] }>("select coalesce((menu->>'depart')::int, 1) as depart, menu->'plats' as plats from semaines where foyer_id = $1 and semaine = $2 and menu is not null", [foyerId, semaine])
-    return semaines.find((w) => entame(w.plats, prochain - premierCreneau(semaine, w.depart)))?.depart ?? (jourSession % 7) + 1
+    const semaines = await db.query<{ depart: number; session: Menu["session"] }>("select coalesce((menu->>'depart')::int, 1) as depart, menu->'session' as session from semaines where foyer_id = $1 and semaine = $2 and menu is not null", [foyerId, semaine])
+    return semaines.find((w) => prochain >= premierCreneau(semaine, w.depart) || w.session?.some((e) => e.fait))?.depart ?? (jourSession % 7) + 1
   }
 
   // le dernier plan validé avant cette semaine : ses jours restent les siens

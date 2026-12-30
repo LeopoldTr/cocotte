@@ -86,3 +86,25 @@ test("this week moves after the next one is validated: the next one asks to be r
   const r = await w.req("POST", `${W46}/plan`, {})
   assert.deepEqual([r.status, r.body.inchange, r.body.foyer_change, dates(r.body)[0]], [200, false, false, "2026-11-12"])
 })
+
+test("a week on its first day, or already being cooked, keeps its days when the cooking day changes", async () => {
+  const w = await nouveauJour(7)
+  // dimanche soir : la session est cochée, le lundi 9 n'est pas encore là
+  w.a_heure(new Date("2026-11-08T17:00:00Z"))
+  await w.req("PUT", "/foyer/reglages", { jour_session: 1 })
+  assert.equal((await lire(w)).apercu.debut_plan, "2026-11-10")
+  assert.equal((await w.req("PATCH", `${W46}/session/1`, { fait: true })).status, 200)
+  assert.equal((await lire(w)).apercu.debut_plan, "2026-11-09")
+  await w.req("PATCH", `${W46}/session/1`, { fait: false })
+  // lundi matin, avant le premier repas
+  w.a_heure(new Date("2026-11-09T08:00:00Z"))
+  assert.equal((await w.req("POST", `${W46}/plan`, {})).body.debut_plan, "2026-11-09")
+})
+
+test("the days the week before serves are not told as someone coming back", async () => {
+  const w = await nouveauJour(4)
+  await w.req("POST", `${W46}/plan`, {})
+  await w.req("PUT", "/foyer/reglages", { jour_session: 7 })
+  const week = await lire(w)
+  assert.deepEqual([week.foyer_change, week.changements], [true, []])
+})

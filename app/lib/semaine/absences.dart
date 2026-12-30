@@ -190,6 +190,20 @@ class Jonction extends StatelessWidget {
   }
 }
 
+// Un plat gardé au menu que le plan ne sert à personne : on l'achèterait et le cuisinerait pour rien.
+class SansRepas extends StatelessWidget {
+  const SansRepas(this.week, {super.key});
+
+  final Json week;
+
+  @override
+  Widget build(BuildContext context) {
+    final noms = [for (final p in List<Json>.from(week['menu']['plats'] as List)) if (p['retire'] != true && (p['jours'] as List? ?? const [0]).isEmpty) p['nom'] as String];
+    if (noms.isEmpty) return const SizedBox.shrink();
+    return Bande(couleur: Theme.of(context).colorScheme.surfaceContainerLow, child: Text(context.t.semSansRepas(noms.join(', ')), style: Theme.of(context).textTheme.titleSmall));
+  }
+}
+
 // À la maison, le séjour de la semaine qui vient ou en cours, à un toucher.
 class SejourProche extends StatelessWidget {
   const SejourProche({super.key});

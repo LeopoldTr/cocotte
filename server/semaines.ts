@@ -119,11 +119,14 @@ export function semaineServices(s: Foyers & Recettes) {
     )
 
   type Contexte = Awaited<ReturnType<typeof contexte>>
+  // ses premiers jours encore au plan d'avant : ils n'ont jamais été les siens
+  const dejaDuPlan = (menu: Menu) => Math.max(0, -(menu.decalage ?? 0))
+
   // qui manque à table depuis la validation, ou y revient : le plan validé ne change pas tout seul
   const changementsDe = (menu: Menu | null, ctx: Contexte) => {
     if (!menu || !foyerChange(menu, ctx.signature)) return []
     const depart = menu.depart ?? 1
-    return changements(menu, convivesDe(ctx.habitues, menu.semaine, depart), new Map(ctx.habitues.map((h) => [h.id, h.nom])), ctx.prochain - premierCreneau(menu.semaine, depart))
+    return changements(menu, convivesDe(ctx.habitues, menu.semaine, depart), new Map(ctx.habitues.map((h) => [h.id, h.nom])), Math.max(ctx.prochain - premierCreneau(menu.semaine, depart), dejaDuPlan(menu) * 2))
   }
 
   // le créneau du prochain repas dans ce plan : ceux d'avant sont passés
@@ -139,7 +142,7 @@ export function semaineServices(s: Foyers & Recettes) {
   }
 
   // il commence où finit le plan d'avant, qui a pu changer de jour depuis
-  const raccorde = (menu: Menu, ctx: Contexte) => jonction(ctx.precedente, menu.semaine, menu.depart ?? 1, ctx.habitues, ctx.prochain).deja_prevus === Math.max(0, -(menu.decalage ?? 0))
+  const raccorde = (menu: Menu, ctx: Contexte) => jonction(ctx.precedente, menu.semaine, menu.depart ?? 1, ctx.habitues, ctx.prochain).deja_prevus === dejaDuPlan(menu)
   // sinon ses jours ne sont plus les mêmes : les repas arrangés à la main non plus
   const arrange = (menu: Menu | null, ctx: Contexte) => (menu && !raccorde(menu, ctx) ? { ...menu, echanges: [], combles: [] } : menu)
 

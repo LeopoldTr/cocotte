@@ -65,6 +65,7 @@ class Validee extends StatelessWidget {
         children: [
           for (final e in alertes) Bande(couleur: Theme.of(context).colorScheme.surfaceContainerLow, child: Alerte(e['texte'] as String, icone: LucideIcons.triangleAlert)),
           Jonction(week),
+          SansRepas(week),
           CarteSession(week),
           // avant le jour 1, aujourd'hui appartient au plan d'avant ; sur la semaine suivante, à l'active : on ne le répète pas
           if (semaine.first.aujourdhui == 0) const AujourdhuiAilleurs(),

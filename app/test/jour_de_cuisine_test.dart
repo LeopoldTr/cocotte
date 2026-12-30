@@ -103,4 +103,30 @@ void main() {
       expect(find.text(texte), findsOneWidget);
     });
   }
+
+  test('a week that starts late is named after the first day it serves', () async {
+    semaines['2026-W39'] = validee('2026-W39');
+    semaines['2026-W40'] = {...semaineVide('2026-W40'), 'depart': 5, 'debut_plan': '2026-09-25', 'deja_prevus': 3};
+    expect((await lancer(DateTime(2026, 9, 25, 15))).debutDe('2026-W40'), DateTime(2026, 9, 28));
+  });
+
+  testWidgets('a dish on the menu that no meal serves is told', (tester) async {
+    tester.view.physicalSize = const Size(1200, 4000);
+    addTearDown(tester.view.reset);
+    final w = validee('2026-W39');
+    final [premier as Map, ...autres] = (w['menu'] as Map)['plats'] as List;
+    semaines['2026-W39'] = {
+      ...w,
+      'menu': {
+        ...w['menu'] as Map,
+        'plats': [
+          {...premier, 'jours': <int>[]},
+          ...autres,
+        ],
+      },
+    };
+    await tester.pumpWidget(BatchApp(client: serveur(), today: DateTime(2026, 9, 23, 15)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Aucun repas prévu pour : ${premier['nom']}.'), findsOneWidget);
+  });
 }

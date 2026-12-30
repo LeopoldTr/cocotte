@@ -26,9 +26,9 @@ extension Agenda on AppState {
     return [for (final srv in planning(w?['rapport'])) if (srv.jour == jour && srv.congele) srv];
   }
 
-  // le jour 1 du plan d'une semaine : celle chargée si on l'a, sinon d'après le jour de session réglé
+  // le premier jour que sert le plan d'une semaine : celle chargée si on l'a, sinon d'après le jour de session réglé
   DateTime debutDe(String s) => switch (semaineDe(s)) {
-    final w? => debutPlan(w),
+    final w? => dateDuJour(w, dejaPrevus(w) + 1),
     _ => debutDuPlan(s, departDe(jourSession)),
   };
 

@@ -1472,6 +1472,8 @@
       }
     }
   },
+  "semSansRepas": "Aucun repas prévu pour : {plats}. Il y a trop de portions, ou le plat ne se garde pas assez longtemps. Tu peux le retirer dans « Modifier la sélection ».",
+  "@semSansRepas": { "placeholders": { "plats": { "type": "String" } } },
   "semJourVide": "Rien de prévu le {jour} : avec le nouveau jour de cuisine, cette semaine commence le {debut}.",
   "@semJourVide": { "placeholders": { "jour": { "type": "String" }, "debut": { "type": "String" } } },
   "semJoursVides": "Rien de prévu du {du} au {au} : avec le nouveau jour de cuisine, cette semaine commence le {debut}.",
