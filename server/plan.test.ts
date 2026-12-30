@@ -101,6 +101,12 @@ test("shared timers: added by one cook, seen by the other, deleted, and dropped 
   const lie = (await call("POST", "/semaines/2026-W44/minuteurs", { nom: "Four", minutes: 5, plat: "p1", etape: 2 }, j.jeton)).body.minuteurs.at(-1)
   assert.deepEqual([lie.plat, lie.etape], ["p1", 2])
   await call("DELETE", `/semaines/2026-W44/minuteurs/${lie.id}`, undefined, j.jeton)
+  // remis après une étape décochée : sa fin d'origine, sans repasser par l'heure du téléphone
+  const remettre = (fin: string) => call("POST", "/semaines/2026-W44/minuteurs", { nom: "Four", minutes: 9, fin }, j.jeton)
+  const remis = (await remettre(lie.fin)).body.minuteurs.at(-1)
+  assert.equal(remis.fin, lie.fin)
+  await call("DELETE", `/semaines/2026-W44/minuteurs/${remis.id}`, undefined, j.jeton)
+  assert.deepEqual([(await remettre("demain")).status, (await remettre(new Date(AVANT().getTime() + 25 * 3_600_000).toISOString())).status], [400, 400])
   // fini depuis plus de 10 min : plus servi
   await call("POST", "/semaines/2026-W44/minuteurs", { nom: "Œufs", minutes: 1 }, j.jeton)
   await rawDb.query(`update semaines set minuteurs = jsonb_set(minuteurs, '{1,fin}', '"2026-09-01T07:49:00.000Z"') where minuteurs @> '[{"nom":"Œufs"}]'`)

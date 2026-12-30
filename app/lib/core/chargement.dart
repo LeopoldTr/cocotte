@@ -4,6 +4,16 @@ part of 'state.dart';
 extension Chargement on AppState {
   String get _aPreparer => semaineAPreparer(maintenant, departDe(jourSession), sejour);
 
+  // Le plan visé a déjà commencé et sa session est passée : sans menu (foyer tout neuf, semaine oubliée),
+  // le planifier n'a plus de sens, on prépare le suivant ; « ‹ » ramène sur celui en cours. Un séjour garde la sienne : on y mange dès ce soir.
+  // Une relecture y va tout droit : repasser par la semaine sautée la montrerait à choisir.
+  String get _active {
+    final id = _aPreparer;
+    final w = semaineDe(id);
+    final sautee = sejour == null && w != null && w['menu'] == null && !maintenant.isBefore(debutPlan(w));
+    return sautee ? shiftWeek(id, 1) : id;
+  }
+
   Future<void> _loadSemainePassee() async => semainePassee = await api.get('/semaines/${shiftWeek(semaine, -1)}') as Json;
 
   Future<void> _loadSuivante() async => suivante = await api.get('/semaines/$prochaine') as Json;
@@ -11,12 +21,11 @@ extension Chargement on AppState {
   Future<void> _loadTrois() => Future.wait([loadWeek(), _loadSemainePassee(), _loadSuivante()]);
 
   Future<void> _chargerSemaines() async {
-    semaine = _aPreparer;
+    semaine = _active;
     await _loadTrois();
-    // le plan visé a déjà commencé et sa session est passée : sans menu (foyer tout neuf, semaine oubliée),
-    // le planifier n'a plus de sens, on prépare le suivant ; « ‹ » ramène sur celui en cours. Un séjour garde la sienne : on y mange dès ce soir.
-    if (week case final w? when sejour == null && w['menu'] == null && !maintenant.isBefore(debutPlan(w))) {
-      semaine = shiftWeek(semaine, 1);
+    // ce qu'on vient de lire peut la faire sauter, ou y revenir : l'autre téléphone l'a validée
+    if (_active case final id when id != semaine) {
+      semaine = id;
       await _loadTrois();
     }
     await _avancer();

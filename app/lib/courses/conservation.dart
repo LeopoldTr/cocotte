@@ -7,6 +7,7 @@ import '../core/mots.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
 import '../core/ui.dart';
+import '../core/vient_d_arriver.dart';
 import '../l10n/l10n.dart';
 
 // Ce que le serveur dit de la conservation d'une ligne (bc/peremption.ts) ; une ancienne semaine sans ces champs se garde
@@ -37,17 +38,20 @@ bool peremptionCourte(String peremption, Json c) => c['limite_peremption'] is St
 }
 
 // Le calendrier plante sur une date initiale hors de sa plage : la plage s'élargit pour la contenir
-Future<DateTime?> _calendrier(BuildContext context, {required DateTime initiale, required String aide}) {
+Future<DateTime?> _calendrier(BuildContext context, {required DateTime initiale, required String aide}) async {
   final (debut, fin) = plageDesDates(AppScope.of(context).maintenant);
   // sinon, le calendrier fermé, le champ d'ajout reprend le focus et rouvre le clavier
   FocusManager.instance.primaryFocus?.unfocus();
-  return showDatePicker(
+  final jour = await showDatePicker(
     context: context,
     initialDate: initiale,
     firstDate: initiale.isBefore(debut) ? initiale : debut,
     lastDate: initiale.isAfter(fin) ? initiale : fin,
     helpText: aide,
   );
+  // le second coup d'un double appui sur « OK » cocherait l'article découvert
+  if (context.mounted) ignorerLeSecondCoup(context);
+  return jour;
 }
 
 String _iso(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
