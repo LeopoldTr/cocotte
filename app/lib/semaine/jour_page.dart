@@ -174,7 +174,9 @@ class _Plat extends StatelessWidget {
       for (final id in srv.mangeurs)
         if (grille(s.membre(id) ?? const {}, r.date.weekday, srv.moment) == 'emporter') id,
     ];
-    final ouvrir = s.recette(srv.id) == null ? null : () => ouvrirRecette(context, srv.id, portions: portionsCuisinees(r.week['menu'], srv.id) ?? srv.parts);
+    // mangé puis cuisiné à nouveau, le plat d'avant a un autre identifiant que sa recette
+    final fiche = (s.recette(srv.id) ?? s.recetteNommee(srv.plat))?['id'] as String?;
+    final ouvrir = fiche == null ? null : () => ouvrirRecette(context, fiche, portions: portionsCuisinees(r.week['menu'], srv.id) ?? srv.parts);
     final mange = r.passe || (r.estAujourdhui && srv.moment == 'midi' && s.maintenant.hour >= 15);
     // un repas déjà passé ne s'échange plus, ni celui d'un plan qui n'est plus affiché
     final modifiable = !r.passe && s.modifiable && s.affichee == r.week['semaine'];

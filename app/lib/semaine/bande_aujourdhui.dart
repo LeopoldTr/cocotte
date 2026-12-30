@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/api.dart';
 import '../core/bande.dart';
 import '../core/cocotte.dart';
+import '../core/mots.dart';
 import '../core/state.dart';
 import '../core/theme.dart';
 import '../core/weeks.dart';
@@ -31,6 +32,22 @@ class AujourdhuiAilleurs extends StatelessWidget {
       if (!r.vide || r.aSortir.isNotEmpty || demain.isNotEmpty) return BandeAujourdhui(r, demain: demain);
     }
     return const SizedBox();
+  }
+}
+
+// La semaine en cours n'a pas de menu et l'app prépare la suivante : on peut encore composer les jours qui restent.
+class ComposerEnCours extends StatelessWidget {
+  const ComposerEnCours({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final w = s.aComposer;
+    if (w == null) return const SizedBox();
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: LienSouligne(context.t.semComposerEnCours, id: 'composer-semaine', onTap: () => s.composer(w['semaine'] as String)),
+    );
   }
 }
 

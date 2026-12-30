@@ -44,5 +44,20 @@ appId: dev.tripot.batch_cooking
 - assertVisible: "(?s).*Session en cours.*"
 # le compte à rebours suit l'horloge du serveur, que celle de l'émulateur restauré peut précéder de quelques minutes
 - assertVisible: ".* étape 2 : \\d+:\\d\\d"
+# une recette finie se revoit, et une étape cochée par erreur se rouvre longtemps après son message
+- tapOn: { id: "lancer-session" }
+- tapOn: { id: "cuisine-recette-2" }
+- repeat:
+    while:
+      notVisible: { id: "revoir-etapes" }
+    commands:
+      - tapOn: { id: "etape-(terminee|cocher)" }
+      - waitForAnimationToEnd
+- tapOn: { id: "revoir-etapes" }
+- assertVisible: "Faite"
+- tapOn: { id: "etape-defaire" }
+- assertNotVisible: "Faite"
+- assertVisible: { id: "etape-(terminee|cocher)" }
+- back
 - scrollUntilVisible:
     element: { id: "modifier-selection" }

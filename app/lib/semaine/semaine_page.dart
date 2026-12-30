@@ -34,7 +34,8 @@ class _SemainePageState extends State<SemainePage> {
   // chaque −/+ est déjà enregistré : annuler remet les portions du menu validé
   Future<void> _annuler(Json week) async {
     final s = AppScope.of(context);
-    final plats = {for (final p in List<Json>.from(week['menu']['plats'])) p['id']: p};
+    // un plat retiré après avoir été mangé reste au menu pour ses repas passés : il ne revient pas dans la sélection
+    final plats = {for (final p in List<Json>.from(week['menu']['plats'])) if (p['retire'] != true) p['id']: p};
     for (final p in List<Json>.from(week['propositions'])) {
       final id = p['recette']['id'];
       final portions = plats[id]?['portions'] as int? ?? 0;
@@ -80,6 +81,20 @@ class _SemainePageState extends State<SemainePage> {
                   action: Semantics(identifier: 'revenir-semaine', child: TextButton(onPressed: s.revenir, child: Text(t.semRevenir))),
                 ),
               );
+      }
+      if (s.composable(vue)) {
+        return EcranVide(
+          titre: t.semRienEncore,
+          texte: t.semComposerTexte,
+          fond: Teinte.lavande,
+          action: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(identifier: 'composer-semaine', child: FilledButton(onPressed: () => s.composer(vue['semaine'] as String), child: Text(t.semComposer))),
+              Semantics(identifier: 'revenir-semaine', child: TextButton(onPressed: s.revenir, child: Text(t.semPreparerSuivante))),
+            ],
+          ),
+        );
       }
       if (vue['menu'] == null) {
         return EcranVide(

@@ -24,6 +24,7 @@ export 'sejours.dart';
 
 part 'chargement.dart';
 part 'avis.dart';
+part 'reprise.dart';
 part 'sauvegarde.dart';
 part 'edition_foyer.dart';
 part 'minuteurs_state.dart';
@@ -71,6 +72,8 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs, _En
   String? _vue;
   Json? semaineVue;
   bool chargementVue = false;
+  // la semaine en cours qu'on a choisi de composer (reprise.dart)
+  String? _reprise;
 
   @override
   String cle(String cle) => '$espace/$cle';
@@ -186,8 +189,10 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs, _En
   Future<void> refresh() async {
     if (api.jeton == null) return;
     final demandee = langue;
+    final prefs = await SharedPreferences.getInstance();
+    rappelsCoupes = prefs.getBool('rappels-coupes') ?? false;
+    _lireReprise(prefs);
     semaine = _active;
-    rappelsCoupes = (await SharedPreferences.getInstance()).getBool('rappels-coupes') ?? false;
     loading = true;
 
     notifyListeners();
@@ -316,12 +321,6 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs, _En
     }
   }
 
-  Future<void> semainePrecedente() => voir(shiftWeek(affichee, -1));
-
-  Future<void> semaineSuivante() => voir(shiftWeek(affichee, 1));
-
-  Future<void> revenir() => voir(semaine);
-
   // range une réponse du serveur à sa place : l'active, la suivante, la précédente ou celle affichée
   @override
   void setWeek(Json w) {
@@ -365,6 +364,7 @@ class AppState extends ChangeNotifier with _EditionFoyer, _Avis, _Minuteurs, _En
   Future<bool> valider(String id, [Json? echange]) async {
     final w = await (echange == null ? api.post('/semaines/$id/plan') : api.patch('/semaines/$id/plan', echange)) as Json;
     setWeek(w);
+    await _retenirReprise(id);
     if (id == prochaine) await _avancer();
     notifyListeners();
     programmerRappels();

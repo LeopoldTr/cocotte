@@ -8,6 +8,7 @@ extension Chargement on AppState {
   // le planifier n'a plus de sens, on prépare le suivant ; « ‹ » ramène sur celui en cours. Un séjour garde la sienne : on y mange dès ce soir.
   // Une relecture y va tout droit : repasser par la semaine sautée la montrerait à choisir.
   String get _active {
+    if (_reprenable case final id?) return id;
     final id = _aPreparer;
     final w = semaineDe(id);
     final sautee = sejour == null && w != null && w['menu'] == null && !maintenant.isBefore(debutPlan(w));
@@ -37,7 +38,7 @@ extension Chargement on AppState {
   }
 
   bool _prendreLaSuivante() {
-    if (!avanceeTot(week, suivante)) return false;
+    if (semaine == _reprenable || !avanceeTot(week, suivante)) return false;
     semainePassee = week;
     week = suivante;
     semaine = prochaine;
@@ -48,6 +49,7 @@ extension Chargement on AppState {
   Future<void> chargerPourRappels() async {
     try {
       me = await api.get('/moi') as Json;
+      _lireReprise(await SharedPreferences.getInstance());
       await _chargerSemaines();
       await _sauver();
     } on Exception {

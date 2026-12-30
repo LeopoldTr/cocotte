@@ -256,6 +256,7 @@ class _ChoixState extends State<Choix> {
                     onRemplacer: b.plat == null ? null : () => remplacer(context, semaine, choix.propositions[b.plat]!['recette'] as Json),
                   ),
                 const AujourdhuiAilleurs(),
+                const ComposerEnCours(),
                 LigneAbsents(week),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),

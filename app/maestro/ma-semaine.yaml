@@ -187,3 +187,19 @@ appId: dev.tripot.batch_cooking
 - tapOn: { id: "semaine-precedente" }
 - tapOn: { id: "revenir-semaine" }
 - assertVisible: { id: "valider" }
+# la semaine en cours n'a pas de menu (sauf le dimanche après 21 h) : on peut la composer pour les jours qui restent, « › » y renonce
+- tapOn: { id: "semaine-precedente" }
+- runFlow:
+    when:
+      visible: { id: "composer-semaine" }
+    commands:
+      - assertVisible: "(?s).*seuls les repas qui restent.*"
+      - tapOn: { id: "composer-semaine" }
+      - extendedWaitUntil:
+          visible: { id: "plat-.*" }
+          timeout: 30000
+      - assertNotVisible: { id: "composer-semaine" }
+- tapOn: { id: "semaine-suivante" }
+- extendedWaitUntil:
+    visible: { id: "valider" }
+    timeout: 30000

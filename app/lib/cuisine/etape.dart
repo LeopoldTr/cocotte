@@ -73,7 +73,7 @@ List<TextSpan> _insecables(List<TextSpan> spans) => [for (final s in spans) s.st
 // La barre du bas, toujours sous le pouce. À 200 % de texte elle grandit (hauteur minimale, pas fixe).
 // - étape à faire : « Fait, suivante » ; finie par une cuisson : « Lancer 40 min », avec « Déjà fait » à côté
 // - étape au four : « Pendant ce temps : Gratin » ; elle sera faite quand son minuteur sonnera
-// - étape faite : l'étape suivante à faire, et « Annuler » pour la décocher
+// - étape faite : l'étape suivante à faire, et « Rouvrir » pour la décocher
 // - recette finie : la recette suivante
 Widget barreEtape(
   BuildContext context, {
@@ -113,7 +113,7 @@ Widget barreEtape(
   if (suivante != null) {
     contenu = principal('recette-suivante', t.cuiRecetteSuivante(suivante), onSuivante);
   } else if (fait) {
-    final defaire = secondaire('etape-defaire', t.annuler, onDefaire);
+    final defaire = secondaire('etape-defaire', t.cuiRouvrir, onDefaire);
     contenu = avecSecondaire(defaire, onEtapeSuivante == null ? null : principal('etape-a-faire', t.cuiEtapeSuivante, onEtapeSuivante));
   } else if (enCuisson) {
     contenu = avecSecondaire(cocher, principal('pendant-ce-temps', autre == null ? t.cuiEnCuisson : t.cuiPendantCeTemps(autre), onAutre));
