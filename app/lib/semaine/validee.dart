@@ -64,6 +64,7 @@ class Validee extends StatelessWidget {
         padding: sousLaBarre(context, EdgeInsets.zero),
         children: [
           for (final e in alertes) Bande(couleur: Theme.of(context).colorScheme.surfaceContainerLow, child: Alerte(e['texte'] as String, icone: LucideIcons.triangleAlert)),
+          Jonction(week),
           CarteSession(week),
           // avant le jour 1, aujourd'hui appartient au plan d'avant ; sur la semaine suivante, à l'active : on ne le répète pas
           if (semaine.first.aujourdhui == 0) const AujourdhuiAilleurs(),
@@ -73,7 +74,7 @@ class Validee extends StatelessWidget {
           if (semaine.first.aujourdhui == 0) ..._avantDepart(),
           // le soir des courses passé, sans dépense notée : après le repas du jour, qui reste en haut
           if (!semaine.any((r) => r.estAujourdhui)) const DepenseAttendue(),
-          for (final r in semaine.where((r) => !r.passe)) ...[
+          for (final r in semaine.where((r) => !r.passe && r.jour > dejaPrevus(week))) ...[
             if (!r.vide || !absences.jourVide(r.jour)) ..._jour(r),
             if (r.estAujourdhui) ...[..._avantDepart(), const DepenseAttendue()],
             if (r.jour == depart) BandeDepart(absences),

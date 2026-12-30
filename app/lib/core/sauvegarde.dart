@@ -28,6 +28,9 @@ extension _Sauvegarde on AppState {
     recettes = List<Json>.from(r);
     // les dates d'un séjour viennent du foyer, lu à l'instant ; les jours ont pu passer depuis l'enregistrement : chaque semaine se retrouve par son numéro
     _lireReprise(prefs);
+    week = c['week'];
+    semainePassee = c['semainePassee'];
+    suivante = c['suivante'];
     semaine = _reprenable ?? _aPreparer;
     final gardees = [c['week'], c['semainePassee'], c['suivante']];
     Json? gardee(String id) => gardees.where((w) => w?['semaine'] == id).firstOrNull as Json?;

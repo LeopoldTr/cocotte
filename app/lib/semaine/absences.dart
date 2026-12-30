@@ -166,6 +166,30 @@ class LigneAbsents extends StatelessWidget {
   }
 }
 
+// La cuisine a changé de jour : les premiers jours sont dans la semaine d'avant, ou il en reste sans plan entre les deux.
+class Jonction extends StatelessWidget {
+  const Jonction(this.week, {super.key});
+
+  final Json week;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final vides = week['jours_vides'] as Json?;
+    final deja = dejaPrevus(week);
+    // une fois ces jours passés, il n'y a plus rien à expliquer
+    final fin = dateDuJour(week, deja);
+    final texte = switch (vides) {
+      final v? when v['du'] == v['au'] => t.semJourVide(jourEtDate(DateTime.parse(v['du'] as String)), jourEtDate(debutPlan(week))),
+      final v? => t.semJoursVides(jourEtDate(DateTime.parse(v['du'] as String)), jourEtDate(DateTime.parse(v['au'] as String)), jourEtDate(debutPlan(week))),
+      _ when deja > 0 && AppScope.of(context).maintenant.isBefore(fin.add(const Duration(days: 1))) => t.semDejaPrevus(jourEtDate(fin), jourEtDate(dateDuJour(week, deja + 1))),
+      _ => null,
+    };
+    if (texte == null) return const SizedBox.shrink();
+    return Bande(couleur: Theme.of(context).colorScheme.surfaceContainerLow, child: Text(texte, style: Theme.of(context).textTheme.titleSmall));
+  }
+}
+
 // À la maison, le séjour de la semaine qui vient ou en cours, à un toucher.
 class SejourProche extends StatelessWidget {
   const SejourProche({super.key});

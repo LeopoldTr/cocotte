@@ -17,11 +17,13 @@ extension Reprise on AppState {
     _ => null,
   };
 
-  // celle qu'on a choisi de composer, tant qu'il y reste à faire
-  String? get _reprenable => switch (_reprise) {
-    final id? when sejour == null && _enCours(id) && !sessionFinie(semaineDe(id)) => id,
-    _ => null,
-  };
+  // celle qu'on a choisi de composer, ici ou sur un autre téléphone (en_route), tant qu'il y reste à faire
+  String? get _reprenable => sejour != null ? null : [?_reprise, shiftWeek(_aPreparer, -1), _aPreparer].where(_resteAFaire).firstOrNull;
+
+  bool _resteAFaire(String id) {
+    final w = semaineDe(id);
+    return (id == _reprise || w?['menu']?['en_route'] == true) && _enCours(id) && !sessionFinie(w);
+  }
 
   Future<void> composer(String id) async {
     _reprise = id;

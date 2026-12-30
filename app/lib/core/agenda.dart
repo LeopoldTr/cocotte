@@ -9,7 +9,7 @@ extension Agenda on AppState {
   (Json, int)? planDu(DateTime d) {
     for (final w in [week, semainePassee]) {
       if (w == null) continue;
-      if (jourDuPlan(w, d) case final jour?) return (w, jour);
+      if (jourDuPlan(w, d) case final jour? when jour > dejaPrevus(w)) return (w, jour);
     }
     return null;
   }

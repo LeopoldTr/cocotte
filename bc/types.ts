@@ -110,6 +110,8 @@ export type Menu = {
   depart?: number
   // premier repas servi d'une semaine planifiée en cours de route (session déjà passée) ; absent quand le plan part du jour 1 midi
   premier_repas?: { jour: number; moment: Moment }
+  // composée une fois ses jours commencés : elle reste la semaine de tous les téléphones tant qu'il y reste à cuisiner
+  en_route?: true
   signature?: string
   // recettes et portions au moment du plan : une recette modifiée depuis fait replanifier
   empreinte?: string

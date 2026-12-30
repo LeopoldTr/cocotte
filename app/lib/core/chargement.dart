@@ -11,7 +11,7 @@ extension Chargement on AppState {
     if (_reprenable case final id?) return id;
     final id = _aPreparer;
     final w = semaineDe(id);
-    final sautee = sejour == null && w != null && w['menu'] == null && !maintenant.isBefore(debutPlan(w));
+    final sautee = sejour == null && w != null && w['menu'] == null && !maintenant.isBefore(dateDuJour(w, dejaPrevus(w) + 1));
     return sautee ? shiftWeek(id, 1) : id;
   }
 

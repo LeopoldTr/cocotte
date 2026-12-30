@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto"
 import type { Hono } from "hono"
 import { z } from "zod"
 import { echangerT } from "../bc/echange.ts"
-import { bloquantes, nouvellesBloquantes } from "../bc/semaine.ts"
+import { bloquantes, jourUn, nouvellesBloquantes } from "../bc/semaine.ts"
 import { annoterSession } from "../bc/mentions.ts"
 import type { Langue } from "../bc/messages.ts"
 import { lisible } from "../bc/problemes.ts"
@@ -58,6 +58,9 @@ const refuser = (erreurs: Probleme[]) => {
   if (erreurs.length) throw new HttpError(409, erreurs.map(lisible))
 }
 
+// un premier plan fait une fois ses jours commencés ; le refaire n'y change rien
+const enRoute = (avant: Menu | null, menu: Menu, ctx: ContexteSemaine) => ((avant ? avant.en_route : ctx.aujourdhui >= jourUn(menu.semaine, ctx.depart)) ? { en_route: true } : {})
+
 type Selection = ReturnType<Semaines["selection"]>
 const enregistrerPlan = async (s: Semaines, m: Membre, week: { id: string; semaine: string }, choix: Selection, marques: { signature: string; empreinte: string }, ctx: ContexteSemaine) => {
   const [verifie, achats] = await Promise.all([s.verifier(m, week.semaine), s.achetes(week.id)])
@@ -69,7 +72,7 @@ const enregistrerPlan = async (s: Semaines, m: Membre, week: { id: string; semai
     refuser(bloquantes(errors))
     const [ecrit] = await s.db.query(
       "update semaines set menu = $1::text::jsonb, session_statut = 'prete', session_erreurs = '[]' where id = $2 and menu is not distinct from $3::text::jsonb returning id",
-      [JSON.stringify({ ...menu, ...marques, estime: paid }), week.id, avant && JSON.stringify(avant)],
+      [JSON.stringify({ ...menu, ...marques, ...enRoute(avant, menu, ctx), estime: paid }), week.id, avant && JSON.stringify(avant)],
     )
     return ecrit
   }

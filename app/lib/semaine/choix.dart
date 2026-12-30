@@ -257,6 +257,7 @@ class _ChoixState extends State<Choix> {
                   ),
                 const AujourdhuiAilleurs(),
                 const ComposerEnCours(),
+                Jonction(week),
                 LigneAbsents(week),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
