@@ -216,11 +216,11 @@ void main() {
     await tester.tap(find.text('huile'));
     // la requête est partie, le serveur n'a pas encore répondu
     await tester.pump(const Duration(milliseconds: 20));
-    expect(find.text('Dans ton placard ?'), findsNothing);
+    expect(find.text('Dans ton placard\u00a0?'), findsNothing);
     expect(find.text('5,62\u00a0€ environ, 3 sur 4 dans le panier'), findsOneWidget);
     expect(find.text('sera envoyé'), findsNothing);
     await tester.pumpAndSettle();
-    expect(find.text('Dans ton placard ?'), findsNothing);
+    expect(find.text('Dans ton placard\u00a0?'), findsNothing);
     expect(find.text('5,62\u00a0€ environ, 3 sur 4 dans le panier'), findsOneWidget);
 
     // le recocher, dernier de son rayon : pas d'« hors ligne » le temps de la requête non plus

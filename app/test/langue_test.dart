@@ -236,9 +236,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Emma'));
     await tester.pumpAndSettle();
-    expect(find.text('Bienvenue Emma !'), findsOneWidget);
+    expect(find.text('Bienvenue Emma\u00a0!'), findsOneWidget);
     await toucher(tester, 'changer-langue');
-    expect(find.text('Bienvenue Emma !'), findsNothing);
+    expect(find.text('Bienvenue Emma\u00a0!'), findsNothing);
     expect(find.text('Français'), findsOneWidget);
   });
 }

@@ -32,7 +32,7 @@ bool _aUnRole(SemanticsFlags f) =>
 
 String _decrire(SemanticsData d) {
   final libelle = d.label.isNotEmpty ? d.label : d.tooltip;
-  return '« ${libelle.isEmpty ? '(sans libellé)' : libelle} » ${d.rect} flags=${d.flagsCollection.toStrings()}';
+  return '«\u00a0${libelle.isEmpty ? '(sans libellé)' : libelle}\u00a0» ${d.rect} flags=${d.flagsCollection.toStrings()}';
 }
 
 // parcourt tout l'arbre sémantique rendu et relève chaque nœud tapable sans rôle ou sans libellé.
@@ -188,7 +188,7 @@ void main() {
     await verifierEcran(tester);
     await tester.tap(find.text('Emma'));
     await tester.pumpAndSettle();
-    expect(find.text('Bienvenue Emma !'), findsOneWidget);
+    expect(find.text('Bienvenue Emma\u00a0!'), findsOneWidget);
     await verifierEcran(tester);
     handle.dispose();
   });

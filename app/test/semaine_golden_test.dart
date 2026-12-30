@@ -38,7 +38,7 @@ void main() {
     testWidgets('golden: the validated week, $nom', (tester) async {
       ecran(tester, taille, sombre: sombre, texte: texte, langue: langue);
       final handle = tester.ensureSemantics();
-      await tester.pumpWidget(BatchApp(client: serveurPlan(nom == 'semaine-alertes' ? {...semainePleine(), 'depense_reelle': null, 'foyer_change': true, 'rapport': {...semainePleine()['rapport']! as Map, 'errors': [{'code': 'allergene', 'texte': 'arachides : « cacahuètes » à l\'étape 2 (Tajine de poulet aux olives), Emma'}]}} : null), today: quand));
+      await tester.pumpWidget(BatchApp(client: serveurPlan(nom == 'semaine-alertes' ? {...semainePleine(), 'depense_reelle': null, 'foyer_change': true, 'rapport': {...semainePleine()['rapport']! as Map, 'errors': [{'code': 'allergene', 'texte': 'arachides : «\u00a0cacahuètes\u00a0» à l\'étape 2 (Tajine de poulet aux olives), Emma'}]}} : null), today: quand));
       await tester.pumpAndSettle();
       await chargerImages(tester);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$nom.png'));

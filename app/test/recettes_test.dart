@@ -88,7 +88,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Un mot sur ce plat ?'), findsNothing);
+    expect(find.text('Un mot sur ce plat\u00a0?'), findsNothing);
 
     // une saisie non enregistrée : le retour arrière prévient, « Continuer la saisie » garde le texte
     await tester.tap(find.text('Ajouter un mémo'));
@@ -97,7 +97,7 @@ void main() {
     await tester.pump();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Abandonner le mémo en cours ?'), findsOneWidget);
+    expect(find.text('Abandonner le mémo en cours\u00a0?'), findsOneWidget);
     await tester.tap(find.text('Continuer la saisie'));
     await tester.pumpAndSettle();
     expect(find.text('Moins de sel'), findsOneWidget);
@@ -107,7 +107,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Abandonner'));
     await tester.pumpAndSettle();
-    expect(find.text('Un mot sur ce plat ?'), findsNothing);
+    expect(find.text('Un mot sur ce plat\u00a0?'), findsNothing);
     expect(find.text('Ajouter un mémo'), findsOneWidget);
   });
 

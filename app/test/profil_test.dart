@@ -227,7 +227,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Se déconnecter de ce téléphone'));
     await tester.pumpAndSettle();
-    expect(find.text('Ton profil reste dans le foyer. Pour revenir, choisis « Rejoindre un foyer » avec le code ABCDEFGH.'), findsOneWidget);
+    expect(find.text('Ton profil reste dans le foyer. Pour revenir, choisis «\u00a0Rejoindre un foyer\u00a0» avec le code ABCDEFGH.'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Se déconnecter'));
     await tester.pumpAndSettle();
     expect(calls, contains('POST /moi/deconnexion'));

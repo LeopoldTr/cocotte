@@ -76,7 +76,7 @@ appId: dev.tripot.batch_cooking
     element: { id: "annuler-sejour" }
     centerElement: true
 - tapOn: { id: "annuler-sejour" }
-- assertVisible: "(?s)Annuler ce séjour \\?.*"
+- assertVisible: "(?s)Annuler ce séjour.[?].*"
 - tapOn: { id: "confirmer" }
 - extendedWaitUntil:
     visible: "(?s).*Séjour annulé.*"
@@ -94,7 +94,7 @@ appId: dev.tripot.batch_cooking
     centerElement: true
 - tapOn: { id: "foyer-compte" }
 - tapOn: { id: "supprimer-foyer" }
-- assertVisible: "Supprimer « La mer.*"
+- assertVisible: "Supprimer «.La mer.*"
 - tapOn: { id: "confirmer" }
 - assertVisible: "Semaine du .*"
 - tapOn: { id: "onglet-foyer" }

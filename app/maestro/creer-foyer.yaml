@@ -44,7 +44,7 @@ env:
 
 # 2. régimes et allergies : l'allergie de Lina
 - assertVisible: "2 sur 8"
-- assertVisible: "Qui évite quoi ?"
+- assertVisible: "Qui évite quoi.[?]"
 - scrollUntilVisible:
     element: { id: "evite-lina" }
 - tapOn: { id: "evite-lina" }
@@ -57,7 +57,7 @@ env:
 
 # 3. le jour de la session (samedi), et le dimanche sans le plan, avant la grille des repas
 - assertVisible: "3 sur 8"
-- assertVisible: "Quel jour on cuisine ?"
+- assertVisible: "Quel jour on cuisine.[?]"
 - tapOn: { id: "choix-jour-session-samedi" }
 - assertVisible: "(?s).*Les repas vont du dimanche au samedi suivant.*"
 - scrollUntilVisible:
@@ -79,7 +79,7 @@ env:
 
 # 5. courses : le samedi, au marché, en Belgique
 - assertVisible: "5 sur 8"
-- assertVisible: "Et les courses ?"
+- assertVisible: "Et les courses.[?]"
 - tapOn: { id: "choix-jour-courses-samedi" }
 - scrollUntilVisible:
     element: { id: "lieu-courses-marche" }

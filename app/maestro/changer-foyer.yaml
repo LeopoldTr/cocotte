@@ -26,7 +26,7 @@ appId: dev.tripot.batch_cooking
 - tapOn: { id: "onglet-semaine" }
 - tapOn: { id: "changer-foyer" }
 - tapOn: { id: "oublier-foyer-les-arcs" }
-- assertVisible: "Oublier « Les Arcs ».*"
+- assertVisible: "Oublier «.Les Arcs.».*"
 - tapOn: { id: "confirmer" }
 - assertVisible: "Semaine du .*"
 - tapOn: { id: "changer-foyer" }

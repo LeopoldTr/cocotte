@@ -53,7 +53,7 @@ void main() {
       'POST /foyers/rejoindre': {'code': 'abcd efgh', 'membre': 'm1'},
     });
     expect(await jetonAffiche(), 'tok2');
-    expect(find.text('Bienvenue Alex !'), findsOneWidget);
+    expect(find.text('Bienvenue Alex\u00a0!'), findsOneWidget);
 
     await tester.tap(find.text('végé'));
     await tester.pumpAndSettle();
@@ -97,7 +97,7 @@ void main() {
     expect(corps.last, {
       'POST /foyers/rejoindre': {'code': 'ABCDEFGH', 'nom': 'Sam'},
     });
-    expect(find.text('Bienvenue Sam !'), findsOneWidget);
+    expect(find.text('Bienvenue Sam\u00a0!'), findsOneWidget);
   });
 
   testWidgets('an invitation link opens the join screen with its code filled in, and back still leads home', (tester) async {

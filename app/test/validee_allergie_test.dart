@@ -16,7 +16,7 @@ void main() {
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({'jeton': 'tok'});
-    const texte = 'arachides : « cacahuètes » à l\'étape 2 (Poulet rôti et légumes) — Inès';
+    const texte = 'arachides : «\u00a0cacahuètes\u00a0» à l\'étape 2 (Poulet rôti et légumes) — Inès';
     final famille = semaineFamille();
     final semaine = {
       ...famille,

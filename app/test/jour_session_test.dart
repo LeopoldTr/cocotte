@@ -160,7 +160,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Retirer de la semaine'));
     await tester.pumpAndSettle();
-    expect(find.text('Retirer Dal de lentilles corail ?'), findsOneWidget);
+    expect(find.text('Retirer Dal de lentilles corail\u00a0?'), findsOneWidget);
     await tester.tap(find.text('Retirer'));
     await tester.pumpAndSettle();
     expect(appels.last, 'DELETE /semaines/2026-W44/plan/plats/dal ');
@@ -195,7 +195,7 @@ void main() {
       ..semaine = '2026-W44'
       ..week = mardi;
     expect(s.rappelsAVenir.map((r) => (r.$1, r.$2)), [
-      (DateTime(2026, 10, 26, 19), 'Demain, batch : les courses sont faites ?'),
+      (DateTime(2026, 10, 26, 19), 'Demain, batch : les courses sont faites\u00a0?'),
       (DateTime(2026, 10, 28, 19), 'À sortir du congélateur ce soir'),
       (DateTime(2026, 11, 1, 18), 'Choisis le menu de la semaine prochaine'),
     ]);

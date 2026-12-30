@@ -316,7 +316,7 @@ void main() {
     await tester.pumpAndSettle();
     await toucherDansFoyer(tester, find.text('Noter la dépense'));
     await tester.pumpAndSettle();
-    expect(find.text('Combien as-tu dépensé ?'), findsOneWidget);
+    expect(find.text('Combien as-tu dépensé\u00a0?'), findsOneWidget);
     await tester.enterText(find.byType(TextField).last, '92,40');
     await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();

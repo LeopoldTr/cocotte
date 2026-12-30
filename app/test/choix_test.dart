@@ -54,7 +54,7 @@ void main() {
       envois: envois,
     );
     expect(find.text('Marie est allergique aux arachides'), findsOneWidget);
-    expect(find.text('« $nouilles » contient : cacahuète.'), findsOneWidget);
+    expect(find.text('«\u00a0$nouilles\u00a0» contient : cacahuète.'), findsOneWidget);
     // l'erreur du serveur est déjà dite par la bande : pas deux fois
     expect(find.textContaining('arachides : cacahuète ('), findsNothing);
     final bouton = find.widgetWithText(FilledButton, 'C\'est bon');
@@ -130,7 +130,7 @@ void main() {
 
   testWidgets('the spend band comes after today\'s meals', (tester) async {
     await ouvrir(tester, serveurPlan({...semainePleine(), 'depense_reelle': null}), quand: DateTime(2026, 9, 29, 11));
-    final titre = find.descendant(of: find.byType(DepenseAttendue), matching: find.text('Combien as-tu dépensé ?'));
+    final titre = find.descendant(of: find.byType(DepenseAttendue), matching: find.text('Combien as-tu dépensé\u00a0?'));
     expect(titre, findsOneWidget);
     expect(tester.getTopLeft(titre).dy, greaterThan(tester.getBottomLeft(find.byType(BandeAujourdhui)).dy - 1));
   });

@@ -26,7 +26,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Emma'));
     await tester.pumpAndSettle();
-    expect(find.text('Bienvenue Emma !'), findsOneWidget);
+    expect(find.text('Bienvenue Emma\u00a0!'), findsOneWidget);
     expect([for (final e in (await foyersEnregistres())['liste'] as List) e['jeton']], ['tok', 'tok2']);
   });
 
