@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -138,7 +139,9 @@ class _HomeState extends State<Home> with RestorationMixin {
       child: page,
       builder: (context, bande, page) {
         final media = MediaQuery.of(context);
-        return MediaQuery(data: media.copyWith(padding: media.padding.copyWith(bottom: media.padding.bottom - (tab == Onglet.semaine.index ? bande : 0))), child: page!);
+        // sous le clavier d'une feuille, la barre et sa marge ne comptent plus
+        final dessous = max(0.0, media.padding.bottom - (tab == Onglet.semaine.index ? bande : 0));
+        return MediaQuery(data: media.copyWith(padding: media.padding.copyWith(bottom: dessous)), child: page!);
       },
     ),
   );
