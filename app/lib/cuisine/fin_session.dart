@@ -3,14 +3,39 @@ import 'package:material_ui/material_ui.dart';
 import '../core/api.dart';
 import '../core/bande.dart';
 import '../core/cocotte.dart';
+import '../core/ecran_vide.dart';
+import '../core/mots.dart';
 import '../core/theme.dart';
 import '../l10n/l10n.dart';
 
+// Une recette finie avant les autres : sa cocotte fermée, et ses étapes à revoir si l'une a été cochée par erreur.
+class RecetteTerminee extends StatelessWidget {
+  const RecetteTerminee(this.plat, {super.key, required this.onRevoir});
+
+  final Json plat;
+  // absent : une recette sans étape
+  final VoidCallback? onRevoir;
+
+  @override
+  Widget build(BuildContext context) {
+    final (:fond, :email) = couleursDe(plat['id'] as String);
+    return EcranVide(
+      titre: context.t.cuiRecetteTerminee(plat['nom'] as String),
+      texte: '',
+      fond: fond,
+      email: email,
+      fermee: true,
+      action: onRevoir == null ? null : LienSouligne(context.t.cuiRevoirEtapes, id: 'revoir-etapes', onTap: onRevoir),
+    );
+  }
+}
+
 // La cuisine finie : une bande par plat, sa cocotte fermée et ses étiquettes, au frigo jusqu'à telle date ou au congélateur.
 class SessionTerminee extends StatelessWidget {
-  const SessionTerminee(this.plats, this.etiquettes, {super.key});
+  const SessionTerminee(this.plats, this.etiquettes, {super.key, required this.onRevoir});
 
   final List<Json> plats, etiquettes;
+  final VoidCallback onRevoir;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +52,7 @@ class SessionTerminee extends StatelessWidget {
             children: [
               Semantics(container: true, header: true, child: Text(t.cuiSessionTerminee, textScaler: echelleTitre(context), style: textes.displaySmall)),
               Text(t.cuiRangerTexte, style: textes.bodyLarge),
+              LienSouligne(t.cuiRevoirEtapes, id: 'revoir-etapes', onTap: onRevoir),
             ],
           ),
         ),

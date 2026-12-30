@@ -146,7 +146,7 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('Aucune semaine ne tient'), findsNothing);
-    expect(find.text('Dinde tomate'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Dinde tomate'), 200, scrollable: find.byType(Scrollable).first);
     await tester.scrollUntilVisible(find.text('Idées de ton assistant'), 200, scrollable: find.byType(Scrollable).first);
   });
 

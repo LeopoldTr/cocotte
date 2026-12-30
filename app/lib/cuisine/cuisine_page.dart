@@ -41,6 +41,8 @@ class _CuisinePageState extends State<CuisinePage> {
   Timer? poll;
   EtapesEnAttente? _attente;
   final Set<int> _enEnvoi = {};
+  // la recette finie dont on revoit les étapes, pour en rouvrir une cochée par erreur
+  String? _revue;
   // le bouton du bas change de sens sous le doigt : un second toucher dans la foulée cocherait une étape jamais lue
   Timer? _repos;
   bool _fige = false;
@@ -111,7 +113,17 @@ class _CuisinePageState extends State<CuisinePage> {
     );
     final platActifId = (a.plat(s.platCuisine) != null ? s.platCuisine : null) ?? a.proposee() ?? a.plats.firstOrNull?['id'] as String?;
     final plat = a.plat(platActifId);
-    void choisir(String id) => setState(() => s.platCuisine = id);
+    void choisir(String id) => setState(() {
+      s.platCuisine = id;
+      // la session finie se revoit d'une recette à l'autre ; sinon une recette finie le dit d'abord
+      _revue = a.terminee ? id : null;
+    });
+    // sur sa dernière étape : c'est souvent elle
+    void revoir(String id) => setState(() {
+      s.platCuisine = _revue = id;
+      s.vueCuisine[id] = a.etapesDe(id).length - 1;
+    });
+    final revue = _revue != null && _revue == platActifId;
 
     final Widget corps;
     Widget? barre;
@@ -119,8 +131,8 @@ class _CuisinePageState extends State<CuisinePage> {
     var dansLaCocotte = false;
     if (a.steps.isEmpty || plat == null) {
       corps = EcranVide(titre: context.t.cuiRienTitre, texte: context.t.cuiEtapesIci, fond: Teinte.ciel, email: Email.framboise);
-    } else if (a.terminee) {
-      corps = SessionTerminee(a.plats, List<Json>.from(s.week?['etiquettes'] ?? const []));
+    } else if (a.terminee && !revue) {
+      corps = SessionTerminee(a.plats, List<Json>.from(s.week?['etiquettes'] ?? const []), onRevoir: () => revoir(platActifId!));
       barre = _bas(Semantics(identifier: 'voir-repas', child: FilledButton(onPressed: _unToucher(() => Navigator.of(context).pop()), child: Text(context.t.cuiVoirRepas, textAlign: TextAlign.center))));
     } else {
       final id = plat['id'] as String;
@@ -131,8 +143,8 @@ class _CuisinePageState extends State<CuisinePage> {
           ? 0
           : (enregistree != null && enregistree < globaux.length ? enregistree : globaux.indexWhere((i) => !a.fait(i)).clamp(0, globaux.length - 1));
       void voir(int local) => setState(() => s.vueCuisine[id] = local);
-      if (globaux.every(a.fait)) {
-        corps = EcranVide(titre: context.t.cuiRecetteTerminee(plat['nom'] as String), texte: '', fond: couleursDe(id).fond, email: couleursDe(id).email, fermee: true);
+      if (globaux.every(a.fait) && !revue) {
+        corps = RecetteTerminee(plat, onRevoir: globaux.isEmpty ? null : () => revoir(id));
       } else {
         final step = a.steps[globaux[vue]];
         sousTitre = context.t.cuiEtapeSur(vue + 1, globaux.length, step['min'] as num);
@@ -152,7 +164,7 @@ class _CuisinePageState extends State<CuisinePage> {
       barre = _barre(s, a, plat, globaux, vue, voir, choisir);
     }
 
-    final enSession = plat != null && a.steps.isNotEmpty && !a.terminee;
+    final enSession = plat != null && a.steps.isNotEmpty && (!a.terminee || revue);
     // toute la page prend le fond de la recette : on sait où on est sans lire
     final fond = enSession ? couleursDe(plat['id'] as String).fond.de(context) : null;
     final textes = Theme.of(context).textTheme;
@@ -263,7 +275,7 @@ class _CuisinePageState extends State<CuisinePage> {
 
   Widget? _barre(AppState s, Avancee a, Json plat, List<int> globaux, int vue, void Function(int) voir, void Function(String) choisir) {
     final id = plat['id'] as String;
-    final finie = globaux.every(a.fait);
+    final finie = globaux.every(a.fait) && _revue != id;
     final suivante = a.plat(a.proposee(sauf: id));
     if (finie) {
       if (suivante == null) return null;
@@ -276,7 +288,10 @@ class _CuisinePageState extends State<CuisinePage> {
       fait: a.fait(i),
       envoi: _enEnvoi.contains(i),
       onTerminer: _unToucher(() => _terminer(s, a, globaux, vue, id)),
-      onDefaire: _unToucher(() => _envoyer(s, i, false)),
+      onDefaire: _unToucher(() {
+        _revue = null;
+        _envoyer(s, i, false);
+      }),
       // une cuisson déjà lancée ne se relance pas : sonnée, l'étape se termine
       minuteur: a.minuteurLie(i) == null ? minuteurFinal(a.steps[i]) : null,
       onLancer: _unToucher(() => _lancer(s, a, plat, i, vue)),

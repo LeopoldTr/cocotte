@@ -27,7 +27,8 @@ extension _Sauvegarde on AppState {
     if (icones.isEmpty) icones = Map<String, String>.from(lireCache(prefs, cle('cache-icones')) as Map? ?? const {});
     recettes = List<Json>.from(r);
     // les dates d'un séjour viennent du foyer, lu à l'instant ; les jours ont pu passer depuis l'enregistrement : chaque semaine se retrouve par son numéro
-    semaine = _aPreparer;
+    _lireReprise(prefs);
+    semaine = _reprenable ?? _aPreparer;
     final gardees = [c['week'], c['semainePassee'], c['suivante']];
     Json? gardee(String id) => gardees.where((w) => w?['semaine'] == id).firstOrNull as Json?;
     // la suivante avait pris le relais tôt : on la garde active

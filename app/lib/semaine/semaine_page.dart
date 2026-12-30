@@ -81,6 +81,20 @@ class _SemainePageState extends State<SemainePage> {
                 ),
               );
       }
+      if (s.composable(vue)) {
+        return EcranVide(
+          titre: t.semRienEncore,
+          texte: t.semComposerTexte,
+          fond: Teinte.lavande,
+          action: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(identifier: 'composer-semaine', child: FilledButton(onPressed: () => s.composer(vue['semaine'] as String), child: Text(t.semComposer))),
+              Semantics(identifier: 'revenir-semaine', child: TextButton(onPressed: s.revenir, child: Text(t.semPreparerSuivante))),
+            ],
+          ),
+        );
+      }
       if (vue['menu'] == null) {
         return EcranVide(
           titre: t.semAucuneSemaine,
