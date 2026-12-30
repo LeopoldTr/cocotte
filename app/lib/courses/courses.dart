@@ -154,6 +154,8 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
     final p = await saisirPeremption(context, actuelle: actuelle);
     if (p == null || !mounted) return;
     if (peremptionCourte(p, c)) ScaffoldMessenger.of(context).showSnackBar(snack(context.t.couPeremptionCourte(dateCourte(p), dateCourte(c['limite_peremption'] as String)), dessus: 16));
+    // déjà rangé avec ce qui est pris : sans réseau, noter sa date ne l'en sort pas
+    if (!enPlace.contains(c['nom'])) _replies.add(c['nom'] as String);
     await cocher(s, c['nom'] as String, {'coche': true, 'achat': achatDe(c), 'peremption': p});
   }
 
@@ -161,6 +163,8 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
     _replies.remove(c['nom']);
     if (!coche) _hauteurs[c['nom'] as String] = hauteur;
     if (!coche && s.horsLigne != null) enPlace.add(c['nom'] as String);
+    // « à acheter plus tard » : passé tout de suite avec ce qui est pris, sans se replier
+    if (!coche && s.horsLigne == null && !seGarde(c)) _replies.add(c['nom'] as String);
     if (!coche) onCocher?.call();
     cocher(s, c['nom'] as String, {'coche': !coche, 'achat': achatDe(c)});
     if (coche || !perissable(c)) return;
@@ -208,6 +212,8 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
     final restants = articles.where((c) => !liste.etat(c).coche).toList();
     // ce qui ne tiendrait pas des courses au jour où il est cuisiné attend à part
     final plusTard = restants.where((c) => !seGarde(c)).toList();
+    // coché sans réseau, il y reste aussi, barré
+    final enAttente = articles.where((c) => !seGarde(c) && (!liste.etat(c).coche || enPlace.contains(c['nom']))).toList();
     // seule source de vérité pour le décompte, partagée avec le nombre de l'onglet Courses (articlesRestants)
     final (:panier, :restant) = comptageArticles(articles, (c) => liste.etat(c).coche, liste.ajouts);
     // un article qui vient d'être coché reste affiché le temps de se replier ; coché sans réseau, il reste, barré, jusqu'à son envoi
@@ -266,7 +272,7 @@ class _CoursesPageState extends State<CoursesPage> with Coches {
       ouvert: false,
       onOuvrir: () {},
     );
-    final avant = plusTard.where(cuiteAvant).toList(), apres = plusTard.where((c) => !cuiteAvant(c)).toList();
+    final avant = enAttente.where(cuiteAvant).toList(), apres = enAttente.where((c) => !cuiteAvant(c)).toList();
 
     return RefreshIndicator(
       onRefresh: () async {

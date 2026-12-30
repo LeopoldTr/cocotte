@@ -171,7 +171,7 @@ export function semaineServices(s: Foyers & Recettes) {
       // le pas des portions : le besoin le plus fréquent d'un repas
       pas: ctx.pas,
       // les envies d'un toucher pour proposer la semaine (POST /proposer { envie }), dans l'ordre de la saison
-      envies: pucesDuMois(moisDeLaSemaine(w.semaine, ctx.foyer.reglages.pays)),
+      envies: pucesDuMois(moisDeLaSemaine(w.semaine, ctx.foyer.reglages.pays), langue),
       budget,
       // facteur appliqué au coût de l'aperçu, et le nombre de semaines sur lesquelles il repose
       calibrage: prix,

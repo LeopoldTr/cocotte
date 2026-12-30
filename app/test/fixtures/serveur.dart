@@ -37,6 +37,8 @@ MockClient fakeServer(
   DateTime? today,
   List<Map<String, Object?>>? etiquettes,
   num facteur = 1,
+  // de combien l'horloge du serveur avance sur celle du téléphone
+  Duration avance = Duration.zero,
 }) {
   var choisies = 0;
   // le soir où r1 est cuisinée : absent de la requête, le serveur garde le sien
@@ -84,7 +86,7 @@ MockClient fakeServer(
       minuteurs.add({
         'id': 'min${minuteurs.length + 1}',
         'nom': body['nom'],
-        'fin': maintenant.add(Duration(milliseconds: ((body['minutes'] as num) * 60000).round())).toIso8601String(),
+        'fin': body['fin'] ?? maintenant.add(avance).add(Duration(milliseconds: ((body['minutes'] as num) * 60000).round())).toIso8601String(),
         'par': membre(moiId)?['nom'],
         'plat': ?body['plat'],
         'etape': ?body['etape'],
