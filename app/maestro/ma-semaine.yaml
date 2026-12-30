@@ -14,12 +14,8 @@ appId: dev.tripot.batch_cooking
 # les idées de l'assistant : le bouton ouvre la page qui le connecte
 - scrollUntilVisible:
     element: { id: "idees-assistant" }
-# le message « Semaine proposée » couvre le bouton tant qu'il est là
-- extendedWaitUntil:
-    notVisible: "Semaine proposée : .*"
-    timeout: 10000
 - tapOn: { id: "idees-assistant" }
-- assertVisible: "Obtenir un code"
+- assertVisible: "(?s).*Ton assistant.*"
 - back
 - scrollUntilVisible:
     element: { id: "envie-.*" }
