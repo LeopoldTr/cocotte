@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'dessin_puis_texte.dart';
 import 'cocotte.dart';
 import 'theme.dart';
 
@@ -45,10 +46,12 @@ class CocotteDoses extends StatelessWidget {
 
 // On se penche sur la cocotte : son bord sort de l'écran, l'intérieur prend toute la largeur et la liste s'y lit de haut en bas.
 class CocottePenchee extends StatelessWidget {
-  const CocottePenchee(this.doses, {super.key, required this.email, required this.dessous});
+  const CocottePenchee(this.doses, {super.key, required this.email, required this.hauteur, required this.dessous});
 
   final List<Dose> doses;
   final Email email;
+  // celle de l'écran : la liste se resserre pour que le texte y tienne
+  final double hauteur;
   // le texte de l'étape, écrit dans la cocotte
   final Widget dessous;
 
@@ -57,20 +60,25 @@ class CocottePenchee extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
-      final l = c.maxWidth, e = l / 360;
+      final l = c.maxWidth, e = l / 360, haut = (_Bord.haut + _Bord.exterieur - _Bord.interieur + 16) * e;
       // le bord est rond : les premières lignes s'écartent de la courbe
       double retrait(int i) => max(24, l / 2 - sqrt(2 * _Bord.interieur * e * (22 + i * _ligne)) + 18);
       return CustomPaint(
         painter: _Bord(email),
         child: Padding(
-          padding: EdgeInsets.only(top: (_Bord.haut + _Bord.exterieur - _Bord.interieur + 16) * e, bottom: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, d) in doses.indexed) Padding(padding: EdgeInsets.fromLTRB(retrait(i), 0, 16, 8), child: _LigneDose(d, email: email, grande: false)),
-              const SizedBox(height: 8),
-              dessous,
-            ],
+          padding: EdgeInsets.only(top: haut, bottom: 16),
+          child: DessinPuisTexte(
+            hauteur: hauteur - haut - 16,
+            // un texte agrandi l'est exprès : il ne se resserre pas
+            mini: MediaQuery.textScalerOf(context).scale(10) <= 13 ? .7 : 1,
+            dessin: Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [for (final (i, d) in doses.indexed) Padding(padding: EdgeInsets.fromLTRB(retrait(i), 0, 16, 8), child: _LigneDose(d, email: email, grande: false))],
+              ),
+            ),
+            texte: dessous,
           ),
         ),
       );
